@@ -1901,7 +1901,7 @@
   }
 
   function calcFixedInsFromBase(npsBase, nhiBase) {
-    const nps = Math.floor((Math.max(0, Number(npsBase) || 0) * 0.045) / 10) * 10;
+    const nps = Math.floor((Math.max(0, Number(npsBase) || 0) * 0.0475) / 10) * 10;
     const nhi = Math.floor((Math.max(0, Number(nhiBase) || 0) * 0.03545) / 10) * 10;
     const ltc = Math.floor((nhi * 0.1314) / 10) * 10;
     return { nps, nhi, ltc };
@@ -2337,7 +2337,7 @@
     const activeNpsBase = monthIdx < 6 ? yInsSpec.npsBaseH1 : yInsSpec.npsBaseH2;
     const activeNhiBase = monthIdx < 6 ? yInsSpec.nhiBaseH1 : yInsSpec.nhiBaseH2;
     const fixedCalc = calcFixedInsFromBase(activeNpsBase, activeNhiBase);
-    const nps = useFixedIns ? fixedCalc.nps : Math.floor((regularTaxablePay * 0.045) / 10) * 10;
+    const nps = useFixedIns ? fixedCalc.nps : Math.floor((regularTaxablePay * 0.0475) / 10) * 10;
     const nhi = useFixedIns ? fixedCalc.nhi : Math.floor((regularTaxablePay * 0.03545) / 10) * 10;
     const ltc = useFixedIns ? fixedCalc.ltc : Math.floor((nhi * 0.1314) / 10) * 10;
     const ei = Math.floor((taxablePay * 0.009) / 10) * 10;
@@ -2362,7 +2362,7 @@
       const personalDeduct = n * 1500000;
 
       const pensionBase = Math.min(Math.max(w, 390000), 6170000);
-      const pensionDeduct = Math.round(pensionBase * 0.045) * 12;
+      const pensionDeduct = Math.round(pensionBase * 0.0475) * 12;
 
       let specialDeduct = 0;
       if (n === 1) {
@@ -2667,7 +2667,7 @@
       <div class="pay-line"><span>고정 통상수당 (월 정액)</span><span class="plus">+${fixedOrd.toLocaleString()}원</span></div>
       <div class="pay-line"><span>따로 받는 수당 합계</span><span class="plus">+${totalAllowSum.toLocaleString()}원</span></div>
       <div class="pay-line bold"><span>월급 세전 총액 (상여 제외)</span><span>${cur.regularGrossPay.toLocaleString()}원</span></div>
-      <div class="pay-line" style="margin-top:8px;"><span>국민연금 ${cur.useFixedIns ? '(고정기준)' : '(4.5%)'}</span><span class="deduct">-${cur.nps.toLocaleString()}원</span></div>
+      <div class="pay-line" style="margin-top:8px;"><span>국민연금 ${cur.useFixedIns ? '(고정기준)' : '(4.75%)'}</span><span class="deduct">-${cur.nps.toLocaleString()}원</span></div>
       <div class="pay-line"><span>건강보험 ${cur.useFixedIns ? '(고정기준)' : '(3.545%)'}</span><span class="deduct">-${cur.nhi.toLocaleString()}원</span></div>
       <div class="pay-line"><span>노인장기요양보험</span><span class="deduct">-${cur.ltc.toLocaleString()}원</span></div>
       <div class="pay-line"><span>고용보험 (월급분 0.9%)</span><span class="deduct">-${cur.regularEi.toLocaleString()}원</span></div>
