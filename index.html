@@ -1197,8 +1197,10 @@
 
     // 3. 대체공휴일 자동 산출
     const subTargets = [
+      { key: `${year}-02-09`, name: ' 노조창립' },
       { key: `${year}-03-01`, name: '삼일절' },
       { key: `${year}-05-05`, name: '어린이날' },
+      { key: `${year}-07-01`, name: '테테창립' },
       { key: `${year}-08-15`, name: '광복절' },
       { key: `${year}-10-03`, name: '개천절' },
       { key: `${year}-10-09`, name: '한글날' },
@@ -2202,9 +2204,9 @@
 
     const h1Preview = calcFixedInsFromBase(yInsSync.npsBaseH1, yInsSync.nhiBaseH1);
     const h2Preview = calcFixedInsFromBase(yInsSync.npsBaseH2, yInsSync.nhiBaseH2);
-    document.getElementById('previewNpsH1').textContent = `예상 국민연금: ${h1Preview.nps.toLocaleString()}원 (4.5%)`;
+    document.getElementById('previewNpsH1').textContent = `예상 국민연금: ${h1Preview.nps.toLocaleString()}원 (4.75%)`;
     document.getElementById('previewNhiH1').textContent = `예상 건보: ${h1Preview.nhi.toLocaleString()}원 · 장기요양: ${h1Preview.ltc.toLocaleString()}원`;
-    document.getElementById('previewNpsH2').textContent = `예상 국민연금: ${h2Preview.nps.toLocaleString()}원 (4.5%)`;
+    document.getElementById('previewNpsH2').textContent = `예상 국민연금: ${h2Preview.nps.toLocaleString()}원 (4.75%)`;
     document.getElementById('previewNhiH2').textContent = `예상 건보: ${h2Preview.nhi.toLocaleString()}원 · 장기요양: ${h2Preview.ltc.toLocaleString()}원`;
 
     const fieldsBox = document.getElementById('fixedInsFields');
