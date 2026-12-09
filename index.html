@@ -914,7 +914,7 @@
       <div class="form-row" id="bonusRateRow">
         <div class="form-label">
           <span id="bonusRateYearLabel">2026</span>년 연간 상여금 비율 (%)
-          <span class="form-sub">ON일 때만 적용 · 홀수달 전월 시급 기준 지급 (고용보험 0.9%만 공제, 월급 근로소득세 미포함)</span>
+          <span class="form-sub">ON일 때만 적용 · 2026년 홀수달 / 2027년~ 짝수달 전월 시급 기준 지급 (고용보험 0.9%만 공제, 월급 근로소득세 미포함)</span>
         </div>
         <input type="number" id="bonusRate" oninput="saveSettings()" />
       </div>
@@ -2186,6 +2186,21 @@
     }
   }
 
+  function isBonusPayoutMonth(year, monthIdx) {
+    return year >= 2027 ? (monthIdx % 2 === 1) : (monthIdx % 2 === 0);
+  }
+
+  function calcBonusForYearMonth(year, monthIdx, h1BaseWage, h2BaseWage, bonusPct) {
+    if (!isBonusPayoutMonth(year, monthIdx) || bonusPct <= 0) return 0;
+    let prevMonthBaseWage = monthIdx <= 6 ? h1BaseWage : h2BaseWage;
+    if (monthIdx === 0) {
+      const prevYearSpec = getYearWageSpec(year - 1);
+      prevMonthBaseWage = Number(prevYearSpec.baseWageH2) || h1BaseWage;
+    }
+    const prevMonthBase209 = Math.round(prevMonthBaseWage * 209);
+    return Math.round((prevMonthBase209 * (bonusPct / 100)) / 6);
+  }
+
   function getActiveOrdWageForYearMonth(year, monthIdx) {
     let extraOrdSum = 0;
     (state.allowances || []).forEach(item => {
@@ -2301,20 +2316,12 @@
     const remainingLeaveMonth = Math.max(0, getYearAnnualLeaveTotal(year) - usedLeaveThroughMonth);
     const monthLeaveAllowance = Math.round((activeSpec.ordWage * 8) * remainingLeaveMonth);
 
-    let bonusPay = 0;
-    if (monthIdx % 2 === 0 && bonusPct > 0) {
-      let prevMonthBaseWage = monthIdx <= 6 ? h1BaseWage : h2BaseWage;
-      if (monthIdx === 0) {
-        const prevYearSpec = getYearWageSpec(year - 1);
-        prevMonthBaseWage = Number(prevYearSpec.baseWageH2) || h1BaseWage;
-      }
-      const prevMonthBase209 = Math.round(prevMonthBaseWage * 209);
-      bonusPay = Math.round((prevMonthBase209 * (bonusPct / 100)) / 6);
-    }
+    const bonusPay = calcBonusForYearMonth(year, monthIdx, h1BaseWage, h2BaseWage, bonusPct);
 
+    const isDec = monthIdx === 11;
     const baseRes = calculateMonthSalary(
       year, monthIdx, activeSpec.baseWageNum, activeSpec.monthlyBase209,
-      fixedOrd, totalAllowSum, taxFreeSum, activeSpec.ordWage, bonusPay, 0
+      fixedOrd, totalAllowSum, taxFreeSum, activeSpec.ordWage, bonusPay, isDec ? monthLeaveAllowance : 0
     );
     return {
       ...baseRes,
@@ -2329,7 +2336,6 @@
     if (!box) return;
     const snap = getMonthSalarySnapshot(currentYear, currentMonth);
     const isDec = currentMonth === 11;
-    const combinedDecNet = snap.regularNetPay + snap.monthLeaveAllowance;
     const bonusBadge = snap.bonusPay > 0
       ? `<span class="cal-mini-bonus">+상여 ${snap.bonusNetPay.toLocaleString()}원</span>`
       : '';
@@ -2339,7 +2345,7 @@
     box.innerHTML = `
       <span class="cal-mini-pay-left">${currentMonth + 1}월 예상 실수령${isDec ? ' (연차 합산)' : ''}</span>
       <span class="cal-mini-pay-right">
-        <span class="cal-mini-net">${(isDec ? combinedDecNet : snap.regularNetPay).toLocaleString()}원</span>
+        <span class="cal-mini-net">${snap.regularNetPay.toLocaleString()}원</span>
         ${bonusBadge}
         ${decLeaveBadge}
       </span>
@@ -2834,20 +2840,13 @@
     let yearPaidLocalTaxSum = 0;
     let tableRowsHtml = '';
 
-    function getOddMonthBonusPay(monthIdx) {
-      if (monthIdx % 2 !== 0 || bonusPct <= 0) return 0;
-      let prevMonthBaseWage = monthIdx <= 6 ? h1BaseWage : h2BaseWage;
-      if (monthIdx === 0) {
-        const prevYearSpec = getYearWageSpec(currentYear - 1);
-        prevMonthBaseWage = Number(prevYearSpec.baseWageH2) || h1BaseWage;
-      }
-      const prevMonthBase209 = Math.round(prevMonthBaseWage * 209);
-      return Math.round((prevMonthBase209 * (bonusPct / 100)) / 6);
+    function getScheduledBonusPay(monthIdx) {
+      return calcBonusForYearMonth(currentYear, monthIdx, h1BaseWage, h2BaseWage, bonusPct);
     }
 
     for (let m = 0; m < 12; m++) {
       const mSpec = m < 6 ? h1Spec : h2Spec;
-      const mBonusPay = getOddMonthBonusPay(m);
+      const mBonusPay = getScheduledBonusPay(m);
       const mLeavePay = m === 11 ? leaveAllowanceTotal : 0;
       const mRes = calculateMonthSalary(
         currentYear, m, mSpec.baseWageNum, mSpec.monthlyBase209, fixedOrd, totalAllowSum, taxFreeSum, mSpec.ordWage, mBonusPay, mLeavePay
@@ -2931,7 +2930,7 @@
     const curMonthRemainingLeave = Math.max(0, getYearAnnualLeaveTotal(currentYear) - usedLeaveThroughCurMonth);
     const curMonthLeaveAllowance = Math.round((activeSpec.ordWage * 8) * curMonthRemainingLeave);
 
-    const curBonusPay = getOddMonthBonusPay(currentMonth);
+    const curBonusPay = getScheduledBonusPay(currentMonth);
     const curLeavePay = currentMonth === 11 ? leaveAllowanceTotal : 0;
     const cur = calculateMonthSalary(
       currentYear, currentMonth, activeSpec.baseWageNum, activeSpec.monthlyBase209, fixedOrd, totalAllowSum, taxFreeSum, activeSpec.ordWage, curBonusPay, curLeavePay
@@ -3138,7 +3137,7 @@
 
     document.getElementById('yearendBreakdownDetail').innerHTML = `
       <strong>📐 ${currentYear}년 연말정산 자동 산출 내역</strong><br/>
-      • 연간 총급여액(홀수달 상여 ${(annualStats.yearBonusSum || 0).toLocaleString()}원 합산 · 비과세 제외): <strong>${totalSalary.toLocaleString()}원</strong> (25% 기준선: ${threshold25.toLocaleString()}원)<br/>
+      • 연간 총급여액(${currentYear >= 2027 ? '짝수달' : '홀수달'} 상여 ${(annualStats.yearBonusSum || 0).toLocaleString()}원 합산 · 비과세 제외): <strong>${totalSalary.toLocaleString()}원</strong> (25% 기준선: ${threshold25.toLocaleString()}원)<br/>
       • 자동 반영 4대보험 공제: 국민연금 ${npsDeduct.toLocaleString()}원 + 건강·장기·고용 ${insuranceDeduct.toLocaleString()}원<br/>
       • 현금영수증·직불(30%) + 신용카드(15%) 소득공제: <strong>${cardDeduct.toLocaleString()}원</strong> (한도 ${cardBasicLimit.toLocaleString()}원)<br/>
       • 종합소득 과세표준: ${taxBase.toLocaleString()}원 → 산출세액 ${calcTax.toLocaleString()}원<br/>
