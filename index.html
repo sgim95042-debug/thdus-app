@@ -161,6 +161,35 @@
       padding: 1px 6px;
       border-radius: 999px;
     }
+    .cal-mini-leave {
+      margin-top: 6px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .cal-mini-leave-left {
+      font-size: 11.5px;
+      color: #166534;
+      font-weight: 600;
+    }
+    .cal-mini-leave-right {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .cal-mini-leave-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #15803d;
+    }
     .sum-box {
       background: var(--bg);
       border-radius: 12px;
@@ -377,6 +406,16 @@
     .net-pay-title { font-size: 13px; opacity: 0.9; }
     .net-pay-amount { font-size: 28px; font-weight: 800; margin: 6px 0; }
     .net-pay-sub { font-size: 12px; opacity: 0.85; display: flex; justify-content: space-between; }
+    .leave-pay-box {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border-radius: 16px;
+      padding: 15px 18px;
+      margin-bottom: 12px;
+    }
+    .leave-pay-title { font-size: 12.5px; opacity: 0.92; font-weight: 600; }
+    .leave-pay-amount { font-size: 24px; font-weight: 800; margin: 4px 0; }
+    .leave-pay-sub { font-size: 11.5px; opacity: 0.9; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
     .pay-line {
       display: flex;
@@ -699,6 +738,7 @@
     <div class="card">
       <div class="summary-grid" id="monthSummary"></div>
       <div class="cal-mini-pay" id="calMiniPayBox" onclick="jumpToSalaryTab()" title="급여계산 탭으로 이동"></div>
+      <div class="cal-mini-leave" id="calMiniLeaveBox" onclick="jumpToSalaryTab()" title="급여계산 탭으로 이동"></div>
     </div>
 
     <!-- 회계연도 연차 현황 -->
@@ -2247,19 +2287,19 @@
     const h2Spec = calcHalf(h2BaseWage, yWageSpec.ordWageH2);
     const activeSpec = monthIdx < 6 ? h1Spec : h2Spec;
 
-    const decPrefix = `${year}-`;
-    let usedLeaveThroughDec = 0;
+    const yrPrefix = `${year}-`;
+    let usedLeaveThroughMonth = 0;
     Object.keys(state.records).forEach(dateStr => {
-      if (!dateStr.startsWith(decPrefix)) return;
+      if (!dateStr.startsWith(yrPrefix)) return;
       const monthPart = Number(dateStr.slice(5, 7));
-      if (monthPart <= 12) {
+      if (monthPart <= monthIdx + 1) {
         const st = state.records[dateStr].status;
-        if (st === 'LEAVE') usedLeaveThroughDec += 1;
-        else if (st === 'HALF') usedLeaveThroughDec += 0.5;
+        if (st === 'LEAVE') usedLeaveThroughMonth += 1;
+        else if (st === 'HALF') usedLeaveThroughMonth += 0.5;
       }
     });
-    const remainingLeaveDec = Math.max(0, getYearAnnualLeaveTotal(year) - usedLeaveThroughDec);
-    const leaveAllowanceTotal = Math.round((h2Spec.ordWage * 8) * remainingLeaveDec);
+    const remainingLeaveMonth = Math.max(0, getYearAnnualLeaveTotal(year) - usedLeaveThroughMonth);
+    const monthLeaveAllowance = Math.round((activeSpec.ordWage * 8) * remainingLeaveMonth);
 
     let bonusPay = 0;
     if (monthIdx % 2 === 0 && bonusPct > 0) {
@@ -2271,28 +2311,52 @@
       const prevMonthBase209 = Math.round(prevMonthBaseWage * 209);
       bonusPay = Math.round((prevMonthBase209 * (bonusPct / 100)) / 6);
     }
-    const leavePay = monthIdx === 11 ? leaveAllowanceTotal : 0;
 
-    return calculateMonthSalary(
+    const baseRes = calculateMonthSalary(
       year, monthIdx, activeSpec.baseWageNum, activeSpec.monthlyBase209,
-      fixedOrd, totalAllowSum, taxFreeSum, activeSpec.ordWage, bonusPay, leavePay
+      fixedOrd, totalAllowSum, taxFreeSum, activeSpec.ordWage, bonusPay, 0
     );
+    return {
+      ...baseRes,
+      remainingLeaveMonth,
+      monthLeaveAllowance
+    };
   }
 
   function renderCalendarMiniPay() {
     const box = document.getElementById('calMiniPayBox');
+    const leaveBox = document.getElementById('calMiniLeaveBox');
     if (!box) return;
     const snap = getMonthSalarySnapshot(currentYear, currentMonth);
+    const isDec = currentMonth === 11;
+    const combinedDecNet = snap.regularNetPay + snap.monthLeaveAllowance;
     const bonusBadge = snap.bonusPay > 0
       ? `<span class="cal-mini-bonus">+상여 ${snap.bonusNetPay.toLocaleString()}원</span>`
       : '';
+    const decLeaveBadge = isDec
+      ? `<span class="cal-mini-bonus" style="background:#dcfce7; color:#15803d;">+연차 ${snap.monthLeaveAllowance.toLocaleString()}원</span>`
+      : '';
     box.innerHTML = `
-      <span class="cal-mini-pay-left">${currentMonth + 1}월 예상 실수령</span>
+      <span class="cal-mini-pay-left">${currentMonth + 1}월 예상 실수령${isDec ? ' (연차 합산)' : ''}</span>
       <span class="cal-mini-pay-right">
-        <span class="cal-mini-net">${snap.regularNetPay.toLocaleString()}원</span>
+        <span class="cal-mini-net">${(isDec ? combinedDecNet : snap.regularNetPay).toLocaleString()}원</span>
         ${bonusBadge}
+        ${decLeaveBadge}
       </span>
     `;
+    if (leaveBox) {
+      if (isDec) {
+        leaveBox.style.display = 'none';
+      } else {
+        leaveBox.style.display = 'flex';
+        leaveBox.innerHTML = `
+          <span class="cal-mini-leave-left">${currentMonth + 1}월 기준 연차수당 (잔여 ${snap.remainingLeaveMonth}일)</span>
+          <span class="cal-mini-leave-right">
+            <span class="cal-mini-leave-val">${snap.monthLeaveAllowance.toLocaleString()}원</span>
+          </span>
+        `;
+      }
+    }
   }
 
   function renderCalendar() {
@@ -2854,16 +2918,35 @@
       </tbody>
     `;
 
+    let usedLeaveThroughCurMonth = 0;
+    Object.keys(state.records).forEach(dateStr => {
+      if (!dateStr.startsWith(decPrefix)) return;
+      const monthPart = Number(dateStr.slice(5, 7));
+      if (monthPart <= currentMonth + 1) {
+        const st = state.records[dateStr].status;
+        if (st === 'LEAVE') usedLeaveThroughCurMonth += 1;
+        else if (st === 'HALF') usedLeaveThroughCurMonth += 0.5;
+      }
+    });
+    const curMonthRemainingLeave = Math.max(0, getYearAnnualLeaveTotal(currentYear) - usedLeaveThroughCurMonth);
+    const curMonthLeaveAllowance = Math.round((activeSpec.ordWage * 8) * curMonthRemainingLeave);
+
     const curBonusPay = getOddMonthBonusPay(currentMonth);
     const curLeavePay = currentMonth === 11 ? leaveAllowanceTotal : 0;
     const cur = calculateMonthSalary(
       currentYear, currentMonth, activeSpec.baseWageNum, activeSpec.monthlyBase209, fixedOrd, totalAllowSum, taxFreeSum, activeSpec.ordWage, curBonusPay, curLeavePay
     );
 
-    document.getElementById('salarySelectedMonthLabel').textContent = `${currentYear}년 ${currentMonth + 1}월`;
+    const isDecMonth = currentMonth === 11;
+    const decTotalNet = cur.regularNetPay + curMonthLeaveAllowance;
+    document.getElementById('salarySelectedMonthLabel').textContent = isDecMonth
+      ? `${currentYear}년 12월 총 세후금액 (월급+연차 합산)`
+      : `${currentYear}년 ${currentMonth + 1}월 월급 실수령액 (상여 제외 · 세후)`;
     document.getElementById('breakdownMonthLabel').textContent = `${currentMonth + 1}월`;
-    document.getElementById('netPayDisplay').textContent = `${cur.regularNetPay.toLocaleString()}원`;
-    document.getElementById('grossPaySub').textContent = `월급 세전: ${cur.regularGrossPay.toLocaleString()}원`;
+    document.getElementById('netPayDisplay').textContent = `${(isDecMonth ? decTotalNet : cur.regularNetPay).toLocaleString()}원`;
+    document.getElementById('grossPaySub').textContent = isDecMonth
+      ? `월급 세전: ${cur.regularGrossPay.toLocaleString()}원 + 연차 ${curMonthLeaveAllowance.toLocaleString()}원`
+      : `월급 세전: ${cur.regularGrossPay.toLocaleString()}원`;
     document.getElementById('ordWageSub').textContent = `통상시급(${activePeriodLabel}): ${activeSpec.ordWage.toLocaleString()}원`;
 
     const bonusBanner = document.getElementById('bonusBannerBox');
@@ -2901,7 +2984,10 @@
       <div class="pay-line"><span>연장근무수당 (통상시급 × ${cur.extHoursTotal.toFixed(1)}h × 1.5)</span><span class="plus">+${cur.extPay.toLocaleString()}원</span></div>
       <div class="pay-line"><span>야간근무수당 (통상시급 × ${(cur.nightShifts * Number(state.nightHours)).toFixed(1)}h × 0.5)</span><span class="plus">+${cur.nightPay.toLocaleString()}원</span></div>
       <div class="pay-line"><span>특근수당 (통상시급 × ${cur.totalSpecialOtHours.toFixed(1)}h × 2.0)</span><span class="plus">+${cur.specialOtPay.toLocaleString()}원</span></div>
-      ${cur.leaveAllowancePay > 0 ? `<div class="pay-line"><span>미사용 연차정산 (${remainingLeaveDec}일 · 12월 급여 합산 과세)</span><span class="plus">+${cur.leaveAllowancePay.toLocaleString()}원</span></div>` : ''}
+      <div class="pay-line" style="background:#f0fdf4; border-radius:8px; padding:7px 8px; margin:4px 0;">
+        <span>${currentMonth + 1}월 기준 연차수당 (잔여 ${curMonthRemainingLeave}일 × 8h × ${activeSpec.ordWage.toLocaleString()}원)</span>
+        <span class="plus">+${curMonthLeaveAllowance.toLocaleString()}원</span>
+      </div>
       <div class="pay-line"><span>고정 통상수당 (월 정액)</span><span class="plus">+${fixedOrd.toLocaleString()}원</span></div>
       <div class="pay-line"><span>따로 받는 수당 합계</span><span class="plus">+${totalAllowSum.toLocaleString()}원</span></div>
       <div class="pay-line bold"><span>월급 세전 총액 (상여 제외)</span><span>${cur.regularGrossPay.toLocaleString()}원</span></div>
@@ -2914,7 +3000,8 @@
       <div class="pay-line"><span>근로소득세</span><span>${taxHtml}</span></div>
       <div class="pay-line"><span>지방소득세 (소득세의 10%)</span><span class="deduct">-${cur.localTax.toLocaleString()}원</span></div>
       <div class="pay-line bold"><span>월급 공제 총액</span><span class="deduct">-${cur.regularDeduct.toLocaleString()}원</span></div>
-      <div class="pay-line bold" style="color:#1d4ed8;"><span>월급 실수령액 (세후)</span><span>${cur.regularNetPay.toLocaleString()}원</span></div>
+      ${isDecMonth ? `<div class="pay-line" style="color:#15803d; font-weight:700;"><span>12월 연차수당 합산</span><span>+${curMonthLeaveAllowance.toLocaleString()}원</span></div>` : ''}
+      <div class="pay-line bold" style="color:#1d4ed8;"><span>${isDecMonth ? '12월 총 세후금액 (월급+연차)' : '월급 실수령액 (세후)'}</span><span>${(isDecMonth ? decTotalNet : cur.regularNetPay).toLocaleString()}원</span></div>
       ${bonusSectionHtml}
     `;
 
