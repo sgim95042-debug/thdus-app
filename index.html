@@ -2286,6 +2286,7 @@
         <div class="allow-checks" style="gap:6px; flex-wrap:wrap;">
           <select id="newFixedExpScope" style="width:auto; flex:1; min-width:165px; text-align:left; font-size:12.5px; padding:7px 8px; background:#fff;">
             <option value="FROM_THIS_MONTH">이번달부터 계속 반복 (매월)</option>
+            <option value="ONLY_THIS_YEAR">이번년도만 반복 (12월까지)</option>
             <option value="ONLY_THIS_MONTH">이번달에만 1회 적용</option>
           </select>
           <button class="btn btn-sm" style="background:#0d9488;" onclick="addFixedExpense()">등록하기</button>
@@ -2326,7 +2327,7 @@
       <div id="ledgerYearlySummaryList"></div>
       <div class="formula-box" style="margin-top:8px;">
         • <strong>연도별 포함/제외 체크:</strong> 각 연도 왼쪽 체크박스를 해제하면 해당 연도 저축액은 전체 누적 총금액에서 빠집니다. (시작 연도 설정과 함께 사용 가능)<br/>
-        • <strong>고정지출 반복 규칙:</strong> '이번달부터 계속 반복'으로 등록한 항목은 다음 달·다음 연도로 넘어가도 자동으로 유지되며, 특정 월에서 '이번달만 빼기' 또는 '이후 영구삭제'를 선택할 수 있습니다.
+        • <strong>고정지출 반복 규칙:</strong> '이번달부터 계속 반복'은 다음 달·다음 연도까지 유지되고, '이번년도만 반복'은 등록한 연도의 12월까지만 반복 적용되며 다음 연도에는 자동 종료됩니다. 특정 월에서 '이번달만 빼기' 또는 '이후 종료'를 선택할 수 있습니다.
       </div>
     </div>
   </div>
@@ -5728,6 +5729,15 @@
     if (exp.scope === 'ONLY_THIS_MONTH') {
       return exp.startYm === ymKey;
     }
+    if (exp.scope === 'ONLY_THIS_YEAR') {
+      const startYear = exp.startYm ? exp.startYm.slice(0, 4) : '';
+      const targetYear = ymKey.slice(0, 4);
+      if (!startYear || targetYear !== startYear) return false;
+      if (exp.startYm && ymKey < exp.startYm) return false;
+      if (exp.endYm && ymKey > exp.endYm) return false;
+      if (Array.isArray(exp.excludedMonths) && exp.excludedMonths.includes(ymKey)) return false;
+      return true;
+    }
     // FROM_THIS_MONTH (반복 항목)
     if (exp.startYm && ymKey < exp.startYm) return false;
     if (exp.endYm && ymKey > exp.endYm) return false;
@@ -6436,9 +6446,13 @@
         const amtNum = Number(exp.amount) || 0;
         const isCredit = amtNum < 0;
         const isOneTime = exp.scope === 'ONLY_THIS_MONTH';
+        const isThisYear = exp.scope === 'ONLY_THIS_YEAR';
+        const expYearStr = exp.startYm ? exp.startYm.slice(0, 4) : String(currentYear);
         const badgeHtml = isOneTime
           ? `<span class="expense-badge exp-onetime">${currentMonth + 1}월 1회</span>`
-          : `<span class="expense-badge exp-recurring">매월반복 (${exp.startYm}~)</span>`;
+          : (isThisYear
+              ? `<span class="expense-badge exp-recurring" style="background:#eef2ff; color:#4338ca;">${expYearStr}년만 반복 (${exp.startYm}~${expYearStr}-12)</span>`
+              : `<span class="expense-badge exp-recurring">매월반복 (${exp.startYm}~)</span>`);
         const amtText = isCredit
           ? `+${Math.abs(amtNum).toLocaleString()}원 차감(지원)`
           : `-${amtNum.toLocaleString()}원`;
