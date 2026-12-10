@@ -27,6 +27,152 @@
       --health-text: #7e22ce;
       --hol-text: #e11d48;
     }
+    :root {
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f131a;
+        --card: #171c26;
+        --text: #f1f5f9;
+        --sub: #94a3b8;
+        --border: #262f3f;
+        --primary: #4f94ff;
+        --primary-light: rgba(79, 148, 255, 0.16);
+        --day-bg: rgba(245, 158, 11, 0.18);
+        --day-text: #fbbf24;
+        --night-bg: rgba(99, 102, 241, 0.20);
+        --night-text: #a5b4fc;
+        --off-bg: #222938;
+        --off-text: #94a3b8;
+        --ot-bg: rgba(239, 68, 68, 0.20);
+        --ot-text: #fca5a5;
+        --leave-bg: rgba(34, 197, 94, 0.18);
+        --leave-text: #86efac;
+        --health-bg: rgba(168, 85, 247, 0.20);
+        --health-text: #d8b4fe;
+        --hol-text: #fda4af;
+      }
+      header {
+        background: rgba(23, 28, 38, 0.94);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      }
+      .tenure-badge {
+        background: rgba(59, 130, 246, 0.18);
+        color: #93c5fd;
+        border-color: rgba(147, 197, 253, 0.28);
+      }
+      .cal-mini-pay {
+        background: rgba(59, 130, 246, 0.14);
+        border-color: rgba(96, 165, 250, 0.28);
+      }
+      .cal-mini-pay-left { color: #cbd5e1; }
+      .cal-mini-net { color: #93c5fd; }
+      .cal-mini-bonus {
+        background: rgba(245, 158, 11, 0.20);
+        color: #fcd34d;
+      }
+      .cal-mini-leave {
+        background: rgba(16, 185, 129, 0.14);
+        border-color: rgba(52, 211, 153, 0.28);
+      }
+      .cal-mini-leave-left { color: #86efac; }
+      .cal-mini-leave-val { color: #6ee7b7; }
+      .cal-cell {
+        background: #1b212e;
+      }
+      .cal-cell.empty {
+        background: transparent;
+      }
+      .hol-pill {
+        background: rgba(244, 63, 94, 0.18);
+        color: #fda4af;
+      }
+      input[type="number"], input[type="text"], input[type="date"], select, textarea {
+        background: #121720;
+        color: var(--text);
+        border-color: var(--border);
+      }
+      input:disabled {
+        background: #202736;
+        color: #64748b;
+      }
+      .formula-box, .ledger-flow-bar {
+        background: #131822;
+        border-color: var(--border);
+      }
+      .year-banner {
+        background: rgba(59, 130, 246, 0.14);
+        border-color: rgba(96, 165, 250, 0.30);
+      }
+      .year-banner-label { color: #93c5fd; }
+      .year-banner-val { color: #60a5fa; }
+      .salary-table tr.active-month-row { background: rgba(79, 148, 255, 0.16); }
+      .salary-table tr.bonus-sub-row td {
+        background: rgba(245, 158, 11, 0.12);
+        color: #fcd34d;
+      }
+      .salary-table tr.bonus-sub-row.active-month-row td {
+        background: rgba(245, 158, 11, 0.22);
+      }
+      .salary-table tr.total-row td {
+        background: #1e2534;
+        color: var(--text);
+      }
+      .btn-outline {
+        background: #1e2534;
+        color: var(--text);
+        border-color: var(--border);
+      }
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.20);
+        color: #fca5a5;
+      }
+      .tag-ord { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; }
+      .tag-taxfree { background: rgba(34, 197, 94, 0.20); color: #86efac; }
+      .hol-chip { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+      .sync-box {
+        background: rgba(59, 130, 246, 0.12);
+        border-color: rgba(96, 165, 250, 0.28);
+      }
+      .sync-textarea { background: #121720; color: var(--text); }
+      .exp-recurring { background: rgba(14, 165, 233, 0.20); color: #7dd3fc; }
+      .exp-onetime { background: rgba(245, 158, 11, 0.20); color: #fcd34d; }
+      .ledger-table tr.active-month-row td { background: rgba(13, 148, 136, 0.16); }
+      .ledger-table tr.total-row td { background: #1e2534; }
+      .ledger-year-card {
+        background: #1b212e;
+        border-color: var(--border);
+      }
+      .ledger-year-card.current-yr {
+        background: rgba(13, 148, 136, 0.14);
+        border-color: #14b8a6;
+      }
+      .ledger-year-card.excluded-yr {
+        background: #141923;
+        border-color: #242c3b;
+      }
+      .modal-sheet {
+        background: #171c26;
+        color: var(--text);
+      }
+      .status-opt {
+        background: #1e2534;
+        border-color: var(--border);
+        color: var(--text);
+      }
+      .status-opt.selected {
+        border-color: var(--primary);
+        background: rgba(79, 148, 255, 0.20);
+        color: #93c5fd;
+      }
+      .status-opt.disabled {
+        background: #141821;
+        color: #64748b;
+        border-color: #222938;
+      }
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
@@ -670,6 +816,164 @@
       line-height: 1.4;
     }
 
+
+    /* Ledger (가계부) */
+    .ledger-hero {
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.18);
+    }
+    .ledger-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      opacity: 0.92;
+      font-weight: 600;
+    }
+    .ledger-hero-main {
+      font-size: 27px;
+      font-weight: 800;
+      margin: 6px 0 8px 0;
+      letter-spacing: -0.4px;
+    }
+    .ledger-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 11px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+    .ledger-hero-cell-lbl {
+      font-size: 10.5px;
+      opacity: 0.88;
+      margin-bottom: 2px;
+    }
+    .ledger-hero-cell-val {
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .ledger-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ledger-stat-box {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .ledger-stat-lbl {
+      font-size: 11.5px;
+      color: var(--sub);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .ledger-stat-val {
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .ledger-flow-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+    }
+    .ledger-flow-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .expense-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .expense-item:last-child { border-bottom: none; }
+    .expense-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      margin-left: 4px;
+    }
+    .exp-recurring { background: #e0f2fe; color: #0369a1; }
+    .exp-onetime { background: #fef3c7; color: #b45309; }
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .ledger-table th {
+      background: var(--bg);
+      color: var(--sub);
+      font-weight: 700;
+      padding: 7px 4px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .ledger-table th:first-child { text-align: left; }
+    .ledger-table td {
+      padding: 7px 4px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .ledger-table td:first-child { text-align: left; font-weight: 700; }
+    .ledger-table tr.active-month-row td { background: #f0fdfa; }
+    .ledger-table tr.total-row td {
+      background: #f8fafc;
+      font-weight: 800;
+      border-top: 2px solid var(--border);
+    }
+    .ledger-year-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: #fff;
+      gap: 8px;
+    }
+    .ledger-year-card.current-yr {
+      border-color: #0d9488;
+      background: #f0fdfa;
+    }
+    .ledger-year-card.excluded-yr {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      opacity: 0.65;
+    }
+    .ledger-yr-chk-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      cursor: pointer;
+    }
+    .ledger-yr-chk-wrap input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: #0d9488;
+      cursor: pointer;
+    }
+
     /* Bottom Nav */
     .bottom-nav {
       position: fixed;
@@ -752,6 +1056,234 @@
       border-color: #e5e8eb;
       cursor: not-allowed;
     }
+    /* Loan Carousel Widget (대출 스와이프 위젯) */
+    .loan-carousel-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 15px 16px 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+    }
+    .loan-summary-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border-radius: 11px;
+      padding: 8px 11px;
+      margin-bottom: 11px;
+      font-size: 11.5px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .loan-track {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+      cursor: grab;
+    }
+    .loan-track::-webkit-scrollbar {
+      display: none;
+    }
+    .loan-track.dragging {
+      cursor: grabbing;
+      scroll-behavior: auto;
+      scroll-snap-type: none;
+    }
+    .loan-slide {
+      flex: 0 0 86%;
+      max-width: 86%;
+      scroll-snap-align: start;
+      border-radius: 14px;
+      padding: 14px 15px;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 168px;
+      position: relative;
+      user-select: none;
+    }
+    .loan-slide-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .loan-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .loan-dday {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .loan-period-box {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.10);
+      padding: 6px 9px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .loan-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .loan-metric-box {
+      background: rgba(255, 255, 255, 0.10);
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+    .loan-metric-lbl {
+      font-size: 10px;
+      opacity: 0.82;
+    }
+    .loan-metric-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .loan-prog-wrap {
+      margin-top: 10px;
+    }
+    .loan-prog-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      opacity: 0.88;
+      margin-bottom: 4px;
+    }
+    .loan-prog-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.20);
+      overflow: hidden;
+    }
+    .loan-prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #38bdf8;
+    }
+    .loan-actions-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .loan-mini-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .loan-add-square {
+      flex: 0 0 132px;
+      min-height: 168px;
+      scroll-snap-align: end;
+      border-radius: 14px;
+      border: 2px dashed #0d9488;
+      background: rgba(13, 148, 136, 0.07);
+      color: #0f766e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: center;
+      user-select: none;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .loan-add-square:active {
+      transform: scale(0.97);
+      background: rgba(13, 148, 136, 0.14);
+    }
+    .loan-add-plus {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #0d9488;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .loan-dots-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .loan-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    .loan-dot.active {
+      width: 18px;
+      background: #0d9488;
+    }
+    .loan-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      z-index: 60;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .loan-modal-backdrop.open {
+      display: flex;
+    }
+    .loan-modal-sheet {
+      background: var(--card);
+      color: var(--text);
+      width: 100%;
+      max-width: 520px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
+      max-height: 88vh;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+
     .toast {
       position: fixed;
       bottom: 80px;
@@ -876,11 +1408,20 @@
       <div class="form-row" style="padding:8px 0;">
         <div class="form-label">
           연차 구간별 적립 기준
-          <span class="form-sub">매년 연간 세전총액(상여·미사용 연차수당 포함) ÷ 12 자동 누적</span>
+          <span class="form-sub">체크박스로 연도/구간 포함·제외 · 미래 연도 시뮬레이션 가능</span>
         </div>
         <select id="severanceCalcMode" onchange="saveSeveranceMode()" style="width:148px;">
           <option value="ANNIVERSARY">입사일 기준(1년단위)</option>
           <option value="CALENDAR">연도별(1/1~12/31)</option>
+        </select>
+      </div>
+
+      <div class="form-row" style="padding:6px 0;">
+        <div class="form-label">
+          미리 계획할 목표 연도
+          <span class="form-sub">미래 연도까지 미리 펼쳐서 퇴직연금 누적 계획 확인</span>
+        </div>
+        <select id="severancePlanEndYear" onchange="saveSeverancePlanEndYear(this.value)" style="width:130px;">
         </select>
       </div>
 
@@ -931,6 +1472,22 @@
           <span class="form-sub">최저사용금액(총급여 25%) 우선 차감 후 15% 공제</span>
         </div>
         <input type="number" id="yearendCreditCard" placeholder="0" oninput="saveYearEndTaxInputs()" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-label">
+          연금저축 + IRP 연간 납입액 (원)
+          <span class="form-sub" id="pensionCreditRateSub">합산 최대 900만원 한도 · 총급여 5,500만원 이하 16.5% / 초과 13.2% 자동적용</span>
+        </div>
+        <input type="number" id="yearendPensionIrp" placeholder="0 (예: 9000000)" oninput="saveYearEndTaxInputs()" />
+      </div>
+
+      <div class="form-row" style="background:#f0fdf4; border-radius:10px; padding:8px 10px; margin-top:4px; border:1px solid #bbf7d0;">
+        <div class="form-label">
+          다음해 3월 급여·가계부에 환급/추납 자동 반영
+          <span class="form-sub" id="nextMarchReflectSub">다음연도 3월 월급 실수령액 및 가계부 수입에 자동 합산</span>
+        </div>
+        <input type="checkbox" id="yearendReflectMarch" onchange="saveYearEndTaxInputs()" />
       </div>
 
       <div class="formula-box" id="yearendBreakdownDetail" style="margin-top:10px;"></div>
@@ -1058,9 +1615,17 @@
       <div class="form-row">
         <div class="form-label">
           중소기업 취업자 소득세 감면 (90%)
-          <span class="form-sub">체크 시 근로소득세 90% 감면 (지방세 연동)</span>
+          <span class="form-sub" id="taxReductionPeriodSub">최초 감면받은 날짜 기준 5년(60개월) 동안 자동 적용 · 이후 자동 종료</span>
         </div>
         <input type="checkbox" id="taxReduction90" onchange="saveSettings()" />
+      </div>
+
+      <div class="form-row" id="taxReductionDateRow" style="background:#f8fafc; border-radius:10px; padding:8px 10px; margin:2px 0 6px 0; border:1px solid var(--border);">
+        <div class="form-label">
+          최초 감면받은 날짜 (감면 시작일)
+          <span class="form-sub" id="taxReductionEndSub">입사일이 아닌 최초 감면받은 날짜부터 5년이 되는 날의 말일까지 적용</span>
+        </div>
+        <input type="date" id="taxReductionStartDate" onchange="saveSettings()" style="width:155px;" />
       </div>
 
       <div class="form-row">
@@ -1220,6 +1785,321 @@
   </div>
 </div>
 
+
+  <!-- TAB 4: 가계부 -->
+  <div id="tab-ledger" class="tab-view">
+    <!-- 전체 연도 누적 자산 히어로 카드 -->
+    <div class="ledger-hero">
+      <div class="ledger-hero-top">
+        <span>📒 <span id="ledgerHeroRefLabel">2026년 12월</span> 기준 전체 누적 저축액</span>
+        <span style="background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:999px; font-size:11px;">연도 변경 시 자동 이월</span>
+      </div>
+      <div class="ledger-hero-main" id="ledgerGrandTotalDisplay">0원</div>
+      <div class="ledger-hero-grid">
+        <div>
+          <div class="ledger-hero-cell-lbl">전년도까지 이월</div>
+          <div class="ledger-hero-cell-val" id="ledgerCarryOverDisplay">0원</div>
+        </div>
+        <div>
+          <div class="ledger-hero-cell-lbl"><span id="ledgerHeroYearTag">2026</span>년 누적 저축</div>
+          <div class="ledger-hero-cell-val" id="ledgerYearSavingsDisplay">0원</div>
+        </div>
+        <div>
+          <div class="ledger-hero-cell-lbl"><span id="ledgerHeroYearExpTag">2026</span>년 고정지출</div>
+          <div class="ledger-hero-cell-val" id="ledgerYearFixedExpDisplay">0원</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 대출 현황 스와이프 위젯 캐러셀 -->
+    <div class="loan-carousel-card">
+      <div class="card-title" style="margin-bottom:8px;">
+        <span>🏦 대출 현황 위젯 (시작일 ~ 만기일)</span>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <button type="button" class="btn-outline" style="padding:3px 8px; font-size:11px; border-radius:7px;" onclick="scrollLoanTrack(-1)" title="이전 대출">‹</button>
+          <button type="button" class="btn-outline" style="padding:3px 8px; font-size:11px; border-radius:7px;" onclick="scrollLoanTrack(1)" title="다음 대출">›</button>
+          <button type="button" class="btn-sm" style="background:#0d9488; padding:4px 9px; font-size:11.5px; border-radius:8px;" onclick="openLoanModal()">+ 대출 추가</button>
+        </div>
+      </div>
+      <div class="loan-summary-strip" id="loanSummaryStrip"></div>
+      <div class="loan-track" id="loanCarouselTrack" onscroll="updateLoanDots()"></div>
+      <div class="loan-dots-row" id="loanDotsRow"></div>
+    </div>
+
+    <!-- 선택 월 수입 · 고정지출 · 잔여 · 저축 요약 -->
+    <div class="card">
+      <div class="card-title">
+        <span>💳 <span id="ledgerMonthTitle">2026년 12월</span> 가계부 현금흐름</span>
+        <span style="font-size:11px; color:#0f766e; font-weight:700;">급여계산기 자동연동</span>
+      </div>
+
+      <div class="ledger-stat-grid">
+        <div class="ledger-stat-box">
+          <div class="ledger-stat-lbl">이번달 실수령액 (급여+상여·연차)</div>
+          <div class="ledger-stat-val" style="color:#1d4ed8;" id="ledgerMonthIncomeVal">0원</div>
+        </div>
+        <div class="ledger-stat-box">
+          <div class="ledger-stat-lbl">이번달 고정지출 합계</div>
+          <div class="ledger-stat-val" style="color:#e11d48;" id="ledgerMonthFixedExpVal">0원</div>
+        </div>
+        <div class="ledger-stat-box" style="background:#f0fdfa; border:1px solid #ccfbf1;">
+          <div class="ledger-stat-lbl" style="color:#0f766e;">월급 − 고정지출 남은 돈</div>
+          <div class="ledger-stat-val" style="color:#0d9488;" id="ledgerMonthAfterFixedVal">0원</div>
+        </div>
+        <div class="ledger-stat-box" style="background:#eff6ff; border:1px solid #dbeafe;">
+          <div class="ledger-stat-lbl" style="color:#1e40af;">이번달 실제 저축액</div>
+          <div class="ledger-stat-val" style="color:#1d4ed8;" id="ledgerMonthActualSaveVal">0원</div>
+        </div>
+      </div>
+
+      <!-- 이번달 저축액 및 생활비(용돈) 설정 -->
+      <div class="form-row" style="padding:8px 0;">
+        <div class="form-label">
+          이번달 저축 방식
+          <span class="form-sub">남은 돈 전액 저축 또는 생활비 제외 후 저축·목표저축 선택</span>
+        </div>
+        <select id="ledgerSaveMode" onchange="saveLedgerMonthPlan()" style="width:155px;">
+          <option value="REMAIN_ALL">남은 돈 전액 저축</option>
+          <option value="AFTER_LIVING">남은 돈 − 생활비</option>
+          <option value="FIXED_TARGET">매월 목표액 저축</option>
+        </select>
+      </div>
+
+      <div class="form-row" id="ledgerLivingCostRow" style="display:none; padding:8px 0;">
+        <div class="form-label">
+          월 변동 생활비·용돈 차감액 (원)
+          <span class="form-sub">고정지출 외 이번달 쓸 생활비를 빼고 나머지를 저축</span>
+        </div>
+        <input type="number" id="ledgerLivingCostInput" placeholder="0" oninput="saveLedgerMonthPlan()" />
+      </div>
+
+      <div class="form-row" id="ledgerTargetSaveRow" style="display:none; padding:8px 0;">
+        <div class="form-label">
+          이번달 목표 저축액 (원)
+          <span class="form-sub">적금·투자 등 이번달 저축할 금액 직접 지정</span>
+        </div>
+        <input type="number" id="ledgerTargetSaveInput" placeholder="0" oninput="saveLedgerMonthPlan()" />
+      </div>
+
+      <div class="form-row" style="padding:8px 0;">
+        <div class="form-label">
+          추가 수입 · 보너스 · 환급금 (원, 선택)
+          <span class="form-sub">연말정산 환급, 부수입 등 이번달 추가 입금액</span>
+        </div>
+        <input type="number" id="ledgerExtraIncomeInput" placeholder="0" oninput="saveLedgerMonthPlan()" />
+      </div>
+
+      <div class="ledger-flow-bar" id="ledgerMonthSummaryBar" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- 개인연금(연금저축) & IRP 누적 적립액 계산기 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🏦 개인연금(연금저축) & IRP 적립 플랜</span>
+        <label class="chk-wrap" style="font-size:12px; color:#0f766e; font-weight:700;">
+          <input type="checkbox" id="ledgerPensionEnabled" onchange="saveLedgerPensionPlan()" style="width:17px; height:17px;" />
+          <span>사용함</span>
+        </label>
+      </div>
+
+      <div id="ledgerPensionSummaryBox" style="background:linear-gradient(135deg, #1e3a8a, #2563eb); color:#fff; border-radius:13px; padding:13px 15px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; opacity:0.9;">
+          <span id="ledgerPensionRefLabel">2027년 12월 말 기준 연금계좌 평가액</span>
+          <span id="ledgerPensionTaxBadge" style="background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:999px; font-weight:700;">세액공제 한도 0%</span>
+        </div>
+        <div style="font-size:23px; font-weight:800; margin:5px 0 6px 0;" id="ledgerPensionTotalDisplay">0원</div>
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; background:rgba(255,255,255,0.13); border-radius:9px; padding:7px 6px; text-align:center;">
+          <div>
+            <div style="font-size:10px; opacity:0.86;">개인연금 누적</div>
+            <div style="font-size:12.5px; font-weight:800;" id="ledgerPensionSavAccDisplay">0원</div>
+          </div>
+          <div>
+            <div style="font-size:10px; opacity:0.86;">IRP 누적</div>
+            <div style="font-size:12.5px; font-weight:800;" id="ledgerPensionIrpAccDisplay">0원</div>
+          </div>
+          <div>
+            <div style="font-size:10px; opacity:0.86;" id="ledgerPensionRefundYearLbl">다음해 3월 절세</div>
+            <div style="font-size:12.5px; font-weight:800; color:#fde047;" id="ledgerPensionTaxSavedDisplay">+0원</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ledgerPensionFields">
+        <div class="form-row" style="padding:7px 0;">
+          <div class="form-label">
+            납입 기간 (회계연도 1/1~12/31)
+            <span class="form-sub" id="ledgerPensionStartSub">설정 기간에만 납입(종료 후 복리 운용만 유지) · 납입 연도 다음해 3월 환급 반영</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <select id="ledgerPensionStartYear" onchange="saveLedgerPensionPlan()" style="width:94px;">
+              <option value="2025">2025년</option>
+              <option value="2026">2026년</option>
+              <option value="2027">2027년</option>
+              <option value="2028">2028년</option>
+              <option value="2029">2029년</option>
+              <option value="2030">2030년</option>
+              <option value="2031">2031년</option>
+              <option value="2032">2032년</option>
+              <option value="2033">2033년</option>
+              <option value="2034">2034년</option>
+              <option value="2035">2035년</option>
+              <option value="2036">2036년</option>
+              <option value="2037">2037년</option>
+              <option value="2038">2038년</option>
+              <option value="2039">2039년</option>
+              <option value="2040">2040년</option>
+              <option value="2041">2041년</option>
+              <option value="2042">2042년</option>
+              <option value="2043">2043년</option>
+              <option value="2044">2044년</option>
+              <option value="2045">2045년</option>
+              <option value="2046">2046년</option>
+              <option value="2047">2047년</option>
+              <option value="2048">2048년</option>
+              <option value="2049">2049년</option>
+              <option value="2050">2050년</option>
+            </select>
+            <span style="font-size:12px; color:var(--sub); font-weight:700;">~</span>
+            <select id="ledgerPensionEndYear" onchange="saveLedgerPensionPlan()" style="width:98px;">
+              <option value="2025">2025년까지</option>
+              <option value="2026">2026년까지</option>
+              <option value="2027">2027년까지</option>
+              <option value="2028">2028년까지</option>
+              <option value="2029">2029년까지</option>
+              <option value="2030">2030년까지</option>
+              <option value="2031">2031년까지</option>
+              <option value="2032">2032년까지</option>
+              <option value="2033">2033년까지</option>
+              <option value="2034">2034년까지</option>
+              <option value="2035">2035년까지</option>
+              <option value="2036">2036년까지</option>
+              <option value="2037">2037년까지</option>
+              <option value="2038">2038년까지</option>
+              <option value="2039">2039년까지</option>
+              <option value="2040">2040년까지</option>
+              <option value="2041">2041년까지</option>
+              <option value="2042">2042년까지</option>
+              <option value="2043">2043년까지</option>
+              <option value="2044">2044년까지</option>
+              <option value="2045">2045년까지</option>
+              <option value="2046">2046년까지</option>
+              <option value="2047">2047년까지</option>
+              <option value="2048">2048년까지</option>
+              <option value="2049">2049년까지</option>
+              <option value="2050">2050년까지</option>
+              <option value="9999">계속 납입</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row" style="padding:7px 0;">
+          <div class="form-label">
+            개인연금(연금저축) 월 납입액 (원)
+            <span class="form-sub">연간 세액공제 한도 600만원 (월 50만원 시 100% 충족)</span>
+          </div>
+          <input type="number" id="ledgerPensionMonthlySav" placeholder="500000" oninput="saveLedgerPensionPlan()" />
+        </div>
+
+        <div class="form-row" style="padding:7px 0;">
+          <div class="form-label">
+            IRP 월 납입액 (원)
+            <span class="form-sub">개인연금 포함 합산 900만원 한도 (월 25만원 시 합산 900만)</span>
+          </div>
+          <input type="number" id="ledgerPensionMonthlyIrp" placeholder="250000" oninput="saveLedgerPensionPlan()" />
+        </div>
+
+        <div class="form-row" style="padding:7px 0;">
+          <div class="form-label">
+            연평균 예상 수익률 (%, 복리)
+            <span class="form-sub">0% 입력 시 순수 납입 원금만 누적 계산</span>
+          </div>
+          <input type="number" step="0.1" id="ledgerPensionReturnRate" placeholder="6" oninput="saveLedgerPensionPlan()" />
+        </div>
+
+        <div class="form-row" style="padding:7px 0;">
+          <div class="form-label">
+            연말정산 환급 계산 자동 연동
+            <span class="form-sub" id="ledgerPensionSyncSub">납입 연도의 연말정산에 자동 합산 → 다음해 3월 급여에 환급 반영</span>
+          </div>
+          <input type="checkbox" id="ledgerPensionSyncTax" onchange="saveLedgerPensionPlan()" />
+        </div>
+
+        <div class="form-row" style="padding:7px 0;">
+          <div class="form-label">
+            월 현금 저축액에서 연금 납입분 분리
+            <span class="form-sub">체크 시 월급 잔여분에서 연금 납입액을 빼고 순수 현금 저축만 계산</span>
+          </div>
+          <input type="checkbox" id="ledgerPensionDeductCash" onchange="saveLedgerPensionPlan()" />
+        </div>
+      </div>
+
+      <div class="formula-box" id="ledgerPensionDetailBox" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- 월단위 고정지출 항목 관리 (추가 / 삭제) -->
+    <div class="card">
+      <div class="card-title">
+        <span>📌 <span id="ledgerExpMonthLabel">2026년 12월</span> 고정지출 항목 관리</span>
+        <span style="font-size:11px; color:var(--sub); font-weight:500;">월별 추가·제외 가능</span>
+      </div>
+
+      <div class="allow-add-box">
+        <div class="allow-inputs" style="gap:6px;">
+          <select id="newFixedExpType" style="width:86px; flex:none; text-align:center; font-size:12.5px; padding:7px 4px; background:#fff; color:#e11d48;" onchange="this.style.color = this.value === 'CREDIT' ? '#15803d' : '#e11d48'">
+            <option value="EXPENSE">- 지출</option>
+            <option value="CREDIT">+ 차감(지원금)</option>
+          </select>
+          <input type="text" id="newFixedExpName" placeholder="항목명 (예: 월세, 보험료, 통신비할인)" />
+          <input type="number" id="newFixedExpAmount" placeholder="금액(원)" />
+        </div>
+        <div class="allow-checks" style="gap:6px; flex-wrap:wrap;">
+          <select id="newFixedExpScope" style="width:auto; flex:1; min-width:165px; text-align:left; font-size:12.5px; padding:7px 8px; background:#fff;">
+            <option value="FROM_THIS_MONTH">이번달부터 계속 반복 (매월)</option>
+            <option value="ONLY_THIS_MONTH">이번달에만 1회 적용</option>
+          </select>
+          <button class="btn btn-sm" style="background:#0d9488;" onclick="addFixedExpense()">등록하기</button>
+        </div>
+      </div>
+
+      <div id="fixedExpenseList"></div>
+    </div>
+
+    <!-- 해당 연도 1~12월 월별 가계부 누적 추이표 -->
+    <div class="card">
+      <div class="card-title">
+        <span>📈 <span id="ledgerTableYearLabel">2026</span>년 월별 잔액 & 누적 저축표</span>
+        <span style="font-size:11px; color:var(--sub); font-weight:500;">행 클릭 시 해당 월 이동</span>
+      </div>
+      <div class="salary-table-wrap">
+        <table class="ledger-table" id="ledgerMonthlyTable"></table>
+      </div>
+    </div>
+
+    <!-- 연도별 고정지출 및 누적 저축 요약 (시작연도 설정 + 연도별 체크 제외) -->
+    <div class="card">
+      <div class="card-title">
+        <span>🗓️ 연도별 고정지출 & 누적 자산 현황</span>
+        <span style="font-size:11px; color:#0f766e; font-weight:700;">체크 해제 시 누적 제외</span>
+      </div>
+
+      <div class="form-row" style="padding:6px 0 10px 0; margin-bottom:8px; border-bottom:1px solid var(--border);">
+        <div class="form-label">
+          누적 계산 시작 연도
+          <span class="form-sub">설정한 연도부터 전체 누적 저축액 합산 시작</span>
+        </div>
+        <select id="ledgerStartYearSelect" onchange="saveLedgerStartYear(this.value)" style="width:120px;">
+          <option value="AUTO">입사연도 자동</option>
+        </select>
+      </div>
+
+      <div id="ledgerYearlySummaryList"></div>
+      <div class="formula-box" style="margin-top:8px;">
+        • <strong>연도별 포함/제외 체크:</strong> 각 연도 왼쪽 체크박스를 해제하면 해당 연도 저축액은 전체 누적 총금액에서 빠집니다. (시작 연도 설정과 함께 사용 가능)<br/>
+        • <strong>고정지출 반복 규칙:</strong> '이번달부터 계속 반복'으로 등록한 항목은 다음 달·다음 연도로 넘어가도 자동으로 유지되며, 특정 월에서 '이번달만 빼기' 또는 '이후 영구삭제'를 선택할 수 있습니다.
+      </div>
+    </div>
+  </div>
+
 <!-- Bottom Navigation -->
 <nav class="bottom-nav">
   <button class="nav-btn active" onclick="switchTab('calendar', this)">
@@ -1229,6 +2109,10 @@
   <button class="nav-btn" onclick="switchTab('salary', this)">
     <span class="nav-icon">💰</span>
     <span>급여계산</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('ledger', this)">
+    <span class="nav-icon">📒</span>
+    <span>가계부</span>
   </button>
   <button class="nav-btn" onclick="switchTab('settings', this)">
     <span class="nav-icon">⚙️</span>
@@ -1297,6 +2181,54 @@
     <div style="display:flex; gap:8px; margin-top:14px;">
       <button class="btn btn-outline" style="flex:1;" onclick="resetDayRecord()">초기화</button>
       <button class="btn" style="flex:2;" onclick="saveDayRecord()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Loan Widget Modal -->
+<div class="loan-modal-backdrop" id="loanModal" onclick="closeLoanModal(event)">
+  <div class="loan-modal-sheet" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong id="loanModalTitle" style="font-size:17px;">🏦 새 대출 위젯 추가</strong>
+      <button onclick="closeLoanModal()" style="border:none; background:none; font-size:20px; color:var(--sub); cursor:pointer;">✕</button>
+    </div>
+
+    <div class="form-row" style="padding:8px 0;">
+      <div class="form-label">대출명 / 금융사</div>
+      <input type="text" id="loanNameInput" placeholder="예: 주택담보대출, 전세대출, 마통" style="width:185px;" />
+    </div>
+
+    <div class="form-row" style="padding:8px 0;">
+      <div class="form-label">
+        대출 시작 날짜
+        <span class="form-sub">실행일 또는 상환 시작일</span>
+      </div>
+      <input type="date" id="loanStartDateInput" style="width:155px;" />
+    </div>
+
+    <div class="form-row" style="padding:8px 0;">
+      <div class="form-label">
+        대출 끝나는 날짜 (만기일)
+        <span class="form-sub">상환 종료 예정일</span>
+      </div>
+      <input type="date" id="loanEndDateInput" style="width:155px;" />
+    </div>
+
+    <div class="form-row" style="padding:8px 0; border-bottom:none;">
+      <div class="form-label">카드 테마 색상</div>
+      <select id="loanThemeInput" style="width:145px;">
+        <option value="slate">딥 네이비</option>
+        <option value="teal">에메랄드 틸</option>
+        <option value="indigo">로얄 인디고</option>
+        <option value="rose">버건디 로즈</option>
+      </select>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button type="button" class="btn btn-outline" id="loanDeleteBtn" style="display:none; color:#dc2626; border-color:#fecaca;" onclick="deleteCurrentEditingLoan()">삭제</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeLoanModal()">취소</button>
+      <button type="button" class="btn" style="flex:2; background:#0d9488;" onclick="saveLoanItem()">위젯 저장</button>
     </div>
   </div>
 </div>
@@ -1501,12 +2433,15 @@
   "shiftHours": 10,
   "nightHours": 6.8,
   "dependentsCount": 1,
-  "taxReduction90": false,
+  "taxReduction90": true,
+  "taxReductionStartDate": "2022-10-01",
   "yearEndTaxInputs": {
     "2028": {
       "cashReceipt": 7000000,
       "debitCard": 8000000,
-      "creditCard": 0
+      "creditCard": 0,
+      "pensionIrp": 9000000,
+      "reflectMarch": true
     }
   },
   "autoHolidayOt": true,
@@ -1516,6 +2451,26 @@
     "enabled": true,
     "mutualAid": 10000
   },
+  "ledger": {
+    "fixedExpenses": [],
+    "monthlyPlans": {},
+    "defaultSaveMode": "REMAIN_ALL",
+    "defaultLivingCost": 0,
+    "defaultTargetSave": 0,
+    "startYear": "AUTO",
+    "excludedYears": [],
+    "pensionPlan": {
+      "enabled": false,
+      "startYear": 2027,
+      "endYear": 2027,
+      "monthlySavings": 500000,
+      "monthlyIrp": 250000,
+      "annualReturnRate": 6,
+      "syncYearEndTax": true,
+      "deductFromCashSavings": true
+    }
+  },
+  "severanceExcludedKeys": [],
   "yearlyFixedInsurance": {
     "2026": {
       "enabled": true,
@@ -1905,6 +2860,49 @@
     if (parsed.annualLeaveTotal !== undefined && (!parsed.yearlyAnnualLeave || parsed.yearlyAnnualLeave[2026] === undefined)) {
       loadedYearlyLeave[2026] = baseLeaveFallback;
     }
+    const defaultPensionPlan = {
+      enabled: false,
+      startYear: 2027,
+      endYear: 2027,
+      monthlySavings: 500000,
+      monthlyIrp: 250000,
+      annualReturnRate: 6,
+      syncYearEndTax: true,
+      deductFromCashSavings: true
+    };
+    const defaultLedger = {
+      fixedExpenses: [],
+      monthlyPlans: {},
+      defaultSaveMode: 'REMAIN_ALL',
+      defaultLivingCost: 0,
+      defaultTargetSave: 0,
+      startYear: 'AUTO',
+      excludedYears: [],
+      pensionPlan: defaultPensionPlan
+    };
+    const mergedLedger = {
+      ...defaultLedger,
+      ...(state.ledger || {}),
+      ...(parsed.ledger || {}),
+      fixedExpenses: Array.isArray(parsed.ledger && parsed.ledger.fixedExpenses)
+        ? parsed.ledger.fixedExpenses
+        : ((state.ledger && state.ledger.fixedExpenses) || []),
+      monthlyPlans: {
+        ...((state.ledger && state.ledger.monthlyPlans) || {}),
+        ...((parsed.ledger && parsed.ledger.monthlyPlans) || {})
+      },
+      excludedYears: Array.isArray(parsed.ledger && parsed.ledger.excludedYears)
+        ? parsed.ledger.excludedYears.map(Number)
+        : (Array.isArray(state.ledger && state.ledger.excludedYears) ? state.ledger.excludedYears.map(Number) : []),
+      pensionPlan: {
+        ...defaultPensionPlan,
+        ...((state.ledger && state.ledger.pensionPlan) || {}),
+        ...((parsed.ledger && parsed.ledger.pensionPlan) || {})
+      }
+    };
+    const mergedSevExcl = Array.isArray(parsed.severanceExcludedKeys)
+      ? parsed.severanceExcludedKeys.map(String)
+      : (Array.isArray(state.severanceExcludedKeys) ? state.severanceExcludedKeys.map(String) : []);
     state = {
       ...state,
       ...parsed,
@@ -1913,6 +2911,8 @@
       yearlyWages: loadedYearlyWages,
       yearlyFixedInsurance: loadedYearlyIns,
       yearlyAnnualLeave: loadedYearlyLeave,
+      ledger: mergedLedger,
+      severanceExcludedKeys: mergedSevExcl,
       customHolidays: { ...(state.customHolidays || {}), ...(parsed.customHolidays || {}) }
     };
   }
@@ -2137,7 +3137,7 @@
     const sel = document.getElementById('yearSelect');
     if (!sel) return;
     if (sel.options.length === 0) {
-      for (let y = 2025; y <= 2036; y++) {
+      for (let y = 2025; y <= 2050; y++) {
         const opt = document.createElement('option');
         opt.value = String(y);
         opt.textContent = `${y}년`;
@@ -2165,6 +3165,10 @@
     const y = Number(val);
     if (!isNaN(y)) {
       currentYear = y;
+      if (Number(state.severancePlanEndYear) !== 9999) {
+        state.severancePlanEndYear = y;
+      }
+      persistState();
       renderAll();
     }
   }
@@ -2178,9 +3182,16 @@
   }
 
   function changeMonth(delta) {
+    const prevYear = currentYear;
     currentMonth += delta;
     if (currentMonth < 0) { currentMonth = 11; currentYear--; }
     if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    if (currentYear !== prevYear) {
+      if (Number(state.severancePlanEndYear) !== 9999) {
+        state.severancePlanEndYear = currentYear;
+      }
+      persistState();
+    }
     renderAll();
   }
 
@@ -2402,6 +3413,84 @@
     if (btns && btns[1]) switchTab('salary', btns[1]);
   }
 
+  function calculateYearMonthlySalaries(year) {
+    let extraOrdSum = 0;
+    let totalAllowSum = 0;
+    let taxFreeSum = 0;
+    (state.allowances || []).forEach(item => {
+      totalAllowSum += Number(item.amount) || 0;
+      if (item.isOrdinary) extraOrdSum += Number(item.amount) || 0;
+      if (item.isTaxFree) taxFreeSum += Number(item.amount) || 0;
+    });
+
+    const yWageSpec = getYearWageSpec(year);
+    const h1BaseWage = Number(yWageSpec.baseWageH1) || 0;
+    const h2BaseWage = Number(yWageSpec.baseWageH2) || 0;
+    const fixedOrd = Number(state.fixedOrdMonthly) || 0;
+    const isBonusOn = yWageSpec.bonusEnabled !== undefined ? !!yWageSpec.bonusEnabled : (year >= 2027);
+    const bonusPct = isBonusOn ? (Number(yWageSpec.bonusRate !== undefined ? yWageSpec.bonusRate : state.bonusRate) || 0) : 0;
+
+    function buildHalf(halfBaseWage, fallbackManualOrd) {
+      const mBase209 = Math.round(halfBaseWage * 209);
+      const mBonus = Math.round((mBase209 * (bonusPct / 100)) / 12);
+      const ordNum = mBase209 + mBonus + fixedOrd + extraOrdSum;
+      const manualVal = (fallbackManualOrd !== undefined && fallbackManualOrd !== null && fallbackManualOrd !== '')
+        ? (Number(fallbackManualOrd) || 0)
+        : (Number(state.ordWage) || 0);
+      const ordW = state.autoOrdWage ? Math.round(ordNum / 209) : manualVal;
+      return { baseWageNum: halfBaseWage, monthlyBase209: mBase209, monthlyBonus: mBonus, ordNumerator: ordNum, ordWage: ordW };
+    }
+
+    const h1Spec = buildHalf(h1BaseWage, yWageSpec.ordWageH1);
+    const h2Spec = buildHalf(h2BaseWage, yWageSpec.ordWageH2);
+
+    const yrPrefix = `${year}-`;
+    let usedLeaveThroughDec = 0;
+    Object.keys(state.records).forEach(dateStr => {
+      if (!dateStr.startsWith(yrPrefix)) return;
+      const st = state.records[dateStr].status;
+      if (st === 'LEAVE') usedLeaveThroughDec += 1;
+      else if (st === 'HALF') usedLeaveThroughDec += 0.5;
+    });
+    const remainingLeaveDec = Math.max(0, getYearAnnualLeaveTotal(year) - usedLeaveThroughDec);
+    const decLeaveAllowance = Math.round((h2Spec.ordWage * 8) * remainingLeaveDec);
+
+    let smeUsedInYear = 0;
+    const months = [];
+    for (let m = 0; m < 12; m++) {
+      const mSpec = m < 6 ? h1Spec : h2Spec;
+      const mBonus = calcBonusForYearMonth(year, m, h1BaseWage, h2BaseWage, bonusPct);
+      const mLeave = m === 11 ? decLeaveAllowance : 0;
+      const res = calculateMonthSalary(
+        year, m, mSpec.baseWageNum, mSpec.monthlyBase209,
+        fixedOrd, totalAllowSum, taxFreeSum, mSpec.ordWage, mBonus, mLeave, smeUsedInYear
+      );
+      smeUsedInYear += res.smeDiscountThisMonth;
+      months.push({
+        monthIdx: m,
+        spec: mSpec,
+        bonusPay: mBonus,
+        leavePay: mLeave,
+        res,
+        cumSmeUsed: smeUsedInYear
+      });
+    }
+    return {
+      h1Spec,
+      h2Spec,
+      extraOrdSum,
+      totalAllowSum,
+      taxFreeSum,
+      fixedOrd,
+      isBonusOn,
+      bonusPct,
+      remainingLeaveDec,
+      decLeaveAllowance,
+      totalSmeUsedInYear: smeUsedInYear,
+      months
+    };
+  }
+
   function getMonthSalarySnapshot(year, monthIdx) {
     let extraOrdSum = 0;
     let totalAllowSum = 0;
@@ -2448,16 +3537,18 @@
     const remainingLeaveMonth = Math.max(0, getYearAnnualLeaveTotal(year) - usedLeaveThroughMonth);
     const monthLeaveAllowance = Math.round((activeSpec.ordWage * 8) * remainingLeaveMonth);
 
-    const bonusPay = calcBonusForYearMonth(year, monthIdx, h1BaseWage, h2BaseWage, bonusPct);
-
-    const baseRes = calculateMonthSalary(
-      year, monthIdx, activeSpec.baseWageNum, activeSpec.monthlyBase209,
-      fixedOrd, totalAllowSum, taxFreeSum, activeSpec.ordWage, bonusPay, 0
-    );
+    const yearPack = calculateYearMonthlySalaries(year);
+    const mEntry = yearPack.months[monthIdx];
+    const bonusPay = mEntry.bonusPay;
+    const baseRes = mEntry.res;
+    const marchRefundAdj = getMarchYearEndRefundAdjustment(year, monthIdx);
+    const marchRefundPay = marchRefundAdj ? marchRefundAdj.refundAmount : 0;
     return {
       ...baseRes,
       remainingLeaveMonth,
-      monthLeaveAllowance
+      monthLeaveAllowance,
+      marchRefundAdj,
+      marchRefundPay
     };
   }
 
@@ -2467,19 +3558,26 @@
     if (!box) return;
     const snap = getMonthSalarySnapshot(currentYear, currentMonth);
     const isDec = currentMonth === 11;
-    const combinedDecNet = snap.regularNetPay + snap.monthLeaveAllowance;
+    const marchAdj = snap.marchRefundAdj;
+    const marchRefundVal = marchAdj ? marchAdj.refundAmount : 0;
+    const combinedNet = snap.regularNetPay + (isDec ? snap.monthLeaveAllowance : 0) + marchRefundVal;
     const bonusBadge = snap.bonusPay > 0
       ? `<span class="cal-mini-bonus">+상여 ${snap.bonusNetPay.toLocaleString()}원</span>`
       : '';
     const decLeaveBadge = isDec
       ? `<span class="cal-mini-bonus" style="background:#dcfce7; color:#15803d;">+연차 ${snap.monthLeaveAllowance.toLocaleString()}원</span>`
       : '';
+    const marchRefundBadge = marchAdj && marchRefundVal !== 0
+      ? `<span class="cal-mini-bonus" style="background:${marchRefundVal >= 0 ? '#dbeafe' : '#fee2e2'}; color:${marchRefundVal >= 0 ? '#1d4ed8' : '#dc2626'};">${marchRefundVal >= 0 ? '+' : ''}연말정산 ${marchRefundVal.toLocaleString()}원</span>`
+      : '';
+    const extraLabel = isDec ? ' (연차 합산)' : (marchAdj && marchRefundVal !== 0 ? ' (연말정산 반영)' : '');
     box.innerHTML = `
-      <span class="cal-mini-pay-left">${currentMonth + 1}월 예상 실수령${isDec ? ' (연차 합산)' : ''}</span>
+      <span class="cal-mini-pay-left">${currentMonth + 1}월 예상 실수령${extraLabel}</span>
       <span class="cal-mini-pay-right">
-        <span class="cal-mini-net">${(isDec ? combinedDecNet : snap.regularNetPay).toLocaleString()}원</span>
+        <span class="cal-mini-net">${combinedNet.toLocaleString()}원</span>
         ${bonusBadge}
         ${decLeaveBadge}
+        ${marchRefundBadge}
       </span>
     `;
     if (leaveBox) {
@@ -2624,6 +3722,33 @@
     document.getElementById('nightHours').value = state.nightHours;
     document.getElementById('dependentsCount').value = String(state.dependentsCount || 1);
     document.getElementById('taxReduction90').checked = state.taxReduction90;
+    const taxStartEl = document.getElementById('taxReductionStartDate');
+    if (taxStartEl && document.activeElement !== taxStartEl) {
+      taxStartEl.value = state.taxReductionStartDate || '';
+    }
+    const taxDateRow = document.getElementById('taxReductionDateRow');
+    if (taxDateRow) {
+      taxDateRow.style.opacity = state.taxReduction90 ? '1' : '0.55';
+    }
+    const taxPeriodSub = document.getElementById('taxReductionPeriodSub');
+    const taxEndSub = document.getElementById('taxReductionEndSub');
+    if (state.taxReductionStartDate) {
+      const endDt = getTaxReductionEndDate(state.taxReductionStartDate);
+      const endStr = endDt
+        ? `${endDt.getFullYear()}-${String(endDt.getMonth() + 1).padStart(2, '0')}-${String(endDt.getDate()).padStart(2, '0')}`
+        : '';
+      const activeNow = isTaxReductionActiveForMonth(currentYear, currentMonth);
+      if (taxPeriodSub) {
+        taxPeriodSub.innerHTML = state.taxReduction90
+          ? (activeNow
+              ? `<strong style="color:#15803d;">${currentYear}년 ${currentMonth + 1}월 감면 적용중</strong> (${state.taxReductionStartDate} ~ ${endStr})`
+              : `<strong style="color:#dc2626;">${currentYear}년 ${currentMonth + 1}월 감면 기간 외</strong> (${state.taxReductionStartDate} ~ ${endStr})`)
+          : `체크 시 감면 시작일(${state.taxReductionStartDate}) 기준 5년간 90% 감면`;
+      }
+      if (taxEndSub) {
+        taxEndSub.textContent = `감면 만료일: ${endStr} (최초 감면받은 날짜로부터 5년 뒤 말일까지)`;
+      }
+    }
     const yInsSync = getYearFixedInsuranceSpec(currentYear);
     const insYearLbl = document.getElementById('insSettingsYearLabel');
     if (insYearLbl) insYearLbl.textContent = currentYear;
@@ -2659,7 +3784,30 @@
     renderAll();
   }
 
-  function calculateMonthSalary(year, monthIdx, baseWageNum, monthlyBase209, fixedOrd, totalAllowSum, taxFreeSum, calcOrdWage, bonusPay = 0, leaveAllowancePay = 0) {
+  function getTaxReductionEndDate(startDateStr) {
+    if (!startDateStr) return null;
+    const parts = startDateStr.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return null;
+    // 조세특례제한법 제30조: 최초 감면받은 날부터 5년이 되는 날이 속하는 달의 말일까지
+    const endYear = parts[0] + 5;
+    const endMonth = parts[1]; // 1-indexed
+    return new Date(endYear, endMonth, 0);
+  }
+
+  function isTaxReductionActiveForMonth(year, monthIdx) {
+    if (!state.taxReduction90) return false;
+    const startStr = state.taxReductionStartDate;
+    if (!startStr) return true;
+    const startParts = startStr.split('-').map(Number);
+    if (startParts.length !== 3 || startParts.some(isNaN)) return true;
+    const startYm = startParts[0] * 12 + (startParts[1] - 1);
+    const endDt = getTaxReductionEndDate(startStr);
+    const endYm = endDt.getFullYear() * 12 + endDt.getMonth();
+    const targetYm = year * 12 + monthIdx;
+    return targetYm >= startYm && targetYm <= endYm;
+  }
+
+  function calculateMonthSalary(year, monthIdx, baseWageNum, monthlyBase209, fixedOrd, totalAllowSum, taxFreeSum, calcOrdWage, bonusPay = 0, leaveAllowancePay = 0, priorSmeUsedInYear = 0) {
     const lastDate = new Date(year, monthIdx + 1, 0).getDate();
     const shiftH = Number(state.shiftHours) || 10.5;
     let regularShifts = 0;
@@ -2842,9 +3990,18 @@
 
     const rawIncomeTax = calcNtsSimplifiedTax(regularTaxablePay, Number(state.dependentsCount) || 1);
 
-    let finalIncomeTax = state.taxReduction90
-      ? Math.floor((rawIncomeTax * 0.1) / 10) * 10
-      : rawIncomeTax;
+    const SME_ANNUAL_CAP = 2000000;
+    const taxRedActive = isTaxReductionActiveForMonth(year, monthIdx);
+    const remainingSmeCap = Math.max(0, SME_ANNUAL_CAP - (Number(priorSmeUsedInYear) || 0));
+    let smeDiscountThisMonth = 0;
+    let finalIncomeTax = rawIncomeTax;
+
+    if (taxRedActive && rawIncomeTax > 0 && remainingSmeCap > 0) {
+      const targetTax = Math.floor((rawIncomeTax * 0.1) / 10) * 10;
+      const maxPossibleDiscount = Math.max(0, rawIncomeTax - targetTax);
+      smeDiscountThisMonth = Math.min(maxPossibleDiscount, remainingSmeCap);
+      finalIncomeTax = Math.max(0, rawIncomeTax - smeDiscountThisMonth);
+    }
     if (finalIncomeTax < 1000) finalIncomeTax = 0;
 
     const localTax = Math.floor((finalIncomeTax * 0.1) / 10) * 10;
@@ -2864,7 +4021,7 @@
       weeklyHolidayDeductPay, lateDeductPay,
       bonusPay, bonusEi, bonusNetPay,
       regularGrossPay, regularEi, regularDeduct, regularNetPay,
-      leaveAllowancePay, grossPay, nps, nhi, ltc, ei, mutualAid, useFixedIns, rawIncomeTax, finalIncomeTax, localTax, totalDeduct, netPay
+      leaveAllowancePay, grossPay, nps, nhi, ltc, ei, mutualAid, useFixedIns, rawIncomeTax, finalIncomeTax, localTax, totalDeduct, netPay, taxRedActive, smeDiscountThisMonth, remainingSmeCapAfterMonth: Math.max(0, remainingSmeCap - smeDiscountThisMonth)
     };
   }
 
@@ -2976,16 +4133,20 @@
       return calcBonusForYearMonth(currentYear, monthIdx, h1BaseWage, h2BaseWage, bonusPct);
     }
 
+    const marchAdjForCurrentYear = getMarchYearEndRefundAdjustment(currentYear, 2);
+    const marchRefundAmountForYear = marchAdjForCurrentYear ? marchAdjForCurrentYear.refundAmount : 0;
+
+    const curYearPack = calculateYearMonthlySalaries(currentYear);
     for (let m = 0; m < 12; m++) {
-      const mSpec = m < 6 ? h1Spec : h2Spec;
-      const mBonusPay = getScheduledBonusPay(m);
-      const mLeavePay = m === 11 ? leaveAllowanceTotal : 0;
-      const mRes = calculateMonthSalary(
-        currentYear, m, mSpec.baseWageNum, mSpec.monthlyBase209, fixedOrd, totalAllowSum, taxFreeSum, mSpec.ordWage, mBonusPay, mLeavePay
-      );
+      const mEntry = curYearPack.months[m];
+      const mSpec = mEntry.spec;
+      const mBonusPay = mEntry.bonusPay;
+      const mLeavePay = mEntry.leavePay;
+      const mMarchRefund = m === 2 ? marchRefundAmountForYear : 0;
+      const mRes = mEntry.res;
       yearBonusSum += mBonusPay;
       yearGrossSum += mRes.grossPay;
-      yearNetSum += mRes.netPay;
+      yearNetSum += (mRes.netPay + mMarchRefund);
       yearOtShifts += mRes.otShifts;
       yearExtPay += mRes.extPay;
       yearNightPay += mRes.nightPay;
@@ -3000,13 +4161,24 @@
       const activeCls = m === currentMonth ? ' class="active-month-row"' : '';
       const bonusActiveCls = m === currentMonth ? ' class="bonus-sub-row active-month-row"' : ' class="bonus-sub-row"';
       const decTag = m === 11 && leaveAllowanceTotal > 0 ? ' <span style="font-size:10px; color:#1d4ed8;">(연차정산포함)</span>' : '';
+      const marchTag = (m === 2 && marchAdjForCurrentYear && mMarchRefund !== 0)
+        ? ` <span style="font-size:10px; color:${mMarchRefund >= 0 ? '#15803d' : '#dc2626'};">(${marchAdjForCurrentYear.sourceYear}연말정산 ${mMarchRefund >= 0 ? '+' : ''}${mMarchRefund.toLocaleString()}원)</span>`
+        : '';
+      const rowRegularNet = mRes.regularNetPay + mMarchRefund;
+      const smeCapCellHtml = state.taxReduction90
+        ? (mRes.taxRedActive
+            ? `<td style="color:${mRes.remainingSmeCapAfterMonth === 0 ? '#dc2626' : '#15803d'}; font-weight:700;">${mRes.remainingSmeCapAfterMonth.toLocaleString()}원<br/><span style="font-size:10px; font-weight:500; color:var(--sub);">(-${mRes.smeDiscountThisMonth.toLocaleString()})</span></td>`
+            : `<td style="color:var(--sub); font-size:11px;">기간만료</td>`)
+        : `<td style="color:var(--sub); font-size:11px;">미적용</td>`;
+
       tableRowsHtml += `
         <tr${activeCls} onclick="selectMonthFromTable(${m})" style="cursor:pointer;">
-          <td>${m + 1}월 월급${decTag}</td>
+          <td>${m + 1}월 월급${decTag}${marchTag}</td>
           <td>${mRes.otShifts}일</td>
           <td>${mRes.regularGrossPay.toLocaleString()}원</td>
           <td style="color:#e11d48;">-${mRes.regularDeduct.toLocaleString()}원</td>
-          <td style="color:#1d4ed8; font-weight:700;">${mRes.regularNetPay.toLocaleString()}원</td>
+          ${smeCapCellHtml}
+          <td style="color:#1d4ed8; font-weight:700;">${rowRegularNet.toLocaleString()}원</td>
         </tr>
       `;
       if (mRes.bonusPay > 0) {
@@ -3016,6 +4188,7 @@
             <td>-</td>
             <td>${mRes.bonusPay.toLocaleString()}원</td>
             <td style="color:#e11d48;">-${mRes.bonusEi.toLocaleString()}원</td>
+            <td>-</td>
             <td style="color:#b45309; font-weight:700;">${mRes.bonusNetPay.toLocaleString()}원</td>
           </tr>
         `;
@@ -3034,6 +4207,7 @@
           <th>특근</th>
           <th>세전</th>
           <th>공제</th>
+          <th>감면잔여한도</th>
           <th>실수령</th>
         </tr>
       </thead>
@@ -3044,6 +4218,7 @@
           <td>${yearOtShifts}일</td>
           <td>${yearGrossSum.toLocaleString()}원</td>
           <td style="color:#e11d48;">-${yearDeductSum.toLocaleString()}원</td>
+          <td style="color:#15803d;">잔여 ${(2000000 - curYearPack.totalSmeUsedInYear).toLocaleString()}원<br/><span style="font-size:10px; font-weight:500; color:var(--sub);">(누적 -${curYearPack.totalSmeUsedInYear.toLocaleString()})</span></td>
           <td style="color:#1d4ed8;">${yearNetSum.toLocaleString()}원</td>
         </tr>
       </tbody>
@@ -3062,22 +4237,27 @@
     const curMonthRemainingLeave = Math.max(0, getYearAnnualLeaveTotal(currentYear) - usedLeaveThroughCurMonth);
     const curMonthLeaveAllowance = Math.round((activeSpec.ordWage * 8) * curMonthRemainingLeave);
 
-    const curBonusPay = getScheduledBonusPay(currentMonth);
-    const curLeavePay = currentMonth === 11 ? leaveAllowanceTotal : 0;
-    const cur = calculateMonthSalary(
-      currentYear, currentMonth, activeSpec.baseWageNum, activeSpec.monthlyBase209, fixedOrd, totalAllowSum, taxFreeSum, activeSpec.ordWage, curBonusPay, curLeavePay
-    );
+    const curMonthEntry = curYearPack.months[currentMonth];
+    const curBonusPay = curMonthEntry.bonusPay;
+    const curLeavePay = curMonthEntry.leavePay;
+    const cur = curMonthEntry.res;
 
     const isDecMonth = currentMonth === 11;
-    const decTotalNet = cur.regularNetPay + curMonthLeaveAllowance;
+    const curMarchAdj = getMarchYearEndRefundAdjustment(currentYear, currentMonth);
+    const curMarchRefund = curMarchAdj ? curMarchAdj.refundAmount : 0;
+    const displayNetTotal = cur.regularNetPay + (isDecMonth ? curMonthLeaveAllowance : 0) + curMarchRefund;
     document.getElementById('salarySelectedMonthLabel').textContent = isDecMonth
       ? `${currentYear}년 12월 총 세후금액 (월급+연차 합산)`
-      : `${currentYear}년 ${currentMonth + 1}월 월급 실수령액 (상여 제외 · 세후)`;
+      : (curMarchAdj && curMarchRefund !== 0
+          ? `${currentYear}년 3월 총 실수령액 (${curMarchAdj.sourceYear}년 연말정산 반영)`
+          : `${currentYear}년 ${currentMonth + 1}월 월급 실수령액 (상여 제외 · 세후)`);
     document.getElementById('breakdownMonthLabel').textContent = `${currentMonth + 1}월`;
-    document.getElementById('netPayDisplay').textContent = `${(isDecMonth ? decTotalNet : cur.regularNetPay).toLocaleString()}원`;
+    document.getElementById('netPayDisplay').textContent = `${displayNetTotal.toLocaleString()}원`;
     document.getElementById('grossPaySub').textContent = isDecMonth
       ? `월급 세전: ${cur.regularGrossPay.toLocaleString()}원 + 연차 ${curMonthLeaveAllowance.toLocaleString()}원`
-      : `월급 세전: ${cur.regularGrossPay.toLocaleString()}원`;
+      : (curMarchAdj && curMarchRefund !== 0
+          ? `월급 세후: ${cur.regularNetPay.toLocaleString()}원 ${curMarchRefund >= 0 ? `+ 환급 ${curMarchRefund.toLocaleString()}원` : `- 추납 ${Math.abs(curMarchRefund).toLocaleString()}원`}`
+          : `월급 세전: ${cur.regularGrossPay.toLocaleString()}원`);
     document.getElementById('ordWageSub').textContent = `통상시급(${activePeriodLabel}): ${activeSpec.ordWage.toLocaleString()}원`;
 
     const bonusBanner = document.getElementById('bonusBannerBox');
@@ -3091,8 +4271,12 @@
     }
 
     let taxHtml = '';
-    if (state.taxReduction90 && cur.rawIncomeTax > 0) {
-      taxHtml = `<span class="strike">${cur.rawIncomeTax.toLocaleString()}원</span> <span class="deduct">-${cur.finalIncomeTax.toLocaleString()}원 (90%감면)</span>`;
+    if (cur.smeDiscountThisMonth > 0 && cur.rawIncomeTax > 0) {
+      const capExhaustedNext = cur.remainingSmeCapAfterMonth === 0;
+      taxHtml = `<span class="strike">${cur.rawIncomeTax.toLocaleString()}원</span> <span class="deduct">-${cur.finalIncomeTax.toLocaleString()}원</span> <span style="font-size:11px; color:#15803d;">(감면 -${cur.smeDiscountThisMonth.toLocaleString()}원${capExhaustedNext ? ' · 연200만소진' : ''})</span>`;
+    } else if (state.taxReduction90 && cur.rawIncomeTax > 0) {
+      const reason = !cur.taxRedActive ? '감면기간만료' : '연200만감면한도소진';
+      taxHtml = `<span class="deduct">-${cur.finalIncomeTax.toLocaleString()}원</span> <span style="font-size:11px; color:var(--sub);">(${reason})</span>`;
     } else {
       taxHtml = `<span class="deduct">-${cur.finalIncomeTax.toLocaleString()}원</span>`;
     }
@@ -3129,10 +4313,18 @@
       ${cur.mutualAid > 0 ? `<div class="pay-line"><span>상조회 등 고정공제</span><span class="deduct">-${cur.mutualAid.toLocaleString()}원</span></div>` : ''}
       <div class="pay-line"><span>4대보험·공제 소계</span><span class="deduct">-${(cur.nps+cur.nhi+cur.ltc+cur.regularEi+cur.mutualAid).toLocaleString()}원</span></div>
       <div class="pay-line"><span>근로소득세</span><span>${taxHtml}</span></div>
+      ${state.taxReduction90 ? `<div class="pay-line" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:6px 9px; margin:3px 0; font-size:12.5px;">
+        <span style="color:#166534; font-weight:700;">📉 ${currentYear}년 소득세 감면 한도 (연 200만원)</span>
+        <span style="color:#15803d; font-weight:800;">잔여 ${cur.remainingSmeCapAfterMonth.toLocaleString()}원 <span style="font-weight:500; font-size:11px; color:#475569;">(누적사용 ${(2000000 - cur.remainingSmeCapAfterMonth).toLocaleString()}원)</span></span>
+      </div>` : ''}
       <div class="pay-line"><span>지방소득세 (소득세의 10%)</span><span class="deduct">-${cur.localTax.toLocaleString()}원</span></div>
       <div class="pay-line bold"><span>월급 공제 총액</span><span class="deduct">-${cur.regularDeduct.toLocaleString()}원</span></div>
       ${isDecMonth ? `<div class="pay-line" style="color:#15803d; font-weight:700;"><span>12월 연차수당 합산</span><span>+${curMonthLeaveAllowance.toLocaleString()}원</span></div>` : ''}
-      <div class="pay-line bold" style="color:#1d4ed8;"><span>${isDecMonth ? '12월 총 세후금액 (월급+연차)' : '월급 실수령액 (세후)'}</span><span>${(isDecMonth ? decTotalNet : cur.regularNetPay).toLocaleString()}원</span></div>
+      ${curMarchAdj ? `<div class="pay-line" style="background:${curMarchRefund >= 0 ? '#eff6ff' : '#fef2f2'}; border-radius:8px; padding:7px 8px; margin:4px 0; color:${curMarchRefund >= 0 ? '#1d4ed8' : '#dc2626'}; font-weight:700;">
+        <span>🧾 ${curMarchAdj.sourceYear}년 연말정산 ${curMarchRefund >= 0 ? '환급액' : '추가납부액'}${curMarchAdj.pensionPaid > 0 ? ` (연금·IRP 절세 +${curMarchAdj.actualPensionTaxSaved.toLocaleString()}원 포함)` : ''}</span>
+        <span>${curMarchRefund >= 0 ? '+' : ''}${curMarchRefund.toLocaleString()}원</span>
+      </div>` : ''}
+      <div class="pay-line bold" style="color:#1d4ed8;"><span>${isDecMonth ? '12월 총 세후금액 (월급+연차)' : (curMarchAdj && curMarchRefund !== 0 ? '3월 총 실수령액 (연말정산 포함)' : '월급 실수령액 (세후)')}</span><span>${displayNetTotal.toLocaleString()}원</span></div>
       ${bonusSectionHtml}
     `;
 
@@ -3158,6 +4350,32 @@
       persistState();
       renderSeverancePension();
     }
+  }
+
+  function saveSeverancePlanEndYear(val) {
+    const numVal = Number(val);
+    state.severancePlanEndYear = isNaN(numVal) ? currentYear : numVal;
+    persistState();
+    renderSeverancePension();
+    if (state.severancePlanEndYear >= 9999) {
+      showToast(`계속 계획: 상단에서 선택한 연도(${currentYear}년) 기준으로 누적 퇴직연금을 표시합니다.`);
+    } else {
+      showToast(`${state.severancePlanEndYear}년까지 퇴직연금 계획 구간을 표시합니다.`);
+    }
+  }
+
+  function toggleSeverancePeriodInclude(periodKey, isChecked) {
+    if (!Array.isArray(state.severanceExcludedKeys)) state.severanceExcludedKeys = [];
+    const set = new Set(state.severanceExcludedKeys.map(String));
+    if (isChecked) {
+      set.delete(String(periodKey));
+    } else {
+      set.add(String(periodKey));
+    }
+    state.severanceExcludedKeys = Array.from(set);
+    persistState();
+    renderSeverancePension();
+    showToast(isChecked ? '해당 구간이 누적 퇴직연금에 포함되었습니다.' : '해당 구간이 누적 퇴직연금에서 제외되었습니다.');
   }
 
   function computeFullYearGrossWithBonusAndLeave(year) {
@@ -3225,6 +4443,22 @@
 
     const joinStr = state.joinDate || '2025-05-19';
     const joinDt = new Date(joinStr + 'T00:00:00');
+    const joinYear = joinDt.getFullYear();
+
+    const rawPlanVal = state.severancePlanEndYear !== undefined ? Number(state.severancePlanEndYear) : currentYear;
+    const isContinuousPlan = rawPlanVal >= 9999;
+    const effectivePlanEndYear = isContinuousPlan ? Math.max(joinYear, currentYear) : Math.max(currentYear, rawPlanVal);
+    const planSel = document.getElementById('severancePlanEndYear');
+    if (planSel) {
+      let pOpts = '';
+      for (let py = Math.max(joinYear, currentYear); py <= Math.max(2050, currentYear); py++) {
+        pOpts += `<option value="${py}">${py}년까지</option>`;
+      }
+      pOpts += `<option value="9999">계속 계획 (상단 연도 기준)</option>`;
+      planSel.innerHTML = pOpts;
+      planSel.value = isContinuousPlan ? '9999' : String(effectivePlanEndYear);
+    }
+
     const refDt = getCalendarMonthRefDate(currentYear, currentMonth);
     const tenureText = calcTenureYearsMonths(joinStr, refDt);
 
@@ -3247,30 +4481,34 @@
 
     const refLabelEl = document.getElementById('severanceRefLabel');
     if (refLabelEl) {
-      refLabelEl.textContent = `${currentYear}년 ${currentMonth + 1}월 말 기준 확정 누적 퇴직연금`;
+      refLabelEl.textContent = isContinuousPlan
+        ? `계속 계획 (${currentYear}년 기준 · ${currentMonth + 1}월) 누적 퇴직연금`
+        : `${effectivePlanEndYear}년 계획 포함 누적 퇴직연금`;
     }
 
-    const joinYear = joinDt.getFullYear();
-    const endYear = Math.max(joinYear, currentYear);
+    const endYear = Math.max(joinYear, currentYear, effectivePlanEndYear);
     const yearGrossCache = {};
     for (let y = joinYear; y <= endYear + 1; y++) {
       yearGrossCache[y] = computeFullYearGrossWithBonusAndLeave(y);
     }
 
+    const excludedSet = new Set((state.severanceExcludedKeys || []).map(String));
+    const planHorizonDt = new Date(effectivePlanEndYear, 11, 31);
+
     let rowsHtml = '';
-    let confirmedTotal = 0;      // 만 1년 완료된 확정 입금 누적액
+    let confirmedTotal = 0;      // 체크된 구간 누적 적립액
     let inProgressDeposit = 0;   // 현재 진행 중인 미확정 적립예정액
-    let completedCount = 0;
+    let includedCount = 0;
     let totalPeriodCount = 0;
 
     if (mode === 'ANNIVERSARY') {
       let idx = 1;
       while (true) {
         const pStart = new Date(joinDt.getFullYear() + (idx - 1), joinDt.getMonth(), joinDt.getDate());
-        if (pStart > refDt) break;
+        if (pStart > planHorizonDt) break;
         const nextStart = new Date(joinDt.getFullYear() + idx, joinDt.getMonth(), joinDt.getDate());
         const pEnd = new Date(nextStart.getTime() - 24 * 60 * 60 * 1000);
-        const effEnd = pEnd < refDt ? pEnd : refDt;
+        const effEnd = pEnd < planHorizonDt ? pEnd : planHorizonDt;
 
         let periodGrossSum = 0;
         let curM = new Date(pStart.getFullYear(), pStart.getMonth(), 1);
@@ -3294,45 +4532,51 @@
           curM = new Date(y, m + 1, 1);
         }
 
+        const periodKey = `ANN_${idx}`;
+        const isChecked = !excludedSet.has(periodKey);
         const periodDeposit = Math.floor(periodGrossSum / 12);
-        const isCompleted = refDt >= pEnd;
+        const isCompletedByRef = refDt >= pEnd;
+        const isFullYearPlan = effEnd >= pEnd;
         totalPeriodCount = idx;
 
         const pStartStr = `${String(pStart.getFullYear()).slice(2)}.${String(pStart.getMonth() + 1).padStart(2, '0')}.${String(pStart.getDate()).padStart(2, '0')}`;
         const effEndStr = `${String(effEnd.getFullYear()).slice(2)}.${String(effEnd.getMonth() + 1).padStart(2, '0')}.${String(effEnd.getDate()).padStart(2, '0')}`;
 
-        if (isCompleted) {
+        if (isChecked) {
           confirmedTotal += periodDeposit;
-          completedCount = idx;
-          rowsHtml += `
-            <tr>
-              <td>${idx}년차 <span style="font-size:10px; color:#15803d; font-weight:700;">확정</span><br/><span style="font-size:10px; color:var(--sub); font-weight:400;">(${pStartStr}~${effEndStr})</span></td>
-              <td>${periodGrossSum.toLocaleString()}원</td>
-              <td style="color:#15803d; font-weight:700;">+${periodDeposit.toLocaleString()}원</td>
-              <td style="color:#1d4ed8; font-weight:800;">${confirmedTotal.toLocaleString()}원</td>
-            </tr>
-          `;
-        } else {
-          inProgressDeposit = periodDeposit;
-          rowsHtml += `
-            <tr class="active-month-row" style="background:#f8fafc;">
-              <td>${idx}년차 <span style="font-size:10px; color:#d97706; font-weight:700;">진행중</span><br/><span style="font-size:10px; color:var(--sub); font-weight:400;">(${pStartStr}~${effEndStr})</span></td>
-              <td style="color:var(--sub);">${periodGrossSum.toLocaleString()}원</td>
-              <td style="color:#d97706; font-weight:600;">(예정 +${periodDeposit.toLocaleString()}원)</td>
-              <td style="color:var(--sub); font-weight:700;">만기 시 합산</td>
-            </tr>
-          `;
+          includedCount++;
         }
+        if (!isCompletedByRef && isChecked) {
+          inProgressDeposit += periodDeposit;
+        }
+
+        const statusBadge = isCompletedByRef
+          ? `<span style="font-size:10px; color:#15803d; font-weight:700;">확정</span>`
+          : (isFullYearPlan
+              ? `<span style="font-size:10px; color:#2563eb; font-weight:700;">계획</span>`
+              : `<span style="font-size:10px; color:#d97706; font-weight:700;">진행중</span>`);
+
+        rowsHtml += `
+          <tr style="${!isChecked ? 'opacity:0.48; background:#f8fafc;' : (!isCompletedByRef ? 'background:#f0f7ff;' : '')}">
+            <td style="text-align:center; width:30px;">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSeverancePeriodInclude('${periodKey}', this.checked)" style="width:16px; height:16px;" />
+            </td>
+            <td>${idx}년차 ${statusBadge}<br/><span style="font-size:10px; color:var(--sub); font-weight:400;">(${pStartStr}~${effEndStr})</span></td>
+            <td>${periodGrossSum.toLocaleString()}원</td>
+            <td style="color:${isChecked ? '#15803d' : 'var(--sub)'}; font-weight:700;">+${periodDeposit.toLocaleString()}원</td>
+            <td style="color:${isChecked ? '#1d4ed8' : 'var(--sub)'}; font-weight:800;">${isChecked ? confirmedTotal.toLocaleString() + '원' : '제외'}</td>
+          </tr>
+        `;
         idx++;
         if (idx > 40) break;
       }
     } else {
-      // 연도별(1/1 ~ 12/31) 기준 누적 (12월 말 도래 시 확정, 진행 중 연도는 예정)
-      for (let y = joinYear; y <= currentYear; y++) {
+      // 연도별(1/1 ~ 12/31) 기준 누적 (체크된 연도만 합산, 미래 계획 연도 포함)
+      for (let y = joinYear; y <= effectivePlanEndYear; y++) {
         const yData = yearGrossCache[y] || computeFullYearGrossWithBonusAndLeave(y);
         let yGrossSum = 0;
         const startM = y === joinYear ? joinDt.getMonth() : 0;
-        const endM = y === currentYear ? currentMonth : 11;
+        const endM = 11;
 
         for (let m = startM; m <= endM; m++) {
           let mGross = yData.monthlyGrossArr[m] || 0;
@@ -3344,32 +4588,35 @@
           yGrossSum += mGross;
         }
 
+        const periodKey = `CAL_${y}`;
+        const isChecked = !excludedSet.has(periodKey);
         const yDeposit = Math.floor(yGrossSum / 12);
         const isYearCompleted = (y < currentYear) || (y === currentYear && currentMonth === 11);
         totalPeriodCount++;
 
-        if (isYearCompleted) {
+        if (isChecked) {
           confirmedTotal += yDeposit;
-          completedCount++;
-          rowsHtml += `
-            <tr>
-              <td>${y}년 (${totalPeriodCount}년차) <span style="font-size:10px; color:#15803d; font-weight:700;">확정</span></td>
-              <td>${yGrossSum.toLocaleString()}원</td>
-              <td style="color:#15803d; font-weight:700;">+${yDeposit.toLocaleString()}원</td>
-              <td style="color:#1d4ed8; font-weight:800;">${confirmedTotal.toLocaleString()}원</td>
-            </tr>
-          `;
-        } else {
-          inProgressDeposit = yDeposit;
-          rowsHtml += `
-            <tr class="active-month-row" style="background:#f8fafc;">
-              <td>${y}년 (${totalPeriodCount}년차) <span style="font-size:10px; color:#d97706; font-weight:700;">진행중</span></td>
-              <td style="color:var(--sub);">${yGrossSum.toLocaleString()}원</td>
-              <td style="color:#d97706; font-weight:600;">(예정 +${yDeposit.toLocaleString()}원)</td>
-              <td style="color:var(--sub); font-weight:700;">연말 확정</td>
-            </tr>
-          `;
+          includedCount++;
         }
+        if (!isYearCompleted && isChecked) {
+          inProgressDeposit += yDeposit;
+        }
+
+        const statusBadge = isYearCompleted
+          ? `<span style="font-size:10px; color:#15803d; font-weight:700;">확정</span>`
+          : `<span style="font-size:10px; color:#2563eb; font-weight:700;">계획</span>`;
+
+        rowsHtml += `
+          <tr style="${!isChecked ? 'opacity:0.48; background:#f8fafc;' : (!isYearCompleted ? 'background:#f0f7ff;' : '')}">
+            <td style="text-align:center; width:30px;">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSeverancePeriodInclude('${periodKey}', this.checked)" style="width:16px; height:16px;" />
+            </td>
+            <td>${y}년 (${totalPeriodCount}년차) ${statusBadge}</td>
+            <td>${yGrossSum.toLocaleString()}원</td>
+            <td style="color:${isChecked ? '#15803d' : 'var(--sub)'}; font-weight:700;">+${yDeposit.toLocaleString()}원</td>
+            <td style="color:${isChecked ? '#1d4ed8' : 'var(--sub)'}; font-weight:800;">${isChecked ? confirmedTotal.toLocaleString() + '원' : '제외'}</td>
+          </tr>
+        `;
       }
     }
 
@@ -3379,28 +4626,30 @@
     const addSubEl = document.getElementById('severanceAnnualAddSub');
     if (addSubEl) {
       addSubEl.textContent = inProgressDeposit > 0
-        ? `진행 중(${totalPeriodCount}년차) 미확정: +${inProgressDeposit.toLocaleString()}원`
-        : `전 구간 확정 완료 (${completedCount}년차)`;
+        ? `미래 계획·진행 포함분: +${inProgressDeposit.toLocaleString()}원`
+        : `체크된 ${includedCount}개 구간 합산 완료`;
     }
 
     const yrsSubEl = document.getElementById('severanceYearsCountSub');
-    if (yrsSubEl) yrsSubEl.textContent = `확정 ${completedCount}년차 완료 · 근속 ${tenureText}`;
+    if (yrsSubEl) yrsSubEl.textContent = `포함 ${includedCount}/${totalPeriodCount}구간 · 현재 근속 ${tenureText}`;
 
     const tableEl = document.getElementById('severanceYearTable');
     if (tableEl) {
       tableEl.innerHTML = `
         <thead>
           <tr>
+            <th style="text-align:center; width:30px;">포함</th>
             <th>연차 구간</th>
             <th>구간 세전총액</th>
             <th>연 적립(÷12)</th>
-            <th>확정 누적액</th>
+            <th>누적 적립액</th>
           </tr>
         </thead>
         <tbody>
           ${rowsHtml}
           <tr class="total-row">
-            <td>확정 누적 합계 (${completedCount}년차)</td>
+            <td style="text-align:center;">✓</td>
+            <td>체크 합계 (${includedCount}구간)</td>
             <td>-</td>
             <td>-</td>
             <td style="color:#1d4ed8;">${confirmedTotal.toLocaleString()}원</td>
@@ -3412,40 +4661,88 @@
     const formulaEl = document.getElementById('severanceFormulaDetail');
     if (formulaEl) {
       formulaEl.innerHTML = `
-        <strong>📌 DC형 퇴직연금 산출 기준 (만 1년 완료 확정분 기준)</strong><br/>
-        • 입사일(<strong>${joinStr}</strong>) 기준으로 <strong>만 1년(365일)이 완료된 연차 구간</strong>만 확정 누적액에 합산됩니다.<br/>
-        • 아직 1년이 채워지지 않은 진행 중 구간은 별도로 <strong>진행중(미확정 예정액)</strong>으로만 표시되며, 만기일이 지나면 자동으로 확정 누적액에 합산됩니다.
+        <strong>📌 DC형 퇴직연금 미리 계획 & 체크박스 제어</strong><br/>
+        • 왼쪽 <strong>체크박스</strong>로 특정 연도나 연차 구간을 켜고 끌 수 있으며, 위 <strong>미리 계획할 목표 연도</strong>를 늘리면 미래 연도 예상 적립액까지 미리 시뮬레이션할 수 있습니다.
       `;
     }
   }
 
-  function saveYearEndTaxInputs() {
-    state.yearEndTaxInputs = state.yearEndTaxInputs || {};
-    state.yearEndTaxInputs[currentYear] = {
-      cashReceipt: Math.max(0, Number(document.getElementById('yearendCashReceipt').value) || 0),
-      debitCard: Math.max(0, Number(document.getElementById('yearendDebitCard').value) || 0),
-      creditCard: Math.max(0, Number(document.getElementById('yearendCreditCard').value) || 0)
-    };
-    persistState();
-    renderSalary();
-  }
+  function computeYearEndTaxResult(targetYear) {
+    let extraOrdSum = 0;
+    let totalAllowSum = 0;
+    let taxFreeSum = 0;
+    (state.allowances || []).forEach(item => {
+      totalAllowSum += Number(item.amount) || 0;
+      if (item.isOrdinary) extraOrdSum += Number(item.amount) || 0;
+      if (item.isTaxFree) taxFreeSum += Number(item.amount) || 0;
+    });
 
-  function renderYearEndTax(annualStats) {
-    document.getElementById('yearendYearTitle').textContent = currentYear;
-    const savedInputs = (state.yearEndTaxInputs && state.yearEndTaxInputs[currentYear]) || {
+    const yWageSpec = getYearWageSpec(targetYear);
+    const h1BaseWage = Number(yWageSpec.baseWageH1) || 0;
+    const h2BaseWage = Number(yWageSpec.baseWageH2) || 0;
+    const fixedOrd = Number(state.fixedOrdMonthly) || 0;
+    const isBonusOn = yWageSpec.bonusEnabled !== undefined ? !!yWageSpec.bonusEnabled : (targetYear >= 2027);
+    const bonusPct = isBonusOn ? (Number(yWageSpec.bonusRate !== undefined ? yWageSpec.bonusRate : state.bonusRate) || 0) : 0;
+
+    function buildHalf(halfBaseWage, fallbackManualOrd) {
+      const mBase209 = Math.round(halfBaseWage * 209);
+      const mBonus = Math.round((mBase209 * (bonusPct / 100)) / 12);
+      const ordNum = mBase209 + mBonus + fixedOrd + extraOrdSum;
+      const manualVal = (fallbackManualOrd !== undefined && fallbackManualOrd !== null && fallbackManualOrd !== '')
+        ? (Number(fallbackManualOrd) || 0)
+        : (Number(state.ordWage) || 0);
+      const ordW = state.autoOrdWage ? Math.round(ordNum / 209) : manualVal;
+      return { baseWageNum: halfBaseWage, monthlyBase209: mBase209, ordWage: ordW };
+    }
+
+    const h1Spec = buildHalf(h1BaseWage, yWageSpec.ordWageH1);
+    const h2Spec = buildHalf(h2BaseWage, yWageSpec.ordWageH2);
+
+    const yrPrefix = `${targetYear}-`;
+    let usedLeave = 0;
+    Object.keys(state.records).forEach(dateStr => {
+      if (!dateStr.startsWith(yrPrefix)) return;
+      const st = state.records[dateStr].status;
+      if (st === 'LEAVE') usedLeave += 1;
+      else if (st === 'HALF') usedLeave += 0.5;
+    });
+    const remainingLeave = Math.max(0, getYearAnnualLeaveTotal(targetYear) - usedLeave);
+    const decLeaveAllowance = Math.round((h2Spec.ordWage * 8) * remainingLeave);
+
+    let yearGrossSum = 0;
+    let yearBonusSum = 0;
+    let yearNpsSum = 0;
+    let yearNhiLtcSum = 0;
+    let yearEiSum = 0;
+    let yearPaidIncomeTaxSum = 0;
+    let yearPaidLocalTaxSum = 0;
+
+    const targetYearPack = calculateYearMonthlySalaries(targetYear);
+    let actualMonthlySmeTotal = 0;
+    for (let m = 0; m < 12; m++) {
+      const mEntry = targetYearPack.months[m];
+      const mBonus = mEntry.bonusPay;
+      const mRes = mEntry.res;
+      yearGrossSum += mRes.grossPay;
+      yearBonusSum += mBonus;
+      yearNpsSum += mRes.nps;
+      yearNhiLtcSum += (mRes.nhi + mRes.ltc);
+      yearEiSum += mRes.ei;
+      yearPaidIncomeTaxSum += mRes.finalIncomeTax;
+      yearPaidLocalTaxSum += mRes.localTax;
+      actualMonthlySmeTotal += (mRes.smeDiscountThisMonth || 0);
+    }
+
+    const yearTaxFreeSum = taxFreeSum * 12;
+    const totalSalary = Math.max(0, yearGrossSum - yearTaxFreeSum);
+
+    const savedInputs = (state.yearEndTaxInputs && state.yearEndTaxInputs[targetYear]) || {
       cashReceipt: 0,
       debitCard: 0,
-      creditCard: 0
+      creditCard: 0,
+      pensionIrp: 0,
+      reflectMarch: true
     };
-
-    const cashEl = document.getElementById('yearendCashReceipt');
-    const debitEl = document.getElementById('yearendDebitCard');
-    const creditEl = document.getElementById('yearendCreditCard');
-    if (document.activeElement !== cashEl) cashEl.value = savedInputs.cashReceipt || '';
-    if (document.activeElement !== debitEl) debitEl.value = savedInputs.debitCard || '';
-    if (document.activeElement !== creditEl) creditEl.value = savedInputs.creditCard || '';
-
-    const totalSalary = Math.max(0, annualStats.yearGrossSum - annualStats.yearTaxFreeSum);
 
     let earnedDeduct = 0;
     if (totalSalary <= 5000000) earnedDeduct = totalSalary * 0.70;
@@ -3459,8 +4756,8 @@
     const familyCount = Math.max(1, Number(state.dependentsCount) || 1);
     const personalDeduct = familyCount * 1500000;
 
-    const npsDeduct = annualStats.yearNpsSum;
-    const insuranceDeduct = annualStats.yearNhiLtcSum + annualStats.yearEiSum;
+    const npsDeduct = yearNpsSum;
+    const insuranceDeduct = yearNhiLtcSum + yearEiSum;
 
     const threshold25 = Math.floor(totalSalary * 0.25);
     const creditAmt = savedInputs.creditCard || 0;
@@ -3505,47 +4802,202 @@
     }
     earnedTaxCredit = Math.floor(Math.min(earnedTaxCredit, creditLimit));
 
-    let smeReduction = 0;
-    if (state.taxReduction90 && calcTax > 0) {
-      smeReduction = Math.min(2000000, Math.floor(calcTax * 0.90));
+    let smeActiveMonths = 0;
+    for (let m = 0; m < 12; m++) {
+      if (isTaxReductionActiveForMonth(targetYear, m)) smeActiveMonths++;
     }
+    let smeReduction = 0;
+    if (smeActiveMonths > 0 && calcTax > 0) {
+      smeReduction = Math.min(2000000, actualMonthlySmeTotal);
+    }
+
+    // 연금저축(한도 600만) + IRP(합산 한도 900만) 세액공제 계산
+    // 가계부 탭의 개인연금·IRP 플랜이 활성화되어 있고 연말정산 자동연동이 켜져 있으면 해당 연도 납입액을 자동 반영
+    const pPlan = (state.ledger && state.ledger.pensionPlan) || {};
+    const pStartYr = Number(pPlan.startYear) || 2027;
+    const pEndYr = pPlan.endYear !== undefined ? Number(pPlan.endYear) : pStartYr;
+    const useLedgerPension = !!pPlan.enabled && (pPlan.syncYearEndTax !== false) && targetYear >= pStartYr && targetYear <= pEndYr;
+    let pensionSavingsAnnual = 0;
+    let irpAnnual = 0;
+    let pensionPaid = 0;
+    let pensionEligible = 0;
+    if (useLedgerPension) {
+      pensionSavingsAnnual = Math.max(0, Number(pPlan.monthlySavings) || 0) * 12;
+      irpAnnual = Math.max(0, Number(pPlan.monthlyIrp) || 0) * 12;
+      pensionPaid = pensionSavingsAnnual + irpAnnual;
+      const eligibleSavings = Math.min(pensionSavingsAnnual, 6000000);
+      pensionEligible = Math.min(eligibleSavings + irpAnnual, 9000000);
+    } else {
+      pensionPaid = Math.max(0, Number(savedInputs.pensionIrp) || 0);
+      pensionEligible = Math.min(pensionPaid, 9000000);
+    }
+    const isLowBracket = totalSalary <= 55000000;
+    const pensionIncomeCreditRate = isLowBracket ? 0.15 : 0.12;
+    const pensionTotalRatePct = isLowBracket ? 16.5 : 13.2;
+    const pensionIncomeTaxCredit = Math.floor(pensionEligible * pensionIncomeCreditRate);
 
     const standardTaxCredit = 130000;
 
-    const finalIncomeTax = Math.max(0, Math.floor((calcTax - earnedTaxCredit - smeReduction - standardTaxCredit) / 10) * 10);
+    // 결정소득세는 0원 미만으로 내려갈 수 없음 (기납부소득세 한도 내에서 환급)
+    const finalIncomeTax = Math.max(0, Math.floor((calcTax - earnedTaxCredit - smeReduction - pensionIncomeTaxCredit - standardTaxCredit) / 10) * 10);
     const finalLocalTax = Math.floor((finalIncomeTax * 0.1) / 10) * 10;
     const totalDeterminedTax = finalIncomeTax + finalLocalTax;
 
-    const totalPaidTax = annualStats.yearPaidIncomeTaxSum + annualStats.yearPaidLocalTaxSum;
+    const totalPaidTax = yearPaidIncomeTaxSum + yearPaidLocalTaxSum;
     const diffRefund = totalPaidTax - totalDeterminedTax;
+
+    // 연금 납입이 없었을 때와 비교한 순수 연금 절세 효과(지방소득세 10% 포함)
+    const noPenIncomeTax = Math.max(0, Math.floor((calcTax - earnedTaxCredit - smeReduction - standardTaxCredit) / 10) * 10);
+    const noPenLocalTax = Math.floor((noPenIncomeTax * 0.1) / 10) * 10;
+    const actualPensionTaxSaved = (noPenIncomeTax + noPenLocalTax) - totalDeterminedTax;
+    const theoreticalPensionBenefit = Math.floor(pensionEligible * (isLowBracket ? 0.165 : 0.132));
+
+    const reflectMarch = savedInputs.reflectMarch !== undefined ? !!savedInputs.reflectMarch : true;
+
+    return {
+      targetYear,
+      yearGrossSum,
+      yearBonusSum,
+      yearTaxFreeSum,
+      totalSalary,
+      threshold25,
+      npsDeduct,
+      insuranceDeduct,
+      cardDeduct,
+      cardBasicLimit,
+      taxBase,
+      calcTax,
+      earnedTaxCredit,
+      smeReduction,
+      smeActiveMonths,
+      useLedgerPension,
+      pensionSavingsAnnual,
+      irpAnnual,
+      pensionPaid,
+      pensionEligible,
+      isLowBracket,
+      pensionTotalRatePct,
+      pensionIncomeTaxCredit,
+      actualPensionTaxSaved,
+      theoreticalPensionBenefit,
+      finalIncomeTax,
+      finalLocalTax,
+      totalDeterminedTax,
+      totalPaidTax,
+      diffRefund,
+      reflectMarch
+    };
+  }
+
+  function getMarchYearEndRefundAdjustment(year, monthIdx) {
+    // 해당 연도 3월(monthIdx === 2)에는 전년도(year - 1) 연말정산 환급/추가납부 금액이 반영됨
+    if (monthIdx !== 2) return null;
+    const prevYear = year - 1;
+    if (prevYear < 2025) return null;
+    const prevRes = computeYearEndTaxResult(prevYear);
+    if (!prevRes.reflectMarch) return null;
+    return {
+      sourceYear: prevYear,
+      refundAmount: prevRes.diffRefund,
+      pensionPaid: prevRes.pensionPaid,
+      actualPensionTaxSaved: prevRes.actualPensionTaxSaved,
+      totalPaidTax: prevRes.totalPaidTax,
+      totalDeterminedTax: prevRes.totalDeterminedTax
+    };
+  }
+
+  function saveYearEndTaxInputs() {
+    state.yearEndTaxInputs = state.yearEndTaxInputs || {};
+    state.yearEndTaxInputs[currentYear] = {
+      cashReceipt: Math.max(0, Number(document.getElementById('yearendCashReceipt').value) || 0),
+      debitCard: Math.max(0, Number(document.getElementById('yearendDebitCard').value) || 0),
+      creditCard: Math.max(0, Number(document.getElementById('yearendCreditCard').value) || 0),
+      pensionIrp: Math.max(0, Number(document.getElementById('yearendPensionIrp').value) || 0),
+      reflectMarch: document.getElementById('yearendReflectMarch').checked
+    };
+    persistState();
+    renderCalendar();
+    renderSalary();
+    renderLedger();
+  }
+
+  function renderYearEndTax(annualStats) {
+    document.getElementById('yearendYearTitle').textContent = currentYear;
+    const savedInputs = (state.yearEndTaxInputs && state.yearEndTaxInputs[currentYear]) || {
+      cashReceipt: 0,
+      debitCard: 0,
+      creditCard: 0,
+      pensionIrp: 0,
+      reflectMarch: true
+    };
+
+    const res = computeYearEndTaxResult(currentYear);
+    const diffRefund = res.diffRefund;
+
+    const cashEl = document.getElementById('yearendCashReceipt');
+    const debitEl = document.getElementById('yearendDebitCard');
+    const creditEl = document.getElementById('yearendCreditCard');
+    const penEl = document.getElementById('yearendPensionIrp');
+    const refChkEl = document.getElementById('yearendReflectMarch');
+
+    if (document.activeElement !== cashEl) cashEl.value = savedInputs.cashReceipt || '';
+    if (document.activeElement !== debitEl) debitEl.value = savedInputs.debitCard || '';
+    if (document.activeElement !== creditEl) creditEl.value = savedInputs.creditCard || '';
+    if (res.useLedgerPension) {
+      penEl.value = res.pensionPaid || 0;
+      penEl.disabled = true;
+      penEl.title = '가계부 탭 개인연금·IRP 플랜에서 자동 연동 중입니다.';
+    } else {
+      penEl.disabled = false;
+      penEl.title = '';
+      if (document.activeElement !== penEl) penEl.value = savedInputs.pensionIrp || '';
+    }
+    if (refChkEl) refChkEl.checked = savedInputs.reflectMarch !== undefined ? !!savedInputs.reflectMarch : true;
+
+    const penSubEl = document.getElementById('pensionCreditRateSub');
+    if (penSubEl) {
+      const syncTag = res.useLedgerPension
+        ? `[가계부 연동: 개인연금 ${res.pensionSavingsAnnual.toLocaleString()}원 + IRP ${res.irpAnnual.toLocaleString()}원] `
+        : '';
+      penSubEl.textContent = `${syncTag}${currentYear}년 총급여 ${res.totalSalary.toLocaleString()}원 → ${res.isLowBracket ? '5,500만원 이하 (16.5% 공제)' : '5,500만원 초과 (13.2% 공제)'}`;
+    }
+
+    const marchSubEl = document.getElementById('nextMarchReflectSub');
+    if (marchSubEl) {
+      marchSubEl.textContent = `${currentYear + 1}년 3월 월급 실수령액 및 가계부 수입에 ${diffRefund >= 0 ? `+${diffRefund.toLocaleString()}원` : `${diffRefund.toLocaleString()}원`} 자동 반영`;
+    }
 
     const badgeEl = document.getElementById('yearendStatusBadge');
     const displayEl = document.getElementById('yearendRefundDisplay');
     if (diffRefund >= 0) {
-      badgeEl.textContent = '환급 예상';
+      badgeEl.textContent = `${currentYear + 1}년 3월 환급 예상`;
       badgeEl.style.background = '#dcfce7';
       badgeEl.style.color = '#15803d';
       displayEl.style.color = '#1d4ed8';
       displayEl.textContent = `+${diffRefund.toLocaleString()}원`;
     } else {
-      badgeEl.textContent = '추가납부 예상';
+      badgeEl.textContent = `${currentYear + 1}년 3월 추가납부 예상`;
       badgeEl.style.background = '#fee2e2';
       badgeEl.style.color = '#dc2626';
       displayEl.style.color = '#dc2626';
       displayEl.textContent = `${diffRefund.toLocaleString()}원`;
     }
 
-    document.getElementById('yearendPaidTaxSub').textContent = `기납부세액(1~12월): ${totalPaidTax.toLocaleString()}원`;
-    document.getElementById('yearendFinalTaxSub').textContent = `결정세액: ${totalDeterminedTax.toLocaleString()}원`;
+    document.getElementById('yearendPaidTaxSub').textContent = `기납부세액(1~12월): ${res.totalPaidTax.toLocaleString()}원`;
+    document.getElementById('yearendFinalTaxSub').textContent = `결정세액: ${res.totalDeterminedTax.toLocaleString()}원`;
+
+    const pensionNoteHtml = res.pensionPaid > 0
+      ? `<br/>• 연금저축·IRP (${res.pensionEligible.toLocaleString()}원 인정 × ${res.pensionTotalRatePct}%): 최대 <strong>${res.theoreticalPensionBenefit.toLocaleString()}원</strong> 혜택 → 실제 세액감소 <strong>+${res.actualPensionTaxSaved.toLocaleString()}원</strong>${res.actualPensionTaxSaved < res.theoreticalPensionBenefit ? ' <span style="color:#d97706;">(산출세액 한도 내 반영)</span>' : ''}`
+      : '';
 
     document.getElementById('yearendBreakdownDetail').innerHTML = `
-      <strong>📐 ${currentYear}년 연말정산 자동 산출 내역</strong><br/>
-      • 연간 총급여액(${currentYear >= 2027 ? '짝수달' : '홀수달'} 상여 ${(annualStats.yearBonusSum || 0).toLocaleString()}원 합산 · 비과세 제외): <strong>${totalSalary.toLocaleString()}원</strong> (25% 기준선: ${threshold25.toLocaleString()}원)<br/>
-      • 자동 반영 4대보험 공제: 국민연금 ${npsDeduct.toLocaleString()}원 + 건강·장기·고용 ${insuranceDeduct.toLocaleString()}원<br/>
-      • 현금영수증·직불(30%) + 신용카드(15%) 소득공제: <strong>${cardDeduct.toLocaleString()}원</strong> (한도 ${cardBasicLimit.toLocaleString()}원)<br/>
-      • 종합소득 과세표준: ${taxBase.toLocaleString()}원 → 산출세액 ${calcTax.toLocaleString()}원<br/>
-      • 세액공제·감면: 근로소득 ${earnedTaxCredit.toLocaleString()}원 + 표준 130,000원${smeReduction > 0 ? ` + 중소기업감면 ${smeReduction.toLocaleString()}원` : ''}<br/>
-      • 기납부세액 ${totalPaidTax.toLocaleString()}원 − 결정세액 ${totalDeterminedTax.toLocaleString()}원 = <strong style="color:${diffRefund >= 0 ? '#1d4ed8' : '#dc2626'};">${diffRefund >= 0 ? `+${diffRefund.toLocaleString()}원 환급` : `${Math.abs(diffRefund).toLocaleString()}원 추가납부`}</strong>
+      <strong>📐 ${currentYear}년 연말정산 자동 산출 내역 (→ ${currentYear + 1}년 3월 정산)</strong><br/>
+      • 연간 총급여액(${currentYear >= 2027 ? '짝수달' : '홀수달'} 상여 ${(res.yearBonusSum || 0).toLocaleString()}원 합산 · 비과세 제외): <strong>${res.totalSalary.toLocaleString()}원</strong> (25% 기준선: ${res.threshold25.toLocaleString()}원)<br/>
+      • 자동 반영 4대보험 공제: 국민연금 ${res.npsDeduct.toLocaleString()}원 + 건강·장기·고용 ${res.insuranceDeduct.toLocaleString()}원<br/>
+      • 현금영수증·직불(30%) + 신용카드(15%) 소득공제: <strong>${res.cardDeduct.toLocaleString()}원</strong> (한도 ${res.cardBasicLimit.toLocaleString()}원)${pensionNoteHtml}<br/>
+      • 종합소득 과세표준: ${res.taxBase.toLocaleString()}원 → 산출세액 ${res.calcTax.toLocaleString()}원<br/>
+      • 세액공제·감면: 근로소득 ${res.earnedTaxCredit.toLocaleString()}원 + 연금계좌 ${res.pensionIncomeTaxCredit.toLocaleString()}원 + 표준 130,000원${res.smeReduction > 0 ? ` + 중소기업감면 ${res.smeReduction.toLocaleString()}원(${res.smeActiveMonths}개월)` : ''}<br/>
+      • 기납부세액 ${res.totalPaidTax.toLocaleString()}원 − 결정세액 ${res.totalDeterminedTax.toLocaleString()}원 = <strong style="color:${diffRefund >= 0 ? '#1d4ed8' : '#dc2626'};">${currentYear + 1}년 3월 ${diffRefund >= 0 ? `+${diffRefund.toLocaleString()}원 환급` : `${Math.abs(diffRefund).toLocaleString()}원 추가납부`}</strong>
     `;
   }
 
@@ -3610,6 +5062,10 @@
     state.nightHours = Number(document.getElementById('nightHours').value) || 0;
     state.dependentsCount = Math.max(1, Number(document.getElementById('dependentsCount').value) || 1);
     state.taxReduction90 = document.getElementById('taxReduction90').checked;
+    const taxStartInput = document.getElementById('taxReductionStartDate');
+    if (taxStartInput) {
+      state.taxReductionStartDate = taxStartInput.value || '';
+    }
     const yInsEdit = getYearFixedInsuranceSpec(currentYear);
     yInsEdit.enabled = document.getElementById('fixedInsEnabled').checked;
     yInsEdit.npsBaseH1 = Math.max(0, Number(document.getElementById('npsBaseH1').value) || 0);
@@ -3632,6 +5088,7 @@
     updateTenureBadge();
     renderCalendar();
     renderSalary();
+    renderLedger();
     renderHolidaysBox();
   }
 
@@ -3774,6 +5231,7 @@
     closeModal();
     renderCalendar();
     renderSalary();
+    renderLedger();
     showToast('저장되었습니다.');
   }
 
@@ -3875,6 +5333,1100 @@
     }
   }
 
+
+  // ================= 가계부 (고정지출 · 월잔액 · 연도별 누적 저축) =================
+  function ensureLedgerState() {
+    const defaultPension = {
+      enabled: false,
+      startYear: 2027,
+      endYear: 2027,
+      monthlySavings: 500000,
+      monthlyIrp: 250000,
+      annualReturnRate: 6,
+      syncYearEndTax: true,
+      deductFromCashSavings: true
+    };
+    if (!state.ledger || typeof state.ledger !== 'object') {
+      state.ledger = {
+        fixedExpenses: [],
+        monthlyPlans: {},
+        defaultSaveMode: 'REMAIN_ALL',
+        defaultLivingCost: 0,
+        defaultTargetSave: 0,
+        startYear: 'AUTO',
+        excludedYears: [],
+        pensionPlan: { ...defaultPension }
+      };
+    }
+    if (!Array.isArray(state.ledger.fixedExpenses)) state.ledger.fixedExpenses = [];
+    if (!state.ledger.monthlyPlans || typeof state.ledger.monthlyPlans !== 'object') state.ledger.monthlyPlans = {};
+    if (state.ledger.startYear === undefined) state.ledger.startYear = 'AUTO';
+    if (!Array.isArray(state.ledger.excludedYears)) state.ledger.excludedYears = [];
+    if (!state.ledger.pensionPlan || typeof state.ledger.pensionPlan !== 'object') {
+      state.ledger.pensionPlan = { ...defaultPension };
+    } else {
+      state.ledger.pensionPlan = { ...defaultPension, ...state.ledger.pensionPlan };
+    }
+    return state.ledger;
+  }
+
+  function saveLedgerPensionPlan() {
+    const ledger = ensureLedgerState();
+    const p = ledger.pensionPlan;
+    p.enabled = document.getElementById('ledgerPensionEnabled').checked;
+    const sYr = Number(document.getElementById('ledgerPensionStartYear').value) || 2027;
+    let eYr = Number(document.getElementById('ledgerPensionEndYear').value);
+    if (isNaN(eYr)) eYr = sYr;
+    if (eYr < sYr) eYr = sYr;
+    p.startYear = sYr;
+    p.endYear = eYr;
+    p.monthlySavings = Math.max(0, Number(document.getElementById('ledgerPensionMonthlySav').value) || 0);
+    p.monthlyIrp = Math.max(0, Number(document.getElementById('ledgerPensionMonthlyIrp').value) || 0);
+    p.annualReturnRate = Math.max(0, Number(document.getElementById('ledgerPensionReturnRate').value) || 0);
+    p.syncYearEndTax = document.getElementById('ledgerPensionSyncTax').checked;
+    p.deductFromCashSavings = document.getElementById('ledgerPensionDeductCash').checked;
+
+    persistState();
+    renderCalendar();
+    renderSalary();
+    renderLedger();
+  }
+
+  function computeLedgerPensionStatus(targetYear, targetMonthIdx) {
+    const ledger = ensureLedgerState();
+    const p = ledger.pensionPlan;
+    const startYear = Number(p.startYear) || 2027;
+    const endYear = p.endYear !== undefined ? Number(p.endYear) : startYear;
+    const mSav = Math.max(0, Number(p.monthlySavings) || 0);
+    const mIrp = Math.max(0, Number(p.monthlyIrp) || 0);
+    const annualRate = Math.max(0, Number(p.annualReturnRate) || 0) / 100;
+    const monthlyRate = annualRate > 0 ? Math.pow(1 + annualRate, 1 / 12) - 1 : 0;
+
+    if (!p.enabled || targetYear < startYear) {
+      return {
+        enabled: !!p.enabled,
+        activeInTarget: false,
+        contributingInTarget: false,
+        startYear,
+        endYear,
+        mSav,
+        mIrp,
+        monthlyTotal: 0,
+        savPrincipal: 0,
+        irpPrincipal: 0,
+        savBalance: 0,
+        irpBalance: 0,
+        totalPrincipal: 0,
+        totalBalance: 0,
+        totalGain: 0
+      };
+    }
+
+    let savBal = 0;
+    let irpBal = 0;
+    let savPrin = 0;
+    let irpPrin = 0;
+
+    for (let y = startYear; y <= targetYear; y++) {
+      const endM = (y === targetYear) ? targetMonthIdx : 11;
+      const isContribYear = y >= startYear && y <= endYear;
+      const addSav = isContribYear ? mSav : 0;
+      const addIrp = isContribYear ? mIrp : 0;
+      for (let m = 0; m <= endM; m++) {
+        savBal = (savBal + addSav) * (1 + monthlyRate);
+        irpBal = (irpBal + addIrp) * (1 + monthlyRate);
+        savPrin += addSav;
+        irpPrin += addIrp;
+      }
+    }
+
+    const savBalance = Math.round(savBal);
+    const irpBalance = Math.round(irpBal);
+    const totalPrincipal = savPrin + irpPrin;
+    const totalBalance = savBalance + irpBalance;
+    const contributingInTarget = targetYear >= startYear && targetYear <= endYear;
+
+    return {
+      enabled: true,
+      activeInTarget: true,
+      contributingInTarget,
+      startYear,
+      endYear,
+      mSav,
+      mIrp,
+      monthlyTotal: contributingInTarget ? (mSav + mIrp) : 0,
+      savPrincipal: savPrin,
+      irpPrincipal: irpPrin,
+      savBalance,
+      irpBalance,
+      totalPrincipal,
+      totalBalance,
+      totalGain: Math.max(0, totalBalance - totalPrincipal)
+    };
+  }
+
+  function saveLedgerStartYear(val) {
+    const ledger = ensureLedgerState();
+    ledger.startYear = val === 'AUTO' ? 'AUTO' : Number(val);
+    persistState();
+    renderLedger();
+    showToast(val === 'AUTO' ? '입사연도 기준 자동 누적으로 설정되었습니다.' : `${val}년부터 누적 계산합니다.`);
+  }
+
+  function toggleLedgerYearInclude(year, isChecked) {
+    const ledger = ensureLedgerState();
+    const yNum = Number(year);
+    const set = new Set((ledger.excludedYears || []).map(Number));
+    if (isChecked) {
+      set.delete(yNum);
+    } else {
+      set.add(yNum);
+    }
+    ledger.excludedYears = Array.from(set);
+    persistState();
+    renderLedger();
+    showToast(isChecked ? `${yNum}년이 누적 총금액에 포함되었습니다.` : `${yNum}년이 누적 총금액에서 제외되었습니다.`);
+  }
+
+  function getYmKey(year, monthIdx) {
+    return `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+  }
+
+  function isExpenseActiveInMonth(exp, ymKey) {
+    if (!exp) return false;
+    if (exp.scope === 'ONLY_THIS_MONTH') {
+      return exp.startYm === ymKey;
+    }
+    // FROM_THIS_MONTH (반복 항목)
+    if (exp.startYm && ymKey < exp.startYm) return false;
+    if (exp.endYm && ymKey > exp.endYm) return false;
+    if (Array.isArray(exp.excludedMonths) && exp.excludedMonths.includes(ymKey)) return false;
+    return true;
+  }
+
+  function getActiveFixedExpensesForMonth(year, monthIdx) {
+    const ledger = ensureLedgerState();
+    const ymKey = getYmKey(year, monthIdx);
+    return ledger.fixedExpenses.filter(exp => isExpenseActiveInMonth(exp, ymKey));
+  }
+
+  function getMonthLedgerPlan(year, monthIdx) {
+    const ledger = ensureLedgerState();
+    const ymKey = getYmKey(year, monthIdx);
+    const saved = ledger.monthlyPlans[ymKey] || {};
+    return {
+      saveMode: saved.saveMode || ledger.defaultSaveMode || 'REMAIN_ALL',
+      livingCost: saved.livingCost !== undefined ? Number(saved.livingCost) : (Number(ledger.defaultLivingCost) || 0),
+      targetSave: saved.targetSave !== undefined ? Number(saved.targetSave) : (Number(ledger.defaultTargetSave) || 0),
+      extraIncome: Number(saved.extraIncome) || 0
+    };
+  }
+
+  function computeLedgerMonthDetail(year, monthIdx) {
+    const snap = getMonthSalarySnapshot(year, monthIdx);
+    // 12월은 미사용 연차정산 수당 실수령, 상여금 발생 월은 상여 실수령, 3월은 전년도 연말정산 환급/추납 포함
+    const leaveNet = monthIdx === 11 ? snap.monthLeaveAllowance : 0;
+    const marchRefundNet = snap.marchRefundPay || 0;
+    const salaryIncome = snap.regularNetPay + snap.bonusNetPay + leaveNet + marchRefundNet;
+
+    const plan = getMonthLedgerPlan(year, monthIdx);
+    const totalIncome = salaryIncome + plan.extraIncome;
+
+    const activeExpenses = getActiveFixedExpensesForMonth(year, monthIdx);
+    const fixedExpenseTotal = activeExpenses.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+
+    const afterFixedRemain = totalIncome - fixedExpenseTotal;
+    const ledger = ensureLedgerState();
+    const pPlan = ledger.pensionPlan;
+    const pStartYr = Number(pPlan.startYear) || 2027;
+    const pEndYr = pPlan.endYear !== undefined ? Number(pPlan.endYear) : pStartYr;
+    const isPensionMonth = !!pPlan.enabled && year >= pStartYr && year <= pEndYr;
+    const monthlyPensionOutflow = (isPensionMonth && pPlan.deductFromCashSavings !== false)
+      ? (Math.max(0, Number(pPlan.monthlySavings) || 0) + Math.max(0, Number(pPlan.monthlyIrp) || 0))
+      : 0;
+
+    let actualSavings = 0;
+    let variableSpend = 0;
+    if (plan.saveMode === 'REMAIN_ALL') {
+      actualSavings = afterFixedRemain - monthlyPensionOutflow;
+      variableSpend = 0;
+    } else if (plan.saveMode === 'AFTER_LIVING') {
+      variableSpend = Math.max(0, plan.livingCost);
+      actualSavings = afterFixedRemain - monthlyPensionOutflow - variableSpend;
+    } else if (plan.saveMode === 'FIXED_TARGET') {
+      actualSavings = plan.targetSave;
+      variableSpend = Math.max(0, afterFixedRemain - monthlyPensionOutflow - actualSavings);
+    }
+
+    return {
+      year,
+      monthIdx,
+      ymKey: getYmKey(year, monthIdx),
+      salaryIncome,
+      extraIncome: plan.extraIncome,
+      totalIncome,
+      activeExpenses,
+      fixedExpenseTotal,
+      afterFixedRemain,
+      monthlyPensionOutflow,
+      plan,
+      variableSpend,
+      actualSavings
+    };
+  }
+
+  function addFixedExpense() {
+    const ledger = ensureLedgerState();
+    const typeEl = document.getElementById('newFixedExpType');
+    const nameEl = document.getElementById('newFixedExpName');
+    const amtEl = document.getElementById('newFixedExpAmount');
+    const scopeEl = document.getElementById('newFixedExpScope');
+
+    const expType = typeEl ? typeEl.value : 'EXPENSE';
+    const name = nameEl.value.trim();
+    const rawAmt = Number(amtEl.value);
+    const scope = scopeEl.value || 'FROM_THIS_MONTH';
+
+    if (!name || isNaN(rawAmt) || rawAmt === 0) {
+      showToast('항목명과 금액을 입력해 주세요.');
+      return;
+    }
+
+    const signedAmount = expType === 'CREDIT' ? -Math.abs(Math.round(rawAmt)) : Math.round(rawAmt);
+    const ymKey = getYmKey(currentYear, currentMonth);
+    ledger.fixedExpenses.push({
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      name,
+      amount: signedAmount,
+      scope,
+      startYm: ymKey,
+      endYm: null,
+      excludedMonths: []
+    });
+
+    nameEl.value = '';
+    amtEl.value = '';
+    persistState();
+    renderLedger();
+    showToast(signedAmount < 0 ? `'${name}' 고정지출 차감 항목이 등록되었습니다.` : `'${name}' 고정지출이 추가되었습니다.`);
+  }
+
+  function restoreFixedExpenseThisMonth(id) {
+    const ledger = ensureLedgerState();
+    const ymKey = getYmKey(currentYear, currentMonth);
+    const item = ledger.fixedExpenses.find(e => e.id === id);
+    if (!item || !Array.isArray(item.excludedMonths)) return;
+    item.excludedMonths = item.excludedMonths.filter(m => m !== ymKey);
+    persistState();
+    renderLedger();
+    showToast(`${currentMonth + 1}월에 '${item.name}' 항목을 다시 포함했습니다.`);
+  }
+
+  function excludeFixedExpenseThisMonth(id) {
+    const ledger = ensureLedgerState();
+    const ymKey = getYmKey(currentYear, currentMonth);
+    const item = ledger.fixedExpenses.find(e => e.id === id);
+    if (!item) return;
+
+    if (item.scope === 'ONLY_THIS_MONTH') {
+      ledger.fixedExpenses = ledger.fixedExpenses.filter(e => e.id !== id);
+    } else {
+      item.excludedMonths = Array.isArray(item.excludedMonths) ? item.excludedMonths : [];
+      if (!item.excludedMonths.includes(ymKey)) {
+        item.excludedMonths.push(ymKey);
+      }
+    }
+    persistState();
+    renderLedger();
+    showToast(`${currentMonth + 1}월에서 '${item.name}' 항목을 제외했습니다.`);
+  }
+
+  function endFixedExpenseFromThisMonth(id) {
+    const ledger = ensureLedgerState();
+    const ymKey = getYmKey(currentYear, currentMonth);
+    const item = ledger.fixedExpenses.find(e => e.id === id);
+    if (!item) return;
+
+    if (item.scope === 'ONLY_THIS_MONTH' || item.startYm >= ymKey) {
+      ledger.fixedExpenses = ledger.fixedExpenses.filter(e => e.id !== id);
+    } else {
+      // 직전 월까지만 유효하도록 종료월 설정
+      const prevYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+      const prevMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+      item.endYm = getYmKey(prevYear, prevMonth);
+    }
+    persistState();
+    renderLedger();
+    showToast(`${currentYear}년 ${currentMonth + 1}월부터 '${item.name}' 항목을 종료했습니다.`);
+  }
+
+  function saveLedgerMonthPlan() {
+    const ledger = ensureLedgerState();
+    const ymKey = getYmKey(currentYear, currentMonth);
+    const saveMode = document.getElementById('ledgerSaveMode').value || 'REMAIN_ALL';
+    const livingCost = Math.max(0, Number(document.getElementById('ledgerLivingCostInput').value) || 0);
+    const targetSave = Number(document.getElementById('ledgerTargetSaveInput').value) || 0;
+    const extraIncome = Math.max(0, Number(document.getElementById('ledgerExtraIncomeInput').value) || 0);
+
+    ledger.monthlyPlans[ymKey] = {
+      saveMode,
+      livingCost,
+      targetSave,
+      extraIncome
+    };
+    ledger.defaultSaveMode = saveMode;
+    if (saveMode === 'AFTER_LIVING') ledger.defaultLivingCost = livingCost;
+    if (saveMode === 'FIXED_TARGET') ledger.defaultTargetSave = targetSave;
+
+    persistState();
+    renderLedger();
+  }
+
+  function getLedgerEarliestYear() {
+    const ledger = ensureLedgerState();
+    const joinStr = state.joinDate || '2025-05-19';
+    const joinYear = Number(joinStr.slice(0, 4)) || 2025;
+    let minYr = Math.min(joinYear, currentYear);
+
+    ledger.fixedExpenses.forEach(exp => {
+      if (exp.startYm) {
+        const y = Number(exp.startYm.slice(0, 4));
+        if (!isNaN(y) && y < minYr) minYr = y;
+      }
+    });
+    Object.keys(ledger.monthlyPlans).forEach(ym => {
+      const y = Number(ym.slice(0, 4));
+      if (!isNaN(y) && y < minYr) minYr = y;
+    });
+    return minYr;
+  }
+
+  function getEffectiveLedgerStartYear(earliestYear) {
+    const ledger = ensureLedgerState();
+    if (ledger.startYear !== undefined && ledger.startYear !== 'AUTO' && ledger.startYear !== '') {
+      const parsed = Number(ledger.startYear);
+      if (!isNaN(parsed)) return parsed;
+    }
+    return earliestYear;
+  }
+
+
+  // ================= 대출 스와이프 위젯 (시작일 ~ 만기일) =================
+  let editingLoanId = null;
+  let _loanDragBound = false;
+
+  const LOAN_THEMES = {
+    slate: 'linear-gradient(135deg, #1e293b, #0f172a)',
+    teal: 'linear-gradient(135deg, #0f766e, #115e59)',
+    indigo: 'linear-gradient(135deg, #3730a3, #1e1b4b)',
+    rose: 'linear-gradient(135deg, #be123c, #881337)'
+  };
+
+  function ensureLoansList() {
+    const ledger = ensureLedgerState();
+    if (!Array.isArray(ledger.loans)) {
+      ledger.loans = [];
+    }
+    return ledger.loans;
+  }
+
+  function openLoanModal(loanId = null) {
+    editingLoanId = loanId;
+    const loans = ensureLoansList();
+    const existing = loanId ? loans.find(l => String(l.id) === String(loanId)) : null;
+    const titleEl = document.getElementById('loanModalTitle');
+    const delBtn = document.getElementById('loanDeleteBtn');
+
+    const todayStr = formatDateStr(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+    const nextYearStr = formatDateStr(new Date().getFullYear() + 1, new Date().getMonth(), new Date().getDate());
+
+    if (existing) {
+      titleEl.textContent = '🏦 대출 위젯 수정';
+      delBtn.style.display = 'inline-block';
+      document.getElementById('loanNameInput').value = existing.name || '';
+      document.getElementById('loanStartDateInput').value = existing.startDate || todayStr;
+      document.getElementById('loanEndDateInput').value = existing.endDate || nextYearStr;
+      document.getElementById('loanThemeInput').value = existing.theme || 'slate';
+    } else {
+      titleEl.textContent = '🏦 새 대출 위젯 추가';
+      delBtn.style.display = 'none';
+      document.getElementById('loanNameInput').value = '';
+      document.getElementById('loanStartDateInput').value = todayStr;
+      document.getElementById('loanEndDateInput').value = nextYearStr;
+      document.getElementById('loanThemeInput').value = 'slate';
+    }
+    document.getElementById('loanModal').classList.add('open');
+  }
+
+  function closeLoanModal(e) {
+    if (!e || e.target.id === 'loanModal') {
+      document.getElementById('loanModal').classList.remove('open');
+      editingLoanId = null;
+    }
+  }
+
+  function saveLoanItem() {
+    const name = document.getElementById('loanNameInput').value.trim();
+    const startDate = document.getElementById('loanStartDateInput').value;
+    const endDate = document.getElementById('loanEndDateInput').value;
+    const theme = document.getElementById('loanThemeInput').value || 'slate';
+
+    if (!name) {
+      showToast('대출명을 입력해 주세요.');
+      return;
+    }
+    if (!startDate || !endDate) {
+      showToast('시작 날짜와 끝나는 날짜를 선택해 주세요.');
+      return;
+    }
+    if (new Date(endDate + 'T00:00:00') < new Date(startDate + 'T00:00:00')) {
+      showToast('끝나는 날짜는 시작 날짜 이후여야 합니다.');
+      return;
+    }
+
+    const loans = ensureLoansList();
+    if (editingLoanId !== null) {
+      const idx = loans.findIndex(l => String(l.id) === String(editingLoanId));
+      if (idx >= 0) {
+        loans[idx] = {
+          ...loans[idx],
+          name,
+          startDate,
+          endDate,
+          theme
+        };
+      }
+      showToast(`'${name}' 대출 위젯이 수정되었습니다.`);
+    } else {
+      loans.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        name,
+        startDate,
+        endDate,
+        theme
+      });
+      showToast(`'${name}' 대출 위젯이 추가되었습니다.`);
+    }
+
+    persistState();
+    closeLoanModal();
+    renderLoansWidget();
+  }
+
+  function deleteCurrentEditingLoan() {
+    if (editingLoanId === null) return;
+    const loans = ensureLoansList();
+    const target = loans.find(l => String(l.id) === String(editingLoanId));
+    state.ledger.loans = loans.filter(l => String(l.id) !== String(editingLoanId));
+    persistState();
+    closeLoanModal();
+    renderLoansWidget();
+    showToast(target ? `'${target.name}' 대출 위젯을 삭제했습니다.` : '대출 위젯을 삭제했습니다.');
+  }
+
+  function scrollLoanTrack(dir) {
+    const track = document.getElementById('loanCarouselTrack');
+    if (!track) return;
+    const step = Math.max(220, Math.round(track.clientWidth * 0.88));
+    track.scrollBy({ left: dir * step, behavior: 'smooth' });
+  }
+
+  function scrollLoanToIndex(idx) {
+    const track = document.getElementById('loanCarouselTrack');
+    if (!track) return;
+    const slide = track.children[idx];
+    if (slide) {
+      track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+    }
+  }
+
+  function updateLoanDots() {
+    const track = document.getElementById('loanCarouselTrack');
+    const dotsWrap = document.getElementById('loanDotsRow');
+    if (!track || !dotsWrap) return;
+    const slides = Array.from(track.querySelectorAll('.loan-slide'));
+    if (slides.length <= 1) {
+      dotsWrap.innerHTML = '';
+      return;
+    }
+    const scrollLeft = track.scrollLeft;
+    let closestIdx = 0;
+    let minDist = Infinity;
+    slides.forEach((sl, i) => {
+      const dist = Math.abs(sl.offsetLeft - track.offsetLeft - scrollLeft);
+      if (dist < minDist) {
+        minDist = dist;
+        closestIdx = i;
+      }
+    });
+    const dots = dotsWrap.querySelectorAll('.loan-dot');
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === closestIdx);
+    });
+  }
+
+  function bindLoanDragScroll() {
+    if (_loanDragBound) return;
+    const track = document.getElementById('loanCarouselTrack');
+    if (!track) return;
+    _loanDragBound = true;
+
+    let isDown = false;
+    let startX = 0;
+    let scrollStart = 0;
+    let dragged = false;
+
+    track.addEventListener('mousedown', (e) => {
+      if (e.target.closest('button')) return;
+      isDown = true;
+      dragged = false;
+      track.classList.add('dragging');
+      startX = e.pageX - track.offsetLeft;
+      scrollStart = track.scrollLeft;
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!isDown) return;
+      isDown = false;
+      track.classList.remove('dragging');
+      if (dragged) {
+        setTimeout(() => { dragged = false; }, 50);
+      }
+    });
+
+    track.addEventListener('mousemove', (e) => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - track.offsetLeft;
+      const walk = (x - startX) * 1.25;
+      if (Math.abs(walk) > 5) dragged = true;
+      track.scrollLeft = scrollStart - walk;
+    });
+
+    track.addEventListener('click', (e) => {
+      if (dragged) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+  }
+
+  function renderLoansWidget() {
+    const loans = ensureLoansList();
+    const stripEl = document.getElementById('loanSummaryStrip');
+    const trackEl = document.getElementById('loanCarouselTrack');
+    const dotsEl = document.getElementById('loanDotsRow');
+    if (!stripEl || !trackEl || !dotsEl) return;
+
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dayMs = 1000 * 60 * 60 * 24;
+
+    let nearestLoan = null;
+    let nearestDaysLeft = Infinity;
+
+    const cardsHtml = loans.map((loan) => {
+      const sDt = new Date(loan.startDate + 'T00:00:00');
+      const eDt = new Date(loan.endDate + 'T00:00:00');
+      const totalSpanDays = Math.max(1, Math.round((eDt - sDt) / dayMs));
+      const elapsedDays = Math.min(totalSpanDays, Math.max(0, Math.round((today - sDt) / dayMs)));
+      const progressPct = Math.min(100, Math.max(0, Math.round((elapsedDays / totalSpanDays) * 100)));
+      const daysLeft = Math.round((eDt - today) / dayMs);
+      const monthsLeft = Math.max(0, Math.ceil(daysLeft / 30.4375));
+
+      if (daysLeft >= 0 && daysLeft < nearestDaysLeft) {
+        nearestDaysLeft = daysLeft;
+        nearestLoan = loan;
+      }
+
+      const ddayText = daysLeft > 0
+        ? `D-${daysLeft} (약 ${monthsLeft}개월 남음)`
+        : (daysLeft === 0 ? '오늘 만기 (D-Day)' : `만기 경과 (${Math.abs(daysLeft)}일)`);
+
+      const bgGrad = LOAN_THEMES[loan.theme] || LOAN_THEMES.slate;
+
+      return `
+        <div class="loan-slide" style="background:${bgGrad};">
+          <div>
+            <div class="loan-slide-top">
+              <div class="loan-name">${loan.name}</div>
+              <span class="loan-dday">${ddayText}</span>
+            </div>
+
+            <div class="loan-metrics-row">
+              <div class="loan-metric-box">
+                <div class="loan-metric-lbl">대출 시작일</div>
+                <div class="loan-metric-val">${loan.startDate}</div>
+              </div>
+              <div class="loan-metric-box">
+                <div class="loan-metric-lbl">대출 만기일</div>
+                <div class="loan-metric-val">${loan.endDate}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="loan-prog-wrap">
+            <div class="loan-prog-meta">
+              <span>경과 ${elapsedDays}일 / 전체 ${totalSpanDays}일 (${progressPct}%)</span>
+              <span>${daysLeft >= 0 ? `잔여 ${daysLeft}일` : '상환기간 종료'}</span>
+            </div>
+            <div class="loan-prog-track">
+              <div class="loan-prog-fill" style="width:${progressPct}%;"></div>
+            </div>
+            <div class="loan-actions-row">
+              <button type="button" class="loan-mini-btn" onclick="openLoanModal(${loan.id})">수정 / 삭제</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const addSquareHtml = `
+      <div class="loan-add-square" onclick="openLoanModal()" title="새 대출 위젯 추가">
+        <div class="loan-add-plus">+</div>
+        <div style="font-size:12.5px; font-weight:800;">대출 위젯 추가</div>
+        <div style="font-size:10.5px; opacity:0.82; line-height:1.3;">시작일~만기일<br/>카드 만들기</div>
+      </div>
+    `;
+
+    trackEl.innerHTML = cardsHtml + addSquareHtml;
+
+    if (loans.length === 0) {
+      stripEl.innerHTML = `
+        <span style="color:var(--sub); font-weight:600;">등록된 대출이 없습니다. 오른쪽 <strong>+ 대출 위젯 추가</strong> 네모 박스를 눌러 시작일·만기일을 등록해 보세요.</span>
+      `;
+    } else {
+      const nearestInfo = nearestLoan
+        ? `최단 만기: <strong>${nearestLoan.name}</strong> (${nearestLoan.endDate} · D-${nearestDaysLeft})`
+        : '모든 등록 대출 만기일 경과';
+      stripEl.innerHTML = `
+        <span>등록 대출 <strong>${loans.length}건</strong></span>
+        <span>${nearestInfo}</span>
+      `;
+    }
+
+    if (loans.length > 1) {
+      dotsEl.innerHTML = loans.map((l, idx) =>
+        `<button type="button" class="loan-dot ${idx === 0 ? 'active' : ''}" onclick="scrollLoanToIndex(${idx})" aria-label="${l.name} 위젯"></button>`
+      ).join('');
+    } else {
+      dotsEl.innerHTML = '';
+    }
+
+    bindLoanDragScroll();
+    updateLoanDots();
+  }
+
+  function renderLedger() {
+    const ledger = ensureLedgerState();
+    const curDetail = computeLedgerMonthDetail(currentYear, currentMonth);
+    const joinStr = state.joinDate || '2025-05-19';
+    const joinYm = joinStr.slice(0, 7);
+    const earliestYear = getLedgerEarliestYear();
+    const effectiveStartYear = getEffectiveLedgerStartYear(earliestYear);
+    const excludedSet = new Set((ledger.excludedYears || []).map(Number));
+
+    // 시작 연도 선택 드롭다운 옵션 갱신 & 미래 계획 연도 확장
+    const startSel = document.getElementById('ledgerStartYearSelect');
+    const thisRealYear = new Date().getFullYear();
+    const maxLoopYear = currentYear;
+    if (startSel) {
+      let optsHtml = `<option value="AUTO">자동 (${earliestYear}년~)</option>`;
+      for (let y = earliestYear; y <= Math.max(maxLoopYear, 2050); y++) {
+        optsHtml += `<option value="${y}">${y}년부터</option>`;
+      }
+      startSel.innerHTML = optsHtml;
+      startSel.value = (ledger.startYear === undefined || ledger.startYear === 'AUTO') ? 'AUTO' : String(ledger.startYear);
+    }
+
+    // 연도별 집계 및 누적 계산 (시작 연도 이전 및 체크 해제된 연도는 누적 총액에서 제외)
+    let carryOverBeforeYear = 0; // 선택 연도 1월 전까지 누적 저축 (포함된 연도만)
+    let yearSavingsThroughSelectedMonth = 0; // 선택 연도 1월 ~ 선택 월까지 누적 저축
+    let yearFixedExpenseFull = 0; // 선택 연도 1~12월 연간 고정지출 총액
+    let yearIncomeFull = 0; // 선택 연도 1~12월 연간 수입 총액
+    let yearRemainFull = 0; // 선택 연도 1~12월 월급-고정지출 총액
+    let yearSavingsFull = 0; // 선택 연도 1~12월 연간 저축 총액
+
+    const yearlySummaryMap = {};
+    const loopBeginYear = Math.min(earliestYear, effectiveStartYear);
+    let cumulativeIncluded = 0;
+
+    for (let y = loopBeginYear; y <= maxLoopYear; y++) {
+      let yIncome = 0;
+      let yFixedExp = 0;
+      let yRemain = 0;
+      let ySavings = 0;
+      const isBeforeStart = y < effectiveStartYear;
+      const isCheckedExcluded = excludedSet.has(y);
+      const isIncluded = !isBeforeStart && !isCheckedExcluded;
+
+      for (let m = 0; m < 12; m++) {
+        const ym = getYmKey(y, m);
+        const d = computeLedgerMonthDetail(y, m);
+
+        // 입사월 이전은 0원 처리 (단, 사용자가 직접 고정지출이나 추가수입을 입력한 달은 반영)
+        const hasManualEntry = d.fixedExpenseTotal > 0 || d.extraIncome > 0;
+        const isActivePeriod = ym >= joinYm || hasManualEntry;
+
+        const mInc = isActivePeriod ? d.totalIncome : 0;
+        const mExp = isActivePeriod ? d.fixedExpenseTotal : 0;
+        const mRem = isActivePeriod ? d.afterFixedRemain : 0;
+        const mSav = isActivePeriod ? d.actualSavings : 0;
+
+        yIncome += mInc;
+        yFixedExp += mExp;
+        yRemain += mRem;
+        ySavings += mSav;
+
+        if (isIncluded) {
+          if (y < currentYear) {
+            carryOverBeforeYear += mSav;
+          } else if (y === currentYear && m <= currentMonth) {
+            yearSavingsThroughSelectedMonth += mSav;
+          }
+        }
+      }
+
+      if (isIncluded) {
+        cumulativeIncluded += ySavings;
+      }
+
+      yearlySummaryMap[y] = {
+        year: y,
+        income: yIncome,
+        fixedExp: yFixedExp,
+        remain: yRemain,
+        savings: ySavings,
+        isBeforeStart,
+        isCheckedExcluded,
+        isIncluded,
+        cumEnd: cumulativeIncluded
+      };
+
+      if (y === currentYear) {
+        yearFixedExpenseFull = yFixedExp;
+        yearIncomeFull = yIncome;
+        yearRemainFull = yRemain;
+        yearSavingsFull = ySavings;
+      }
+    }
+
+    const isCurrentYearIncluded = !excludedSet.has(currentYear) && currentYear >= effectiveStartYear;
+    const cashGrandTotal = carryOverBeforeYear + (isCurrentYearIncluded ? yearSavingsThroughSelectedMonth : 0);
+    const pensionStat = computeLedgerPensionStatus(currentYear, currentMonth);
+    const grandTotalThroughSelected = cashGrandTotal + (pensionStat.enabled ? pensionStat.totalBalance : 0);
+
+    // 1. 히어로 배너 업데이트
+    document.getElementById('ledgerHeroRefLabel').textContent = pensionStat.enabled && pensionStat.totalBalance > 0
+      ? `${currentYear}년 ${currentMonth + 1}월 (현금저축 + 개인연금·IRP)`
+      : `${currentYear}년 ${currentMonth + 1}월`;
+    document.getElementById('ledgerGrandTotalDisplay').textContent = `${grandTotalThroughSelected.toLocaleString()}원`;
+    document.getElementById('ledgerCarryOverDisplay').textContent = `${carryOverBeforeYear.toLocaleString()}원`;
+    document.getElementById('ledgerHeroYearTag').textContent = currentYear;
+    document.getElementById('ledgerYearSavingsDisplay').textContent = isCurrentYearIncluded
+      ? `${yearSavingsThroughSelectedMonth.toLocaleString()}원`
+      : '제외됨 (0원)';
+    document.getElementById('ledgerHeroYearExpTag').textContent = currentYear;
+    document.getElementById('ledgerYearFixedExpDisplay').textContent = `${yearFixedExpenseFull.toLocaleString()}원`;
+
+    // 2. 선택 월 현금흐름 카드 업데이트
+    document.getElementById('ledgerMonthTitle').textContent = `${currentYear}년 ${currentMonth + 1}월`;
+    document.getElementById('ledgerMonthIncomeVal').textContent = `${curDetail.totalIncome.toLocaleString()}원`;
+    document.getElementById('ledgerMonthFixedExpVal').textContent = `-${curDetail.fixedExpenseTotal.toLocaleString()}원`;
+    const remainEl = document.getElementById('ledgerMonthAfterFixedVal');
+    remainEl.textContent = `${curDetail.afterFixedRemain.toLocaleString()}원`;
+    remainEl.style.color = curDetail.afterFixedRemain >= 0 ? '#0d9488' : '#e11d48';
+
+    const saveEl = document.getElementById('ledgerMonthActualSaveVal');
+    saveEl.textContent = `${curDetail.actualSavings.toLocaleString()}원`;
+    saveEl.style.color = curDetail.actualSavings >= 0 ? '#1d4ed8' : '#e11d48';
+
+    // 입력 폼 동기화
+    const modeSel = document.getElementById('ledgerSaveMode');
+    if (document.activeElement !== modeSel) modeSel.value = curDetail.plan.saveMode;
+
+    const livingRow = document.getElementById('ledgerLivingCostRow');
+    const targetRow = document.getElementById('ledgerTargetSaveRow');
+    livingRow.style.display = curDetail.plan.saveMode === 'AFTER_LIVING' ? 'flex' : 'none';
+    targetRow.style.display = curDetail.plan.saveMode === 'FIXED_TARGET' ? 'flex' : 'none';
+
+    const livingInp = document.getElementById('ledgerLivingCostInput');
+    const targetInp = document.getElementById('ledgerTargetSaveInput');
+    const extraInp = document.getElementById('ledgerExtraIncomeInput');
+    if (document.activeElement !== livingInp) livingInp.value = curDetail.plan.livingCost || '';
+    if (document.activeElement !== targetInp) targetInp.value = curDetail.plan.targetSave || '';
+    if (document.activeElement !== extraInp) extraInp.value = curDetail.plan.extraIncome || '';
+
+    document.getElementById('ledgerMonthSummaryBar').innerHTML = `
+      <div class="ledger-flow-row">
+        <span style="color:var(--sub);">월급·상여 실수령${curDetail.extraIncome > 0 ? ` + 추가수입(${curDetail.extraIncome.toLocaleString()}원)` : ''}</span>
+        <strong>${curDetail.totalIncome.toLocaleString()}원</strong>
+      </div>
+      <div class="ledger-flow-row">
+        <span style="color:var(--sub);">고정지출 (${curDetail.activeExpenses.length}건) 차감</span>
+        <strong style="color:#e11d48;">-${curDetail.fixedExpenseTotal.toLocaleString()}원</strong>
+      </div>
+      <div class="ledger-flow-row" style="border-top:1px dashed var(--border); padding-top:6px;">
+        <span style="font-weight:700; color:#0f766e;">고정지출 제외 잔여금</span>
+        <strong style="color:#0f766e;">${curDetail.afterFixedRemain.toLocaleString()}원</strong>
+      </div>
+      ${curDetail.monthlyPensionOutflow > 0 ? `
+      <div class="ledger-flow-row">
+        <span style="color:var(--sub);">개인연금·IRP 계좌 이체 적립</span>
+        <strong style="color:#2563eb;">-${curDetail.monthlyPensionOutflow.toLocaleString()}원</strong>
+      </div>` : ''}
+      ${curDetail.variableSpend > 0 ? `
+      <div class="ledger-flow-row">
+        <span style="color:var(--sub);">생활비·자유지출 차감</span>
+        <strong style="color:#d97706;">-${curDetail.variableSpend.toLocaleString()}원</strong>
+      </div>` : ''}
+      <div class="ledger-flow-row" style="border-top:1px solid var(--border); padding-top:6px;">
+        <span style="font-weight:800; color:#1d4ed8;">${currentMonth + 1}월 순수 저축 적립액</span>
+        <strong style="color:#1d4ed8; font-size:14.5px;">+${curDetail.actualSavings.toLocaleString()}원</strong>
+      </div>
+    `;
+
+    // 3. 월단위 고정지출 목록 렌더링 (제외된 항목 복원 버튼 포함)
+    document.getElementById('ledgerExpMonthLabel').textContent = `${currentYear}년 ${currentMonth + 1}월`;
+    const expListEl = document.getElementById('fixedExpenseList');
+    const curYm = getYmKey(currentYear, currentMonth);
+    const excludedThisMonth = ledger.fixedExpenses.filter(exp =>
+      exp.scope !== 'ONLY_THIS_MONTH' &&
+      (!exp.startYm || curYm >= exp.startYm) &&
+      (!exp.endYm || curYm <= exp.endYm) &&
+      Array.isArray(exp.excludedMonths) && exp.excludedMonths.includes(curYm)
+    );
+
+    let listHtml = '';
+    if (curDetail.activeExpenses.length === 0) {
+      listHtml += `<div style="font-size:12.5px; color:var(--sub); text-align:center; padding:12px 0;">${currentYear}년 ${currentMonth + 1}월에 등록된 고정지출이 없습니다. 위에서 추가해 보세요!</div>`;
+    } else {
+      listHtml += curDetail.activeExpenses.map(exp => {
+        const amtNum = Number(exp.amount) || 0;
+        const isCredit = amtNum < 0;
+        const isOneTime = exp.scope === 'ONLY_THIS_MONTH';
+        const badgeHtml = isOneTime
+          ? `<span class="expense-badge exp-onetime">${currentMonth + 1}월 1회</span>`
+          : `<span class="expense-badge exp-recurring">매월반복 (${exp.startYm}~)</span>`;
+        const amtText = isCredit
+          ? `+${Math.abs(amtNum).toLocaleString()}원 차감(지원)`
+          : `-${amtNum.toLocaleString()}원`;
+        const amtColor = isCredit ? '#15803d' : '#e11d48';
+        const actionBtns = isOneTime
+          ? `<button class="btn-danger" onclick="excludeFixedExpenseThisMonth(${exp.id})">삭제</button>`
+          : `<div style="display:flex; gap:4px; flex-shrink:0;">
+               <button class="btn-outline" style="padding:4px 7px; font-size:11px; border-radius:7px; font-weight:700;" onclick="excludeFixedExpenseThisMonth(${exp.id})">이번달만 빼기</button>
+               <button class="btn-danger" style="padding:4px 7px; font-size:11px;" onclick="endFixedExpenseFromThisMonth(${exp.id})">이후 종료</button>
+             </div>`;
+        return `
+          <div class="expense-item">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:13.5px; font-weight:700;">${exp.name}${badgeHtml}</div>
+              <div style="font-size:13px; color:${amtColor}; font-weight:700; margin-top:2px;">${amtText}</div>
+            </div>
+            ${actionBtns}
+          </div>
+        `;
+      }).join('');
+    }
+
+    if (excludedThisMonth.length > 0) {
+      listHtml += `
+        <div style="margin-top:8px; padding:8px 10px; background:var(--bg); border-radius:10px; font-size:11.5px;">
+          <div style="color:var(--sub); font-weight:700; margin-bottom:5px;">⏸️ ${currentMonth + 1}월에서 뺀 반복 항목 (${excludedThisMonth.length}건)</div>
+          <div style="display:flex; flex-wrap:wrap; gap:5px;">
+            ${excludedThisMonth.map(exp => `
+              <button type="button" class="btn-outline" style="padding:4px 8px; font-size:11px; border-radius:7px;" onclick="restoreFixedExpenseThisMonth(${exp.id})">
+                + ${exp.name} (${Math.abs(Number(exp.amount)).toLocaleString()}원) 다시 포함
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    expListEl.innerHTML = listHtml;
+
+    // 4. 선택 연도 1~12월 월별 잔액 & 누적 저축표 렌더링
+    document.getElementById('ledgerTableYearLabel').textContent = currentYear;
+    let runningYearCum = carryOverBeforeYear;
+    let monthRowsHtml = '';
+
+    for (let m = 0; m < 12; m++) {
+      const ym = getYmKey(currentYear, m);
+      const d = computeLedgerMonthDetail(currentYear, m);
+      const hasManualEntry = d.fixedExpenseTotal > 0 || d.extraIncome > 0;
+      const isActivePeriod = ym >= joinYm || hasManualEntry;
+
+      const mInc = isActivePeriod ? d.totalIncome : 0;
+      const mExp = isActivePeriod ? d.fixedExpenseTotal : 0;
+      const mRem = isActivePeriod ? d.afterFixedRemain : 0;
+      const mSav = isActivePeriod ? d.actualSavings : 0;
+      if (isCurrentYearIncluded) {
+        runningYearCum += mSav;
+      }
+
+      const rowCls = m === currentMonth ? ' class="active-month-row"' : '';
+      monthRowsHtml += `
+        <tr${rowCls} onclick="selectMonthFromTable(${m})" style="cursor:pointer;">
+          <td>${m + 1}월</td>
+          <td>${mInc.toLocaleString()}</td>
+          <td style="color:#e11d48;">-${mExp.toLocaleString()}</td>
+          <td style="color:#0f766e;">${mRem.toLocaleString()}</td>
+          <td style="color:#1d4ed8; font-weight:700;">+${mSav.toLocaleString()}</td>
+          <td style="font-weight:800;">${isCurrentYearIncluded ? runningYearCum.toLocaleString() : '제외'}</td>
+        </tr>
+      `;
+    }
+
+    document.getElementById('ledgerMonthlyTable').innerHTML = `
+      <thead>
+        <tr>
+          <th>월</th>
+          <th>실수령</th>
+          <th>고정지출</th>
+          <th>남은돈</th>
+          <th>월저축</th>
+          <th>누적저축</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${monthRowsHtml}
+        <tr class="total-row">
+          <td>${currentYear}년 계</td>
+          <td>${yearIncomeFull.toLocaleString()}</td>
+          <td style="color:#e11d48;">-${yearFixedExpenseFull.toLocaleString()}</td>
+          <td style="color:#0f766e;">${yearRemainFull.toLocaleString()}</td>
+          <td style="color:#1d4ed8;">+${yearSavingsFull.toLocaleString()}</td>
+          <td>${isCurrentYearIncluded ? runningYearCum.toLocaleString() : '제외됨'}</td>
+        </tr>
+      </tbody>
+    `;
+
+    // 5. 연도별 고정지출 & 누적 자산 현황 카드 리스트 (체크박스로 연도별 포함/제외 제어)
+    const yrKeys = Object.keys(yearlySummaryMap).map(Number).sort((a, b) => a - b);
+    document.getElementById('ledgerYearlySummaryList').innerHTML = yrKeys.map(y => {
+      const info = yearlySummaryMap[y];
+      const isCur = y === currentYear;
+      const isExcluded = !info.isIncluded;
+      const cardClasses = [
+        'ledger-year-card',
+        isCur ? 'current-yr' : '',
+        isExcluded ? 'excluded-yr' : ''
+      ].filter(Boolean).join(' ');
+
+      let statusTag = '';
+      if (info.isBeforeStart) {
+        statusTag = `<span style="font-size:10.5px; background:#e2e8f0; color:#475569; padding:1px 6px; border-radius:5px; margin-left:4px;">시작연도 이전</span>`;
+      } else if (info.isCheckedExcluded) {
+        statusTag = `<span style="font-size:10.5px; background:#fee2e2; color:#dc2626; padding:1px 6px; border-radius:5px; margin-left:4px;">누적 제외됨</span>`;
+      } else if (isCur) {
+        statusTag = `<span style="font-size:11px; color:#0d9488; margin-left:4px;">(현재 선택)</span>`;
+      }
+
+      return `
+        <div class="${cardClasses}">
+          <label class="ledger-yr-chk-wrap" onclick="event.stopPropagation()" title="체크 시 누적 총금액에 포함 / 해제 시 제외">
+            <input type="checkbox" ${!info.isCheckedExcluded ? 'checked' : ''} ${info.isBeforeStart ? 'disabled' : ''} onchange="toggleLedgerYearInclude(${y}, this.checked)" />
+          </label>
+          <div onclick="changeYearFromSelect(${y})" style="flex:1; min-width:0; cursor:pointer;">
+            <div style="font-size:14px; font-weight:800; color:${isCur && !isExcluded ? '#0f766e' : 'var(--text)'};">
+              ${y}년${statusTag}
+            </div>
+            <div style="font-size:11.5px; color:var(--sub); margin-top:3px;">
+              연 고정지출 <strong style="color:#e11d48;">${info.fixedExp.toLocaleString()}원</strong> · 연 저축 <strong style="color:#1d4ed8;">+${info.savings.toLocaleString()}원</strong>
+            </div>
+          </div>
+          <div onclick="changeYearFromSelect(${y})" style="text-align:right; cursor:pointer;">
+            <div style="font-size:10.5px; color:var(--sub);">${isExcluded ? '누적 미반영' : '연말 누적자산'}</div>
+            <div style="font-size:15px; font-weight:800; color:${isExcluded ? 'var(--sub)' : '#0d9488'};">${isExcluded ? '제외' : info.cumEnd.toLocaleString() + '원'}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    renderLoansWidget();
+    renderLedgerPensionCard();
+  }
+
+  function renderLedgerPensionCard() {
+    const ledger = ensureLedgerState();
+    const p = ledger.pensionPlan;
+    const startYear = Number(p.startYear) || 2027;
+    const endYear = p.endYear !== undefined ? Number(p.endYear) : startYear;
+    const periodLabel = endYear >= 9999
+      ? `${startYear}년~계속`
+      : (startYear === endYear ? `${startYear}년(1/1~12/31)` : `${startYear}년~${endYear}년`);
+
+    const chkEl = document.getElementById('ledgerPensionEnabled');
+    if (chkEl) chkEl.checked = !!p.enabled;
+
+    const startSel = document.getElementById('ledgerPensionStartYear');
+    if (startSel && document.activeElement !== startSel) startSel.value = String(startYear);
+
+    const endSel = document.getElementById('ledgerPensionEndYear');
+    if (endSel && document.activeElement !== endSel) endSel.value = String(endYear);
+
+    const savInp = document.getElementById('ledgerPensionMonthlySav');
+    const irpInp = document.getElementById('ledgerPensionMonthlyIrp');
+    const rateInp = document.getElementById('ledgerPensionReturnRate');
+    const syncChk = document.getElementById('ledgerPensionSyncTax');
+    const deductChk = document.getElementById('ledgerPensionDeductCash');
+
+    if (savInp && document.activeElement !== savInp) savInp.value = p.monthlySavings || '';
+    if (irpInp && document.activeElement !== irpInp) irpInp.value = p.monthlyIrp || '';
+    if (rateInp && document.activeElement !== rateInp) rateInp.value = p.annualReturnRate !== undefined ? p.annualReturnRate : 6;
+    if (syncChk) syncChk.checked = p.syncYearEndTax !== false;
+    if (deductChk) deductChk.checked = p.deductFromCashSavings !== false;
+
+    const fieldsBox = document.getElementById('ledgerPensionFields');
+    if (fieldsBox) fieldsBox.style.opacity = p.enabled ? '1' : '0.55';
+
+    const pStat = computeLedgerPensionStatus(currentYear, currentMonth);
+    const isContinuousPension = endYear >= 9999;
+    const effectiveEndYear = isContinuousPension ? Math.max(startYear, currentYear) : endYear;
+    const evalYear = Math.min(Math.max(currentYear, startYear), effectiveEndYear);
+    const taxResForEvalYear = computeYearEndTaxResult(evalYear);
+    const annualSav = (Number(p.monthlySavings) || 0) * 12;
+    const annualIrp = (Number(p.monthlyIrp) || 0) * 12;
+    const eligibleAmt = Math.min(Math.min(annualSav, 6000000) + annualIrp, 9000000);
+    const limitPct = Math.min(100, Math.round((eligibleAmt / 9000000) * 100));
+
+    let refText = '개인연금 · IRP 플랜 비활성 (체크 시 자동 계산)';
+    if (p.enabled) {
+      if (currentYear < startYear) {
+        refText = `${startYear}년 1월 납입 시작 예정 (현재 ${currentYear}년 납입 전)`;
+      } else if (currentYear > endYear) {
+        refText = `${currentYear}년 ${currentMonth + 1}월 말 평가액 (${endYear}년 말 납입종료·운용중)`;
+      } else {
+        refText = `${currentYear}년 ${currentMonth + 1}월 말 기준 누적 평가액 (납입중)`;
+      }
+    }
+    document.getElementById('ledgerPensionRefLabel').textContent = refText;
+
+    document.getElementById('ledgerPensionTaxBadge').textContent = `세액공제 한도 ${limitPct}%`;
+    document.getElementById('ledgerPensionTotalDisplay').textContent = `${pStat.totalBalance.toLocaleString()}원`;
+    document.getElementById('ledgerPensionSavAccDisplay').textContent = `${pStat.savBalance.toLocaleString()}원`;
+    document.getElementById('ledgerPensionIrpAccDisplay').textContent = `${pStat.irpBalance.toLocaleString()}원`;
+
+    document.getElementById('ledgerPensionRefundYearLbl').textContent = `${evalYear + 1}년 3월 절세`;
+    document.getElementById('ledgerPensionTaxSavedDisplay').textContent = p.enabled
+      ? `+${taxResForEvalYear.actualPensionTaxSaved.toLocaleString()}원`
+      : '+0원';
+
+    const lastContribYear = endYear >= 9999 ? Math.max(startYear, currentYear) : endYear;
+    document.getElementById('ledgerPensionStartSub').textContent =
+      `회계연도(1/1~12/31) ${periodLabel} 납입 → ${lastContribYear + 1}년 3월 급여에 환급 자동 반영`;
+    document.getElementById('ledgerPensionSyncSub').textContent =
+      `${evalYear}년 연말정산에 자동 합산 → ${evalYear + 1}년 3월 급여 실수령에 +${taxResForEvalYear.actualPensionTaxSaved.toLocaleString()}원 반영`;
+
+    document.getElementById('ledgerPensionDetailBox').innerHTML = `
+      <strong>📐 개인연금 · IRP 회계연도(${periodLabel}) 요약</strong><br/>
+      • 납입 연도(${periodLabel}) 연간 납입액: 개인연금 ${annualSav.toLocaleString()}원 + IRP ${annualIrp.toLocaleString()}원 = <strong>${(annualSav + annualIrp).toLocaleString()}원</strong> (세액공제 인정 ${eligibleAmt.toLocaleString()}원)<br/>
+      • ${evalYear}년 귀속 연말정산 → <strong>${evalYear + 1}년 3월 월급 실수령액</strong>에 환급액(총 <strong>${taxResForEvalYear.diffRefund >= 0 ? '+' + taxResForEvalYear.diffRefund.toLocaleString() : taxResForEvalYear.diffRefund.toLocaleString()}원</strong>, 연금 절세 <strong>+${taxResForEvalYear.actualPensionTaxSaved.toLocaleString()}원</strong> 포함) 자동 합산<br/>
+      • ${currentYear >= startYear ? `누적 원금 ${pStat.totalPrincipal.toLocaleString()}원 + 복리 운용수익 +${pStat.totalGain.toLocaleString()}원 = <strong>${pStat.totalBalance.toLocaleString()}원</strong>${currentYear > endYear ? ` (${endYear}년 12월 말 납입 종료 후 추가 납입 0원)` : ''}` : `${startYear}년 탭으로 이동하면 회계연도 기준 적립액이 표시됩니다.`}
+    `;
+  }
+
   function renderAll() {
     document.getElementById('anchorDate').value = state.anchorDate;
     document.getElementById('anchorPhase').value = state.anchorPhase;
@@ -3887,6 +6439,7 @@
     syncSalaryInputs();
     renderCalendar();
     renderSalary();
+    renderLedger();
     renderHolidaysBox();
   }
 
