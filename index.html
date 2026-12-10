@@ -23,6 +23,8 @@
       --ot-text: #dc2626;
       --leave-bg: #dcfce7;
       --leave-text: #15803d;
+      --health-bg: #f3e8ff;
+      --health-text: #7e22ce;
       --hol-text: #e11d48;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -314,6 +316,7 @@
     .b-off { background: var(--off-bg); color: var(--off-text); }
     .b-ot { background: var(--ot-bg); color: var(--ot-text); }
     .b-leave { background: var(--leave-bg); color: var(--leave-text); }
+    .b-health { background: var(--health-bg); color: var(--health-text); }
     .sub-tag {
       font-size: 9px;
       color: var(--ot-text);
@@ -702,6 +705,13 @@
       border-color: var(--primary);
       background: var(--primary-light);
       color: var(--primary);
+    }
+    .status-opt.disabled {
+      opacity: 0.45;
+      background: #f2f4f6;
+      color: #9aa3af;
+      border-color: #e5e8eb;
+      cursor: not-allowed;
     }
     .toast {
       position: fixed;
@@ -1222,7 +1232,7 @@
     LEAVE: { label: '연차', cls: 'b-leave' },
     HALF: { label: '반차', cls: 'b-leave' },
     VACATION: { label: '휴가(유급)', cls: 'b-leave' },
-    HEALTH: { label: '보건휴무(유급)', cls: 'b-leave' },
+    HEALTH: { label: '보건휴무(유급)', cls: 'b-health' },
     LATE: { label: '지각', cls: 'b-day' },
     ABSENT: { label: '결근', cls: 'b-off' }
   };
@@ -2170,10 +2180,42 @@
     const total = getYearAnnualLeaveTotal(currentYear);
     const remain = total - usedDays;
 
+    const qUsed = [null, null, null, null];
+    Object.keys(state.records).sort().forEach(dateStr => {
+      if (!dateStr.startsWith(prefix)) return;
+      if (state.records[dateStr].status === 'HEALTH') {
+        const qIdx = getQuarterFromDateStr(dateStr) - 1;
+        if (qIdx >= 0 && qIdx < 4 && !qUsed[qIdx]) {
+          qUsed[qIdx] = dateStr.slice(5);
+        }
+      }
+    });
+    const healthUsedCount = qUsed.filter(Boolean).length;
+    const qBadgesHtml = ['1분기(1~3월)', '2분기(4~6월)', '3분기(7~9월)', '4분기(10~12월)'].map((label, idx) => {
+      const usedDt = qUsed[idx];
+      return usedDt
+        ? `<span style="background:#f3e8ff; color:#7e22ce; padding:2px 6px; border-radius:6px; font-weight:700;">${label}: ${usedDt}</span>`
+        : `<span style="background:#f2f4f6; color:#6b7684; padding:2px 6px; border-radius:6px; font-weight:600;">${label}: 미사용</span>`;
+    }).join('');
+
     document.getElementById('annualLeaveSummary').innerHTML = `
       <div class="sum-box"><div class="sum-label">총 발생 연차</div><div class="sum-val">${total}일</div></div>
       <div class="sum-box"><div class="sum-label">누적 사용</div><div class="sum-val" style="color:var(--leave-text)">${usedDays}일</div></div>
       <div class="sum-box"><div class="sum-label">잔여 연차</div><div class="sum-val" style="color:var(--primary)">${remain}일</div></div>
+    `;
+    let healthBar = document.getElementById('quarterlyHealthSummary');
+    if (!healthBar) {
+      healthBar = document.createElement('div');
+      healthBar.id = 'quarterlyHealthSummary';
+      healthBar.style.cssText = 'margin-top:8px; padding-top:8px; border-top:1px dashed var(--border); font-size:11px; display:flex; flex-direction:column; gap:5px;';
+      document.getElementById('annualLeaveSummary').insertAdjacentElement('afterend', healthBar);
+    }
+    healthBar.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; color:var(--sub); font-weight:700;">
+        <span>🩺 분기별 보건휴무 (${healthUsedCount}/4회 사용)</span>
+        <span style="font-size:10.5px; font-weight:500;">분기당 1회 제한</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:4px;">${qBadgesHtml}</div>
     `;
 
     const histEl = document.getElementById('leaveHistoryList');
@@ -2318,10 +2360,9 @@
 
     const bonusPay = calcBonusForYearMonth(year, monthIdx, h1BaseWage, h2BaseWage, bonusPct);
 
-    const isDec = monthIdx === 11;
     const baseRes = calculateMonthSalary(
       year, monthIdx, activeSpec.baseWageNum, activeSpec.monthlyBase209,
-      fixedOrd, totalAllowSum, taxFreeSum, activeSpec.ordWage, bonusPay, isDec ? monthLeaveAllowance : 0
+      fixedOrd, totalAllowSum, taxFreeSum, activeSpec.ordWage, bonusPay, 0
     );
     return {
       ...baseRes,
@@ -2336,6 +2377,7 @@
     if (!box) return;
     const snap = getMonthSalarySnapshot(currentYear, currentMonth);
     const isDec = currentMonth === 11;
+    const combinedDecNet = snap.regularNetPay + snap.monthLeaveAllowance;
     const bonusBadge = snap.bonusPay > 0
       ? `<span class="cal-mini-bonus">+상여 ${snap.bonusNetPay.toLocaleString()}원</span>`
       : '';
@@ -2345,7 +2387,7 @@
     box.innerHTML = `
       <span class="cal-mini-pay-left">${currentMonth + 1}월 예상 실수령${isDec ? ' (연차 합산)' : ''}</span>
       <span class="cal-mini-pay-right">
-        <span class="cal-mini-net">${snap.regularNetPay.toLocaleString()}원</span>
+        <span class="cal-mini-net">${(isDec ? combinedDecNet : snap.regularNetPay).toLocaleString()}원</span>
         ${bonusBadge}
         ${decLeaveBadge}
       </span>
@@ -3231,6 +3273,35 @@
     renderHolidaysBox();
   }
 
+  function getQuarterFromDateStr(dateStr) {
+    const monthNum = Number(dateStr.slice(5, 7));
+    return Math.ceil(monthNum / 3);
+  }
+
+  function getQuarterRangeLabel(q) {
+    if (q === 1) return '1분기(1~3월)';
+    if (q === 2) return '2분기(4~6월)';
+    if (q === 3) return '3분기(7~9월)';
+    return '4분기(10~12월)';
+  }
+
+  function findExistingHealthLeaveInQuarter(dateStr) {
+    const yearStr = dateStr.slice(0, 4);
+    const targetQuarter = getQuarterFromDateStr(dateStr);
+    const dates = Object.keys(state.records || {}).sort();
+    for (let i = 0; i < dates.length; i++) {
+      const d = dates[i];
+      if (d === dateStr) continue;
+      if (!d.startsWith(yearStr + '-')) continue;
+      if (state.records[d] && state.records[d].status === 'HEALTH') {
+        if (getQuarterFromDateStr(d) === targetQuarter) {
+          return d;
+        }
+      }
+    }
+    return null;
+  }
+
   function openModal(dateStr) {
     editingDateStr = dateStr;
     const pInfo = getPatternInfo(dateStr);
@@ -3245,6 +3316,19 @@
       (rec.workedHours !== undefined && rec.workedHours !== '') ? rec.workedHours : (Number(state.shiftHours) || 10.5);
     document.getElementById('modalExtraOt').value = rec.extraOt || 0;
     document.getElementById('modalMemo').value = rec.memo || '';
+
+    const healthOpt = document.querySelector('.status-opt[data-val="HEALTH"]');
+    const conflictDate = findExistingHealthLeaveInQuarter(dateStr);
+    if (healthOpt) {
+      if (conflictDate) {
+        healthOpt.classList.add('disabled');
+        healthOpt.textContent = `보건휴무(사용완료)`;
+      } else {
+        healthOpt.classList.remove('disabled');
+        healthOpt.textContent = '보건휴무(유급)';
+      }
+    }
+
     selectStatus(rec.status || 'AUTO');
     document.getElementById('editModal').classList.add('open');
   }
@@ -3256,6 +3340,14 @@
   }
 
   function selectStatus(val) {
+    if (val === 'HEALTH' && editingDateStr) {
+      const conflictDate = findExistingHealthLeaveInQuarter(editingDateStr);
+      if (conflictDate) {
+        const qLabel = getQuarterRangeLabel(getQuarterFromDateStr(editingDateStr));
+        showToast(`${qLabel} 보건휴무는 이미 ${conflictDate}에 사용했습니다. (분기당 1회)`);
+        return;
+      }
+    }
     selectedStatus = val;
     document.querySelectorAll('.status-opt').forEach(el => {
       el.classList.toggle('selected', el.dataset.val === val);
@@ -3293,6 +3385,14 @@
   }
 
   function saveDayRecord() {
+    if (selectedStatus === 'HEALTH' && editingDateStr) {
+      const conflictDate = findExistingHealthLeaveInQuarter(editingDateStr);
+      if (conflictDate) {
+        const qLabel = getQuarterRangeLabel(getQuarterFromDateStr(editingDateStr));
+        showToast(`${qLabel} 보건휴무는 이미 ${conflictDate}에 사용했습니다. (분기당 1회)`);
+        return;
+      }
+    }
     const lateShiftType = document.getElementById('modalLateShiftType').value || 'DAY';
     const workedHours = Number(document.getElementById('modalWorkedHours').value);
     const extraOt = Number(document.getElementById('modalExtraOt').value) || 0;
