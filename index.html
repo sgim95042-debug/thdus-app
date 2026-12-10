@@ -1765,7 +1765,335 @@
       }
     }
 
-  </style>
+
+    /* ===== Visual refresh: clean, modern mobile dashboard ===== */
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #182235;
+      --sub: #748096;
+      --border: #e7ebf3;
+      --primary: #536dfe;
+      --primary-light: #eef0ff;
+      --day-bg: #fff2df;
+      --day-text: #b96b13;
+      --night-bg: #eceeff;
+      --night-text: #4c55c7;
+      --off-bg: #f1f3f8;
+      --off-text: #778196;
+      --ot-bg: #ffebed;
+      --ot-text: #d84b5b;
+      --leave-bg: #e7f8ef;
+      --leave-text: #198754;
+      --health-bg: #f3eaff;
+      --health-text: #8651c5;
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 10% -10%, rgba(83,109,254,.09), transparent 34rem),
+        var(--bg);
+      letter-spacing: -.18px;
+      line-height: 1.45;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+    }
+    header {
+      padding: 13px 15px;
+      background: rgba(255,255,255,.88);
+      border-bottom: 1px solid rgba(225,230,240,.8);
+      box-shadow: 0 5px 22px rgba(31,42,68,.055);
+      backdrop-filter: blur(18px);
+    }
+    header h1 { font-size: 15px; letter-spacing: -.55px; }
+    .tenure-badge {
+      border-radius: 999px;
+      background: #eef1ff;
+      color: #4658d9;
+      border: 1px solid #dce2ff;
+      font-size: 11.5px;
+      height: 29px;
+      padding: 3px 10px;
+    }
+    .month-nav { gap: 5px; }
+    .month-nav button {
+      width: 29px; height: 31px; border-radius: 10px;
+      background: #f0f2f8; color: #536078;
+      transition: transform .15s, background .15s;
+    }
+    .month-nav button:active, .btn:active, .nav-btn:active { transform: scale(.96); }
+    .year-select,.month-select {
+      background: #f7f8fc; border-color: #e6eaf2;
+      border-radius: 9px; font-size: 12px; height: 31px;
+    }
+    .container { max-width: 760px; padding: 14px 13px 22px; }
+    .card,.loan-carousel-card {
+      border: 1px solid rgba(226,231,241,.9);
+      border-radius: 19px;
+      padding: 16px;
+      margin-bottom: 13px;
+      box-shadow: 0 5px 18px rgba(32,46,80,.045);
+    }
+    .card-title { font-size: 14px; letter-spacing: -.35px; margin-bottom: 13px; }
+    .sum-box,.ledger-stat-box {
+      background: linear-gradient(145deg,#f7f8fd,#f0f3fa);
+      border: 1px solid #edf0f6;
+      border-radius: 13px;
+      padding: 11px 5px;
+    }
+    .sum-label,.ledger-stat-lbl { color: #7a8499; font-size: 10.5px; }
+    .sum-val { font-size: 15px; color: #26334d; }
+    .cal-mini-pay,.cal-mini-leave {
+      border-radius: 13px; padding: 10px 12px;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .cal-mini-pay:active,.cal-mini-leave:active { transform: scale(.99); }
+    .weekdays { font-size: 11px; font-weight: 750; margin-bottom: 8px; }
+    .cal-grid { gap: 5px; }
+    .cal-cell {
+      min-height: 79px;
+      border-radius: 12px;
+      padding: 6px 2px;
+      border-color: #e9edf4;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(20,30,55,.025);
+      transition: border-color .15s, transform .15s;
+    }
+    .cal-cell:active { transform: scale(.97); }
+    .cal-cell.today {
+      border: 2px solid var(--primary);
+      background: #f7f8ff;
+      box-shadow: 0 0 0 2px rgba(83,109,254,.08);
+    }
+    .cal-date { font-size: 11.5px; font-weight: 750; }
+    .badge { font-size: 9.5px; border-radius: 7px; padding: 3px 2px; }
+    .hol-pill { font-size: 8px; }
+    .leave-grid { gap: 7px; }
+    .leave-toggle-btn {
+      border-radius: 999px; padding: 6px 11px;
+      background: #f0f2f8; color: #68748b;
+    }
+    .net-pay-box,.ledger-hero {
+      border-radius: 21px;
+      padding: 20px;
+      box-shadow: 0 10px 26px rgba(63,87,210,.18);
+      background: linear-gradient(135deg,#536dfe 0%,#4054d6 58%,#3546b8 100%);
+    }
+    .net-pay-title { font-size: 12px; font-weight: 650; opacity: .88; }
+    .net-pay-amount { font-size: clamp(28px,7vw,34px); letter-spacing: -1px; }
+    .leave-pay-box {
+      border-radius: 18px;
+      background: linear-gradient(135deg,#20b486,#12866d);
+      box-shadow: 0 8px 20px rgba(18,134,109,.14);
+    }
+    .year-banner {
+      border: 1px solid #dce3ff;
+      border-radius: 16px;
+      background: linear-gradient(120deg,#f0f2ff,#f7f8ff);
+      padding: 14px;
+    }
+    .year-banner-label { color: #5361b7; }
+    .year-banner-val { color: #4357df; font-size: 20px; letter-spacing: -.5px; }
+    .btn {
+      background: linear-gradient(135deg,#6178ff,#4c60e8);
+      border-radius: 11px;
+      box-shadow: 0 4px 10px rgba(83,109,254,.17);
+    }
+    .btn-outline { box-shadow: none; }
+    input[type="number"],input[type="text"],input[type="date"],select,textarea {
+      border-color: #e3e8f1;
+      background: #f8f9fc;
+      border-radius: 11px;
+      min-height: 39px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus,select:focus,textarea:focus {
+      outline: none;
+      border-color: #8b9aff !important;
+      box-shadow: 0 0 0 3px rgba(83,109,254,.10);
+    }
+    .form-row { padding: 11px 0; border-bottom-color: #edf0f5; }
+    .form-label { font-size: 13px; font-weight: 650; letter-spacing: -.2px; }
+    .form-sub { font-size: 10.5px; line-height: 1.45; color: #8993a7; }
+    .formula-box,.sync-box,.group-manage-box {
+      border-radius: 13px;
+      border-color: #e8ecf4;
+      background: #f7f8fc;
+    }
+    .salary-table,.ledger-table { font-size: 11.5px; }
+    .salary-table th,.ledger-table th {
+      background: #f3f5fa;
+      color: #707c93;
+      font-size: 10.5px;
+      letter-spacing: -.1px;
+    }
+    .salary-table td,.ledger-table td { border-bottom-color: #edf0f5; }
+    .salary-table tr.active-month-row td { background: #eef1ff; }
+    .salary-table tr.total-row td,.ledger-table tr.total-row td { background: #f4f6fb; }
+    .ledger-hero {
+      background: linear-gradient(135deg,#13a994,#087d79);
+      box-shadow: 0 9px 22px rgba(8,125,121,.16);
+    }
+    .ledger-stat-box { padding: 12px; }
+    .ledger-stat-val { font-size: 17px; }
+    .ledger-flow-bar { border-radius: 14px; background: #f7f8fc; }
+    .ledger-year-card {
+      border-radius: 14px; padding: 12px;
+      border-color: #e8ecf4; box-shadow: 0 2px 8px rgba(25,40,70,.025);
+    }
+    .ledger-year-card.current-yr {
+      border-color: #54c8b4;
+      background: #f0fbf8;
+      box-shadow: 0 0 0 2px rgba(19,169,148,.06);
+    }
+    .bottom-nav {
+      height: calc(68px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(255,255,255,.94);
+      border-top: 1px solid #e8ebf2;
+      box-shadow: 0 -5px 20px rgba(30,42,70,.06);
+      backdrop-filter: blur(18px);
+    }
+    .nav-btn { gap: 3px; font-size: 10.5px; font-weight: 700; }
+    .nav-icon { font-size: 21px; }
+    .nav-btn.active { color: #536dfe; }
+    .modal-sheet,.loan-modal-sheet {
+      border-radius: 23px 23px 0 0;
+      box-shadow: 0 -10px 35px rgba(20,30,55,.15);
+      padding: 22px 19px calc(22px + env(safe-area-inset-bottom));
+    }
+    .status-opt { border-radius: 12px; }
+    .status-opt.selected { background: #eef0ff; border-color: #7183ff; color: #4c5fe2; }
+    .loan-slide { border-radius: 17px; }
+    .loan-add-square { border-radius: 17px; }
+    .toast { border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+    button, .group-chip, .status-opt, .cal-cell { touch-action: manipulation; }
+    @media (min-width: 600px) {
+      .container { padding: 20px 18px 28px; }
+      .card { padding: 19px; margin-bottom: 16px; }
+      .cal-cell { min-height: 91px; }
+      header h1 { font-size: 16px; }
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:#101521; --card:#192131; --text:#edf1fa; --sub:#9ba7bd;
+        --border:#2a3549; --primary:#8292ff; --primary-light:rgba(130,146,255,.16);
+      }
+      body { background: radial-gradient(ellipse at 10% -10%,rgba(99,116,255,.12),transparent 34rem),var(--bg); }
+      header,.bottom-nav { background:rgba(25,33,49,.94); border-color:#2a3549; }
+      .card,.loan-carousel-card { border-color:#2a3549; box-shadow:0 5px 18px rgba(0,0,0,.12); }
+      .sum-box,.ledger-stat-box,.formula-box,.sync-box,.group-manage-box,.ledger-flow-bar {
+        background:#202a3b; border-color:#2b374d;
+      }
+      .sum-val { color:#edf1fa; }
+      .cal-cell { background:#1b2536; border-color:#2b374d; }
+      .cal-cell.today { background:#222d48; }
+      .year-banner { background:linear-gradient(120deg,#202b4a,#20283d); border-color:#36446b; }
+      .year-banner-label,.year-banner-val { color:#b6c1ff; }
+      input[type="number"],input[type="text"],input[type="date"],select,textarea {
+        background:#202a3b; color:#edf1fa; border-color:#344158;
+      }
+      .salary-table th,.ledger-table th,.salary-table tr.total-row td,.ledger-table tr.total-row td {
+        background:#202a3b; color:#aab5ca;
+      }
+      .salary-table tr.active-month-row td { background:#263250; }
+      .ledger-year-card { background:#1b2536; border-color:#2b374d; }
+      .ledger-year-card.current-yr { background:#183a3a; border-color:#287d75; }
+      .leave-toggle-btn { background:#263148; color:#c0c9dc; }
+      .status-opt { background:#202a3b; color:#edf1fa; border-color:#344158; }
+      .status-opt.selected { background:#303a67; color:#c3cbff; border-color:#8292ff; }
+    }
+
+  
+/* ===== Transparent glass UI refresh ===== */
+:root {
+  --glass-bg: rgba(255, 255, 255, .48);
+  --glass-bg-strong: rgba(255, 255, 255, .66);
+  --glass-border: rgba(255, 255, 255, .58);
+  --glass-shadow: 0 12px 36px rgba(35, 55, 90, .10);
+  --glass-blur: 18px;
+}
+html, body {
+  background:
+    radial-gradient(ellipse at 12% 5%, rgba(159, 190, 255, .32), transparent 38%),
+    radial-gradient(ellipse at 88% 18%, rgba(197, 170, 255, .25), transparent 36%),
+    linear-gradient(145deg, #edf3ff 0%, #f4f2ff 48%, #eaf7f8 100%) !important;
+  background-attachment: fixed !important;
+}
+body, #app, .app, .container, main {
+  background-color: transparent !important;
+}
+.card, .panel, .section, .widget, .modal-content, .calendar-wrap,
+.salary-card, .summary-card, .content-card, .box, .dashboard-card {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+}
+header, .header, .topbar, nav, .navbar, .bottom-nav, .tab-bar {
+  background: rgba(255,255,255,.42) !important;
+  border-color: rgba(255,255,255,.62) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: 0 8px 28px rgba(35,55,90,.07) !important;
+}
+input, select, textarea, button, .btn, .input, .select {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+input, select, textarea {
+  background: rgba(255,255,255,.54) !important;
+  border: 1px solid rgba(255,255,255,.75) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55) !important;
+}
+button, .btn {
+  background-color: rgba(255,255,255,.48);
+  border-color: rgba(255,255,255,.62);
+}
+table, .table, .calendar, .calendar-grid {
+  background: transparent !important;
+}
+th, td, .calendar-day, .day-cell {
+  background: rgba(255,255,255,.24) !important;
+  border-color: rgba(120,145,185,.13) !important;
+}
+tr:hover td, .calendar-day:hover, .day-cell:hover {
+  background: rgba(255,255,255,.58) !important;
+}
+.badge, .tag, .chip, .pill {
+  background: rgba(255,255,255,.48) !important;
+  border: 1px solid rgba(255,255,255,.66) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+hr, .divider {
+  border-color: rgba(120,145,185,.16) !important;
+}
+@media (max-width: 700px) {
+  .card, .panel, .section, .widget, .calendar-wrap,
+  .salary-card, .summary-card, .content-card, .box, .dashboard-card {
+    border-radius: 18px !important;
+    box-shadow: 0 8px 24px rgba(35,55,90,.08) !important;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-bg: rgba(24, 31, 48, .48);
+    --glass-bg-strong: rgba(24, 31, 48, .66);
+    --glass-border: rgba(255,255,255,.12);
+    --glass-shadow: 0 12px 36px rgba(0,0,0,.22);
+  }
+  html, body {
+    background:
+      radial-gradient(ellipse at 12% 5%, rgba(68,100,165,.24), transparent 38%),
+      radial-gradient(ellipse at 88% 18%, rgba(105,75,150,.20), transparent 36%),
+      linear-gradient(145deg, #111827 0%, #171a2a 52%, #102127 100%) !important;
+  }
+  input, select, textarea, button, .btn {
+    color: inherit;
+  }
+}
+
+</style>
 </head>
 <body>
 
@@ -6181,8 +6509,8 @@
     const ledger = ensureLedgerState();
     const yKey = String(year);
     if (!Array.isArray(ledger.yearlyExpenseGroups[yKey])) {
-      // 연도별 최초 초기화 시 기본 그룹 제공 (이후 연도별로 자유롭게 추가/삭제 가능)
-      ledger.yearlyExpenseGroups[yKey] = ['보험비', '통신·구독', '주거·생활', '투자'];
+      // 기본 그룹 자동 생성 없이 빈 배열로 시작 (사용자가 직접 추가하거나 전년도에서 복사/불러오기)
+      ledger.yearlyExpenseGroups[yKey] = [];
     }
     return ledger.yearlyExpenseGroups[yKey];
   }
@@ -7917,6 +8245,7 @@
   }
 
   function renderAll() {
+    updateTenureBadge();
     document.getElementById('anchorDate').value = state.anchorDate;
     document.getElementById('anchorPhase').value = state.anchorPhase;
     const leaveSetLbl = document.getElementById('leaveSettingsYearLabel');
