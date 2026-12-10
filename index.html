@@ -1299,6 +1299,129 @@
       display: none;
       white-space: nowrap;
     }
+  
+    /* ========== 야간모드(다크모드) 전체 영역 완벽 대응 패치 ========== */
+    @media (prefers-color-scheme: dark) {
+      [style*="background:#fff"],
+      [style*="background: #fff"],
+      [style*="background:#f8fafc"],
+      [style*="background: #f8fafc"],
+      [style*="background:#f2f4f6"],
+      [style*="background: #f2f4f6"],
+      [style*="background:#e2e8f0"],
+      [style*="background: #e2e8f0"] {
+        background: #131822 !important;
+        color: #f1f5f9 !important;
+        border-color: #262f3f !important;
+      }
+
+      [style*="background:#eef6ff"],
+      [style*="background: #eef6ff"],
+      [style*="background:#eff6ff"],
+      [style*="background: #eff6ff"],
+      [style*="background:#f0f7ff"],
+      [style*="background: #f0f7ff"],
+      [style*="background:#dbeafe"],
+      [style*="background: #dbeafe"] {
+        background: rgba(59, 130, 246, 0.16) !important;
+        border-color: rgba(96, 165, 250, 0.30) !important;
+      }
+
+      [style*="background:#f0fdf4"],
+      [style*="background: #f0fdf4"],
+      [style*="background:#dcfce7"],
+      [style*="background: #dcfce7"],
+      [style*="background:#f0fdfa"],
+      [style*="background: #f0fdfa"] {
+        background: rgba(16, 185, 129, 0.16) !important;
+        border-color: rgba(52, 211, 153, 0.30) !important;
+      }
+
+      [style*="background:#fffbeb"],
+      [style*="background: #fffbeb"] {
+        background: rgba(245, 158, 11, 0.14) !important;
+        border-color: rgba(251, 191, 36, 0.30) !important;
+      }
+
+      [style*="background:#fee2e2"],
+      [style*="background: #fee2e2"],
+      [style*="background:#fef2f2"],
+      [style*="background: #fef2f2"] {
+        background: rgba(239, 68, 68, 0.18) !important;
+        border-color: rgba(248, 113, 113, 0.30) !important;
+      }
+
+      [style*="background:#f3e8ff"],
+      [style*="background: #f3e8ff"] {
+        background: rgba(168, 85, 247, 0.18) !important;
+        border-color: rgba(192, 132, 252, 0.30) !important;
+      }
+
+      [style*="color:#1d4ed8"],
+      [style*="color: #1d4ed8"],
+      [style*="color:#1e40af"],
+      [style*="color: #1e40af"],
+      [style*="color:#2563eb"],
+      [style*="color: #2563eb"] {
+        color: #93c5fd !important;
+      }
+
+      [style*="color:#15803d"],
+      [style*="color: #15803d"],
+      [style*="color:#166534"],
+      [style*="color: #166534"],
+      [style*="color:#0f766e"],
+      [style*="color: #0f766e"],
+      [style*="color:#0d9488"],
+      [style*="color: #0d9488"] {
+        color: #6ee7b7 !important;
+      }
+
+      [style*="color:#92400e"],
+      [style*="color: #92400e"],
+      [style*="color:#b45309"],
+      [style*="color: #b45309"],
+      [style*="color:#d97706"],
+      [style*="color: #d97706"] {
+        color: #fcd34d !important;
+      }
+
+      [style*="color:#e11d48"],
+      [style*="color: #e11d48"],
+      [style*="color:#dc2626"],
+      [style*="color: #dc2626"] {
+        color: #fca5a5 !important;
+      }
+
+      [style*="color:#475569"],
+      [style*="color: #475569"],
+      [style*="color:#6b7684"],
+      [style*="color: #6b7684"] {
+        color: #94a3b8 !important;
+      }
+
+      [style*="color:#7e22ce"],
+      [style*="color: #7e22ce"] {
+        color: #d8b4fe !important;
+      }
+
+      [style*="border-top:1px dashed #fcd34d"] {
+        border-top-color: rgba(251, 191, 36, 0.35) !important;
+      }
+
+      .allow-inputs input[type="text"],
+      .allow-inputs input[type="number"] {
+        background: #121720 !important;
+        color: #f1f5f9 !important;
+      }
+
+      .status-opt.disabled {
+        background: #141821 !important;
+        color: #64748b !important;
+        border-color: #222938 !important;
+      }
+    }
+
   </style>
 </head>
 <body>
