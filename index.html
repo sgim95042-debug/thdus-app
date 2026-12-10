@@ -47,10 +47,49 @@
       justify-content: space-between;
       align-items: center;
     }
+    header {
+      gap: 8px;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 10px rgba(25, 31, 40, 0.04);
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      padding-right: 4px;
+    }
     header h1 {
       margin: 0;
-      font-size: 17px;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+    .tenure-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      margin-left: auto;
+      background: #eef6ff;
+      color: #1d4ed8;
+      border: 1px solid #c7ddff;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 13px;
       font-weight: 700;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .tenure-badge:active {
+      transform: scale(0.96);
     }
     .month-nav {
       display: flex;
@@ -733,7 +772,10 @@
 <body>
 
 <header>
-  <h1>📅 교대근무 · 급여관리</h1>
+  <div class="header-left">
+    <h1>📅 교대근무 · 급여관리</h1>
+    <span class="tenure-badge" id="tenureBadge" onclick="switchJoinDateSetting()" title="입사일 설정으로 이동">1년 6개월</span>
+  </div>
   <div class="month-nav">
     <button onclick="changeMonth(-1)">‹</button>
     <select id="yearSelect" class="year-select" onchange="changeYearFromSelect(this.value)"></select>
@@ -810,6 +852,42 @@
       <div class="salary-table-wrap">
         <table class="salary-table" id="annualSalaryTable"></table>
       </div>
+    </div>
+
+    <!-- 퇴직연금(DC형) 누적 적립액 계산기 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🏦 퇴직연금(DC형) 누적 적립액</span>
+        <span id="severanceTenureChip" style="font-size:11px; color:#1d4ed8; font-weight:700; background:#eef6ff; padding:2px 8px; border-radius:8px; border:1px solid #c7ddff;">입사일 기준</span>
+      </div>
+
+      <div style="background:linear-gradient(135deg, #0f172a, #1e3a8a); color:#fff; border-radius:14px; padding:14px 16px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; opacity:0.88;">
+          <span id="severanceRefLabel">2026년 12월 말 기준 누적 퇴직연금</span>
+          <span id="severanceEligibleBadge" style="background:rgba(255,255,255,0.16); padding:2px 8px; border-radius:999px; font-weight:700; font-size:11px;">1년 이상 수급대상</span>
+        </div>
+        <div id="severanceTotalDisplay" style="font-size:26px; font-weight:800; margin:6px 0 4px 0; letter-spacing:-0.4px;">0원</div>
+        <div style="font-size:11.5px; opacity:0.88; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <span id="severanceAnnualAddSub">선택 연도 적립분(÷12): +0원</span>
+          <span id="severanceYearsCountSub">누적 연차: 0년차</span>
+        </div>
+      </div>
+
+      <div class="form-row" style="padding:8px 0;">
+        <div class="form-label">
+          연차 구간별 적립 기준
+          <span class="form-sub">매년 연간 세전총액(상여·미사용 연차수당 포함) ÷ 12 자동 누적</span>
+        </div>
+        <select id="severanceCalcMode" onchange="saveSeveranceMode()" style="width:148px;">
+          <option value="ANNIVERSARY">입사일 기준(1년단위)</option>
+          <option value="CALENDAR">연도별(1/1~12/31)</option>
+        </select>
+      </div>
+
+      <div class="salary-table-wrap" style="margin-top:8px;">
+        <table class="salary-table" id="severanceYearTable"></table>
+      </div>
+      <div class="formula-box" id="severanceFormulaDetail" style="margin-top:8px;"></div>
     </div>
 
     <!-- 연말정산 예상 환급액 계산기 -->
@@ -1036,6 +1114,17 @@
 
   <!-- TAB 3: 설정 및 백업 -->
   <div id="tab-settings" class="tab-view">
+    <div class="card" id="joinDateCard">
+      <div class="card-title">🏢 입사일자 설정</div>
+      <div class="form-row">
+        <div class="form-label">
+          입사일
+          <span class="form-sub" id="tenureMonthRefSub">달력 선택 월 말일 기준 근속 계산</span>
+        </div>
+        <input type="date" id="joinDateInput" onchange="saveJoinDateInput()" />
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-title">🔄 교대근무 기준일 및 단계 설정</div>
       <p style="font-size:13px; color:var(--sub); margin-top:0; line-height:1.5;">
@@ -1356,6 +1445,7 @@
   let selectedStatus = 'AUTO';
 
   let state = {
+  "joinDate": "2025-05-19",
   "anchorDate": "2026-01-02",
   "anchorPhase": 6,
   "annualLeaveTotal": 16,
@@ -3046,6 +3136,8 @@
       ${bonusSectionHtml}
     `;
 
+    renderSeverancePension();
+
     renderYearEndTax({
       yearGrossSum,
       yearBonusSum,
@@ -3056,6 +3148,275 @@
       yearPaidIncomeTaxSum,
       yearPaidLocalTaxSum
     });
+  }
+
+
+  function saveSeveranceMode() {
+    const sel = document.getElementById('severanceCalcMode');
+    if (sel) {
+      state.severanceCalcMode = sel.value;
+      persistState();
+      renderSeverancePension();
+    }
+  }
+
+  function computeFullYearGrossWithBonusAndLeave(year) {
+    let extraOrdSum = 0;
+    let totalAllowSum = 0;
+    let taxFreeSum = 0;
+    (state.allowances || []).forEach(item => {
+      totalAllowSum += Number(item.amount) || 0;
+      if (item.isOrdinary) extraOrdSum += Number(item.amount) || 0;
+      if (item.isTaxFree) taxFreeSum += Number(item.amount) || 0;
+    });
+
+    const yWageSpec = getYearWageSpec(year);
+    const h1BaseWage = Number(yWageSpec.baseWageH1) || 0;
+    const h2BaseWage = Number(yWageSpec.baseWageH2) || 0;
+    const fixedOrd = Number(state.fixedOrdMonthly) || 0;
+    const isBonusOn = yWageSpec.bonusEnabled !== undefined ? !!yWageSpec.bonusEnabled : (year >= 2027);
+    const bonusPct = isBonusOn ? (Number(yWageSpec.bonusRate !== undefined ? yWageSpec.bonusRate : state.bonusRate) || 0) : 0;
+
+    function buildHalf(halfBaseWage, fallbackManualOrd) {
+      const mBase209 = Math.round(halfBaseWage * 209);
+      const mBonus = Math.round((mBase209 * (bonusPct / 100)) / 12);
+      const ordNum = mBase209 + mBonus + fixedOrd + extraOrdSum;
+      const manualVal = (fallbackManualOrd !== undefined && fallbackManualOrd !== null && fallbackManualOrd !== '')
+        ? (Number(fallbackManualOrd) || 0)
+        : (Number(state.ordWage) || 0);
+      const ordW = state.autoOrdWage ? Math.round(ordNum / 209) : manualVal;
+      return { baseWageNum: halfBaseWage, monthlyBase209: mBase209, ordWage: ordW };
+    }
+
+    const h1Spec = buildHalf(h1BaseWage, yWageSpec.ordWageH1);
+    const h2Spec = buildHalf(h2BaseWage, yWageSpec.ordWageH2);
+
+    const yrPrefix = `${year}-`;
+    let usedLeave = 0;
+    Object.keys(state.records).forEach(dateStr => {
+      if (!dateStr.startsWith(yrPrefix)) return;
+      const st = state.records[dateStr].status;
+      if (st === 'LEAVE') usedLeave += 1;
+      else if (st === 'HALF') usedLeave += 0.5;
+    });
+    const remainingLeave = Math.max(0, getYearAnnualLeaveTotal(year) - usedLeave);
+    const decLeaveAllowance = Math.round((h2Spec.ordWage * 8) * remainingLeave);
+
+    let fullYearGross = 0;
+    const monthlyGrossArr = [];
+    for (let m = 0; m < 12; m++) {
+      const mSpec = m < 6 ? h1Spec : h2Spec;
+      const mBonus = calcBonusForYearMonth(year, m, h1BaseWage, h2BaseWage, bonusPct);
+      const mLeave = m === 11 ? decLeaveAllowance : 0;
+      const res = calculateMonthSalary(
+        year, m, mSpec.baseWageNum, mSpec.monthlyBase209,
+        fixedOrd, totalAllowSum, taxFreeSum, mSpec.ordWage, mBonus, mLeave
+      );
+      fullYearGross += res.grossPay;
+      monthlyGrossArr.push(res.grossPay);
+    }
+    return { fullYearGross, monthlyGrossArr, decLeaveAllowance };
+  }
+
+  function renderSeverancePension() {
+    const mode = state.severanceCalcMode || 'ANNIVERSARY';
+    const modeEl = document.getElementById('severanceCalcMode');
+    if (modeEl && document.activeElement !== modeEl) modeEl.value = mode;
+
+    const joinStr = state.joinDate || '2025-05-19';
+    const joinDt = new Date(joinStr + 'T00:00:00');
+    const refDt = getCalendarMonthRefDate(currentYear, currentMonth);
+    const tenureText = calcTenureYearsMonths(joinStr, refDt);
+
+    const chipEl = document.getElementById('severanceTenureChip');
+    if (chipEl) chipEl.textContent = `근속 ${tenureText}`;
+
+    const totalDays = Math.max(0, Math.floor((refDt - joinDt) / (1000 * 60 * 60 * 24)) + 1);
+    const isEligible = totalDays >= 365;
+
+    const eligEl = document.getElementById('severanceEligibleBadge');
+    if (eligEl) {
+      if (isEligible) {
+        eligEl.textContent = '1년 이상 수급대상 ✓';
+        eligEl.style.background = 'rgba(16, 185, 129, 0.28)';
+      } else {
+        eligEl.textContent = `1년 미만 (${totalDays}일째)`;
+        eligEl.style.background = 'rgba(245, 158, 11, 0.30)';
+      }
+    }
+
+    const refLabelEl = document.getElementById('severanceRefLabel');
+    if (refLabelEl) {
+      refLabelEl.textContent = `${currentYear}년 ${currentMonth + 1}월 말 기준 확정 누적 퇴직연금`;
+    }
+
+    const joinYear = joinDt.getFullYear();
+    const endYear = Math.max(joinYear, currentYear);
+    const yearGrossCache = {};
+    for (let y = joinYear; y <= endYear + 1; y++) {
+      yearGrossCache[y] = computeFullYearGrossWithBonusAndLeave(y);
+    }
+
+    let rowsHtml = '';
+    let confirmedTotal = 0;      // 만 1년 완료된 확정 입금 누적액
+    let inProgressDeposit = 0;   // 현재 진행 중인 미확정 적립예정액
+    let completedCount = 0;
+    let totalPeriodCount = 0;
+
+    if (mode === 'ANNIVERSARY') {
+      let idx = 1;
+      while (true) {
+        const pStart = new Date(joinDt.getFullYear() + (idx - 1), joinDt.getMonth(), joinDt.getDate());
+        if (pStart > refDt) break;
+        const nextStart = new Date(joinDt.getFullYear() + idx, joinDt.getMonth(), joinDt.getDate());
+        const pEnd = new Date(nextStart.getTime() - 24 * 60 * 60 * 1000);
+        const effEnd = pEnd < refDt ? pEnd : refDt;
+
+        let periodGrossSum = 0;
+        let curM = new Date(pStart.getFullYear(), pStart.getMonth(), 1);
+        const endM = new Date(effEnd.getFullYear(), effEnd.getMonth(), 1);
+
+        while (curM <= endM) {
+          const y = curM.getFullYear();
+          const m = curM.getMonth();
+          const mFirst = new Date(y, m, 1);
+          const mLast = new Date(y, m + 1, 0);
+          const daysInMonth = mLast.getDate();
+
+          const overlapStart = pStart > mFirst ? pStart : mFirst;
+          const overlapEnd = effEnd < mLast ? effEnd : mLast;
+          if (overlapEnd >= overlapStart) {
+            const overlapDays = Math.floor((overlapEnd - overlapStart) / (1000 * 60 * 60 * 24)) + 1;
+            const yData = yearGrossCache[y] || computeFullYearGrossWithBonusAndLeave(y);
+            const mGross = yData.monthlyGrossArr[m] || 0;
+            periodGrossSum += Math.round(mGross * (overlapDays / daysInMonth));
+          }
+          curM = new Date(y, m + 1, 1);
+        }
+
+        const periodDeposit = Math.floor(periodGrossSum / 12);
+        const isCompleted = refDt >= pEnd;
+        totalPeriodCount = idx;
+
+        const pStartStr = `${String(pStart.getFullYear()).slice(2)}.${String(pStart.getMonth() + 1).padStart(2, '0')}.${String(pStart.getDate()).padStart(2, '0')}`;
+        const effEndStr = `${String(effEnd.getFullYear()).slice(2)}.${String(effEnd.getMonth() + 1).padStart(2, '0')}.${String(effEnd.getDate()).padStart(2, '0')}`;
+
+        if (isCompleted) {
+          confirmedTotal += periodDeposit;
+          completedCount = idx;
+          rowsHtml += `
+            <tr>
+              <td>${idx}년차 <span style="font-size:10px; color:#15803d; font-weight:700;">확정</span><br/><span style="font-size:10px; color:var(--sub); font-weight:400;">(${pStartStr}~${effEndStr})</span></td>
+              <td>${periodGrossSum.toLocaleString()}원</td>
+              <td style="color:#15803d; font-weight:700;">+${periodDeposit.toLocaleString()}원</td>
+              <td style="color:#1d4ed8; font-weight:800;">${confirmedTotal.toLocaleString()}원</td>
+            </tr>
+          `;
+        } else {
+          inProgressDeposit = periodDeposit;
+          rowsHtml += `
+            <tr class="active-month-row" style="background:#f8fafc;">
+              <td>${idx}년차 <span style="font-size:10px; color:#d97706; font-weight:700;">진행중</span><br/><span style="font-size:10px; color:var(--sub); font-weight:400;">(${pStartStr}~${effEndStr})</span></td>
+              <td style="color:var(--sub);">${periodGrossSum.toLocaleString()}원</td>
+              <td style="color:#d97706; font-weight:600;">(예정 +${periodDeposit.toLocaleString()}원)</td>
+              <td style="color:var(--sub); font-weight:700;">만기 시 합산</td>
+            </tr>
+          `;
+        }
+        idx++;
+        if (idx > 40) break;
+      }
+    } else {
+      // 연도별(1/1 ~ 12/31) 기준 누적 (12월 말 도래 시 확정, 진행 중 연도는 예정)
+      for (let y = joinYear; y <= currentYear; y++) {
+        const yData = yearGrossCache[y] || computeFullYearGrossWithBonusAndLeave(y);
+        let yGrossSum = 0;
+        const startM = y === joinYear ? joinDt.getMonth() : 0;
+        const endM = y === currentYear ? currentMonth : 11;
+
+        for (let m = startM; m <= endM; m++) {
+          let mGross = yData.monthlyGrossArr[m] || 0;
+          if (y === joinYear && m === joinDt.getMonth() && joinDt.getDate() > 1) {
+            const daysInMonth = new Date(y, m + 1, 0).getDate();
+            const workedDays = Math.max(0, daysInMonth - joinDt.getDate() + 1);
+            mGross = Math.round(mGross * (workedDays / daysInMonth));
+          }
+          yGrossSum += mGross;
+        }
+
+        const yDeposit = Math.floor(yGrossSum / 12);
+        const isYearCompleted = (y < currentYear) || (y === currentYear && currentMonth === 11);
+        totalPeriodCount++;
+
+        if (isYearCompleted) {
+          confirmedTotal += yDeposit;
+          completedCount++;
+          rowsHtml += `
+            <tr>
+              <td>${y}년 (${totalPeriodCount}년차) <span style="font-size:10px; color:#15803d; font-weight:700;">확정</span></td>
+              <td>${yGrossSum.toLocaleString()}원</td>
+              <td style="color:#15803d; font-weight:700;">+${yDeposit.toLocaleString()}원</td>
+              <td style="color:#1d4ed8; font-weight:800;">${confirmedTotal.toLocaleString()}원</td>
+            </tr>
+          `;
+        } else {
+          inProgressDeposit = yDeposit;
+          rowsHtml += `
+            <tr class="active-month-row" style="background:#f8fafc;">
+              <td>${y}년 (${totalPeriodCount}년차) <span style="font-size:10px; color:#d97706; font-weight:700;">진행중</span></td>
+              <td style="color:var(--sub);">${yGrossSum.toLocaleString()}원</td>
+              <td style="color:#d97706; font-weight:600;">(예정 +${yDeposit.toLocaleString()}원)</td>
+              <td style="color:var(--sub); font-weight:700;">연말 확정</td>
+            </tr>
+          `;
+        }
+      }
+    }
+
+    const totalDisp = document.getElementById('severanceTotalDisplay');
+    if (totalDisp) totalDisp.textContent = `${confirmedTotal.toLocaleString()}원`;
+
+    const addSubEl = document.getElementById('severanceAnnualAddSub');
+    if (addSubEl) {
+      addSubEl.textContent = inProgressDeposit > 0
+        ? `진행 중(${totalPeriodCount}년차) 미확정: +${inProgressDeposit.toLocaleString()}원`
+        : `전 구간 확정 완료 (${completedCount}년차)`;
+    }
+
+    const yrsSubEl = document.getElementById('severanceYearsCountSub');
+    if (yrsSubEl) yrsSubEl.textContent = `확정 ${completedCount}년차 완료 · 근속 ${tenureText}`;
+
+    const tableEl = document.getElementById('severanceYearTable');
+    if (tableEl) {
+      tableEl.innerHTML = `
+        <thead>
+          <tr>
+            <th>연차 구간</th>
+            <th>구간 세전총액</th>
+            <th>연 적립(÷12)</th>
+            <th>확정 누적액</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+          <tr class="total-row">
+            <td>확정 누적 합계 (${completedCount}년차)</td>
+            <td>-</td>
+            <td>-</td>
+            <td style="color:#1d4ed8;">${confirmedTotal.toLocaleString()}원</td>
+          </tr>
+        </tbody>
+      `;
+    }
+
+    const formulaEl = document.getElementById('severanceFormulaDetail');
+    if (formulaEl) {
+      formulaEl.innerHTML = `
+        <strong>📌 DC형 퇴직연금 산출 기준 (만 1년 완료 확정분 기준)</strong><br/>
+        • 입사일(<strong>${joinStr}</strong>) 기준으로 <strong>만 1년(365일)이 완료된 연차 구간</strong>만 확정 누적액에 합산됩니다.<br/>
+        • 아직 1년이 채워지지 않은 진행 중 구간은 별도로 <strong>진행중(미확정 예정액)</strong>으로만 표시되며, 만기일이 지나면 자동으로 확정 누적액에 합산됩니다.
+      `;
+    }
   }
 
   function saveYearEndTaxInputs() {
@@ -3268,6 +3629,7 @@
     state.yearlyAnnualLeave[currentYear] = leaveVal;
     state.annualLeaveTotal = leaveVal;
     persistState();
+    updateTenureBadge();
     renderCalendar();
     renderSalary();
     renderHolidaysBox();
@@ -3450,6 +3812,67 @@
       }
     };
     reader.readAsText(file);
+  }
+
+  function getCalendarMonthRefDate(year, monthIdx) {
+    // 선택한 달력의 해당 월 말일 기준 (예: 2026년 12월 -> 2026-12-31)
+    return new Date(year, monthIdx + 1, 0);
+  }
+
+  function calcTenureYearsMonths(joinDateStr, refDate) {
+    const start = new Date((joinDateStr || '2025-05-19') + 'T00:00:00');
+    if (isNaN(start.getTime())) return '0년 0개월';
+    const target = refDate instanceof Date
+      ? new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate())
+      : new Date();
+    if (target < start) return '입사 전';
+    let totalMonths = (target.getFullYear() - start.getFullYear()) * 12 + (target.getMonth() - start.getMonth());
+    if (target.getDate() < start.getDate()) {
+      totalMonths -= 1;
+    }
+    totalMonths = Math.max(0, totalMonths);
+    const years = Math.floor(totalMonths / 12);
+    const months = totalMonths % 12;
+    if (years === 0) return `${months}개월`;
+    if (months === 0) return `${years}년`;
+    return `${years}년 ${months}개월`;
+  }
+
+  function updateTenureBadge() {
+    const badge = document.getElementById('tenureBadge');
+    const jDate = state.joinDate || '2025-05-19';
+    const refDate = getCalendarMonthRefDate(currentYear, currentMonth);
+    const text = calcTenureYearsMonths(jDate, refDate);
+    if (badge) {
+      badge.textContent = text;
+      badge.title = `입사일 ${jDate} · ${currentYear}년 ${currentMonth + 1}월 기준 (클릭 시 입사일 설정)`;
+    }
+    const joinInp = document.getElementById('joinDateInput');
+    if (joinInp && document.activeElement !== joinInp) {
+      joinInp.value = jDate;
+    }
+    const subEl = document.getElementById('tenureMonthRefSub');
+    if (subEl) {
+      subEl.textContent = `달력 기준(${currentYear}년 ${currentMonth + 1}월 말일): ${text}`;
+    }
+  }
+
+  function saveJoinDateInput() {
+    const joinInp = document.getElementById('joinDateInput');
+    if (!joinInp || !joinInp.value) return;
+    state.joinDate = joinInp.value;
+    persistState();
+    updateTenureBadge();
+    showToast(`입사일(${state.joinDate}) 저장 · ${currentYear}년 ${currentMonth + 1}월 기준 ${calcTenureYearsMonths(state.joinDate, getCalendarMonthRefDate(currentYear, currentMonth))}`);
+  }
+
+  function switchJoinDateSetting() {
+    const btns = document.querySelectorAll('.nav-btn');
+    if (btns && btns[2]) {
+      switchTab('settings', btns[2]);
+      const card = document.getElementById('joinDateCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   }
 
   function renderAll() {
