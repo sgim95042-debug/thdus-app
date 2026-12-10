@@ -4497,7 +4497,7 @@
       bonusBanner.style.display = 'block';
       document.getElementById('bonusNetSubDisplay').textContent = `${cur.bonusNetPay.toLocaleString()}원`;
       document.getElementById('bonusGrossSubDisplay').textContent = `상여 세전 ${cur.bonusPay.toLocaleString()}원 − 고용보험 ${cur.bonusEi.toLocaleString()}원`;
-      document.getElementById('combinedNetSubDisplay').textContent = `월급+상여 합계: ${cur.netPay.toLocaleString()}원`;
+      document.getElementById('combinedNetSubDisplay').textContent = `월급+상여 합계: ${(displayNetTotal + cur.bonusNetPay).toLocaleString()}원`;
     } else {
       bonusBanner.style.display = 'none';
     }
