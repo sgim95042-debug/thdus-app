@@ -2093,6 +2093,157 @@ hr, .divider {
   }
 }
 
+
+    /* ===== 통합 테마: 수동 야간모드 ===== */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg:#0d1118; --card:#171e29; --text:#e8edf5; --sub:#9aa8bb;
+      --border:#2a3545; --primary:#78aaff; --primary-light:rgba(120,170,255,.16);
+      --day-bg:rgba(245,158,11,.16); --day-text:#fbbf24;
+      --night-bg:rgba(129,140,248,.18); --night-text:#c4b5fd;
+      --off-bg:#252f3e; --off-text:#b3bfd0;
+      --ot-bg:rgba(239,68,68,.17); --ot-text:#fca5a5;
+      --leave-bg:rgba(34,197,94,.16); --leave-text:#86efac;
+      --health-bg:rgba(168,85,247,.17); --health-text:#d8b4fe;
+      --hol-text:#fda4af;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg:#f3f5f8; --card:#fff; --text:#191f28; --sub:#6b7684;
+      --border:#e5e8eb; --primary:#3182f6; --primary-light:#e8f3ff;
+      --day-bg:#fff5e6; --day-text:#d97706; --night-bg:#eef2ff; --night-text:#4338ca;
+      --off-bg:#f2f4f6; --off-text:#6b7684; --ot-bg:#fee2e2; --ot-text:#dc2626;
+      --leave-bg:#dcfce7; --leave-text:#15803d; --health-bg:#f3e8ff; --health-text:#7e22ce;
+      --hol-text:#e11d48;
+    }
+    html[data-theme="dark"] body,
+    html[data-theme="dark"] .container { background:var(--bg)!important; color:var(--text)!important; }
+    html[data-theme="dark"] header { background:rgba(23,30,41,.96)!important; color:var(--text)!important; border-color:var(--border)!important; }
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .loan-carousel-card,
+    html[data-theme="dark"] .modal-sheet,
+    html[data-theme="dark"] .loan-modal-sheet,
+    html[data-theme="dark"] .group-section-card,
+    html[data-theme="dark"] .ledger-year-card { background:var(--card)!important; color:var(--text)!important; border-color:var(--border)!important; }
+    html[data-theme="dark"] .bottom-nav { background:var(--card)!important; border-color:var(--border)!important; }
+    html[data-theme="dark"] .cal-cell { background:#1b2533!important; color:var(--text)!important; border-color:var(--border)!important; }
+    html[data-theme="dark"] .cal-cell.empty { background:transparent!important; }
+    html[data-theme="dark"] input:not([type=checkbox]), 
+    html[data-theme="dark"] select, html[data-theme="dark"] textarea,
+    html[data-theme="dark"] .allow-inputs input,
+    html[data-theme="dark"] .group-add-inline input,
+    html[data-theme="dark"] .sync-textarea {
+      background:#101722!important; color:var(--text)!important; border-color:var(--border)!important;
+    }
+    html[data-theme="dark"] input:disabled { background:#202a38!important; color:#8997aa!important; }
+    html[data-theme="dark"] .sum-box,
+    html[data-theme="dark"] .ledger-stat-box,
+    html[data-theme="dark"] .allow-add-box,
+    html[data-theme="dark"] .group-manage-box,
+    html[data-theme="dark"] .loan-summary-strip,
+    html[data-theme="dark"] .formula-box { background:#202a38!important; color:var(--text)!important; border-color:var(--border)!important; }
+    html[data-theme="dark"] .salary-table th,
+    html[data-theme="dark"] .ledger-table th,
+    html[data-theme="dark"] .salary-table tr.total-row td,
+    html[data-theme="dark"] .ledger-table tr.total-row td,
+    html[data-theme="dark"] .group-section-head { background:#202a38!important; color:var(--text)!important; }
+    html[data-theme="dark"] .salary-table td,
+    html[data-theme="dark"] .ledger-table td { border-color:var(--border)!important; }
+    html[data-theme="dark"] .salary-table tr.active-month-row,
+    html[data-theme="dark"] .salary-table tr.active-month-row td { background:rgba(59,130,246,.16)!important; }
+    html[data-theme="dark"] .salary-table tr.bonus-sub-row td { background:rgba(245,158,11,.12)!important; color:#fcd34d!important; }
+    html[data-theme="dark"] .ledger-table tr.active-month-row td { background:rgba(13,148,136,.15)!important; }
+    html[data-theme="dark"] .ledger-year-card.current-yr { background:rgba(13,148,136,.14)!important; }
+    html[data-theme="dark"] .ledger-year-card.excluded-yr { background:#202a38!important; }
+    html[data-theme="dark"] .status-opt,
+    html[data-theme="dark"] .group-chip,
+    html[data-theme="dark"] .group-preset-panel { background:#202a38!important; color:var(--text)!important; border-color:var(--border)!important; }
+    html[data-theme="dark"] .status-opt.selected { background:var(--primary-light)!important; color:#a9ccff!important; border-color:var(--primary)!important; }
+    html[data-theme="dark"] .btn-outline,
+    html[data-theme="dark"] .month-nav button,
+    html[data-theme="dark"] .leave-toggle-btn { background:#263246!important; color:var(--text)!important; border-color:var(--border)!important; }
+    html[data-theme="dark"] .tenure-badge { background:rgba(59,130,246,.18)!important; color:#a9ccff!important; border-color:#38577f!important; }
+    html[data-theme="dark"] .cal-mini-pay { background:rgba(59,130,246,.14)!important; border-color:#304b70!important; }
+    html[data-theme="dark"] .cal-mini-pay-left { color:#cbd5e1!important; }
+    html[data-theme="dark"] .cal-mini-net { color:#a9ccff!important; }
+    html[data-theme="dark"] .cal-mini-leave { background:rgba(16,185,129,.13)!important; border-color:#285b4c!important; }
+    html[data-theme="dark"] .cal-mini-leave-left,
+    html[data-theme="dark"] .cal-mini-leave-val { color:#86efac!important; }
+    html[data-theme="dark"] .hol-pill, html[data-theme="dark"] .hol-chip { background:rgba(244,63,94,.16)!important; color:#fda4af!important; }
+    html[data-theme="dark"] .tag-ord, html[data-theme="dark"] .expense-group-pill { background:#303b52!important; color:#c7d2fe!important; border-color:#3c4961!important; }
+    html[data-theme="dark"] .tag-taxfree { background:rgba(34,197,94,.16)!important; color:#86efac!important; }
+    html[data-theme="dark"] .exp-recurring { background:rgba(14,165,233,.16)!important; color:#7dd3fc!important; }
+    html[data-theme="dark"] .exp-onetime { background:rgba(245,158,11,.16)!important; color:#fcd34d!important; }
+    html[data-theme="dark"] .exp-invest { background:rgba(139,92,246,.18)!important; color:#c4b5fd!important; }
+    html[data-theme="dark"] .toast { background:#e8edf5!important; color:#101722!important; }
+    /* 야간모드에서 남아 있던 밝은 근무/보건휴무 배지 보정 */
+    html[data-theme="dark"] .badge.b-day { background:var(--day-bg)!important; color:var(--day-text)!important; border-color:rgba(251,191,36,.28)!important; }
+    html[data-theme="dark"] .badge.b-night { background:var(--night-bg)!important; color:var(--night-text)!important; border-color:rgba(196,181,253,.28)!important; }
+    html[data-theme="dark"] .badge.b-off { background:var(--off-bg)!important; color:var(--off-text)!important; border-color:var(--border)!important; }
+    html[data-theme="dark"] .badge.b-ot { background:var(--ot-bg)!important; color:var(--ot-text)!important; border-color:rgba(252,165,165,.28)!important; }
+    html[data-theme="dark"] .badge.b-leave { background:var(--leave-bg)!important; color:var(--leave-text)!important; border-color:rgba(134,239,172,.28)!important; }
+    html[data-theme="dark"] .badge.b-health { background:var(--health-bg)!important; color:var(--health-text)!important; border-color:rgba(216,180,254,.28)!important; }
+    html[data-theme="dark"] #quarterlyHealthSummary > div:nth-child(2) span { background:#29233a!important; color:#d8b4fe!important; border:1px solid #51406b!important; }
+    html[data-theme="dark"] #quarterlyHealthSummary > div:nth-child(2) span[style*="#f2f4f6"] { background:#252f3e!important; color:#b3bfd0!important; border-color:#39475b!important; }
+    html[data-theme="dark"] .hol-pill { background:rgba(244,63,94,.16)!important; color:#fda4af!important; }
+    #themeToggle { border:1px solid var(--border); background:var(--off-bg); color:var(--text); border-radius:9px; padding:6px 8px; font-size:17px; line-height:1; min-width:34px; height:32px; cursor:pointer; }
+    @media (max-width:390px) { #themeToggle { min-width:30px; padding:5px; } }
+
+
+/* ===== 모바일 가계부 레이아웃 보정 ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { max-width:100%; overflow-x:hidden; }
+.container, .tab-view, #tab-ledger, #tab-ledger .card,
+.group-manage-box, .group-preset-panel, .allow-add-box {
+  min-width:0 !important;
+  max-width:100% !important;
+}
+@media (max-width: 600px) {
+  #tab-ledger { width:100% !important; min-width:0 !important; overflow-x:hidden; }
+  #tab-ledger .card { padding-left:12px !important; padding-right:12px !important; }
+  #tab-ledger .group-manage-header {
+    display:flex !important; flex-wrap:wrap !important;
+    align-items:flex-start !important; justify-content:flex-start !important;
+    min-width:0 !important;
+  }
+  #tab-ledger .group-manage-header > span {
+    flex:1 1 100% !important; min-width:0 !important;
+    overflow-wrap:anywhere;
+  }
+  #tab-ledger .group-manage-header > div {
+    width:100% !important; max-width:100% !important;
+    display:flex !important; flex-wrap:wrap !important;
+    gap:5px !important; min-width:0 !important;
+  }
+  #tab-ledger .group-manage-header button {
+    white-space:normal !important; max-width:100% !important;
+  }
+  #tab-ledger .group-add-inline { display:flex !important; flex-wrap:wrap !important; }
+  #tab-ledger .group-add-inline input { flex:1 1 170px !important; width:100% !important; min-width:0 !important; }
+  #tab-ledger .group-add-inline button { flex:0 0 auto !important; }
+  #tab-ledger .allow-inputs {
+    display:grid !important;
+    grid-template-columns:minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1.2fr) !important;
+    gap:6px !important; width:100% !important; min-width:0 !important;
+  }
+  #tab-ledger .allow-inputs > * { min-width:0 !important; max-width:100% !important; }
+  #tab-ledger .allow-inputs select,
+  #tab-ledger .allow-inputs input { width:100% !important; min-width:0 !important; }
+  #tab-ledger .allow-checks { min-width:0 !important; flex-wrap:wrap !important; }
+  #tab-ledger .group-preset-row {
+    flex-wrap:wrap !important; min-width:0 !important;
+  }
+  #tab-ledger .group-preset-row > * { min-width:0 !important; max-width:100% !important; }
+  #tab-ledger .group-section-head { min-width:0 !important; flex-wrap:wrap !important; }
+  #tab-ledger table { max-width:100% !important; }
+}
+@media (max-width: 390px) {
+  #tab-ledger .allow-inputs {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) !important;
+  }
+  #tab-ledger #newFixedExpAmount { grid-column:1 / -1; }
+}
+
 </style>
 </head>
 <body>
@@ -2103,6 +2254,7 @@ hr, .divider {
     <span class="tenure-badge" id="tenureBadge" onclick="switchJoinDateSetting()" title="입사일 설정으로 이동">1년 6개월</span>
   </div>
   <div class="month-nav">
+    <button id="themeToggle" type="button" onclick="toggleTheme()" aria-label="야간모드 전환">🌙</button>
     <button onclick="changeMonth(-1)">‹</button>
     <select id="yearSelect" class="year-select" onchange="changeYearFromSelect(this.value)"></select>
     <select id="monthSelect" class="month-select" onchange="changeMonthFromSelect(this.value)"></select>
@@ -2860,18 +3012,21 @@ hr, .divider {
       <div class="group-manage-box">
         <div class="group-manage-header" style="flex-wrap:wrap;">
           <span>🗂️ <span id="ledgerGroupYearLabel">2026</span>년 그룹 설정 (그룹 클릭 시 내부 카테고리·가격 편집)</span>
-          <div style="display:flex; gap:4px; align-items:center;">
+          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
             <button type="button" class="btn-outline" style="padding:2px 7px; font-size:10.5px; border-radius:6px; font-weight:700;" onclick="copyPrevYearExpenseGroups()" title="직전 연도 그룹과 카테고리 구성을 가져오기">전년도 그룹 구성 복사</button>
             <button type="button" class="group-import-btn" onclick="openPrevYearGroupImportModal()" title="전년도 그룹과 그 안의 카테고리·가격을 이번달 가계부에 통째로 불러오기">📥 전년도 그룹·항목 불러오기</button>
+            <button type="button" class="btn-outline" id="ledgerGroupSettingsToggle" onclick="toggleLedgerGroupSettings()" style="padding:3px 9px; font-size:11px; font-weight:700;">펼치기 ＋</button>
           </div>
         </div>
-        <div class="group-chips-wrap" id="ledgerYearGroupChips"></div>
-        <div class="group-add-inline">
-          <input type="text" id="newExpenseGroupName" placeholder="새 그룹 추가 (예: 보험비, 통신·구독, 주거·공과금)" onkeydown="if(event.key==='Enter') addYearExpenseGroup()" />
-          <button type="button" class="btn btn-sm" style="background:#0f766e; padding:6px 11px; font-size:12px;" onclick="addYearExpenseGroup()">+ 그룹 추가</button>
+        <div id="ledgerGroupSettingsContent" style="display:none;">
+          <div class="group-chips-wrap" id="ledgerYearGroupChips"></div>
+          <div class="group-add-inline">
+            <input type="text" id="newExpenseGroupName" placeholder="새 그룹 추가 (예: 보험비, 통신·구독, 주거·공과금)" onkeydown="if(event.key==='Enter') addYearExpenseGroup()" />
+            <button type="button" class="btn btn-sm" style="background:#0f766e; padding:6px 11px; font-size:12px;" onclick="addYearExpenseGroup()">+ 그룹 추가</button>
+          </div>
+          <!-- 선택된 그룹 내 카테고리 & 기본 가격 설정 패널 -->
+          <div id="ledgerGroupCategoryEditor" class="group-preset-panel"></div>
         </div>
-        <!-- 선택된 그룹 내 카테고리 & 기본 가격 설정 패널 -->
-        <div id="ledgerGroupCategoryEditor" class="group-preset-panel"></div>
       </div>
 
       <div class="allow-add-box">
@@ -7051,6 +7206,15 @@ hr, .divider {
     renderLedger();
   }
 
+  function toggleLedgerGroupSettings() {
+    const content = document.getElementById('ledgerGroupSettingsContent');
+    const button = document.getElementById('ledgerGroupSettingsToggle');
+    if (!content || !button) return;
+    const willOpen = content.style.display === 'none' || !content.style.display;
+    content.style.display = willOpen ? 'block' : 'none';
+    button.textContent = willOpen ? '접기 −' : '펼치기 ＋';
+  }
+
   function toggleLedgerGroupViewMode(checked) {
     const ledger = ensureLedgerState();
     ledger.groupViewMode = !!checked;
@@ -7059,7 +7223,9 @@ hr, .divider {
   }
 
   function toggleLedgerGroupSection(groupKey) {
-    collapsedLedgerGroups[groupKey] = !collapsedLedgerGroups[groupKey];
+    // 그룹 카드는 기본 접힘 상태이며, 사용자가 누르면 펼쳐집니다.
+    const currentState = collapsedLedgerGroups[groupKey];
+    collapsedLedgerGroups[groupKey] = currentState === undefined ? false : !currentState;
     renderLedger();
   }
 
@@ -7997,7 +8163,7 @@ hr, .divider {
         const expSum = itemsInGroup.filter(i => i.type !== 'INVEST').reduce((s, i) => s + (Number(i.amount) || 0), 0);
         const invSum = itemsInGroup.filter(i => i.type === 'INVEST').reduce((s, i) => s + Math.max(0, Number(i.amount) || 0), 0);
         const collapseKey = `${currentYear}_${gKey}`;
-        const isCollapsed = !!collapsedLedgerGroups[collapseKey];
+        const isCollapsed = collapsedLedgerGroups[collapseKey] === undefined ? true : !!collapsedLedgerGroups[collapseKey];
         const safeGKey = gKey.replace(/'/g, "\\'");
 
         let sumBadges = '';
@@ -8260,6 +8426,29 @@ hr, .divider {
     renderLedger();
     renderHolidaysBox();
   }
+
+
+  // 수동 테마 설정: 기기 설정과 무관하게 선택을 유지
+  function applyTheme(theme) {
+    const selected = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', selected);
+    const btn = document.getElementById('themeToggle');
+    if (btn) {
+      btn.textContent = selected === 'dark' ? '☀️' : '🌙';
+      btn.title = selected === 'dark' ? '라이트모드로 전환' : '야간모드로 전환';
+      btn.setAttribute('aria-label', btn.title);
+    }
+    try { localStorage.setItem('shiftCalendarTheme', selected); } catch(e) {}
+  }
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  }
+  (function initTheme() {
+    let saved = null;
+    try { saved = localStorage.getItem('shiftCalendarTheme'); } catch(e) {}
+    applyTheme(saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  })();
 
   loadState();
   renderAll();
