@@ -2479,6 +2479,14 @@ body { padding-top: 56px !important; }
     <div class="card">
       <div class="card-title">🧾 <span id="breakdownMonthLabel">12월</span> 급여 및 수당 상세 내역</div>
       <div id="payBreakdown"></div>
+      <div style="margin-top:12px; padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--surface);">
+        <div id="extraBonusTitle" style="font-size:13px; font-weight:800; margin-bottom:5px;">➕ 이번 달 수령 상여 직접 입력 (기본급 비율 %)</div>
+        <div id="extraBonusHelp" style="font-size:11px; color:var(--sub); margin-bottom:8px;">선택한 수령월의 상여 비율(%)을 직접 입력 · 전월 기본급(시급×209시간) 기준으로 계산되어 근무달력·급여 누계·연말정산에 반영</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="number" id="extraBonusInput" min="0" step="0.1" placeholder="예: 50" oninput="saveExtraBonusInput()" style="flex:1;" />
+          <span style="font-size:13px; font-weight:800; color:var(--sub);">%</span>
+        </div>
+      </div>
     </div>
 
     <!-- 따로 받는 수당 관리 -->
@@ -2532,16 +2540,27 @@ body { padding-top: 56px !important; }
 
       <div class="form-row">
         <div class="form-label">
-          <span id="bonusYearLabel">2026</span>년 정기 상여금 지급 여부 (ON/OFF)
-          <span class="form-sub">연도별 개별 설정 · OFF 시 해당 연도 상여금 및 통상시급 상여 반영 0원</span>
+          <span id="bonusYearLabel">2026</span>년 정기 상여금 자동계산 (ON/OFF)
+          <span class="form-sub">OFF 시 자동 정기상여 미지급 · 위 '이번 달 수령 상여 직접 입력'에서 기본급 대비 %로 수동 입력 가능</span>
         </div>
         <input type="checkbox" id="bonusEnabled" onchange="saveSettings()" />
       </div>
 
+      <div class="form-row" id="bonusMonthTypeRow">
+        <div class="form-label">
+          2027년 이후 정기상여 수령월 기준
+          <span class="form-sub">자동계산 ON일 때만 적용 · 수령월 홀수/짝수 선택 (홀수월 수령 시 짝수월 근무분 지급)</span>
+        </div>
+        <select id="bonusMonthType" onchange="saveSettings()" style="width:120px;">
+          <option value="odd">홀수월 수령 (짝수월 근무분)</option>
+          <option value="even">짝수월 수령 (홀수월 근무분)</option>
+        </select>
+      </div>
+
       <div class="form-row" id="bonusRateRow">
         <div class="form-label">
-          <span id="bonusRateYearLabel">2026</span>년 연간 상여금 비율 (%)
-          <span class="form-sub">ON일 때만 적용 · 실질 수령월 기준 매년 홀수달(1·3·5·7·9·11월) 전월 급여와 함께 지급 (고용보험 0.9%만 공제, 월급 근로소득세 미포함)</span>
+          <span id="bonusRateYearLabel">2026</span>년 연간 정기상여 비율 (%)
+          <span class="form-sub">자동계산 ON일 때만 적용 · 연 기준 비율(%)을 6회 분할 지급 (수동 입력만 쓰려면 위 스위치를 OFF로 두세요)</span>
         </div>
         <input type="number" id="bonusRate" oninput="saveSettings()" />
       </div>
@@ -3464,7 +3483,8 @@ body { padding-top: 56px !important; }
       "ordWageH1": 14818,
       "ordWageH2": 14818,
       "bonusEnabled": false,
-      "bonusRate": 300
+      "bonusRate": 300,
+      "bonusMonthType": "odd"
     },
     "2026": {
       "baseWageH1": 11160,
@@ -3472,23 +3492,26 @@ body { padding-top: 56px !important; }
       "ordWageH1": 14818,
       "ordWageH2": 14818,
       "bonusEnabled": false,
-      "bonusRate": 300
+      "bonusRate": 300,
+      "bonusMonthType": "odd"
     },
     "2027": {
       "baseWageH1": 11660,
       "baseWageH2": 11780,
       "ordWageH1": 14818,
       "ordWageH2": 14818,
-      "bonusEnabled": true,
-      "bonusRate": 300
+      "bonusEnabled": false,
+      "bonusRate": 300,
+      "bonusMonthType": "odd"
     },
     "2028": {
       "baseWageH1": 11980,
       "baseWageH2": 12100,
       "ordWageH1": 14818,
       "ordWageH2": 14818,
-      "bonusEnabled": true,
-      "bonusRate": 300
+      "bonusEnabled": false,
+      "bonusRate": 300,
+      "bonusMonthType": "odd"
     }
   },
   "autoOrdWage": true,
@@ -3512,6 +3535,7 @@ body { padding-top: 56px !important; }
   "autoHolidayOt": true,
   "customHolidays": {},
   "allowances": [],
+  "extraBonuses": {},
   "fixedInsurance": {
     "enabled": true,
     "mutualAid": 10000
@@ -3996,17 +4020,24 @@ body { padding-top: 56px !important; }
     };
   }
 
+  function ensureExtraBonusState() {
+    if (!state.extraBonuses || typeof state.extraBonuses !== 'object') state.extraBonuses = {};
+    if (!state.extraBonusRates || typeof state.extraBonusRates !== 'object') state.extraBonusRates = {};
+  }
+
   function loadState() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         applyImportedStateObj(parsed);
+        ensureExtraBonusState();
       }
     } catch (e) {}
   }
 
   function persistState() {
+    ensureExtraBonusState();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {}
@@ -4198,16 +4229,18 @@ body { padding-top: 56px !important; }
         baseWageH2: Number(ref.baseWageH2 !== undefined ? ref.baseWageH2 : state.baseWageH2) || 0,
         ordWageH1: Number(ref.ordWageH1 !== undefined ? ref.ordWageH1 : state.ordWageH1) || 0,
         ordWageH2: Number(ref.ordWageH2 !== undefined ? ref.ordWageH2 : state.ordWageH2) || 0,
-        bonusEnabled: ref.bonusEnabled !== undefined ? !!ref.bonusEnabled : (year >= 2027),
-        bonusRate: ref.bonusRate !== undefined ? Number(ref.bonusRate) : (Number(state.bonusRate) || 300)
+        bonusEnabled: ref.bonusEnabled !== undefined ? !!ref.bonusEnabled : false,
+        bonusRate: ref.bonusRate !== undefined ? Number(ref.bonusRate) : (Number(state.bonusRate) || 300),
+        bonusMonthType: ref.bonusMonthType === "even" ? "even" : "odd"
       };
     } else {
       if (state.yearlyWages[year].bonusRate === undefined) {
         state.yearlyWages[year].bonusRate = Number(state.bonusRate) || 300;
       }
       if (state.yearlyWages[year].bonusEnabled === undefined) {
-        state.yearlyWages[year].bonusEnabled = year >= 2027;
+        state.yearlyWages[year].bonusEnabled = false;
       }
+      if (state.yearlyWages[year].bonusMonthType !== "even") state.yearlyWages[year].bonusMonthType = "odd";
     }
     return state.yearlyWages[year];
   }
@@ -4408,16 +4441,74 @@ body { padding-top: 56px !important; }
     }
   }
 
-  function isBonusPayoutMonth(year, monthIdx) {
-    // 전월 근무분 기준 익월 지급이므로, 실질 수령월이 홀수월(1·3·5·7·9·11월)이 되려면 귀속 근무월은 짝수월(전년 12월, 2·4·6·8·10월 → monthIdx 1,3,5,7,9,11)
-    return monthIdx % 2 === 1;
+  function getBonusPercentForWorkMonth(year, monthIdx) {
+    const ySpec = getYearWageSpec(year);
+    // 2026년 정기상여는 자동 산출하지 않고, 급여 탭의 월별 직접입력 금액으로 관리
+    if (year === 2026) return 0;
+    if (ySpec.bonusEnabled === false) return 0;
+    // 설정값은 근무월이 아니라 '수령월 홀수/짝수' 기준이다.
+    // 홀수월 수령 선택 시 짝수월 근무분(2·4·6·8·10·12월)을 다음달에 지급한다.
+    // 따라서 2027년 12월 근무분은 2028년 1월에 지급되며, 2026년 12월 근무분은 제외한다.
+    const cycleSpec = getYearWageSpec(2027);
+    const isEligibleWorkMonth = cycleSpec.bonusMonthType === 'odd'
+      ? [1, 3, 5, 7, 9, 11].includes(monthIdx)
+      : [0, 2, 4, 6, 8, 10].includes(monthIdx);
+    if (!isEligibleWorkMonth) return 0;
+    const annualRate = Number(ySpec.bonusRate !== undefined ? ySpec.bonusRate : state.bonusRate) || 0;
+    return annualRate / 6;
   }
 
+  function getExtraBonusPercent(year, monthIdx) {
+    ensureExtraBonusState();
+    if (!state.extraBonusRates || typeof state.extraBonusRates !== 'object') state.extraBonusRates = {};
+    return Math.max(0, Number(state.extraBonusRates[`${year}-${String(monthIdx + 1).padStart(2, '0')}`]) || 0);
+  }
+
+  // 수동 입력 상여(기본급 비율 %)는 해당 근무월 기본급(기본시급 × 209시간)을 기준으로 금액 산출
+  function getExtraBonusAmount(year, monthIdx) {
+    const pct = getExtraBonusPercent(year, monthIdx);
+    if (pct <= 0) return 0;
+    const ySpec = getYearWageSpec(year);
+    const baseHourly = monthIdx < 6 ? Number(ySpec.baseWageH1 || state.baseWageH1 || state.baseWage) : Number(ySpec.baseWageH2 || state.baseWageH2 || state.baseWage);
+    const workMonthBasicSalary = Math.round(baseHourly * 209);
+    return Math.round(workMonthBasicSalary * pct / 100);
+  }
+
+  function getSelectedReceiptWorkMonth() {
+    return getPrevYearMonth(currentYear, currentMonth);
+  }
+
+  function saveExtraBonusInput() {
+    ensureExtraBonusState();
+    const workMonth = getSelectedReceiptWorkMonth();
+    const key = `${workMonth.year}-${String(workMonth.monthIdx + 1).padStart(2, '0')}`;
+    if (!state.extraBonusRates || typeof state.extraBonusRates !== 'object') state.extraBonusRates = {};
+    const percent = Math.max(0, Number(document.getElementById('extraBonusInput').value) || 0);
+    if (percent > 0) state.extraBonusRates[key] = percent;
+    else delete state.extraBonusRates[key];
+    persistState();
+    renderCalendar();
+    renderSalary();
+    renderLedger();
+  }
+
+  function isBonusPayoutMonth(year, monthIdx) {
+    return getBonusPercentForWorkMonth(year, monthIdx) > 0;
+  }
+
+  // year/monthIdx는 실제 급여 수령월 기준이다. 정기상여는 전월 근무분을 다음달에 지급한다.
   function calcBonusForYearMonth(year, monthIdx, h1BaseWage, h2BaseWage, bonusPct) {
-    if (!isBonusPayoutMonth(year, monthIdx) || bonusPct <= 0) return 0;
-    const baseWageForMonth = monthIdx < 6 ? h1BaseWage : h2BaseWage;
-    const monthBase209 = Math.round(baseWageForMonth * 209);
-    return Math.round((monthBase209 * (bonusPct / 100)) / 6);
+    const workMonth = getPrevYearMonth(year, monthIdx);
+    // 2027년 정기상여는 2027년 근무분부터 시작하므로 2026년 12월 근무분은 제외한다.
+    if (workMonth.year < 2027) return 0;
+    const payoutPct = getBonusPercentForWorkMonth(workMonth.year, workMonth.monthIdx);
+    if (payoutPct <= 0) return 0;
+    const workYearSpec = getYearWageSpec(workMonth.year);
+    const baseWageForWorkMonth = workMonth.monthIdx < 6
+      ? Number(workYearSpec.baseWageH1 || 0)
+      : Number(workYearSpec.baseWageH2 || 0);
+    const monthBase209 = Math.round(baseWageForWorkMonth * 209);
+    return Math.round(monthBase209 * payoutPct / 100);
   }
 
   function getActiveOrdWageForYearMonth(year, monthIdx) {
@@ -4429,7 +4520,7 @@ body { padding-top: 56px !important; }
     const halfBaseWage = monthIdx < 6 ? (Number(yWageSpec.baseWageH1) || 0) : (Number(yWageSpec.baseWageH2) || 0);
     const halfManual = monthIdx < 6 ? yWageSpec.ordWageH1 : yWageSpec.ordWageH2;
     const fixedOrd = Number(state.fixedOrdMonthly) || 0;
-    const isBonusOn = yWageSpec.bonusEnabled !== undefined ? !!yWageSpec.bonusEnabled : (year >= 2027);
+    const isBonusOn = !!yWageSpec.bonusEnabled;
     const bonusPct = isBonusOn ? (Number(yWageSpec.bonusRate !== undefined ? yWageSpec.bonusRate : state.bonusRate) || 0) : 0;
 
     if (state.autoOrdWage) {
@@ -4503,7 +4594,7 @@ body { padding-top: 56px !important; }
     const h1BaseWage = Number(yWageSpec.baseWageH1) || 0;
     const h2BaseWage = Number(yWageSpec.baseWageH2) || 0;
     const fixedOrd = Number(state.fixedOrdMonthly) || 0;
-    const isBonusOn = yWageSpec.bonusEnabled !== undefined ? !!yWageSpec.bonusEnabled : (year >= 2027);
+    const isBonusOn = !!yWageSpec.bonusEnabled;
     const bonusPct = isBonusOn ? (Number(yWageSpec.bonusRate !== undefined ? yWageSpec.bonusRate : state.bonusRate) || 0) : 0;
 
     function buildHalf(halfBaseWage, fallbackManualOrd) {
@@ -4538,7 +4629,7 @@ body { padding-top: 56px !important; }
       const prevWageSpec = getYearWageSpec(year - 1);
       const prevH1Base = Number(prevWageSpec.baseWageH1) || 0;
       const prevH2Base = Number(prevWageSpec.baseWageH2) || 0;
-      const prevIsBonusOn = prevWageSpec.bonusEnabled !== undefined ? !!prevWageSpec.bonusEnabled : ((year - 1) >= 2027);
+      const prevIsBonusOn = !!prevWageSpec.bonusEnabled;
       const prevBonusPct = prevIsBonusOn ? (Number(prevWageSpec.bonusRate !== undefined ? prevWageSpec.bonusRate : state.bonusRate) || 0) : 0;
       const prevH2Spec = buildHalf(prevH2Base, prevWageSpec.ordWageH2);
       const prevYrPrefix = `${year - 1}-`;
@@ -4551,7 +4642,7 @@ body { padding-top: 56px !important; }
       });
       const prevRemLeave = Math.max(0, getYearAnnualLeaveTotal(year - 1) - prevUsedLeave);
       const prevDecLeave = Math.round((prevH2Spec.ordWage * 8) * prevRemLeave);
-      const prevDecBonus = calcBonusForYearMonth(year - 1, 11, prevH1Base, prevH2Base, prevBonusPct);
+      const prevDecBonus = calcBonusForYearMonth(year - 1, 11, prevH1Base, prevH2Base, prevBonusPct) + getExtraBonusAmount(year - 1, 11);
       const prevDecRes = calculateMonthSalary(
         year - 1, 11, prevH2Spec.baseWageNum, prevH2Spec.monthlyBase209,
         fixedOrd, totalAllowSum, taxFreeSum, prevH2Spec.ordWage, prevDecBonus, prevDecLeave, 0
@@ -4563,7 +4654,9 @@ body { padding-top: 56px !important; }
     const months = [];
     for (let m = 0; m < 12; m++) {
       const mSpec = m < 6 ? h1Spec : h2Spec;
-      const mBonus = calcBonusForYearMonth(year, m, h1BaseWage, h2BaseWage, bonusPct);
+      const regularBonusPay = calcBonusForYearMonth(year, m, h1BaseWage, h2BaseWage, bonusPct);
+      const extraBonusPay = getExtraBonusAmount(year, m);
+      const mBonus = regularBonusPay + extraBonusPay;
       const mLeave = m === 11 ? decLeaveAllowance : 0;
       // m === 11(12월 근무분)은 다음해 1월에 급여를 받으므로 다음해 새 한도(0원 사용 상태에서 시작) 적용!
       const priorUsedForThisWorkMonth = m === 11 ? 0 : smeUsedInYear;
@@ -4578,6 +4671,8 @@ body { padding-top: 56px !important; }
         monthIdx: m,
         spec: mSpec,
         bonusPay: mBonus,
+        regularBonusPay,
+        extraBonusPay,
         leavePay: mLeave,
         res,
         cumSmeUsed: m === 11 ? res.smeDiscountThisMonth : smeUsedInYear
@@ -4613,7 +4708,7 @@ body { padding-top: 56px !important; }
     const h1BaseWage = Number(yWageSpec.baseWageH1) || 0;
     const h2BaseWage = Number(yWageSpec.baseWageH2) || 0;
     const fixedOrd = Number(state.fixedOrdMonthly) || 0;
-    const isBonusOn = yWageSpec.bonusEnabled !== undefined ? !!yWageSpec.bonusEnabled : (year >= 2027);
+    const isBonusOn = !!yWageSpec.bonusEnabled;
     const bonusPct = isBonusOn ? (Number(yWageSpec.bonusRate !== undefined ? yWageSpec.bonusRate : state.bonusRate) || 0) : 0;
 
     function calcHalf(halfBaseWage, fallbackManualOrd) {
@@ -4648,11 +4743,15 @@ body { padding-top: 56px !important; }
     const yearPack = calculateYearMonthlySalaries(year);
     const mEntry = yearPack.months[monthIdx];
     const bonusPay = mEntry.bonusPay;
+    const extraBonusPay = mEntry.extraBonusPay || 0;
+    const regularBonusPay = mEntry.regularBonusPay || 0;
     const baseRes = mEntry.res;
     const marchRefundAdj = getMarchYearEndRefundAdjustment(year, monthIdx);
     const marchRefundPay = marchRefundAdj ? marchRefundAdj.refundAmount : 0;
     return {
       ...baseRes,
+      extraBonusPay,
+      regularBonusPay,
       remainingLeaveMonth,
       monthLeaveAllowance,
       marchRefundAdj,
@@ -4696,9 +4795,11 @@ body { padding-top: 56px !important; }
     const marchAdj = paidSnap.marchRefundAdj;
     const marchRefundVal = marchAdj ? marchAdj.refundAmount : 0;
     const combinedNet = paidSnap.regularNetPay + (isPrevDec ? paidSnap.monthLeaveAllowance : 0) + marchRefundVal;
+    const calManualPct = getExtraBonusPercent(paidSnap.workYear, paidSnap.workMonthIdx);
     const bonusBadge = paidSnap.bonusPay > 0
-      ? `<span class="cal-mini-bonus">+상여 ${paidSnap.bonusNetPay.toLocaleString()}원</span>`
+      ? `<span class="cal-mini-bonus">+상여${paidSnap.regularBonusPay === 0 && calManualPct > 0 ? `(${calManualPct}%)` : ''} ${paidSnap.bonusNetPay.toLocaleString()}원</span>`
       : '';
+    const extraBonusBadge = '';
     const decLeaveBadge = isPrevDec
       ? `<span class="cal-mini-bonus" style="background:#dcfce7; color:#15803d;">+${prevLabel} 연차 ${paidSnap.monthLeaveAllowance.toLocaleString()}원</span>`
       : '';
@@ -4711,6 +4812,7 @@ body { padding-top: 56px !important; }
       <span class="cal-mini-pay-right">
         <span class="cal-mini-net">${combinedNet.toLocaleString()}원</span>
         ${bonusBadge}
+        ${extraBonusBadge}
         ${decLeaveBadge}
         ${marchRefundBadge}
       </span>
@@ -4831,7 +4933,7 @@ body { padding-top: 56px !important; }
     const ySpec = getYearWageSpec(currentYear);
     const h1Base = ySpec.baseWageH1;
     const h2Base = ySpec.baseWageH2;
-    const yearBonusEnabled = ySpec.bonusEnabled !== undefined ? !!ySpec.bonusEnabled : (currentYear >= 2027);
+    const yearBonusEnabled = !!ySpec.bonusEnabled;
     const yearBonusPct = ySpec.bonusRate !== undefined ? ySpec.bonusRate : state.bonusRate;
     const titleEl = document.getElementById('wageSettingsYearLabel');
     if (titleEl) titleEl.textContent = currentYear;
@@ -4844,9 +4946,39 @@ body { padding-top: 56px !important; }
     document.getElementById('baseWage').value = currentMonth < 6 ? h1Base : h2Base;
     document.getElementById('autoOrdWage').checked = state.autoOrdWage;
     document.getElementById('bonusEnabled').checked = yearBonusEnabled;
+    const bonusMonthTypeInput = document.getElementById('bonusMonthType');
+    const bonusCycleSpec = getYearWageSpec(2027);
+    if (bonusMonthTypeInput) bonusMonthTypeInput.value = bonusCycleSpec.bonusMonthType === 'even' ? 'even' : 'odd';
+    if (bonusMonthTypeInput) bonusMonthTypeInput.disabled = currentYear < 2027 || !yearBonusEnabled;
+    const bonusMonthTypeRow = document.getElementById('bonusMonthTypeRow');
+    if (bonusMonthTypeRow) bonusMonthTypeRow.style.opacity = (currentYear < 2027 || !yearBonusEnabled) ? '0.55' : '1';
     const bonusRateInput = document.getElementById('bonusRate');
     bonusRateInput.value = yearBonusPct;
     bonusRateInput.disabled = !yearBonusEnabled;
+    const extraBonusTitle = document.getElementById('extraBonusTitle');
+    const extraBonusHelp = document.getElementById('extraBonusHelp');
+    const paidWorkMonthForUi = getSelectedReceiptWorkMonth();
+    const paidWorkSpecForUi = getYearWageSpec(paidWorkMonthForUi.year);
+    const paidWorkHourlyForUi = paidWorkMonthForUi.monthIdx < 6
+      ? (Number(paidWorkSpecForUi.baseWageH1) || 0)
+      : (Number(paidWorkSpecForUi.baseWageH2) || 0);
+    const paidWorkBase209ForUi = Math.round(paidWorkHourlyForUi * 209);
+    const curManualBonusPct = getExtraBonusPercent(paidWorkMonthForUi.year, paidWorkMonthForUi.monthIdx);
+    const curManualBonusAmt = getExtraBonusAmount(paidWorkMonthForUi.year, paidWorkMonthForUi.monthIdx);
+    if (extraBonusTitle) {
+      extraBonusTitle.textContent = `➕ ${currentMonth + 1}월 수령 상여 직접 입력 (기본급 비율 %)`;
+    }
+    if (extraBonusHelp) {
+      const calcPreview = curManualBonusPct > 0
+        ? ` → 현재 ${curManualBonusPct}% = 세전 ${curManualBonusAmt.toLocaleString()}원`
+        : '';
+      extraBonusHelp.textContent = `${formatPrevMonthLabel(currentYear, currentMonth)} 기본급 ${paidWorkBase209ForUi.toLocaleString()}원(${paidWorkHourlyForUi.toLocaleString()}원×209h) 기준 비율(%) 입력 · 근무달력·급여 누계·연말정산 자동 반영${calcPreview}`;
+    }
+    const extraBonusInput = document.getElementById('extraBonusInput');
+    if (extraBonusInput) extraBonusInput.placeholder = '기본급 대비 상여 비율(%) 입력 (예: 50)';
+    if (extraBonusInput && document.activeElement !== extraBonusInput) {
+      extraBonusInput.value = curManualBonusPct || '';
+    }
     const bonusRateRow = document.getElementById('bonusRateRow');
     if (bonusRateRow) bonusRateRow.style.opacity = yearBonusEnabled ? '1' : '0.55';
     document.getElementById('fixedOrdMonthly').value = state.fixedOrdMonthly;
@@ -4908,7 +5040,16 @@ body { padding-top: 56px !important; }
 
   function toggleAnnualTable() {
     annualTableOpen = !annualTableOpen;
-    document.getElementById('annualSalaryTableCard').style.display = annualTableOpen ? 'block' : 'none';
+    const card = document.getElementById('annualSalaryTableCard');
+    card.style.display = annualTableOpen ? 'block' : 'none';
+    if (card && card.classList.contains('salary-collapsible')) {
+      card.classList.toggle('is-expanded', annualTableOpen);
+      const title = card.querySelector(':scope > .card-title');
+      if (title) title.setAttribute('aria-expanded', annualTableOpen ? 'true' : 'false');
+    }
+    if (annualTableOpen) {
+      requestAnimationFrame(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
   }
 
   function selectMonthFromTable(mIdx) {
@@ -5196,7 +5337,7 @@ body { padding-top: 56px !important; }
     const h1BaseWage = Number(yWageSpec.baseWageH1) || 0;
     const h2BaseWage = Number(yWageSpec.baseWageH2) || 0;
     const fixedOrd = Number(state.fixedOrdMonthly) || 0;
-    const isBonusOn = yWageSpec.bonusEnabled !== undefined ? !!yWageSpec.bonusEnabled : (currentYear >= 2027);
+    const isBonusOn = !!yWageSpec.bonusEnabled;
     const bonusPct = isBonusOn ? (Number(yWageSpec.bonusRate !== undefined ? yWageSpec.bonusRate : state.bonusRate) || 0) : 0;
     const ordInput = document.getElementById('ordWageInput');
 
@@ -5338,9 +5479,15 @@ body { padding-top: 56px !important; }
         </tr>
       `;
       if (mRes.bonusPay > 0) {
+        const rowManualPct = getExtraBonusPercent(srcYear, srcMonthIdx);
+        const manualTag = mEntry.extraBonusPay > 0
+          ? (mEntry.regularBonusPay > 0
+              ? ` <span style="font-size:10px; color:#7e22ce;">(직접입력 ${rowManualPct}% 포함)</span>`
+              : ` <span style="font-size:10px; color:#7e22ce;">(기본급 ${rowManualPct}%)</span>`)
+          : '';
         tableRowsHtml += `
           <tr${bonusActiveCls} onclick="selectMonthFromTable(${m})" style="cursor:pointer;">
-            <td style="padding-left:14px;">└ ${m + 1}월 상여 <span style="font-size:10px; color:#92400e;">(${srcLabel})</span></td>
+            <td style="padding-left:14px;">└ ${m + 1}월 상여${manualTag} <span style="font-size:10px; color:#92400e;">(${srcLabel})</span></td>
             <td>-</td>
             <td>${mRes.bonusPay.toLocaleString()}원</td>
             <td style="color:#e11d48;">-${mRes.bonusEi.toLocaleString()}원</td>
@@ -5389,7 +5536,7 @@ body { padding-top: 56px !important; }
     const workWageSpec = getYearWageSpec(workYear);
     const workH1Base = Number(workWageSpec.baseWageH1) || 0;
     const workH2Base = Number(workWageSpec.baseWageH2) || 0;
-    const workIsBonusOn = workWageSpec.bonusEnabled !== undefined ? !!workWageSpec.bonusEnabled : (workYear >= 2027);
+    const workIsBonusOn = !!workWageSpec.bonusEnabled;
     const workBonusPct = workIsBonusOn ? (Number(workWageSpec.bonusRate !== undefined ? workWageSpec.bonusRate : state.bonusRate) || 0) : 0;
     const workActiveSpec = workMonthIdx < 6
       ? buildHalfYearSpec(workH1Base, workWageSpec.ordWageH1)
@@ -5453,11 +5600,14 @@ body { padding-top: 56px !important; }
       taxHtml = `<span class="deduct">-${cur.finalIncomeTax.toLocaleString()}원</span>`;
     }
 
-    const perInstallmentPct = Number((workBonusPct / 6).toFixed(1));
+    const perInstallmentPct = getBonusPercentForWorkMonth(workYear, workMonthIdx);
+    const manualBonusPctForWork = getExtraBonusPercent(workYear, workMonthIdx);
     const bonusSectionHtml = cur.bonusPay > 0 ? `
       <div style="margin-top:14px; padding:12px; background:#fffbeb; border:1px solid #fde68a; border-radius:12px;">
-        <div style="font-size:13px; font-weight:800; color:#92400e; margin-bottom:6px;">🎁 ${currentMonth + 1}월 지급 정기 상여금 명세 (${workMonthLabel} 기준 · 월급과 별도)</div>
-        <div class="pay-line" style="padding:4px 0;"><span>정기 상여금 (${workMonthLabel} 시급 기준 ${perInstallmentPct}%)</span><span style="color:#b45309; font-weight:700;">+${cur.bonusPay.toLocaleString()}원</span></div>
+        <div style="font-size:13px; font-weight:800; color:#92400e; margin-bottom:6px;">🎁 ${currentMonth + 1}월 지급 상여금 명세 (${workMonthLabel} 기준 · 월급과 별도)</div>
+        ${cur.regularBonusPay > 0 ? `<div class="pay-line" style="padding:4px 0;"><span>정기상여(자동 · ${workMonthLabel} 기본급 ${perInstallmentPct}%)</span><span style="color:#b45309; font-weight:700;">+${cur.regularBonusPay.toLocaleString()}원</span></div>` : ''}
+        ${cur.extraBonusPay > 0 ? `<div class="pay-line" style="padding:4px 0;"><span>직접입력 상여 (${workMonthLabel} 기본급 ${manualBonusPctForWork}%)</span><span style="color:#7e22ce; font-weight:700;">+${cur.extraBonusPay.toLocaleString()}원</span></div>` : ''}
+        <div class="pay-line" style="padding:4px 0;"><span>상여 합계</span><span style="color:#b45309; font-weight:700;">+${cur.bonusPay.toLocaleString()}원</span></div>
         <div class="pay-line" style="padding:4px 0;"><span>고용보험 (0.9%)</span><span class="deduct">-${cur.bonusEi.toLocaleString()}원</span></div>
         <div class="pay-line bold" style="padding-top:8px; margin-top:4px; border-top:1px dashed #fcd34d;"><span>상여 실수령액 (세후)</span><span style="color:#b45309;">${cur.bonusNetPay.toLocaleString()}원</span></div>
       </div>
@@ -5567,7 +5717,7 @@ body { padding-top: 56px !important; }
     const h1BaseWage = Number(yWageSpec.baseWageH1) || 0;
     const h2BaseWage = Number(yWageSpec.baseWageH2) || 0;
     const fixedOrd = Number(state.fixedOrdMonthly) || 0;
-    const isBonusOn = yWageSpec.bonusEnabled !== undefined ? !!yWageSpec.bonusEnabled : (year >= 2027);
+    const isBonusOn = !!yWageSpec.bonusEnabled;
     const bonusPct = isBonusOn ? (Number(yWageSpec.bonusRate !== undefined ? yWageSpec.bonusRate : state.bonusRate) || 0) : 0;
 
     function buildHalf(halfBaseWage, fallbackManualOrd) {
@@ -5599,7 +5749,7 @@ body { padding-top: 56px !important; }
     const monthlyGrossArr = [];
     for (let m = 0; m < 12; m++) {
       const mSpec = m < 6 ? h1Spec : h2Spec;
-      const mBonus = calcBonusForYearMonth(year, m, h1BaseWage, h2BaseWage, bonusPct);
+      const mBonus = calcBonusForYearMonth(year, m, h1BaseWage, h2BaseWage, bonusPct) + getExtraBonusAmount(year, m);
       const mLeave = m === 11 ? decLeaveAllowance : 0;
       const res = calculateMonthSalary(
         year, m, mSpec.baseWageNum, mSpec.monthlyBase209,
@@ -5856,7 +6006,7 @@ body { padding-top: 56px !important; }
     const h1BaseWage = Number(yWageSpec.baseWageH1) || 0;
     const h2BaseWage = Number(yWageSpec.baseWageH2) || 0;
     const fixedOrd = Number(state.fixedOrdMonthly) || 0;
-    const isBonusOn = yWageSpec.bonusEnabled !== undefined ? !!yWageSpec.bonusEnabled : (targetYear >= 2027);
+    const isBonusOn = !!yWageSpec.bonusEnabled;
     const bonusPct = isBonusOn ? (Number(yWageSpec.bonusRate !== undefined ? yWageSpec.bonusRate : state.bonusRate) || 0) : 0;
 
     function buildHalf(halfBaseWage, fallbackManualOrd) {
@@ -6168,7 +6318,7 @@ body { padding-top: 56px !important; }
 
     document.getElementById('yearendBreakdownDetail').innerHTML = `
       <strong>📐 ${currentYear}년 연말정산 자동 산출 내역 (→ ${currentYear + 1}년 3월 정산)</strong><br/>
-      • 연간 총급여액(홀수달 상여 ${(res.yearBonusSum || 0).toLocaleString()}원 합산 · 비과세 제외): <strong>${res.totalSalary.toLocaleString()}원</strong> (25% 기준선: ${res.threshold25.toLocaleString()}원)<br/>
+      • 연간 총급여액(정기·추가상여 ${(res.yearBonusSum || 0).toLocaleString()}원 합산 · 비과세 제외): <strong>${res.totalSalary.toLocaleString()}원</strong> (25% 기준선: ${res.threshold25.toLocaleString()}원)<br/>
       • 자동 반영 4대보험 공제: 국민연금 ${res.npsDeduct.toLocaleString()}원 + 건강·장기·고용 ${res.insuranceDeduct.toLocaleString()}원<br/>
       • 현금영수증·직불(30%) + 신용카드(15%) 소득공제: <strong>${res.cardDeduct.toLocaleString()}원</strong> (한도 ${res.cardBasicLimit.toLocaleString()}원)${pensionNoteHtml}<br/>
       • 종합소득 과세표준: ${res.taxBase.toLocaleString()}원 → 산출세액 ${res.calcTax.toLocaleString()}원<br/>
@@ -6217,6 +6367,17 @@ body { padding-top: 56px !important; }
     yWageSpec.baseWageH2 = h2Val;
     yWageSpec.bonusEnabled = bonusOnVal;
     yWageSpec.bonusRate = bonusVal;
+    const bonusMonthTypeInput = document.getElementById('bonusMonthType');
+    if (currentYear >= 2027 && bonusMonthTypeInput) {
+      const selectedCycle = bonusMonthTypeInput.value === 'even' ? 'even' : 'odd';
+      // 2027년부터 시작한 수령월 홀수/짝수 주기는 2028년 이후에도 동일하게 이어진다.
+      Object.keys(state.yearlyWages || {}).forEach(yearKey => {
+        if (Number(yearKey) >= 2027 && state.yearlyWages[yearKey]) {
+          state.yearlyWages[yearKey].bonusMonthType = selectedCycle;
+        }
+      });
+      getYearWageSpec(2027).bonusMonthType = selectedCycle;
+    }
     state.baseWageH1 = h1Val;
     state.baseWageH2 = h2Val;
     state.baseWage = currentMonth < 6 ? h1Val : h2Val;
@@ -8584,6 +8745,7 @@ body { padding-top: 56px !important; }
   })();
 
   loadState();
+  ensureExtraBonusState();
   renderAll();
 </script>
 
