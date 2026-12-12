@@ -4499,15 +4499,14 @@ body { padding-top: 56px !important; }
     return getBonusPercentForWorkMonth(year, monthIdx) > 0;
   }
 
-  // year/monthIdx는 실제 급여 수령월 기준이다. 정기상여는 전월 근무분을 다음달에 지급한다.
+  // year/monthIdx는 근무월(귀속월) 기준이다. (1월 수령 시 전년 12월분, 3월 수령 시 2월분 등 전월 근무분 기준)
   function calcBonusForYearMonth(year, monthIdx, h1BaseWage, h2BaseWage, bonusPct) {
-    const workMonth = getPrevYearMonth(year, monthIdx);
     // 2027년 정기상여는 2027년 근무분부터 시작하므로 2026년 12월 근무분은 제외한다.
-    if (workMonth.year < 2027) return 0;
-    const payoutPct = getBonusPercentForWorkMonth(workMonth.year, workMonth.monthIdx);
+    if (year < 2027) return 0;
+    const payoutPct = getBonusPercentForWorkMonth(year, monthIdx);
     if (payoutPct <= 0) return 0;
-    const workYearSpec = getYearWageSpec(workMonth.year);
-    const baseWageForWorkMonth = workMonth.monthIdx < 6
+    const workYearSpec = getYearWageSpec(year);
+    const baseWageForWorkMonth = monthIdx < 6
       ? Number(workYearSpec.baseWageH1 || 0)
       : Number(workYearSpec.baseWageH2 || 0);
     const monthBase209 = Math.round(baseWageForWorkMonth * 209);
