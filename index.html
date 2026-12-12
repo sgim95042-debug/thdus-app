@@ -4794,17 +4794,17 @@ body { padding-top: 56px !important; }
     if (!box) return;
     const paidSnap = getPrevMonthPaidSalarySnapshot(currentYear, currentMonth);
     const prevLabel = formatPrevMonthLabel(currentYear, currentMonth);
-    const isPrevDec = paidSnap.workMonthIdx === 11; // 1월 수령 시 전년도 12월 연차정산 포함
+    const isPrevDec = paidSnap.workMonthIdx === 11; // 1월 수령 시 전년도 12월 연차정산(세전 합산·소득세 반영) 포함
     const marchAdj = paidSnap.marchRefundAdj;
     const marchRefundVal = marchAdj ? marchAdj.refundAmount : 0;
-    const combinedNet = paidSnap.regularNetPay + (isPrevDec ? paidSnap.monthLeaveAllowance : 0) + marchRefundVal;
+    const combinedNet = paidSnap.regularNetPay + marchRefundVal;
     const calManualPct = getExtraBonusPercent(paidSnap.workYear, paidSnap.workMonthIdx);
     const bonusBadge = paidSnap.bonusPay > 0
       ? `<span class="cal-mini-bonus">+상여${paidSnap.regularBonusPay === 0 && calManualPct > 0 ? `(${calManualPct}%)` : ''} ${paidSnap.bonusNetPay.toLocaleString()}원</span>`
       : '';
     const extraBonusBadge = '';
-    const decLeaveBadge = isPrevDec
-      ? `<span class="cal-mini-bonus" style="background:#dcfce7; color:#15803d;">+${prevLabel} 연차 ${paidSnap.monthLeaveAllowance.toLocaleString()}원</span>`
+    const decLeaveBadge = isPrevDec && paidSnap.leaveAllowancePay > 0
+      ? `<span class="cal-mini-bonus" style="background:#dcfce7; color:#15803d;">${prevLabel} 연차 ${paidSnap.leaveAllowancePay.toLocaleString()}원 합산과세</span>`
       : '';
     const marchRefundBadge = marchAdj && marchRefundVal !== 0
       ? `<span class="cal-mini-bonus" style="background:${marchRefundVal >= 0 ? '#dbeafe' : '#fee2e2'}; color:${marchRefundVal >= 0 ? '#1d4ed8' : '#dc2626'};">${marchRefundVal >= 0 ? '+' : ''}연말정산 ${marchRefundVal.toLocaleString()}원</span>`
@@ -5563,20 +5563,21 @@ body { padding-top: 56px !important; }
     const curMonthEntry = workYearPack.months[workMonthIdx];
     const cur = curMonthEntry.res;
 
-    const isPrevDecMonth = workMonthIdx === 11; // 1월 지급 시 전년도 12월 연차정산 포함
+    const isPrevDecMonth = workMonthIdx === 11; // 1월 지급 시 전년도 12월 연차정산(세전 합산 후 소득세·고용보험 공제) 포함
     const curMarchAdj = getMarchYearEndRefundAdjustment(currentYear, currentMonth);
     const curMarchRefund = curMarchAdj ? curMarchAdj.refundAmount : 0;
-    const displayNetTotal = cur.regularNetPay + (isPrevDecMonth ? workMonthLeaveAllowance : 0) + curMarchRefund;
+    const displayNetTotal = cur.regularNetPay + curMarchRefund;
+    const regularGrossExclLeave = Math.max(0, cur.regularGrossPay - cur.leaveAllowancePay);
 
     document.getElementById('salarySelectedMonthLabel').textContent = isPrevDecMonth
-      ? `${currentYear}년 1월 수령액 (${workMonthLabel} 급여+연차 합산)`
+      ? `${currentYear}년 1월 수령액 (${workMonthLabel} 급여+연차 합산과세 · 세후)`
       : (curMarchAdj && curMarchRefund !== 0
           ? `${currentYear}년 3월 수령액 (2월 급여 + ${curMarchAdj.sourceYear}년 연말정산)`
           : `${currentYear}년 ${currentMonth + 1}월 수령액 (${workMonthLabel} 급여 · 상여 제외)`);
     document.getElementById('breakdownMonthLabel').textContent = `${currentMonth + 1}월 지급 (${workMonthLabel} 근무분)`;
     document.getElementById('netPayDisplay').textContent = `${displayNetTotal.toLocaleString()}원`;
     document.getElementById('grossPaySub').textContent = isPrevDecMonth
-      ? `${workMonthLabel} 세전: ${cur.regularGrossPay.toLocaleString()}원 + 연차 ${workMonthLeaveAllowance.toLocaleString()}원`
+      ? `${workMonthLabel} 급여 ${regularGrossExclLeave.toLocaleString()}원 + 연차 ${cur.leaveAllowancePay.toLocaleString()}원 = 세전 ${cur.regularGrossPay.toLocaleString()}원`
       : (curMarchAdj && curMarchRefund !== 0
           ? `2월분 세후: ${cur.regularNetPay.toLocaleString()}원 ${curMarchRefund >= 0 ? `+ 환급 ${curMarchRefund.toLocaleString()}원` : `- 추납 ${Math.abs(curMarchRefund).toLocaleString()}원`}`
           : `${workMonthLabel} 세전: ${cur.regularGrossPay.toLocaleString()}원`);
@@ -5627,13 +5628,16 @@ body { padding-top: 56px !important; }
       <div class="pay-line"><span>연장근무수당 (통상시급 × ${cur.extHoursTotal.toFixed(1)}h × 1.5)</span><span class="plus">+${cur.extPay.toLocaleString()}원</span></div>
       <div class="pay-line"><span>야간근무수당 (통상시급 × ${(cur.nightShifts * Number(state.nightHours)).toFixed(1)}h × 0.5)</span><span class="plus">+${cur.nightPay.toLocaleString()}원</span></div>
       <div class="pay-line"><span>특근수당 (통상시급 × ${cur.totalSpecialOtHours.toFixed(1)}h × 2.0)</span><span class="plus">+${cur.specialOtPay.toLocaleString()}원</span></div>
-      <div class="pay-line" style="background:#f0fdf4; border-radius:8px; padding:7px 8px; margin:4px 0;">
-        <span>${workMonthLabel} 기준 연차수당 (잔여 ${workMonthRemainingLeave}일 × 8h × ${workActiveSpec.ordWage.toLocaleString()}원)</span>
-        <span class="plus">+${workMonthLeaveAllowance.toLocaleString()}원</span>
-      </div>
+      ${isPrevDecMonth ? `<div class="pay-line" style="background:#f0fdf4; border-radius:8px; padding:7px 8px; margin:4px 0;">
+        <span>${workMonthLabel} 연차수당 합산 (잔여 ${workMonthRemainingLeave}일 × 8h × ${workActiveSpec.ordWage.toLocaleString()}원 · 과세합산)</span>
+        <span class="plus">+${cur.leaveAllowancePay.toLocaleString()}원</span>
+      </div>` : `<div class="pay-line" style="background:#f8fafc; border-radius:8px; padding:7px 8px; margin:4px 0; color:var(--sub);">
+        <span>${workMonthLabel} 기준 잔여 연차수당 참고 (잔여 ${workMonthRemainingLeave}일 · 12월분 합산지급)</span>
+        <span>${workMonthLeaveAllowance.toLocaleString()}원</span>
+      </div>`}
       <div class="pay-line"><span>고정 통상수당 (월 정액)</span><span class="plus">+${fixedOrd.toLocaleString()}원</span></div>
       <div class="pay-line"><span>따로 받는 수당 합계</span><span class="plus">+${totalAllowSum.toLocaleString()}원</span></div>
-      <div class="pay-line bold"><span>월급 세전 총액 (상여 제외)</span><span>${cur.regularGrossPay.toLocaleString()}원</span></div>
+      <div class="pay-line bold"><span>${isPrevDecMonth ? '월급+연차 세전 합계 (소득세 계산기준 · 상여 제외)' : '월급 세전 총액 (상여 제외)'}</span><span>${cur.regularGrossPay.toLocaleString()}원</span></div>
       <div class="pay-line" style="margin-top:8px;"><span>국민연금 ${cur.useFixedIns ? '(고정기준)' : '(4.75%)'}</span><span class="deduct">-${cur.nps.toLocaleString()}원</span></div>
       <div class="pay-line"><span>건강보험 ${cur.useFixedIns ? '(고정기준)' : '(3.545%)'}</span><span class="deduct">-${cur.nhi.toLocaleString()}원</span></div>
       <div class="pay-line"><span>노인장기요양보험</span><span class="deduct">-${cur.ltc.toLocaleString()}원</span></div>
@@ -5647,12 +5651,11 @@ body { padding-top: 56px !important; }
       </div>` : ''}
       <div class="pay-line"><span>지방소득세 (소득세의 10%)</span><span class="deduct">-${cur.localTax.toLocaleString()}원</span></div>
       <div class="pay-line bold"><span>월급 공제 총액</span><span class="deduct">-${cur.regularDeduct.toLocaleString()}원</span></div>
-      ${isPrevDecMonth ? `<div class="pay-line" style="color:#15803d; font-weight:700;"><span>전년도 12월 연차수당 합산</span><span>+${workMonthLeaveAllowance.toLocaleString()}원</span></div>` : ''}
       ${curMarchAdj ? `<div class="pay-line" style="background:${curMarchRefund >= 0 ? '#eff6ff' : '#fef2f2'}; border-radius:8px; padding:7px 8px; margin:4px 0; color:${curMarchRefund >= 0 ? '#1d4ed8' : '#dc2626'}; font-weight:700;">
         <span>🧾 ${curMarchAdj.sourceYear}년 연말정산 ${curMarchRefund >= 0 ? '환급액' : '추가납부액'}${curMarchAdj.pensionPaid > 0 ? ` (연금·IRP 절세 +${curMarchAdj.actualPensionTaxSaved.toLocaleString()}원 포함)` : ''}</span>
         <span>${curMarchRefund >= 0 ? '+' : ''}${curMarchRefund.toLocaleString()}원</span>
       </div>` : ''}
-      <div class="pay-line bold" style="color:#1d4ed8;"><span>${isPrevDecMonth ? '1월 총 수령액 (12월급여+연차)' : (curMarchAdj && curMarchRefund !== 0 ? '3월 총 수령액 (2월급여+연말정산)' : `${currentMonth + 1}월 총 수령액 (${workMonthLabel} 급여)`)}</span><span>${displayNetTotal.toLocaleString()}원</span></div>
+      <div class="pay-line bold" style="color:#1d4ed8;"><span>${isPrevDecMonth ? '1월 총 수령액 (12월급여+연차 합산과세 세후)' : (curMarchAdj && curMarchRefund !== 0 ? '3월 총 수령액 (2월급여+연말정산)' : `${currentMonth + 1}월 총 수령액 (${workMonthLabel} 급여)`)}</span><span>${displayNetTotal.toLocaleString()}원</span></div>
       ${bonusSectionHtml}
     `;
 
@@ -6880,10 +6883,9 @@ body { padding-top: 56px !important; }
 
   function computeLedgerMonthDetail(year, monthIdx) {
     const snap = getPrevMonthPaidSalarySnapshot(year, monthIdx);
-    // 전월 급여 지급 기준: 1월에는 전년도 12월 미사용 연차정산 수당 실수령, 홀수달 상여 발생 시 상여 실수령, 3월은 전년도 연말정산 환급/추납 포함
-    const leaveNet = snap.workMonthIdx === 11 ? snap.monthLeaveAllowance : 0;
+    // 전월 급여 지급 기준: 1월에는 전년도 12월 연차정산이 세전에 합산·과세된 regularNetPay 반영, 상여 실수령, 3월 연말정산 환급/추납 포함
     const marchRefundNet = snap.marchRefundPay || 0;
-    const salaryIncome = snap.regularNetPay + snap.bonusNetPay + leaveNet + marchRefundNet;
+    const salaryIncome = snap.regularNetPay + snap.bonusNetPay + marchRefundNet;
 
     const plan = getMonthLedgerPlan(year, monthIdx);
     const totalIncome = salaryIncome + plan.extraIncome;
