@@ -2549,11 +2549,11 @@ body { padding-top: 56px !important; }
       <div class="form-row" id="bonusMonthTypeRow">
         <div class="form-label">
           2027년 이후 정기상여 수령월 기준
-          <span class="form-sub">자동계산 ON일 때만 적용 · 수령월 홀수/짝수 선택 (홀수월 수령 시 짝수월 근무분 지급)</span>
+          <span class="form-sub">자동계산 ON일 때만 적용 · 수령월 짝수/홀수 선택 (짝수월 수령 시 2·4·6·8·10·12월 지급)</span>
         </div>
         <select id="bonusMonthType" onchange="saveSettings()" style="width:120px;">
-          <option value="odd">홀수월 수령 (짝수월 근무분)</option>
           <option value="even">짝수월 수령 (홀수월 근무분)</option>
+          <option value="odd">홀수월 수령 (짝수월 근무분)</option>
         </select>
       </div>
 
@@ -3484,7 +3484,7 @@ body { padding-top: 56px !important; }
       "ordWageH2": 14818,
       "bonusEnabled": false,
       "bonusRate": 300,
-      "bonusMonthType": "odd"
+      "bonusMonthType": "even"
     },
     "2026": {
       "baseWageH1": 11160,
@@ -3493,7 +3493,7 @@ body { padding-top: 56px !important; }
       "ordWageH2": 14818,
       "bonusEnabled": false,
       "bonusRate": 300,
-      "bonusMonthType": "odd"
+      "bonusMonthType": "even"
     },
     "2027": {
       "baseWageH1": 11660,
@@ -3502,7 +3502,7 @@ body { padding-top: 56px !important; }
       "ordWageH2": 14818,
       "bonusEnabled": false,
       "bonusRate": 300,
-      "bonusMonthType": "odd"
+      "bonusMonthType": "even"
     },
     "2028": {
       "baseWageH1": 11980,
@@ -3511,7 +3511,7 @@ body { padding-top: 56px !important; }
       "ordWageH2": 14818,
       "bonusEnabled": false,
       "bonusRate": 300,
-      "bonusMonthType": "odd"
+      "bonusMonthType": "even"
     }
   },
   "autoOrdWage": true,
@@ -3935,6 +3935,9 @@ body { padding-top: 56px !important; }
       if (loadedYearlyWages[yKey].bonusEnabled === undefined) {
         loadedYearlyWages[yKey].bonusEnabled = Number(yKey) >= 2027 ? (Number(loadedYearlyWages[yKey].bonusRate) > 0) : false;
       }
+      if (loadedYearlyWages[yKey].bonusMonthType === undefined) {
+        loadedYearlyWages[yKey].bonusMonthType = 'even';
+      }
     });
     if (!loadedYearlyWages[2026]) {
       loadedYearlyWages[2026] = {
@@ -4231,7 +4234,7 @@ body { padding-top: 56px !important; }
         ordWageH2: Number(ref.ordWageH2 !== undefined ? ref.ordWageH2 : state.ordWageH2) || 0,
         bonusEnabled: ref.bonusEnabled !== undefined ? !!ref.bonusEnabled : false,
         bonusRate: ref.bonusRate !== undefined ? Number(ref.bonusRate) : (Number(state.bonusRate) || 300),
-        bonusMonthType: ref.bonusMonthType === "even" ? "even" : "odd"
+        bonusMonthType: ref.bonusMonthType === "odd" ? "odd" : "even"
       };
     } else {
       if (state.yearlyWages[year].bonusRate === undefined) {
@@ -4240,7 +4243,7 @@ body { padding-top: 56px !important; }
       if (state.yearlyWages[year].bonusEnabled === undefined) {
         state.yearlyWages[year].bonusEnabled = false;
       }
-      if (state.yearlyWages[year].bonusMonthType !== "even") state.yearlyWages[year].bonusMonthType = "odd";
+      if (state.yearlyWages[year].bonusMonthType !== "odd") state.yearlyWages[year].bonusMonthType = "even";
     }
     return state.yearlyWages[year];
   }
@@ -4948,7 +4951,7 @@ body { padding-top: 56px !important; }
     document.getElementById('bonusEnabled').checked = yearBonusEnabled;
     const bonusMonthTypeInput = document.getElementById('bonusMonthType');
     const bonusCycleSpec = getYearWageSpec(2027);
-    if (bonusMonthTypeInput) bonusMonthTypeInput.value = bonusCycleSpec.bonusMonthType === 'even' ? 'even' : 'odd';
+    if (bonusMonthTypeInput) bonusMonthTypeInput.value = bonusCycleSpec.bonusMonthType === 'odd' ? 'odd' : 'even';
     if (bonusMonthTypeInput) bonusMonthTypeInput.disabled = currentYear < 2027 || !yearBonusEnabled;
     const bonusMonthTypeRow = document.getElementById('bonusMonthTypeRow');
     if (bonusMonthTypeRow) bonusMonthTypeRow.style.opacity = (currentYear < 2027 || !yearBonusEnabled) ? '0.55' : '1';
