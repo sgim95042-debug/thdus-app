@@ -2244,6 +2244,42 @@ html, body { max-width:100%; overflow-x:hidden; }
   #tab-ledger #newFixedExpAmount { grid-column:1 / -1; }
 }
 
+
+/* 사용자 요청: 상단 고정 헤더 */
+header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0;
+  right: 0;
+  width: 100%;
+  min-height: 56px;
+  z-index: 1000 !important;
+}
+body { padding-top: 56px !important; }
+@supports (padding: max(0px)) {
+  header { padding-top: max(12px, env(safe-area-inset-top)) !important; }
+}
+
+/* 급여계산 탭 접기/펼치기 */
+#tab-salary .salary-collapsible > .card-title {
+  cursor: pointer;
+  user-select: none;
+  gap: 10px;
+}
+#tab-salary .salary-collapsible > .card-title::after {
+  content: "＋";
+  flex: 0 0 auto;
+  color: var(--sub);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+#tab-salary .salary-collapsible.is-expanded > .card-title::after {
+  content: "－";
+}
+#tab-salary .salary-collapse-body { display: none; }
+#tab-salary .salary-collapsible.is-expanded .salary-collapse-body { display: block; }
+
 </style>
 </head>
 <body>
@@ -8453,5 +8489,63 @@ html, body { max-width:100%; overflow-x:hidden; }
   loadState();
   renderAll();
 </script>
+
+<script>
+/* 급여계산 탭: 상세내역 카드를 제외한 나머지 카드 기본 접힘 */
+(function () {
+  function setupSalaryCollapsibles() {
+    const salaryTab = document.getElementById('tab-salary');
+    if (!salaryTab) return;
+
+    salaryTab.querySelectorAll('.card').forEach((card, index) => {
+      // 급여 및 수당 상세 내역 카드는 항상 펼쳐진 상태로 유지
+      if (card.querySelector('#payBreakdown')) return;
+      if (card.dataset.salaryCollapseReady === '1') return;
+
+      const title = card.querySelector(':scope > .card-title');
+      if (!title) return;
+
+      const body = document.createElement('div');
+      body.className = 'salary-collapse-body';
+      const nodes = Array.from(card.childNodes);
+      let afterTitle = false;
+      nodes.forEach(node => {
+        if (node === title) {
+          afterTitle = true;
+          return;
+        }
+        if (afterTitle) body.appendChild(node);
+      });
+      card.appendChild(body);
+      card.classList.add('salary-collapsible');
+      card.dataset.salaryCollapseReady = '1';
+      card.dataset.salaryCollapseIndex = String(index);
+      card.classList.remove('is-expanded');
+
+      title.setAttribute('role', 'button');
+      title.setAttribute('tabindex', '0');
+      title.setAttribute('aria-expanded', 'false');
+      const toggle = () => {
+        const expanded = card.classList.toggle('is-expanded');
+        title.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      };
+      title.addEventListener('click', toggle);
+      title.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggle();
+        }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupSalaryCollapsibles);
+  } else {
+    setupSalaryCollapsibles();
+  }
+})();
+</script>
+
 </body>
 </html>
