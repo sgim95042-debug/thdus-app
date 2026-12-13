@@ -2407,6 +2407,14 @@ body { padding-top: 56px !important; }
         </select>
       </div>
 
+      <div class="form-row" style="padding:6px 0;">
+        <div class="form-label">
+          연평균 예상 수익률 (%, 복리)
+          <span class="form-sub">0% 입력 시 적립 원금만 누적 · 개인연금과 동일하게 연 수익률 적용</span>
+        </div>
+        <input type="number" step="0.1" id="severanceReturnRate" placeholder="0" oninput="saveSeveranceReturnRate()" style="width:130px;" />
+      </div>
+
       <div class="salary-table-wrap" style="margin-top:8px;">
         <table class="salary-table" id="severanceYearTable"></table>
       </div>
@@ -5673,6 +5681,14 @@ body { padding-top: 56px !important; }
   }
 
 
+  function saveSeveranceReturnRate() {
+    const inp = document.getElementById('severanceReturnRate');
+    const val = inp ? Math.max(0, Number(inp.value) || 0) : 0;
+    state.severanceReturnRate = val;
+    persistState();
+    renderSeverancePension();
+  }
+
   function saveSeveranceMode() {
     const sel = document.getElementById('severanceCalcMode');
     if (sel) {
@@ -5822,12 +5838,36 @@ body { padding-top: 56px !important; }
       yearGrossCache[y] = computeFullYearGrossWithBonusAndLeave(y);
     }
 
+    const returnRatePct = Math.max(0, Number(state.severanceReturnRate) || 0);
+    const retInp = document.getElementById('severanceReturnRate');
+    if (retInp && document.activeElement !== retInp) {
+      retInp.value = returnRatePct > 0 ? returnRatePct : '';
+    }
+    const annualRate = returnRatePct / 100;
+    const monthlyRate = annualRate > 0 ? Math.pow(1 + annualRate, 1 / 12) - 1 : 0;
+
+    // 월별 적립금 계산 헬퍼 (12개월 기준 월 적립분 = 월 세전 ÷ 12)
+    function getMonthDeposit(y, m) {
+      const yData = yearGrossCache[y] || computeFullYearGrossWithBonusAndLeave(y);
+      let mGross = yData.monthlyGrossArr[m] || 0;
+      if (y === joinYear) {
+        if (m < joinDt.getMonth()) return 0;
+        if (m === joinDt.getMonth() && joinDt.getDate() > 1) {
+          const daysInMonth = new Date(y, m + 1, 0).getDate();
+          const workedDays = Math.max(0, daysInMonth - joinDt.getDate() + 1);
+          mGross = Math.round(mGross * (workedDays / daysInMonth));
+        }
+      }
+      return Math.floor(mGross / 12);
+    }
+
     const excludedSet = new Set((state.severanceExcludedKeys || []).map(String));
     const planHorizonDt = new Date(effectivePlanEndYear, 11, 31);
 
     let rowsHtml = '';
-    let confirmedTotal = 0;      // 체크된 구간 누적 적립액
-    let inProgressDeposit = 0;   // 현재 진행 중인 미확정 적립예정액
+    let runningBal = 0;          // 복리 평가 누적액(포함 구간 기준)
+    let totalPrincipal = 0;      // 누적 적립 원금 합계
+    let inProgressDeposit = 0;   // 현재 진행 중인 미확정 적립예정원금
     let includedCount = 0;
     let totalPeriodCount = 0;
 
@@ -5841,8 +5881,10 @@ body { padding-top: 56px !important; }
         const effEnd = pEnd < planHorizonDt ? pEnd : planHorizonDt;
 
         let periodGrossSum = 0;
+        let periodDeposit = 0;
         let curM = new Date(pStart.getFullYear(), pStart.getMonth(), 1);
         const endM = new Date(effEnd.getFullYear(), effEnd.getMonth(), 1);
+        const monthSlices = [];
 
         while (curM <= endM) {
           const y = curM.getFullYear();
@@ -5857,14 +5899,17 @@ body { padding-top: 56px !important; }
             const overlapDays = Math.floor((overlapEnd - overlapStart) / (1000 * 60 * 60 * 24)) + 1;
             const yData = yearGrossCache[y] || computeFullYearGrossWithBonusAndLeave(y);
             const mGross = yData.monthlyGrossArr[m] || 0;
-            periodGrossSum += Math.round(mGross * (overlapDays / daysInMonth));
+            const slicedGross = Math.round(mGross * (overlapDays / daysInMonth));
+            const slicedDep = Math.floor(slicedGross / 12);
+            periodGrossSum += slicedGross;
+            periodDeposit += slicedDep;
+            monthSlices.push({ y, m, slicedDep });
           }
           curM = new Date(y, m + 1, 1);
         }
 
         const periodKey = `ANN_${idx}`;
         const isChecked = !excludedSet.has(periodKey);
-        const periodDeposit = Math.floor(periodGrossSum / 12);
         const isCompletedByRef = refDt >= pEnd;
         const isFullYearPlan = effEnd >= pEnd;
         totalPeriodCount = idx;
@@ -5873,13 +5918,21 @@ body { padding-top: 56px !important; }
         const effEndStr = `${String(effEnd.getFullYear()).slice(2)}.${String(effEnd.getMonth() + 1).padStart(2, '0')}.${String(effEnd.getDate()).padStart(2, '0')}`;
 
         if (isChecked) {
-          confirmedTotal += periodDeposit;
+          totalPrincipal += periodDeposit;
           includedCount++;
+          if (monthlyRate > 0) {
+            monthSlices.forEach(sl => {
+              runningBal = (runningBal + sl.slicedDep) * (1 + monthlyRate);
+            });
+          } else {
+            runningBal += periodDeposit;
+          }
         }
         if (!isCompletedByRef && isChecked) {
           inProgressDeposit += periodDeposit;
         }
 
+        const displayBal = Math.round(runningBal);
         const statusBadge = isCompletedByRef
           ? `<span style="font-size:10px; color:#15803d; font-weight:700;">확정</span>`
           : (isFullYearPlan
@@ -5894,7 +5947,7 @@ body { padding-top: 56px !important; }
             <td>${idx}년차 ${statusBadge}<br/><span style="font-size:10px; color:var(--sub); font-weight:400;">(${pStartStr}~${effEndStr})</span></td>
             <td>${periodGrossSum.toLocaleString()}원</td>
             <td style="color:${isChecked ? '#15803d' : 'var(--sub)'}; font-weight:700;">+${periodDeposit.toLocaleString()}원</td>
-            <td style="color:${isChecked ? '#1d4ed8' : 'var(--sub)'}; font-weight:800;">${isChecked ? confirmedTotal.toLocaleString() + '원' : '제외'}</td>
+            <td style="color:${isChecked ? '#1d4ed8' : 'var(--sub)'}; font-weight:800;">${isChecked ? displayBal.toLocaleString() + '원' : '제외'}</td>
           </tr>
         `;
         idx++;
@@ -5907,6 +5960,7 @@ body { padding-top: 56px !important; }
         let yGrossSum = 0;
         const startM = y === joinYear ? joinDt.getMonth() : 0;
         const endM = 11;
+        const monthDeps = [];
 
         for (let m = startM; m <= endM; m++) {
           let mGross = yData.monthlyGrossArr[m] || 0;
@@ -5916,22 +5970,31 @@ body { padding-top: 56px !important; }
             mGross = Math.round(mGross * (workedDays / daysInMonth));
           }
           yGrossSum += mGross;
+          monthDeps.push(Math.floor(mGross / 12));
         }
 
         const periodKey = `CAL_${y}`;
         const isChecked = !excludedSet.has(periodKey);
-        const yDeposit = Math.floor(yGrossSum / 12);
+        const yDeposit = monthDeps.reduce((a, b) => a + b, 0);
         const isYearCompleted = (y < currentYear) || (y === currentYear && currentMonth === 11);
         totalPeriodCount++;
 
         if (isChecked) {
-          confirmedTotal += yDeposit;
+          totalPrincipal += yDeposit;
           includedCount++;
+          if (monthlyRate > 0) {
+            monthDeps.forEach(dep => {
+              runningBal = (runningBal + dep) * (1 + monthlyRate);
+            });
+          } else {
+            runningBal += yDeposit;
+          }
         }
         if (!isYearCompleted && isChecked) {
           inProgressDeposit += yDeposit;
         }
 
+        const displayBal = Math.round(runningBal);
         const statusBadge = isYearCompleted
           ? `<span style="font-size:10px; color:#15803d; font-weight:700;">확정</span>`
           : `<span style="font-size:10px; color:#2563eb; font-weight:700;">계획</span>`;
@@ -5944,20 +6007,27 @@ body { padding-top: 56px !important; }
             <td>${y}년 (${totalPeriodCount}년차) ${statusBadge}</td>
             <td>${yGrossSum.toLocaleString()}원</td>
             <td style="color:${isChecked ? '#15803d' : 'var(--sub)'}; font-weight:700;">+${yDeposit.toLocaleString()}원</td>
-            <td style="color:${isChecked ? '#1d4ed8' : 'var(--sub)'}; font-weight:800;">${isChecked ? confirmedTotal.toLocaleString() + '원' : '제외'}</td>
+            <td style="color:${isChecked ? '#1d4ed8' : 'var(--sub)'}; font-weight:800;">${isChecked ? displayBal.toLocaleString() + '원' : '제외'}</td>
           </tr>
         `;
       }
     }
 
+    const finalBal = Math.round(runningBal);
+    const totalGain = Math.max(0, finalBal - totalPrincipal);
+
     const totalDisp = document.getElementById('severanceTotalDisplay');
-    if (totalDisp) totalDisp.textContent = `${confirmedTotal.toLocaleString()}원`;
+    if (totalDisp) totalDisp.textContent = `${finalBal.toLocaleString()}원`;
 
     const addSubEl = document.getElementById('severanceAnnualAddSub');
     if (addSubEl) {
-      addSubEl.textContent = inProgressDeposit > 0
-        ? `미래 계획·진행 포함분: +${inProgressDeposit.toLocaleString()}원`
-        : `체크된 ${includedCount}개 구간 합산 완료`;
+      if (returnRatePct > 0) {
+        addSubEl.textContent = `원금 ${totalPrincipal.toLocaleString()}원 + 수익 +${totalGain.toLocaleString()}원 (연 ${returnRatePct}%)`;
+      } else {
+        addSubEl.textContent = inProgressDeposit > 0
+          ? `미래 계획·진행 포함분: +${inProgressDeposit.toLocaleString()}원`
+          : `체크된 ${includedCount}개 구간 합산 완료`;
+      }
     }
 
     const yrsSubEl = document.getElementById('severanceYearsCountSub');
@@ -5972,7 +6042,7 @@ body { padding-top: 56px !important; }
             <th>연차 구간</th>
             <th>구간 세전총액</th>
             <th>연 적립(÷12)</th>
-            <th>누적 적립액</th>
+            <th>누적 평가액</th>
           </tr>
         </thead>
         <tbody>
@@ -5981,8 +6051,8 @@ body { padding-top: 56px !important; }
             <td style="text-align:center;">✓</td>
             <td>체크 합계 (${includedCount}구간)</td>
             <td>-</td>
-            <td>-</td>
-            <td style="color:#1d4ed8;">${confirmedTotal.toLocaleString()}원</td>
+            <td>+${totalPrincipal.toLocaleString()}원</td>
+            <td style="color:#1d4ed8;">${finalBal.toLocaleString()}원${totalGain > 0 ? `<br/><span style="font-size:10px; font-weight:600; color:#15803d;">(수익 +${totalGain.toLocaleString()}원)</span>` : ''}</td>
           </tr>
         </tbody>
       `;
@@ -5990,9 +6060,13 @@ body { padding-top: 56px !important; }
 
     const formulaEl = document.getElementById('severanceFormulaDetail');
     if (formulaEl) {
+      const retDesc = returnRatePct > 0
+        ? `연평균 <strong>${returnRatePct}%</strong> 복리 수익률 적용 시 적립 원금 <strong>${totalPrincipal.toLocaleString()}원</strong>에 예상 운용수익 <strong>+${totalGain.toLocaleString()}원</strong>이 더해져 총 <strong>${finalBal.toLocaleString()}원</strong>이 됩니다.`
+        : `연평균 수익률이 <strong>0%</strong>로 설정되어 있어 순수 적립 원금 <strong>${totalPrincipal.toLocaleString()}원</strong> 기준으로 계산됩니다.`;
       formulaEl.innerHTML = `
-        <strong>📌 DC형 퇴직연금 미리 계획 & 체크박스 제어</strong><br/>
-        • 왼쪽 <strong>체크박스</strong>로 특정 연도나 연차 구간을 켜고 끌 수 있으며, 위 <strong>미리 계획할 목표 연도</strong>를 늘리면 미래 연도 예상 적립액까지 미리 시뮬레이션할 수 있습니다.
+        <strong>📌 DC형 퇴직연금 미리 계획 & 연 수익률 시뮬레이션</strong><br/>
+        • ${retDesc}<br/>
+        • 왼쪽 <strong>체크박스</strong>로 구간 포함/제외를 조절하고, <strong>미리 계획할 목표 연도</strong>로 미래 구간을 미리 살펴볼 수 있습니다.
       `;
     }
   }
