@@ -2441,6 +2441,62 @@ header .month-nav .calendar-select-wrap::before {
   pointer-events: none;
 }
 
+
+
+/* ===== 모션 업그레이드: 기존 헤더/하단탭 구조와 스타일은 그대로 유지 ===== */
+@keyframes motionTabIn {
+  0% { opacity: 0; transform: translate3d(0,24px,0) scale(.992); filter: blur(2px); }
+  65% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0,0,0) scale(1); filter: blur(0); }
+}
+@keyframes motionCardIn {
+  0% { opacity: 0; transform: translate3d(0,34px,0) scale(.965); filter: blur(3px); }
+  70% { opacity: 1; transform: translate3d(0,-3px,0) scale(1.004); filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0,0,0) scale(1); filter: blur(0); }
+}
+@keyframes motionToastIn {
+  0% { opacity: 0; transform: translate(-50%,24px) scale(.82); filter: blur(4px); }
+  65% { opacity: 1; transform: translate(-50%,-5px) scale(1.045); filter: blur(0); }
+  82% { transform: translate(-50%,2px) scale(.99); }
+  100% { opacity: 1; transform: translate(-50%,0) scale(1); }
+}
+@keyframes motionToastOut {
+  to { opacity: 0; transform: translate(-50%,12px) scale(.94); filter: blur(2px); }
+}
+@keyframes motionNavTap {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.16) translateY(-2px); }
+  100% { transform: scale(1); }
+}
+@keyframes motionSoftGlow {
+  0%,100% { box-shadow: 0 5px 18px rgba(32,46,80,.045); }
+  50% { box-shadow: 0 12px 28px rgba(83,109,254,.12); }
+}
+.tab-view.motion-tab-enter { animation: motionTabIn .72s cubic-bezier(.18,.78,.22,1) both; }
+.card.motion-card-enter, .loan-carousel-card.motion-card-enter {
+  animation: motionCardIn .78s cubic-bezier(.18,.78,.22,1) both;
+  will-change: transform, opacity, filter;
+}
+.nav-btn.motion-nav-tap .nav-icon { animation: motionNavTap .48s cubic-bezier(.2,.8,.25,1); }
+.card.motion-card-enter:nth-child(odd) { animation-duration: .84s; }
+.toast.motion-toast-in { display:block !important; animation: motionToastIn .62s cubic-bezier(.18,.85,.25,1.18) both; }
+.toast.motion-toast-out { display:block !important; animation: motionToastOut .28s ease-in both; }
+.btn, button, .cal-mini-pay, .cal-mini-leave, .sum-box, .nav-btn {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, filter .25s ease;
+}
+.btn:active, button:active, .cal-mini-pay:active, .cal-mini-leave:active { transform: scale(.955); filter: brightness(.97); }
+@media (hover:hover) {
+  .card, .loan-carousel-card { transition: transform .32s cubic-bezier(.2,.8,.2,1), box-shadow .32s ease; }
+  .card:hover, .loan-carousel-card:hover { transform: translateY(-3px); box-shadow: 0 13px 30px rgba(32,46,80,.10); }
+  .nav-btn:hover { transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-view.motion-tab-enter, .card.motion-card-enter, .loan-carousel-card.motion-card-enter,
+  .toast.motion-toast-in, .toast.motion-toast-out, .nav-btn.motion-nav-tap .nav-icon { animation:none !important; }
+  *, *::before, *::after { scroll-behavior:auto !important; transition-duration:.01ms !important; }
+}
+
   </style>
 </head>
 <body>
@@ -9236,6 +9292,104 @@ header .month-nav .calendar-select-wrap::before {
   }
 })();
 </script>
+
+
+
+<script>
+/* Motion controller: only adds animation classes; no layout, header, navigation markup or app data changes. */
+(function () {
+  function animateActiveTab(tabName) {
+    const active = document.getElementById('tab-' + tabName) || document.querySelector('.tab-view.active');
+    if (!active) return;
+    active.classList.remove('motion-tab-enter');
+    void active.offsetWidth;
+    active.classList.add('motion-tab-enter');
+    const cards = active.querySelectorAll('.card, .loan-carousel-card');
+    cards.forEach((card, i) => {
+      card.classList.remove('motion-card-enter');
+      card.style.animationDelay = Math.min(i * 95, 570) + 'ms';
+      void card.offsetWidth;
+      card.classList.add('motion-card-enter');
+    });
+  }
+  const originalSwitchTab = window.switchTab;
+  if (typeof originalSwitchTab === 'function') {
+    window.switchTab = function (tabName, btn) {
+      originalSwitchTab.apply(this, arguments);
+      requestAnimationFrame(() => animateActiveTab(tabName));
+      if (btn) {
+        btn.classList.remove('motion-nav-tap');
+        void btn.offsetWidth;
+        btn.classList.add('motion-nav-tap');
+        setTimeout(() => btn.classList.remove('motion-nav-tap'), 550);
+      }
+    };
+  }
+  const originalShowToast = window.showToast;
+  if (typeof originalShowToast === 'function') {
+    window.showToast = function (msg) {
+      originalShowToast.apply(this, arguments);
+      const toast = document.getElementById('toastBox');
+      if (!toast) return;
+      toast.classList.remove('motion-toast-out', 'motion-toast-in');
+      void toast.offsetWidth;
+      toast.classList.add('motion-toast-in');
+      clearTimeout(window._motionToastOutTimer);
+      window._motionToastOutTimer = setTimeout(() => {
+        toast.classList.remove('motion-toast-in');
+        toast.classList.add('motion-toast-out');
+      }, 2050);
+    };
+  }
+  function startInitialMotion() {
+    const active = document.querySelector('.tab-view.active');
+    if (active) animateActiveTab(active.id.replace('tab-', ''));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startInitialMotion, { once:true });
+  else setTimeout(startInitialMotion, 80);
+})();
+</script>
+
+
+
+<style>
+/* 팝업 등장 모션: 오버레이는 부드럽게 페이드, 팝업 본체는 아래에서 살짝 떠오르며 탄성 있게 등장 */
+@keyframes popupBackdropIn {
+  from { opacity: 0; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); }
+  to   { opacity: 1; backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
+}
+@keyframes popupFloatIn {
+  0%   { opacity: 0; transform: translate3d(0,30px,0) scale(.94); filter: blur(3px); }
+  62%  { opacity: 1; transform: translate3d(0,-5px,0) scale(1.015); filter: blur(0); }
+  82%  { transform: translate3d(0,2px,0) scale(.997); }
+  100% { opacity: 1; transform: translate3d(0,0,0) scale(1); filter: blur(0); }
+}
+@keyframes popupFloatInBottom {
+  0%   { opacity: 0; transform: translate3d(0,70px,0) scale(.97); }
+  68%  { opacity: 1; transform: translate3d(0,-4px,0) scale(1.008); }
+  100% { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+}
+.modal-backdrop.open, .loan-modal-backdrop.open, .calendar-picker-overlay.open {
+  animation: popupBackdropIn .32s ease-out both;
+}
+.modal-backdrop.open .modal-sheet,
+.loan-modal-backdrop.open .loan-modal-sheet,
+.calendar-picker-overlay.open .calendar-picker-card {
+  animation: popupFloatIn .58s cubic-bezier(.18,.82,.24,1.12) both !important;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+}
+/* 화면 아래에서 올라오는 시트형 팝업은 위로 자연스럽게 */
+.modal-backdrop.open:not(#editModal):not(#leaveHistoryModal) .modal-sheet,
+.loan-modal-backdrop.open .loan-modal-sheet {
+  animation-name: popupFloatInBottom !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop.open, .loan-modal-backdrop.open, .calendar-picker-overlay.open,
+  .modal-backdrop.open .modal-sheet, .loan-modal-backdrop.open .loan-modal-sheet,
+  .calendar-picker-overlay.open .calendar-picker-card { animation-duration: .01ms !important; }
+}
+</style>
 
 </body>
 </html>
