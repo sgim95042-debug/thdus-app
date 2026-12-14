@@ -9027,7 +9027,7 @@ header .month-nav .calendar-select-wrap::before {
           <td style="color:#7c3aed; font-weight:700;">${runningYearCustomInvestCum.toLocaleString()}</td>
           <td style="color:#2563eb;">${mSavBal.toLocaleString()}</td>
           <td style="color:#0284c7;">${mIrpBal.toLocaleString()}</td>
-          <td style="color:#1d4ed8; font-weight:700;">+${mSav.toLocaleString()}</td>
+          <td style="color:${mSav > 0 ? '#1d4ed8' : mSav < 0 ? '#e11d48' : 'var(--sub)'}; font-weight:700;">${mSav > 0 ? '+' : mSav < 0 ? '-' : ''}${Math.abs(mSav).toLocaleString()}</td>
           <td style="font-weight:800;">${isCurrentYearIncluded ? runningYearCum.toLocaleString() : '제외'}</td>
         </tr>
       `;
@@ -9059,7 +9059,7 @@ header .month-nav .calendar-select-wrap::before {
           <td style="color:#7c3aed;">${runningYearCustomInvestCum.toLocaleString()}</td>
           <td style="color:#2563eb;">${decSavBal.toLocaleString()}</td>
           <td style="color:#0284c7;">${decIrpBal.toLocaleString()}</td>
-          <td style="color:#1d4ed8;">+${yearSavingsFull.toLocaleString()}</td>
+          <td style="color:${yearSavingsFull > 0 ? '#1d4ed8' : yearSavingsFull < 0 ? '#e11d48' : 'var(--sub)'};">${yearSavingsFull > 0 ? '+' : yearSavingsFull < 0 ? '-' : ''}${Math.abs(yearSavingsFull).toLocaleString()}</td>
           <td>${isCurrentYearIncluded ? runningYearCum.toLocaleString() : '제외됨'}</td>
         </tr>
       </tbody>
