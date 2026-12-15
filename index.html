@@ -8696,7 +8696,7 @@ header .month-nav .calendar-select-wrap::before {
       </div>` : ''}
       <div class="ledger-flow-row" style="border-top:1px solid var(--border); padding-top:6px;">
         <span style="font-weight:800; color:#1d4ed8;">${currentMonth + 1}월 순수 현금저축 적립액</span>
-        <strong style="color:#1d4ed8; font-size:14.5px;">+${curDetail.actualSavings.toLocaleString()}원</strong>
+        <strong style="color:${curDetail.actualSavings >= 0 ? '#1d4ed8' : '#e11d48'}; font-size:14.5px;">${curDetail.actualSavings > 0 ? '+' : ''}${curDetail.actualSavings.toLocaleString()}원</strong>
       </div>
     `;
 
