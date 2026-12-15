@@ -9152,6 +9152,9 @@ header .month-nav .calendar-select-wrap::before {
     const taxResForEvalYear = computeYearEndTaxResult(evalYear);
     const annualSav = (Number(p.monthlySavings) || 0) * 12;
     const annualIrp = (Number(p.monthlyIrp) || 0) * 12;
+    // 연도별 수익표에서도 동일한 월복리 수익률 사용
+    const annualRateForTable = Math.max(0, Number(p.annualReturnRate) || 0) / 100;
+    const monthlyRate = annualRateForTable > 0 ? Math.pow(1 + annualRateForTable, 1 / 12) - 1 : 0;
     const eligibleAmt = Math.min(Math.min(annualSav, 6000000) + annualIrp, 9000000);
     const limitPct = Math.min(100, Math.round((eligibleAmt / 9000000) * 100));
 
@@ -9183,11 +9186,51 @@ header .month-nav .calendar-select-wrap::before {
     document.getElementById('ledgerPensionSyncSub').textContent =
       `${evalYear}년 연말정산에 자동 합산 → ${evalYear + 1}년 3월 급여 실수령에 +${taxResForEvalYear.actualPensionTaxSaved.toLocaleString()}원 반영`;
 
+    // 연도별 예상 운용수익: 기존 누적 계산과 동일한 월복리·월초 납입 기준
+    let yearlyRows = '';
+    if (p.enabled && currentYear >= startYear) {
+      let ySavBal = 0, yIrpBal = 0, ySavPrincipal = 0, yIrpPrincipal = 0;
+      for (let y = startYear; y <= currentYear; y++) {
+        const monthsInYear = y === currentYear ? currentMonth + 1 : 12;
+        const contributes = y >= startYear && y <= endYear;
+        const addSav = contributes ? (Number(p.monthlySavings) || 0) : 0;
+        const addIrp = contributes ? (Number(p.monthlyIrp) || 0) : 0;
+        const openingBalance = ySavBal + yIrpBal;
+        const yearPrincipal = (addSav + addIrp) * monthsInYear;
+        for (let m = 0; m < monthsInYear; m++) {
+          ySavBal = (ySavBal + addSav) * (1 + monthlyRate);
+          yIrpBal = (yIrpBal + addIrp) * (1 + monthlyRate);
+          ySavPrincipal += addSav;
+          yIrpPrincipal += addIrp;
+        }
+        const closingBalance = ySavBal + yIrpBal;
+        const yearGain = closingBalance - openingBalance - yearPrincipal;
+        const cumulativePrincipal = ySavPrincipal + yIrpPrincipal;
+        const cumulativeGain = closingBalance - cumulativePrincipal;
+        const periodText = y === currentYear ? `${monthsInYear}개월 기준` : '12개월';
+        const pensionYearNumber = y - startYear + 1;
+        yearlyRows += `<tr>
+          <td style="padding:7px 6px;text-align:center;white-space:nowrap;font-weight:700;">${pensionYearNumber}년차</td>
+          <td style="padding:7px 6px; white-space:nowrap;">${y}년 <span style="font-size:10px;color:var(--sub);">${periodText}</span></td>
+          <td style="padding:7px 6px;text-align:right;white-space:nowrap;">${yearPrincipal.toLocaleString()}원</td>
+          <td style="padding:7px 6px;text-align:right;white-space:nowrap;color:${yearGain >= 0 ? '#15803d' : '#dc2626'};font-weight:700;">${yearGain >= 0 ? '+' : ''}${Math.round(yearGain).toLocaleString()}원</td>
+          <td style="padding:7px 6px;text-align:right;white-space:nowrap;">${Math.round(cumulativeGain).toLocaleString()}원</td>
+          <td style="padding:7px 6px;text-align:right;white-space:nowrap;font-weight:800;">${Math.round(closingBalance).toLocaleString()}원</td>
+        </tr>`;
+      }
+    }
+
     document.getElementById('ledgerPensionDetailBox').innerHTML = `
       <strong>📐 개인연금 · IRP 회계연도(${periodLabel}) 요약</strong><br/>
       • 납입 연도(${periodLabel}) 연간 납입액: 개인연금 ${annualSav.toLocaleString()}원 + IRP ${annualIrp.toLocaleString()}원 = <strong>${(annualSav + annualIrp).toLocaleString()}원</strong> (세액공제 인정 ${eligibleAmt.toLocaleString()}원)<br/>
       • ${evalYear}년 귀속 연말정산 → <strong>${evalYear + 1}년 3월 월급 실수령액</strong>에 환급액(총 <strong>${taxResForEvalYear.diffRefund >= 0 ? '+' + taxResForEvalYear.diffRefund.toLocaleString() : taxResForEvalYear.diffRefund.toLocaleString()}원</strong>, 연금 절세 <strong>+${taxResForEvalYear.actualPensionTaxSaved.toLocaleString()}원</strong> 포함) 자동 합산<br/>
       • ${currentYear >= startYear ? `누적 원금 ${pStat.totalPrincipal.toLocaleString()}원 + 복리 운용수익 +${pStat.totalGain.toLocaleString()}원 = <strong>${pStat.totalBalance.toLocaleString()}원</strong>${currentYear > endYear ? ` (${endYear}년 12월 말 납입 종료 후 추가 납입 0원)` : ''}` : `${startYear}년 탭으로 이동하면 회계연도 기준 적립액이 표시됩니다.`}
+      ${p.enabled && currentYear >= startYear ? `<div style="margin-top:12px;font-weight:800;">📊 연도별 예상 운용수익 (연 ${Number(p.annualReturnRate) || 0}% 복리)</div>
+      <div style="overflow-x:auto;margin-top:6px;"><table style="width:100%;border-collapse:collapse;font-size:11px;min-width:500px;">
+        <thead><tr style="color:var(--sub);border-bottom:1px solid var(--line);">
+          <th style="text-align:center;padding:6px;">가입 차수</th><th style="text-align:left;padding:6px;">연도</th><th style="text-align:right;padding:6px;">해당연도 납입</th><th style="text-align:right;padding:6px;">해당연도 수익</th><th style="text-align:right;padding:6px;">누적 수익</th><th style="text-align:right;padding:6px;">연말 평가액</th>
+        </tr></thead><tbody>${yearlyRows}</tbody></table></div>
+      <div style="font-size:10px;color:var(--sub);margin-top:5px;">※ 입력한 예상 수익률을 적용한 시뮬레이션이며 실제 투자수익과 다를 수 있어요. 현재 연도는 ${currentMonth + 1}월까지 반영됩니다.</div>` : ''}
     `;
   }
 
