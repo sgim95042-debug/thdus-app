@@ -2928,6 +2928,15 @@ header .month-nav .calendar-select-wrap::before {
 
   <!-- TAB 3: 설정 및 백업 -->
   <div id="tab-settings" class="tab-view">
+    <div class="card" id="ledgerFeatureSettingCard">
+      <div class="card-title">📒 가계부 기능 설정</div>
+      <div class="form-row" style="border-bottom:none; padding-bottom:2px;">
+        <div class="form-label">가계부 탭 사용
+          <span class="form-sub">끄면 하단 메뉴와 가계부 화면이 숨겨집니다. 다시 켜면 기존 기록 그대로 표시됩니다.</span>
+        </div>
+        <input type="checkbox" id="ledgerEnabledToggle" onchange="setLedgerEnabled(this.checked)" checked />
+      </div>
+    </div>
     <div class="card" id="joinDateCard">
       <div class="card-title">🏢 입사일자 설정</div>
       <div class="form-row">
@@ -3405,7 +3414,7 @@ header .month-nav .calendar-select-wrap::before {
     <span class="nav-icon">💰</span>
     <span>급여계산</span>
   </button>
-  <button class="nav-btn" onclick="switchTab('ledger', this)">
+  <button class="nav-btn" id="ledgerNavBtn" onclick="switchTab('ledger', this)">
     <span class="nav-icon">📒</span>
     <span>가계부</span>
   </button>
@@ -4693,7 +4702,30 @@ header .month-nav .calendar-select-wrap::before {
     renderAll();
   }
 
+  function setLedgerEnabled(enabled) {
+    state.ledgerEnabled = !!enabled;
+    applyLedgerVisibility();
+    persistState();
+    if (!state.ledgerEnabled && document.getElementById('tab-ledger')?.classList.contains('active')) {
+      const calendarBtn = document.querySelector('.nav-btn[onclick*="calendar"]');
+      if (calendarBtn) switchTab('calendar', calendarBtn);
+    }
+    showToast(state.ledgerEnabled ? '가계부 탭이 표시됩니다.' : '가계부 탭을 숨겼습니다.');
+  }
+
+  function applyLedgerVisibility() {
+    if (typeof state.ledgerEnabled !== 'boolean') state.ledgerEnabled = true;
+    const enabled = state.ledgerEnabled;
+    const nav = document.getElementById('ledgerNavBtn');
+    const tab = document.getElementById('tab-ledger');
+    const toggle = document.getElementById('ledgerEnabledToggle');
+    if (nav) nav.style.display = enabled ? '' : 'none';
+    if (tab && !enabled) tab.classList.remove('active');
+    if (toggle) toggle.checked = enabled;
+  }
+
   function switchTab(tabName, btn) {
+    if (tabName === 'ledger' && state.ledgerEnabled === false) return;
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
     document.getElementById('tab-' + tabName).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -9313,6 +9345,7 @@ header .month-nav .calendar-select-wrap::before {
   }
 
   function renderAll() {
+    applyLedgerVisibility();
     updateTenureBadge();
     document.getElementById('anchorDate').value = state.anchorDate;
     document.getElementById('anchorPhase').value = state.anchorPhase;
@@ -9354,6 +9387,7 @@ header .month-nav .calendar-select-wrap::before {
 
   loadState();
   ensureExtraBonusState();
+  applyLedgerVisibility();
   renderAll();
 </script>
 
