@@ -2511,7 +2511,28 @@ header .month-nav .calendar-select-wrap::before {
 }
 
   </style>
-</head>
+<style>
+#calendarGrid .cal-cell.occasion{background:#efe5ff!important}
+#calendarGrid .cal-cell.occasion:not(.today){border:2px solid #9952df!important}
+#calendarGrid .cal-cell.occasion.today{background:#d5b9ff!important}
+html[data-theme=dark] #calendarGrid .cal-cell.occasion{background:#382951!important}
+html[data-theme=dark] #calendarGrid .cal-cell.occasion.today{background:#503475!important}
+#ocCard .ocRow{display:flex;align-items:center;gap:8px;margin:10px 0}
+#ocCard select,#ocCard input:not([type=checkbox]){min-width:0;flex:1;width:0;padding:10px 5px;border-radius:10px;border:1px solid var(--border);color:var(--text);background:var(--card);font-size:14px}
+#ocCard label{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}
+#ocCard input[type=checkbox]{width:18px;height:18px;accent-color:#9052df}
+#ocCard button{flex:none}
+#ocList .ocRow{border-top:1px solid var(--border);padding-top:10px;font-size:13px}
+#ocList span{flex:1;overflow-wrap:anywhere}
+#ocList small{display:block;color:var(--sub);margin-top:4px;line-height:1.5}
+#calendarGrid .cal-cell.occasion.mint{background:#d4f9ef!important}
+#calendarGrid .cal-cell.occasion.mint:not(.today){border-color:#20b69a!important}
+#calendarGrid .cal-cell.occasion.mint.today{background:#97efda!important}
+html[data-theme=dark] #calendarGrid .cal-cell.occasion.mint{background:#16473f!important}
+html[data-theme=dark] #calendarGrid .cal-cell.occasion.mint.today{background:#196455!important}
+#ocDetail.mint:not(:empty){background:#d4f9ef;color:#066854}
+#ocDetail:not(:empty){margin:8px 0;background:#efe5ff;color:#65299d;border-radius:10px;padding:10px;overflow-wrap:anywhere;font-weight:700}
+</style></head>
 <body>
 <div aria-hidden="true" class="calendar-picker-overlay" id="calendarPickerModal" onclick="if(event.target===this) closeCalendarPicker()">
 <section aria-labelledby="calendarPickerTitle" aria-modal="true" class="calendar-picker-card" role="dialog">
@@ -2948,6 +2969,14 @@ header .month-nav .calendar-select-wrap::before {
 </select>
 </div>
 </div>
+<div class="card" id="ocCard">
+<div class="card-title">💜 기념일 · 일정</div>
+<div style="font-size:12px;color:var(--sub)">🟣 생일 · 🟢 일반 일정　자동 구분 시 이름에 생일 또는 생신이 있으면 보라색으로 표시합니다.</div><div class="ocRow"><select id="ocKind" aria-label="일정 구분"><option value="auto">자동 구분</option><option value="mint">일반 일정</option><option value="birthday">생일</option></select><select id="ocType" aria-label="달력 종류" onchange="ocDates()"><option value="solar">양력</option><option value="lunar">음력</option><option value="leap">음력 윤달</option></select>
+<label><input type="checkbox" id="ocRepeat" checked>매년 반복</label></div>
+<div class="ocRow"><select id="ocYear" aria-label="시작 연도" onchange="ocDates()"></select><select id="ocMonth" aria-label="월" onchange="ocDates()"></select><select id="ocDay" aria-label="일"></select></div>
+<div class="ocRow"><input id="ocName" placeholder="일정 이름 (예: 아빠 생일)" maxlength="50" aria-label="일정 이름"><button class="btn btn-sm" onclick="ocAdd()">추가</button></div>
+<div style="font-size:12px;color:var(--sub);line-height:1.6">선택한 연도부터 반복합니다. 해당 날짜가 없는 해는 건너뜁니다. 윤달은 해당 윤달에만 표시됩니다.</div>
+<div id="ocList"></div></div>
 <!-- 공휴일 및 대체공휴일 자동 특근 설정 -->
 <div class="card">
 <div class="card-title">🎌 공휴일 · 대체공휴일 특근 자동처리</div>
@@ -3381,7 +3410,7 @@ header .month-nav .calendar-select-wrap::before {
 <strong id="modalDateTitle" style="font-size:17px;">2026-12-01</strong>
 <button onclick="closeModal()" style="border:none; background:none; font-size:20px; color:var(--sub);">✕</button>
 </div>
-<div id="modalDefaultInfo" style="font-size:12px; color:var(--sub); margin-top:4px;">기본 자동 패턴: 주간 4일차</div>
+<div id="ocDetail"></div><div id="modalDefaultInfo" style="font-size:12px; color:var(--sub); margin-top:4px;">기본 자동 패턴: 주간 4일차</div>
 <div class="status-grid" id="statusOptions">
 <div class="status-opt" data-val="AUTO" onclick="selectStatus('AUTO')">기본 패턴</div>
 <div class="status-opt" data-val="DAY" onclick="selectStatus('DAY')">주간근무</div>
@@ -4690,6 +4719,76 @@ header .month-nav .calendar-select-wrap::before {
     renderAll();
   }
 
+  const ocEl=id=>document.getElementById('oc'+id);
+  // Korean lunar month starts generated with korean_lunar_calendar
+  const ocStarts={"2023-01-22":[2023,"1"],"2023-02-20":[2023,"2"],"2023-03-22":[2023,"2bis"],"2023-04-20":[2023,"3"],"2023-05-20":[2023,"4"],"2023-06-18":[2023,"5"],"2023-07-18":[2023,"6"],"2023-08-16":[2023,"7"],"2023-09-15":[2023,"8"],"2023-10-15":[2023,"9"],"2023-11-13":[2023,"10"],"2023-12-13":[2023,"11"],"2024-01-11":[2023,"12"],"2024-02-10":[2024,"1"],"2024-03-10":[2024,"2"],"2024-04-09":[2024,"3"],"2024-05-08":[2024,"4"],"2024-06-06":[2024,"5"],"2024-07-06":[2024,"6"],"2024-08-04":[2024,"7"],"2024-09-03":[2024,"8"],"2024-10-03":[2024,"9"],"2024-11-01":[2024,"10"],"2024-12-01":[2024,"11"],"2024-12-31":[2024,"12"],"2025-01-29":[2025,"1"],"2025-02-28":[2025,"2"],"2025-03-29":[2025,"3"],"2025-04-28":[2025,"4"],"2025-05-27":[2025,"5"],"2025-06-25":[2025,"6"],"2025-07-25":[2025,"6bis"],"2025-08-23":[2025,"7"],"2025-09-22":[2025,"8"],"2025-10-21":[2025,"9"],"2025-11-20":[2025,"10"],"2025-12-20":[2025,"11"],"2026-01-19":[2025,"12"],"2026-02-17":[2026,"1"],"2026-03-19":[2026,"2"],"2026-04-17":[2026,"3"],"2026-05-17":[2026,"4"],"2026-06-15":[2026,"5"],"2026-07-14":[2026,"6"],"2026-08-13":[2026,"7"],"2026-09-11":[2026,"8"],"2026-10-11":[2026,"9"],"2026-11-09":[2026,"10"],"2026-12-09":[2026,"11"],"2027-01-08":[2026,"12"],"2027-02-07":[2027,"1"],"2027-03-08":[2027,"2"],"2027-04-07":[2027,"3"],"2027-05-06":[2027,"4"],"2027-06-05":[2027,"5"],"2027-07-04":[2027,"6"],"2027-08-02":[2027,"7"],"2027-09-01":[2027,"8"],"2027-09-30":[2027,"9"],"2027-10-29":[2027,"10"],"2027-11-28":[2027,"11"],"2027-12-28":[2027,"12"],"2028-01-27":[2028,"1"],"2028-02-25":[2028,"2"],"2028-03-26":[2028,"3"],"2028-04-25":[2028,"4"],"2028-05-24":[2028,"5"],"2028-06-23":[2028,"5bis"],"2028-07-22":[2028,"6"],"2028-08-20":[2028,"7"],"2028-09-19":[2028,"8"],"2028-10-18":[2028,"9"],"2028-11-16":[2028,"10"],"2028-12-16":[2028,"11"],"2029-01-15":[2028,"12"],"2029-02-13":[2029,"1"],"2029-03-15":[2029,"2"],"2029-04-14":[2029,"3"],"2029-05-13":[2029,"4"],"2029-06-12":[2029,"5"],"2029-07-12":[2029,"6"],"2029-08-10":[2029,"7"],"2029-09-08":[2029,"8"],"2029-10-08":[2029,"9"],"2029-11-06":[2029,"10"],"2029-12-05":[2029,"11"],"2030-01-04":[2029,"12"],"2030-02-03":[2030,"1"],"2030-03-04":[2030,"2"],"2030-04-03":[2030,"3"],"2030-05-02":[2030,"4"],"2030-06-01":[2030,"5"],"2030-07-01":[2030,"6"],"2030-07-30":[2030,"7"],"2030-08-29":[2030,"8"],"2030-09-27":[2030,"9"],"2030-10-27":[2030,"10"],"2030-11-25":[2030,"11"],"2030-12-25":[2030,"12"],"2031-01-23":[2031,"1"],"2031-02-22":[2031,"2"],"2031-03-23":[2031,"3"],"2031-04-22":[2031,"3bis"],"2031-05-21":[2031,"4"],"2031-06-20":[2031,"5"],"2031-07-19":[2031,"6"],"2031-08-18":[2031,"7"],"2031-09-17":[2031,"8"],"2031-10-16":[2031,"9"],"2031-11-15":[2031,"10"],"2031-12-14":[2031,"11"],"2032-01-13":[2031,"12"],"2032-02-11":[2032,"1"],"2032-03-12":[2032,"2"],"2032-04-10":[2032,"3"],"2032-05-09":[2032,"4"],"2032-06-08":[2032,"5"],"2032-07-07":[2032,"6"],"2032-08-06":[2032,"7"],"2032-09-05":[2032,"8"],"2032-10-04":[2032,"9"],"2032-11-03":[2032,"10"],"2032-12-03":[2032,"11"],"2033-01-01":[2032,"12"],"2033-01-31":[2033,"1"],"2033-03-01":[2033,"2"],"2033-03-31":[2033,"3"],"2033-04-29":[2033,"4"],"2033-05-28":[2033,"5"],"2033-06-27":[2033,"6"],"2033-07-26":[2033,"7"],"2033-08-25":[2033,"8"],"2033-09-23":[2033,"9"],"2033-10-23":[2033,"10"],"2033-11-22":[2033,"11"],"2033-12-22":[2033,"11bis"],"2034-01-20":[2033,"12"],"2034-02-19":[2034,"1"],"2034-03-20":[2034,"2"],"2034-04-19":[2034,"3"],"2034-05-18":[2034,"4"],"2034-06-16":[2034,"5"],"2034-07-16":[2034,"6"],"2034-08-14":[2034,"7"],"2034-09-13":[2034,"8"],"2034-10-12":[2034,"9"],"2034-11-11":[2034,"10"],"2034-12-11":[2034,"11"],"2035-01-10":[2034,"12"],"2035-02-08":[2035,"1"],"2035-03-10":[2035,"2"],"2035-04-08":[2035,"3"],"2035-05-08":[2035,"4"],"2035-06-06":[2035,"5"],"2035-07-05":[2035,"6"],"2035-08-04":[2035,"7"],"2035-09-02":[2035,"8"],"2035-10-01":[2035,"9"],"2035-10-31":[2035,"10"],"2035-11-30":[2035,"11"],"2035-12-29":[2035,"12"],"2036-01-28":[2036,"1"],"2036-02-27":[2036,"2"],"2036-03-28":[2036,"3"],"2036-04-26":[2036,"4"],"2036-05-26":[2036,"5"],"2036-06-24":[2036,"6"],"2036-07-23":[2036,"6bis"],"2036-08-22":[2036,"7"],"2036-09-20":[2036,"8"],"2036-10-19":[2036,"9"],"2036-11-18":[2036,"10"],"2036-12-18":[2036,"11"],"2037-01-16":[2036,"12"],"2037-02-15":[2037,"1"],"2037-03-17":[2037,"2"],"2037-04-16":[2037,"3"],"2037-05-15":[2037,"4"],"2037-06-14":[2037,"5"],"2037-07-13":[2037,"6"],"2037-08-11":[2037,"7"],"2037-09-10":[2037,"8"],"2037-10-09":[2037,"9"],"2037-11-07":[2037,"10"],"2037-12-07":[2037,"11"],"2038-01-05":[2037,"12"],"2038-02-04":[2038,"1"],"2038-03-06":[2038,"2"],"2038-04-05":[2038,"3"],"2038-05-04":[2038,"4"],"2038-06-03":[2038,"5"],"2038-07-02":[2038,"6"],"2038-08-01":[2038,"7"],"2038-08-30":[2038,"8"],"2038-09-29":[2038,"9"],"2038-10-28":[2038,"10"],"2038-11-26":[2038,"11"],"2038-12-26":[2038,"12"],"2039-01-24":[2039,"1"],"2039-02-23":[2039,"2"],"2039-03-25":[2039,"3"],"2039-04-23":[2039,"4"],"2039-05-23":[2039,"5"],"2039-06-22":[2039,"5bis"],"2039-07-21":[2039,"6"],"2039-08-20":[2039,"7"],"2039-09-18":[2039,"8"],"2039-10-18":[2039,"9"],"2039-11-16":[2039,"10"],"2039-12-16":[2039,"11"],"2040-01-14":[2039,"12"],"2040-02-12":[2040,"1"],"2040-03-13":[2040,"2"],"2040-04-11":[2040,"3"],"2040-05-11":[2040,"4"],"2040-06-10":[2040,"5"],"2040-07-09":[2040,"6"],"2040-08-08":[2040,"7"],"2040-09-07":[2040,"8"],"2040-10-06":[2040,"9"],"2040-11-05":[2040,"10"],"2040-12-04":[2040,"11"],"2041-01-03":[2040,"12"],"2041-02-01":[2041,"1"],"2041-03-03":[2041,"2"],"2041-04-01":[2041,"3"],"2041-04-30":[2041,"4"],"2041-05-30":[2041,"5"],"2041-06-28":[2041,"6"],"2041-07-28":[2041,"7"],"2041-08-27":[2041,"8"],"2041-09-25":[2041,"9"],"2041-10-25":[2041,"10"],"2041-11-24":[2041,"11"],"2041-12-23":[2041,"12"],"2042-01-22":[2042,"1"],"2042-02-20":[2042,"2"],"2042-03-22":[2042,"2bis"],"2042-04-20":[2042,"3"],"2042-05-19":[2042,"4"],"2042-06-18":[2042,"5"],"2042-07-17":[2042,"6"],"2042-08-16":[2042,"7"],"2042-09-14":[2042,"8"],"2042-10-14":[2042,"9"],"2042-11-13":[2042,"10"],"2042-12-12":[2042,"11"],"2043-01-11":[2042,"12"],"2043-02-10":[2043,"1"],"2043-03-11":[2043,"2"],"2043-04-10":[2043,"3"],"2043-05-09":[2043,"4"],"2043-06-07":[2043,"5"],"2043-07-07":[2043,"6"],"2043-08-05":[2043,"7"],"2043-09-03":[2043,"8"],"2043-10-03":[2043,"9"],"2043-11-02":[2043,"10"],"2043-12-01":[2043,"11"],"2043-12-31":[2043,"12"],"2044-01-30":[2044,"1"],"2044-02-29":[2044,"2"],"2044-03-29":[2044,"3"],"2044-04-28":[2044,"4"],"2044-05-27":[2044,"5"],"2044-06-25":[2044,"6"],"2044-07-25":[2044,"7"],"2044-08-23":[2044,"7bis"],"2044-09-21":[2044,"8"],"2044-10-21":[2044,"9"],"2044-11-19":[2044,"10"],"2044-12-19":[2044,"11"],"2045-01-18":[2044,"12"],"2045-02-17":[2045,"1"],"2045-03-19":[2045,"2"],"2045-04-17":[2045,"3"],"2045-05-17":[2045,"4"],"2045-06-15":[2045,"5"],"2045-07-14":[2045,"6"],"2045-08-13":[2045,"7"],"2045-09-11":[2045,"8"],"2045-10-10":[2045,"9"],"2045-11-09":[2045,"10"],"2045-12-08":[2045,"11"],"2046-01-07":[2045,"12"],"2046-02-06":[2046,"1"],"2046-03-08":[2046,"2"],"2046-04-06":[2046,"3"],"2046-05-06":[2046,"4"],"2046-06-05":[2046,"5"],"2046-07-04":[2046,"6"],"2046-08-02":[2046,"7"],"2046-09-01":[2046,"8"],"2046-09-30":[2046,"9"],"2046-10-29":[2046,"10"],"2046-11-28":[2046,"11"],"2046-12-27":[2046,"12"],"2047-01-26":[2047,"1"],"2047-02-25":[2047,"2"],"2047-03-26":[2047,"3"],"2047-04-25":[2047,"4"],"2047-05-25":[2047,"5"],"2047-06-23":[2047,"5bis"],"2047-07-23":[2047,"6"],"2047-08-21":[2047,"7"],"2047-09-20":[2047,"8"],"2047-10-19":[2047,"9"],"2047-11-17":[2047,"10"],"2047-12-17":[2047,"11"],"2048-01-15":[2047,"12"],"2048-02-14":[2048,"1"],"2048-03-14":[2048,"2"],"2048-04-13":[2048,"3"],"2048-05-13":[2048,"4"],"2048-06-11":[2048,"5"],"2048-07-11":[2048,"6"],"2048-08-10":[2048,"7"],"2048-09-08":[2048,"8"],"2048-10-08":[2048,"9"],"2048-11-06":[2048,"10"],"2048-12-06":[2048,"11"],"2049-01-04":[2048,"12"],"2049-02-02":[2049,"1"],"2049-03-04":[2049,"2"],"2049-04-02":[2049,"3"],"2049-05-02":[2049,"4"],"2049-05-31":[2049,"5"],"2049-06-30":[2049,"6"],"2049-07-30":[2049,"7"],"2049-08-28":[2049,"8"],"2049-09-27":[2049,"9"],"2049-10-27":[2049,"10"],"2049-11-25":[2049,"11"],"2049-12-25":[2049,"12"],"2050-01-23":[2050,"1"],"2050-02-22":[2050,"2"],"2050-03-23":[2050,"3"],"2050-04-21":[2050,"3bis"],"2050-05-21":[2050,"4"],"2050-06-19":[2050,"5"],"2050-07-19":[2050,"6"],"2050-08-17":[2050,"7"],"2050-09-16":[2050,"8"],"2050-10-16":[2050,"9"],"2050-11-14":[2050,"10"],"2050-12-14":[2050,"11"]};
+  const ocCache=new Map();
+  function ocLunar(y){
+    if(ocCache.has(y))return ocCache.get(y);
+    const days=new Map();
+    let ly,lm,ld,fmt;
+    if(y>=2024&&y<=2050){const prev=Object.keys(ocStarts).filter(x=>x<y+"-01-01").pop();[ly,lm]=ocStarts[prev];ld=(Date.UTC(y,0,1)-Date.parse(prev))/86400000;}
+    for(let t=Date.UTC(y,0,1);t<Date.UTC(y+1,0,1);t+=86400000){
+      const iso=new Date(t).toISOString().slice(0,10);
+      if(ocStarts[iso]){
+        [ly,lm]=ocStarts[iso];ld=1;
+      }else if(!ly||y>2050||ld>=30){
+        fmt??=new Intl.DateTimeFormat('en-u-ca-dangi',{year:'numeric',month:'numeric',day:'numeric',timeZone:'Asia/Seoul'});
+        if(fmt.resolvedOptions().calendar!=='dangi') break;
+        const p=Object.fromEntries(fmt.formatToParts(t).map(a=>[a.type,a.value]));
+        ly=+p.relatedYear;lm=p.month;ld=+p.day;
+      }else ld++;
+      days.set(ly+'/'+lm+'/'+ld,iso);
+    }
+    ocCache.set(y,days);return days;
+  }
+  function ocWhen(e,y){
+    if(e.type==='solar'){
+      if(y<e.y||(!e.repeat&&y!==e.y)||e.d>new Date(y,e.m,0).getDate())return [];
+      return [formatDateStr(y,e.m-1,e.d)];
+    }
+    return [y-1,y].filter(a=>a>=e.y&&(e.repeat||a===e.y)).map(a=>ocLunar(y).get(a+'/'+e.m+(e.type==='leap'?'bis':'')+'/'+e.d)).filter(Boolean);
+  }
+  function ocBirthday(e){return e.kind==='birthday'||(e.kind!=='mint'&&/생일|생신|birthday/i.test(e.name.replace(/\s/g,'')))}
+  function ocItems(date){return (state.occasions||[]).filter(e=>ocWhen(e,+date.slice(0,4)).includes(date))}
+  function ocFill(id,start,end,suffix,val){
+    const el=ocEl(id);el.replaceChildren();
+    for(let i=start;i<=end;i++)el.add(new Option(i+suffix,i));
+    el.value=Math.min(val,end);
+  }
+  function ocDates(){
+    ocFill('Day',1,ocEl('Type').value==='solar'?new Date(+ocEl('Year').value,+ocEl('Month').value,0).getDate():30,'일',+ocEl('Day').value||1);
+  }
+  let ocView='';
+  function ocRender(){
+    if(ocView!==currentYear+'-'+currentMonth){
+      ocView=currentYear+'-'+currentMonth;
+      ocFill('Year',1900,Math.max(2100,currentYear+5),'년',currentYear);
+      ocFill('Month',1,12,'월',currentMonth+1);ocDates();
+    }
+    const list=ocEl('List');list.replaceChildren();
+    (state.occasions||[]).forEach((e,i)=>{
+      const row=document.createElement('div'),label=document.createElement('span'),info=document.createElement('small'),del=document.createElement('button');
+      row.className='ocRow';label.textContent=e.name;
+      const kind=document.createElement('select');kind.setAttribute('aria-label',e.name+' 구분');
+      kind.style.flex='0 0 96px';kind.style.fontSize='12px';
+      kind.add(new Option('일반 일정','mint'));kind.add(new Option('생일','birthday'));
+      kind.value=ocBirthday(e)?'birthday':'mint';kind.style.borderColor=ocBirthday(e)?'#9952df':'#20b69a';
+      kind.onchange=()=>{e.kind=kind.value;persistState();renderAll()};
+      const dates=ocWhen(e,currentYear);
+      info.textContent=({solar:'양력',lunar:'음력',leap:'음력 윤달'})[e.type]+' '+e.y+'.'+e.m+'.'+e.d+(e.repeat?'부터 매년':' 한 번')+' → '+(dates.join(', ')||currentYear+'년 해당 없음');
+      label.append(info);del.className='btn btn-sm';del.textContent='삭제';
+      del.onclick=()=>{if(confirm(e.name+' 일정을 삭제할까요?')){state.occasions.splice(i,1);persistState();renderAll()}};
+      row.append(label,kind,del);list.append(row);
+    });
+  }
+  function ocAdd(){
+    const e={kind:ocEl('Kind').value,type:ocEl('Type').value,y:+ocEl('Year').value,m:+ocEl('Month').value,d:+ocEl('Day').value,name:ocEl('Name').value.trim(),repeat:ocEl('Repeat').checked};
+    if(!e.name)return showToast('일정 이름을 입력해 주세요.');
+    const first=[...ocWhen(e,e.y),...ocWhen({...e,repeat:false},e.y+1)][0];
+    if(!first)return showToast('해당 연도에 없는 날짜입니다. 날짜와 윤달 여부를 확인해 주세요.');
+    (state.occasions??=[]).push(e);ocEl('Name').value='';persistState();renderAll();showToast('양력 '+first+'에 등록했습니다.');
+  }
   function addCustomHoliday() {
     const d = document.getElementById('customHolDate').value;
     const name = document.getElementById('customHolName').value.trim() || '공휴일';
@@ -4715,6 +4814,7 @@ header .month-nav .calendar-select-wrap::before {
   }
 
   function renderHolidaysBox() {
+    ocRender();
     const box = document.getElementById('holidayListBox');
     const custom = state.customHolidays || {};
     const customKeys = Object.keys(custom).sort();
@@ -5236,6 +5336,8 @@ header .month-nav .calendar-select-wrap::before {
 
       const cell = document.createElement('div');
       cell.className = 'cal-cell' + (dateStr === todayStr ? ' today' : '');
+      const occasion=ocItems(dateStr);
+      if(occasion.length){cell.classList.add('occasion');if(!occasion.some(ocBirthday))cell.classList.add('mint');cell.title=occasion.map(e=>e.name).join(' · ');}
       if (!eff.isPreHire) cell.onclick = () => openModal(dateStr); else cell.style.opacity = '0.62';
 
       const dateEl = document.createElement('div');
@@ -6976,6 +7078,7 @@ header .month-nav .calendar-select-wrap::before {
     const pInfo = getPatternInfo(dateStr);
     const holName = getHolidayName(dateStr);
     const rec = state.records[dateStr] || { status: 'AUTO', extraOt: 0, memo: '' };
+    const events=ocItems(dateStr);ocEl('Detail').classList.toggle('mint',!events.some(ocBirthday));ocEl('Detail').textContent=events.map(e=>e.name).join(' · ');
     document.getElementById('modalDateTitle').textContent = dateStr;
     const isPreHireMay2025 = dateStr >= '2025-05-01' && dateStr < (state.joinDate || '2025-05-19');
     document.getElementById('modalDefaultInfo').textContent = isPreHireMay2025
