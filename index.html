@@ -1,12 +1,13 @@
 <!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="supported-color-schemes" content="light dark" />
-  <title>교대근무 캘린더 & 급여계산기</title>
-  <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<meta content="light dark" name="supported-color-schemes"/>
+<title>교대근무 캘린더 &amp; 급여계산기</title>
+<style>
     :root {
       --bg: #f3f5f8;
       --card: #ffffff;
@@ -834,6 +835,17 @@
       accent-color: #0d9488;
       cursor: pointer;
     }
+
+    /* 간편모드: 급여·근무 핵심 화면에 집중 */
+    body.simple-mode [data-simple-hide="true"] { display: none !important; }
+    body.simple-mode #tab-calendar > .card,
+    body.simple-mode #tab-salary > .card { margin-bottom: 10px; }
+    body.simple-mode #tab-calendar .cal-ord-wage-info { display: none !important; }
+    body.simple-mode #tab-ledger .ledger-stat-box:nth-child(3),
+    body.simple-mode #tab-ledger .ledger-stat-box:nth-child(4) { display: none !important; }
+    body.simple-mode #tab-ledger .ledger-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.simple-mode #tab-ledger .ledger-hero-grid > div:nth-child(3),
+    body.simple-mode #tab-ledger .ledger-hero-grid > div:nth-child(4) { display: none !important; }
 
     /* Bottom Nav */
     .bottom-nav {
@@ -2501,1108 +2513,1012 @@ header .month-nav .calendar-select-wrap::before {
   </style>
 </head>
 <body>
-
-
-<div id="calendarPickerModal" class="calendar-picker-overlay" onclick="if(event.target===this) closeCalendarPicker()" aria-hidden="true">
-  <section class="calendar-picker-card" role="dialog" aria-modal="true" aria-labelledby="calendarPickerTitle">
-    <div class="calendar-picker-head">
-      <div><div class="calendar-picker-kicker" id="calendarPickerKicker">CALENDAR</div><div class="calendar-picker-title" id="calendarPickerTitle">연도 선택</div></div>
-      <button class="calendar-picker-close" type="button" onclick="closeCalendarPicker()" aria-label="닫기">×</button>
-    </div>
-    <div class="calendar-picker-content"><div id="calendarPickerOptions" class="calendar-picker-grid"></div></div>
-    
-  </section>
+<div aria-hidden="true" class="calendar-picker-overlay" id="calendarPickerModal" onclick="if(event.target===this) closeCalendarPicker()">
+<section aria-labelledby="calendarPickerTitle" aria-modal="true" class="calendar-picker-card" role="dialog">
+<div class="calendar-picker-head">
+<div><div class="calendar-picker-kicker" id="calendarPickerKicker">CALENDAR</div><div class="calendar-picker-title" id="calendarPickerTitle">연도 선택</div></div>
+<button aria-label="닫기" class="calendar-picker-close" onclick="closeCalendarPicker()" type="button">×</button>
 </div>
-
+<div class="calendar-picker-content"><div class="calendar-picker-grid" id="calendarPickerOptions"></div></div>
+</section>
+</div>
 <header>
-  <div class="header-left">
-    <h1>📅 교대근무 · 급여관리</h1>
-    <span class="tenure-badge" id="tenureBadge" onclick="switchJoinDateSetting()" title="입사일 설정으로 이동">1년 6개월</span>
-  </div>
-  <div class="month-nav">
-    <button id="themeToggle" type="button" onclick="toggleTheme()" aria-label="야간모드 전환">🌙</button>
-    <button onclick="changeMonth(-1)">‹</button>
-    <span class="calendar-select-wrap year-wrap">
-      <select id="yearSelect" class="year-select" aria-label="연도 선택" onmousedown="event.preventDefault()" onclick="event.preventDefault(); openCalendarPicker('year')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCalendarPicker('year')}"></select>
-    </span>
-    <span class="calendar-select-wrap month-wrap">
-      <select id="monthSelect" class="month-select" aria-label="월 선택" onmousedown="event.preventDefault()" onclick="event.preventDefault(); openCalendarPicker('month')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCalendarPicker('month')}"></select>
-    </span>
-    <button onclick="changeMonth(1)">›</button>
-  </div>
+<div class="header-left">
+<h1>📅 교대근무 · 급여관리</h1>
+<span class="tenure-badge" id="tenureBadge" onclick="switchJoinDateSetting()" title="입사일 설정으로 이동">1년 6개월</span>
+</div>
+<div class="month-nav">
+<button aria-label="야간모드 전환" id="themeToggle" onclick="toggleTheme()" type="button">🌙</button>
+<button onclick="changeMonth(-1)">‹</button>
+<span class="calendar-select-wrap year-wrap">
+<select aria-label="연도 선택" class="year-select" id="yearSelect" onclick="event.preventDefault(); openCalendarPicker('year')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCalendarPicker('year')}" onmousedown="event.preventDefault()"></select>
+</span>
+<span class="calendar-select-wrap month-wrap">
+<select aria-label="월 선택" class="month-select" id="monthSelect" onclick="event.preventDefault(); openCalendarPicker('month')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCalendarPicker('month')}" onmousedown="event.preventDefault()"></select>
+</span>
+<button onclick="changeMonth(1)">›</button>
+</div>
 </header>
-
 <div class="container">
-  <!-- TAB 1: 근무달력 -->
-  <div id="tab-calendar" class="tab-view active">
-    <div class="card">
-      <div class="summary-grid" id="monthSummary"></div>
-      <div class="cal-mini-pay" id="calMiniPayBox" onclick="jumpToSalaryTab()" title="급여계산 탭으로 이동"></div>
-      <div class="cal-mini-leave" id="calMiniLeaveBox" onclick="jumpToSalaryTab()" title="급여계산 탭으로 이동"></div>
-    </div>
-
-    <!-- 회계연도 연차 현황 -->
-    <div class="card">
-      <div class="card-title">
-        <span>🌿 <span id="leaveYearTitle">2026</span>년 연차 현황 (1/1~12/31)</span>
-      </div>
-      <div class="leave-grid" id="annualLeaveSummary"></div>
-      <div class="leave-history" id="leaveHistoryList" style="display:none;"></div>
-    </div>
-
-    <div class="card" style="padding: 12px 8px;">
-      <div class="weekdays">
-        <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
-      </div>
-      <div class="cal-grid" id="calendarGrid"></div>
-      <div id="calOrdWageInfo" style="font-size:11px; color:var(--sub); margin-top:8px; padding:0 4px; line-height:1.45;">
+<!-- TAB 1: 근무달력 -->
+<div class="tab-view active" id="tab-calendar">
+<div class="card">
+<div class="summary-grid" id="monthSummary"></div>
+<div class="cal-mini-pay" id="calMiniPayBox" onclick="jumpToSalaryTab()" title="급여계산 탭으로 이동"></div>
+<div class="cal-mini-leave" id="calMiniLeaveBox" onclick="jumpToSalaryTab()" title="급여계산 탭으로 이동"></div>
+</div>
+<!-- 회계연도 연차 현황 -->
+<div class="card">
+<div class="card-title">
+<span>🌿 <span id="leaveYearTitle">2026</span>년 연차 현황 (1/1~12/31)</span>
+</div>
+<div class="leave-grid" id="annualLeaveSummary"></div>
+<div class="leave-history" id="leaveHistoryList" style="display:none;"></div>
+</div>
+<div class="card" style="padding: 12px 8px;">
+<div class="weekdays">
+<div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+</div>
+<div class="cal-grid" id="calendarGrid"></div>
+<div id="calOrdWageInfo" class="cal-ord-wage-info" style="font-size:11px; color:var(--sub); margin-top:8px; padding:0 4px; line-height:1.45;">
         • 공휴일·대체공휴일에 원래 주간/야간 근무가 걸리면 자동으로 <strong>주간특근 / 야간특근</strong>으로 처리됩니다.
       </div>
-    </div>
-  </div>
-
-  <!-- TAB 2: 급여계산 -->
-  <div id="tab-salary" class="tab-view">
-    <div class="net-pay-box">
-      <div class="net-pay-title"><span id="salarySelectedMonthLabel">2026년 12월</span> 월급 실수령액 (상여 제외 · 세후)</div>
-      <div class="net-pay-amount" id="netPayDisplay">0원</div>
-      <div class="net-pay-sub">
-        <span id="grossPaySub">월급 세전: 0원</span>
-        <span id="ordWageSub">통상시급: 0원</span>
-      </div>
-      <div id="bonusBannerBox" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.28); font-size:13px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="opacity:0.92;">🎁 상여금 실수령액 (별도)</span>
-          <strong id="bonusNetSubDisplay" style="font-size:16px;">0원</strong>
-        </div>
-        <div style="display:flex; justify-content:space-between; font-size:11px; opacity:0.85; margin-top:2px;">
-          <span id="bonusGrossSubDisplay">상여 세전: 0원 (고용보험 0.9% 공제)</span>
-          <span id="combinedNetSubDisplay">월급+상여 합계: 0원</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="year-banner">
-      <div>
-        <div class="year-banner-label"><span id="annualSummaryYearLabel">2026</span>년 1~12월 연간 예상 실수령액</div>
-        <div class="year-banner-val" id="annualNetPayTotal">0원</div>
-        <div style="font-size:11px; color:#3b82f6; margin-top:2px;" id="annualGrossPayTotal">연간 세전 합계: 0원</div>
-      </div>
-      <button class="btn btn-sm" onclick="toggleAnnualTable()">1~12월 표 보기</button>
-    </div>
-
-    <div class="card" id="annualSalaryTableCard" style="display:none;">
-      <div class="card-title">
-        <span>📊 <span id="tableYearLabel">2026</span>년 월별 급여 명세표</span>
-        <span style="font-size:11px; color:var(--sub); font-weight:500;">행 클릭 시 해당 월 이동</span>
-      </div>
-      <div class="salary-table-wrap">
-        <table class="salary-table" id="annualSalaryTable"></table>
-      </div>
-    </div>
-
-    <!-- 퇴직연금(DC형) 누적 적립액 계산기 -->
-    <div class="card">
-      <div class="card-title">
-        <span>🏦 퇴직연금(DC형) 누적 적립액</span>
-        <span id="severanceTenureChip" style="font-size:11px; color:#1d4ed8; font-weight:700; background:#eef6ff; padding:2px 8px; border-radius:8px; border:1px solid #c7ddff;">입사일 기준</span>
-      </div>
-
-      <div style="background:linear-gradient(135deg, #0f172a, #1e3a8a); color:#fff; border-radius:14px; padding:14px 16px; margin-bottom:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; opacity:0.88;">
-          <span id="severanceRefLabel">2026년 12월 말 기준 누적 퇴직연금</span>
-          <span id="severanceEligibleBadge" style="background:rgba(255,255,255,0.16); padding:2px 8px; border-radius:999px; font-weight:700; font-size:11px;">1년 이상 수급대상</span>
-        </div>
-        <div id="severanceTotalDisplay" style="font-size:26px; font-weight:800; margin:6px 0 4px 0; letter-spacing:-0.4px;">0원</div>
-        <div style="font-size:11.5px; opacity:0.88; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-          <span id="severanceAnnualAddSub">선택 연도 적립분(÷12): +0원</span>
-          <span id="severanceYearsCountSub">누적 연차: 0년차</span>
-        </div>
-      </div>
-
-      <div class="form-row" style="padding:8px 0;">
-        <div class="form-label">
+</div>
+</div>
+<!-- TAB 2: 급여계산 -->
+<div class="tab-view" id="tab-salary">
+<div class="net-pay-box">
+<div class="net-pay-title"><span id="salarySelectedMonthLabel">2026년 12월</span> 월급 실수령액 (상여 제외 · 세후)</div>
+<div class="net-pay-amount" id="netPayDisplay">0원</div>
+<div class="net-pay-sub">
+<span id="grossPaySub">월급 세전: 0원</span>
+<span id="ordWageSub">통상시급: 0원</span>
+</div>
+<div id="bonusBannerBox" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.28); font-size:13px;">
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<span style="opacity:0.92;">🎁 상여금 실수령액 (별도)</span>
+<strong id="bonusNetSubDisplay" style="font-size:16px;">0원</strong>
+</div>
+<div style="display:flex; justify-content:space-between; font-size:11px; opacity:0.85; margin-top:2px;">
+<span id="bonusGrossSubDisplay">상여 세전: 0원 (고용보험 0.9% 공제)</span>
+<span id="combinedNetSubDisplay">월급+상여 합계: 0원</span>
+</div>
+</div>
+</div>
+<div class="year-banner">
+<div>
+<div class="year-banner-label"><span id="annualSummaryYearLabel">2026</span>년 1~12월 연간 예상 실수령액</div>
+<div class="year-banner-val" id="annualNetPayTotal">0원</div>
+<div id="annualGrossPayTotal" style="font-size:11px; color:#3b82f6; margin-top:2px;">연간 세전 합계: 0원</div>
+</div>
+<button class="btn btn-sm" onclick="toggleAnnualTable()">1~12월 표 보기</button>
+</div>
+<div class="card" id="annualSalaryTableCard" style="display:none;">
+<div class="card-title">
+<span>📊 <span id="tableYearLabel">2026</span>년 월별 급여 명세표</span>
+<span style="font-size:11px; color:var(--sub); font-weight:500;">행 클릭 시 해당 월 이동</span>
+</div>
+<div class="salary-table-wrap">
+<table class="salary-table" id="annualSalaryTable"></table>
+</div>
+</div>
+<!-- 퇴직연금(DC형) 누적 적립액 계산기 -->
+<div class="card" data-simple-hide="true">
+<div class="card-title">
+<span>🏦 퇴직연금(DC형) 누적 적립액</span>
+<span id="severanceTenureChip" style="font-size:11px; color:#1d4ed8; font-weight:700; background:#eef6ff; padding:2px 8px; border-radius:8px; border:1px solid #c7ddff;">입사일 기준</span>
+</div>
+<div style="background:linear-gradient(135deg, #0f172a, #1e3a8a); color:#fff; border-radius:14px; padding:14px 16px; margin-bottom:10px;">
+<div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; opacity:0.88;">
+<span id="severanceRefLabel">2026년 12월 말 기준 누적 퇴직연금</span>
+<span id="severanceEligibleBadge" style="background:rgba(255,255,255,0.16); padding:2px 8px; border-radius:999px; font-weight:700; font-size:11px;">1년 이상 수급대상</span>
+</div>
+<div id="severanceTotalDisplay" style="font-size:26px; font-weight:800; margin:6px 0 4px 0; letter-spacing:-0.4px;">0원</div>
+<div style="font-size:11.5px; opacity:0.88; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+<span id="severanceAnnualAddSub">선택 연도 적립분(÷12): +0원</span>
+<span id="severanceYearsCountSub">누적 연차: 0년차</span>
+</div>
+</div>
+<div class="form-row" style="padding:8px 0;">
+<div class="form-label">
           연차 구간별 적립 기준
           <span class="form-sub">체크박스로 연도/구간 포함·제외 · 미래 연도 시뮬레이션 가능</span>
-        </div>
-        <select id="severanceCalcMode" onchange="saveSeveranceMode()" style="width:148px;">
-          <option value="ANNIVERSARY">입사일 기준(1년단위)</option>
-          <option value="CALENDAR">연도별(1/1~12/31)</option>
-        </select>
-      </div>
-
-      <div class="form-row" style="padding:6px 0;">
-        <div class="form-label">
+</div>
+<select id="severanceCalcMode" onchange="saveSeveranceMode()" style="width:148px;">
+<option value="ANNIVERSARY">입사일 기준(1년단위)</option>
+<option value="CALENDAR">연도별(1/1~12/31)</option>
+</select>
+</div>
+<div class="form-row" style="padding:6px 0;">
+<div class="form-label">
           미리 계획할 목표 연도
           <span class="form-sub">미래 연도까지 미리 펼쳐서 퇴직연금 누적 계획 확인</span>
-        </div>
-        <select id="severancePlanEndYear" onchange="saveSeverancePlanEndYear(this.value)" style="width:130px;">
-        </select>
-      </div>
-
-      <div class="form-row" style="padding:6px 0;">
-        <div class="form-label">
+</div>
+<select id="severancePlanEndYear" onchange="saveSeverancePlanEndYear(this.value)" style="width:130px;">
+</select>
+</div>
+<div class="form-row" style="padding:6px 0;">
+<div class="form-label">
           연평균 예상 수익률 (%, 복리)
           <span class="form-sub">0% 입력 시 적립 원금만 누적 · 개인연금과 동일하게 연 수익률 적용</span>
-        </div>
-        <input type="number" step="0.1" id="severanceReturnRate" placeholder="0" oninput="saveSeveranceReturnRate()" style="width:130px;" />
-      </div>
-
-      <div class="salary-table-wrap" style="margin-top:8px;">
-        <table class="salary-table" id="severanceYearTable"></table>
-      </div>
-      <div class="formula-box" id="severanceFormulaDetail" style="margin-top:8px;"></div>
-    </div>
-
-    <!-- 연말정산 예상 환급액 계산기 -->
-    <div class="card">
-      <div class="card-title">
-        <span>🧾 <span id="yearendYearTitle">2026</span>년 연말정산 예상 환급액</span>
-        <span style="font-size:11px; color:var(--primary); font-weight:700;">1~12월 급여·4대보험 자동연동</span>
-      </div>
-
-      <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <span style="font-size:12px; color:var(--sub); font-weight:600;">예상 환급액 (소득세 + 지방세)</span>
-          <span id="yearendStatusBadge" style="font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#dcfce7; color:#15803d;">환급 예상</span>
-        </div>
-        <div id="yearendRefundDisplay" style="font-size:24px; font-weight:800; color:#1d4ed8;">+0원</div>
-        <div style="font-size:11px; color:var(--sub); margin-top:4px; display:flex; justify-content:space-between;">
-          <span id="yearendPaidTaxSub">기납부세액(1~12월): 0원</span>
-          <span id="yearendFinalTaxSub">결정세액: 0원</span>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-label">
+</div>
+<input id="severanceReturnRate" oninput="saveSeveranceReturnRate()" placeholder="0" step="0.1" style="width:130px;" type="number"/>
+</div>
+<div class="salary-table-wrap" style="margin-top:8px;">
+<table class="salary-table" id="severanceYearTable"></table>
+</div>
+<div class="formula-box" id="severanceFormulaDetail" style="margin-top:8px;"></div>
+</div>
+<!-- 연말정산 예상 환급액 계산기 -->
+<div class="card" data-simple-hide="true">
+<div class="card-title">
+<span>🧾 <span id="yearendYearTitle">2026</span>년 연말정산 예상 환급액</span>
+<span style="font-size:11px; color:var(--primary); font-weight:700;">1~12월 급여·4대보험 자동연동</span>
+</div>
+<div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+<span style="font-size:12px; color:var(--sub); font-weight:600;">예상 환급액 (소득세 + 지방세)</span>
+<span id="yearendStatusBadge" style="font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#dcfce7; color:#15803d;">환급 예상</span>
+</div>
+<div id="yearendRefundDisplay" style="font-size:24px; font-weight:800; color:#1d4ed8;">+0원</div>
+<div style="font-size:11px; color:var(--sub); margin-top:4px; display:flex; justify-content:space-between;">
+<span id="yearendPaidTaxSub">기납부세액(1~12월): 0원</span>
+<span id="yearendFinalTaxSub">결정세액: 0원</span>
+</div>
+</div>
+<div class="form-row">
+<div class="form-label">
           1년치 현금영수증 사용액 (원)
           <span class="form-sub">총급여 25% 초과분부터 30% 소득공제 적용</span>
-        </div>
-        <input type="number" id="yearendCashReceipt" placeholder="0" oninput="saveYearEndTaxInputs()" />
-      </div>
-
-      <div class="form-row">
-        <div class="form-label">
+</div>
+<input id="yearendCashReceipt" oninput="saveYearEndTaxInputs()" placeholder="0" type="number"/>
+</div>
+<div class="form-row">
+<div class="form-label">
           1년치 직불카드(체크카드) 사용액 (원)
           <span class="form-sub">현금영수증과 동일하게 30% 소득공제율 적용</span>
-        </div>
-        <input type="number" id="yearendDebitCard" placeholder="0" oninput="saveYearEndTaxInputs()" />
-      </div>
-
-      <div class="form-row">
-        <div class="form-label">
+</div>
+<input id="yearendDebitCard" oninput="saveYearEndTaxInputs()" placeholder="0" type="number"/>
+</div>
+<div class="form-row">
+<div class="form-label">
           1년치 신용카드 사용액 (원, 선택)
           <span class="form-sub">최저사용금액(총급여 25%) 우선 차감 후 15% 공제</span>
-        </div>
-        <input type="number" id="yearendCreditCard" placeholder="0" oninput="saveYearEndTaxInputs()" />
-      </div>
-
-      <div class="form-row">
-        <div class="form-label">
+</div>
+<input id="yearendCreditCard" oninput="saveYearEndTaxInputs()" placeholder="0" type="number"/>
+</div>
+<div class="form-row">
+<div class="form-label">
           연금저축 + IRP 연간 납입액 (원)
           <span class="form-sub" id="pensionCreditRateSub">합산 최대 900만원 한도 · 총급여 5,500만원 이하 16.5% / 초과 13.2% 자동적용</span>
-        </div>
-        <input type="number" id="yearendPensionIrp" placeholder="0 (예: 9000000)" oninput="saveYearEndTaxInputs()" />
-      </div>
-
-      <div class="form-row" style="background:#f0fdf4; border-radius:10px; padding:8px 10px; margin-top:4px; border:1px solid #bbf7d0;">
-        <div class="form-label">
+</div>
+<input id="yearendPensionIrp" oninput="saveYearEndTaxInputs()" placeholder="0 (예: 9000000)" type="number"/>
+</div>
+<div class="form-row" style="background:#f0fdf4; border-radius:10px; padding:8px 10px; margin-top:4px; border:1px solid #bbf7d0;">
+<div class="form-label">
           다음해 3월 급여·가계부에 환급/추납 자동 반영
           <span class="form-sub" id="nextMarchReflectSub">다음연도 3월 월급 실수령액 및 가계부 수입에 자동 합산</span>
-        </div>
-        <input type="checkbox" id="yearendReflectMarch" onchange="saveYearEndTaxInputs()" />
-      </div>
-
-      <div class="formula-box" id="yearendBreakdownDetail" style="margin-top:10px;"></div>
-    </div>
-
-    <!-- 급여 명세 상세 -->
-    <div class="card">
-      <div class="card-title">🧾 <span id="breakdownMonthLabel">12월</span> 급여 및 수당 상세 내역</div>
-      <div id="payBreakdown"></div>
-      <div style="margin-top:12px; padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--surface);">
-        <div id="extraBonusTitle" style="font-size:13px; font-weight:800; margin-bottom:5px;">➕ 이번 달 수령 상여 직접 입력 (기본급 비율 %)</div>
-        <div id="extraBonusHelp" style="font-size:11px; color:var(--sub); margin-bottom:8px;">선택한 수령월의 상여 비율(%)을 직접 입력 · 전월 기본급(시급×209시간) 기준으로 계산되어 근무달력·급여 누계·연말정산에 반영</div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <input type="number" id="extraBonusInput" min="0" step="0.1" placeholder="예: 50" oninput="saveExtraBonusInput()" style="flex:1;" />
-          <span style="font-size:13px; font-weight:800; color:var(--sub);">%</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 따로 받는 수당 관리 -->
-    <div class="card">
-      <div class="card-title">➕ 따로 받는 수당 관리</div>
-      <div class="allow-add-box">
-        <div class="allow-inputs">
-          <input type="text" id="newAllowName" placeholder="수당명 (예: 직책수당, 식대)" />
-          <input type="number" id="newAllowAmount" placeholder="금액(원)" />
-        </div>
-        <div class="allow-checks">
-          <div style="display:flex; gap:12px;">
-            <label class="chk-wrap"><input type="checkbox" id="newAllowOrd" checked /> 통상포함</label>
-            <label class="chk-wrap"><input type="checkbox" id="newAllowTaxFree" /> 비과세</label>
-          </div>
-          <button class="btn btn-sm" onclick="addAllowance()">추가</button>
-        </div>
-      </div>
-      <div id="allowanceList"></div>
-    </div>
-
-    <!-- 시급 및 계산 기준 설정 -->
-    <div class="card">
-      <div class="card-title">⚙️ <span id="wageSettingsYearLabel">2026</span>년 시급 · 상여 · 세금 감면 기준</div>
-
-      <div class="form-row" style="background:#eff6ff;border-radius:10px;padding:9px 10px;margin-bottom:8px;">
-        <div class="form-label">
-          <span id="monthlyWageLabel">이번 달 기본시급</span> (원)
+</div>
+<input id="yearendReflectMarch" onchange="saveYearEndTaxInputs()" type="checkbox"/>
+</div>
+<div class="formula-box" id="yearendBreakdownDetail" style="margin-top:10px;"></div>
+</div>
+<!-- 급여 명세 상세 -->
+<div class="card">
+<div class="card-title">🧾 <span id="breakdownMonthLabel">12월</span> 급여 및 수당 상세 내역</div>
+<div id="payBreakdown"></div>
+<div style="margin-top:12px; padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--surface);">
+<div id="extraBonusTitle" style="font-size:13px; font-weight:800; margin-bottom:5px;">➕ 이번 달 수령 상여 직접 입력 (기본급 비율 %)</div>
+<div id="extraBonusHelp" style="font-size:11px; color:var(--sub); margin-bottom:8px;">선택한 수령월의 상여 비율(%)을 직접 입력 · 전월 기본급(시급×209시간) 기준으로 계산되어 근무달력·급여 누계·연말정산에 반영</div>
+<div style="display:flex; align-items:center; gap:8px;">
+<input id="extraBonusInput" min="0" oninput="saveExtraBonusInput()" placeholder="예: 50" step="0.1" style="flex:1;" type="number"/>
+<span style="font-size:13px; font-weight:800; color:var(--sub);">%</span>
+</div>
+</div>
+</div>
+<!-- 따로 받는 수당 관리 -->
+<div class="card" data-simple-hide="true">
+<div class="card-title">➕ 따로 받는 수당 관리</div>
+<div class="allow-add-box">
+<div class="allow-inputs">
+<input id="newAllowName" placeholder="수당명 (예: 직책수당, 식대)" type="text"/>
+<input id="newAllowAmount" placeholder="금액(원)" type="number"/>
+</div>
+<div class="allow-checks">
+<div style="display:flex; gap:12px;">
+<label class="chk-wrap"><input checked="" id="newAllowOrd" type="checkbox"/> 통상포함</label>
+<label class="chk-wrap"><input id="newAllowTaxFree" type="checkbox"/> 비과세</label>
+</div>
+<button class="btn btn-sm" onclick="addAllowance()">추가</button>
+</div>
+</div>
+<div id="allowanceList"></div>
+</div>
+<!-- 시급 및 계산 기준 설정 -->
+<div class="card" data-simple-hide="true">
+<div class="card-title">⚙️ <span id="wageSettingsYearLabel">2026</span>년 시급 · 상여 · 세금 감면 기준</div>
+<div class="form-row" style="background:#eff6ff;border-radius:10px;padding:9px 10px;margin-bottom:8px;">
+<div class="form-label">
+<span id="monthlyWageLabel">이번 달 기본시급</span> (원)
           <span class="form-sub">선택한 급여월의 전월 근무분에만 적용됩니다. 입력값은 해당 근무 연도·월에 저장됩니다.</span>
-        </div>
-        <input type="number" id="monthlyBaseWageInput" min="0" step="1" onchange="saveMonthlyBaseWage()" />
-      </div>
-      <div class="form-row">
-        <div class="form-label">
+</div>
+<input id="monthlyBaseWageInput" min="0" onchange="saveMonthlyBaseWage()" step="1" type="number"/>
+</div>
+<div class="form-row">
+<div class="form-label">
           1~6월 기본시급 (원)
           <span class="form-sub">상반기(1~6월) 기본급(×209h) 및 통상시급 적용</span>
-        </div>
-        <input type="number" id="baseWageH1" oninput="saveSettings()" />
-      </div>
-
-      <div class="form-row">
-        <div class="form-label">
+</div>
+<input id="baseWageH1" oninput="saveSettings()" type="number"/>
+</div>
+<div class="form-row">
+<div class="form-label">
           7~12월 기본시급 (원)
           <span class="form-sub">하반기(7~12월) 기본급(×209h) 및 통상시급 적용</span>
-        </div>
-        <input type="number" id="baseWageH2" oninput="saveSettings()" />
-      </div>
-
-      <input type="hidden" id="baseWage" />
-
-      <div class="form-row">
-        <div class="form-label">
+</div>
+<input id="baseWageH2" oninput="saveSettings()" type="number"/>
+</div>
+<input id="baseWage" type="hidden"/>
+<div class="form-row">
+<div class="form-label">
           통상시급 자동계산
           <span class="form-sub">기본급 + 상여 + 고정통상수당 반영</span>
-        </div>
-        <input type="checkbox" id="autoOrdWage" onchange="saveSettings()" />
-      </div>
-
-      <div class="form-row">
-        <div class="form-label">
-          <span id="bonusYearLabel">2026</span>년 정기 상여금 자동계산 (ON/OFF)
+</div>
+<input id="autoOrdWage" onchange="saveSettings()" type="checkbox"/>
+</div>
+<div class="form-row">
+<div class="form-label">
+<span id="bonusYearLabel">2026</span>년 정기 상여금 자동계산 (ON/OFF)
           <span class="form-sub">OFF 시 자동 정기상여 미지급 · 위 '이번 달 수령 상여 직접 입력'에서 기본급 대비 %로 수동 입력 가능</span>
-        </div>
-        <input type="checkbox" id="bonusEnabled" onchange="saveSettings()" />
-      </div>
-
-      <div class="form-row" id="bonusMonthTypeRow">
-        <div class="form-label">
+</div>
+<input id="bonusEnabled" onchange="saveSettings()" type="checkbox"/>
+</div>
+<div class="form-row" id="bonusMonthTypeRow">
+<div class="form-label">
           2027년 이후 정기상여 수령월 기준
           <span class="form-sub">자동계산 ON일 때만 적용 · 기본값: 짝수월 근무분(홀수월 1·3·5·7·9·11월 수령)</span>
-        </div>
-        <select id="bonusMonthType" onchange="saveSettings()" style="width:120px;">
-          <option value="odd">홀수월 수령 (짝수월 근무분)</option>
-          <option value="even">짝수월 수령 (홀수월 근무분)</option>
-        </select>
-      </div>
-
-      <div class="form-row" id="bonusRateRow">
-        <div class="form-label">
-          <span id="bonusRateYearLabel">2026</span>년 연간 정기상여 비율 (%)
+</div>
+<select id="bonusMonthType" onchange="saveSettings()" style="width:120px;">
+<option value="odd">홀수월 수령 (짝수월 근무분)</option>
+<option value="even">짝수월 수령 (홀수월 근무분)</option>
+</select>
+</div>
+<div class="form-row" id="bonusRateRow">
+<div class="form-label">
+<span id="bonusRateYearLabel">2026</span>년 연간 정기상여 비율 (%)
           <span class="form-sub">자동계산 ON일 때만 적용 · 연 기준 비율(%)을 6회 분할 지급 (수동 입력만 쓰려면 위 스위치를 OFF로 두세요)</span>
-        </div>
-        <input type="number" id="bonusRate" oninput="saveSettings()" />
-      </div>
-
-      <div class="form-row">
-        <div class="form-label">
+</div>
+<input id="bonusRate" oninput="saveSettings()" type="number"/>
+</div>
+<div class="form-row">
+<div class="form-label">
           통상포함 월 고정금액 (원)
           <span class="form-sub">상여 외 매월 통상임금 포함액 (기본 15만)</span>
-        </div>
-        <input type="number" id="fixedOrdMonthly" oninput="saveSettings()" />
-      </div>
-
-      <div class="form-row">
-        <div class="form-label">
+</div>
+<input id="fixedOrdMonthly" oninput="saveSettings()" type="number"/>
+</div>
+<div class="form-row">
+<div class="form-label">
           산출된 통상시급 (원)
           <span class="form-sub">특근 · 야간 · 연장수당 계산 기준</span>
-        </div>
-        <input type="number" id="ordWageInput" oninput="saveSettings()" />
-      </div>
-
-      <div class="formula-box" id="ordFormulaDetail"></div>
-
-      <div class="form-row" style="margin-top:6px;">
-        <div class="form-label">
+</div>
+<input id="ordWageInput" oninput="saveSettings()" type="number"/>
+</div>
+<div class="formula-box" id="ordFormulaDetail"></div>
+<div class="form-row" style="margin-top:6px;">
+<div class="form-label">
           1교대 실근로시간 (시간)
           <span class="form-sub">12시간 체류 중 휴게 제외한 시간 (예: 10 → 일 연장 2h)</span>
-        </div>
-        <input type="number" step="0.5" id="shiftHours" oninput="saveSettings()" />
-      </div>
-
-      <div class="form-row">
-        <div class="form-label">
+</div>
+<input id="shiftHours" oninput="saveSettings()" step="0.5" type="number"/>
+</div>
+<div class="form-row">
+<div class="form-label">
           야간근무 인정시간 (시간)
           <span class="form-sub">22:00~06:00 중 휴게 제외 시간 (예: 7)</span>
-        </div>
-        <input type="number" step="0.5" id="nightHours" oninput="saveSettings()" />
-      </div>
-
-      <div class="form-row">
-        <div class="form-label">
+</div>
+<input id="nightHours" oninput="saveSettings()" step="0.5" type="number"/>
+</div>
+<div class="form-row">
+<div class="form-label">
           공제대상 가족 수 (본인 포함)
           <span class="form-sub">국세청 근로소득 간이세액표 기준 (1인 가구 = 1명)</span>
-        </div>
-        <select id="dependentsCount" onchange="saveSettings()" style="width:110px;">
-          <option value="1">1명 (본인)</option>
-          <option value="2">2명</option>
-          <option value="3">3명</option>
-          <option value="4">4명</option>
-          <option value="5">5명</option>
-        </select>
-      </div>
-
-      <div class="form-row">
-        <div class="form-label">
+</div>
+<select id="dependentsCount" onchange="saveSettings()" style="width:110px;">
+<option value="1">1명 (본인)</option>
+<option value="2">2명</option>
+<option value="3">3명</option>
+<option value="4">4명</option>
+<option value="5">5명</option>
+</select>
+</div>
+<div class="form-row">
+<div class="form-label">
           중소기업 취업자 소득세 감면 (90%)
           <span class="form-sub" id="taxReductionPeriodSub">최초 감면받은 날짜 기준 5년(60개월) 동안 자동 적용 · 이후 자동 종료</span>
-        </div>
-        <input type="checkbox" id="taxReduction90" onchange="saveSettings()" />
-      </div>
-
-      <div class="form-row" id="taxReductionDateRow" style="background:#f8fafc; border-radius:10px; padding:8px 10px; margin:2px 0 6px 0; border:1px solid var(--border);">
-        <div class="form-label">
+</div>
+<input id="taxReduction90" onchange="saveSettings()" type="checkbox"/>
+</div>
+<div class="form-row" id="taxReductionDateRow" style="background:#f8fafc; border-radius:10px; padding:8px 10px; margin:2px 0 6px 0; border:1px solid var(--border);">
+<div class="form-label">
           최초 감면받은 날짜 (감면 시작일)
           <span class="form-sub" id="taxReductionEndSub">입사일이 아닌 최초 감면받은 날짜부터 5년이 되는 날의 말일까지 적용</span>
-        </div>
-        <input type="date" id="taxReductionStartDate" onchange="saveSettings()" style="width:155px;" />
-      </div>
-
-      <div class="form-row">
-        <div class="form-label">
-          <span id="insSettingsYearLabel">2026</span>년 기준소득월액(보수월액) 고정 공제
+</div>
+<input id="taxReductionStartDate" onchange="saveSettings()" style="width:155px;" type="date"/>
+</div>
+<div class="form-row">
+<div class="form-label">
+<span id="insSettingsYearLabel">2026</span>년 기준소득월액(보수월액) 고정 공제
           <span class="form-sub">연도별·반기별(1~6월 / 7~12월) 독립 저장 · 고용보험(0.9%)만 실제 과세급여 기준</span>
-        </div>
-        <input type="checkbox" id="fixedInsEnabled" onchange="saveSettings()" />
-      </div>
-
-      <div id="fixedInsFields" style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin:6px 0 10px 0;">
-        <div style="font-size:12px; font-weight:700; color:#1e40af; margin-bottom:4px;">📅 1~6월 (상반기) 기준소득월액</div>
-        <div class="form-row" style="padding:6px 0;">
-          <div class="form-label">
+</div>
+<input id="fixedInsEnabled" onchange="saveSettings()" type="checkbox"/>
+</div>
+<div id="fixedInsFields" style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin:6px 0 10px 0;">
+<div style="font-size:12px; font-weight:700; color:#1e40af; margin-bottom:4px;">📅 1~6월 (상반기) 기준소득월액</div>
+<div class="form-row" style="padding:6px 0;">
+<div class="form-label">
             1~6월 국민연금 기준소득월액 (원)
             <span class="form-sub" id="previewNpsH1">예상 공제: 0원 (4.75%)</span>
-          </div>
-          <input type="number" id="npsBaseH1" oninput="saveSettings()" style="width:130px;" />
-        </div>
-        <div class="form-row" style="padding:6px 0;">
-          <div class="form-label">
+</div>
+<input id="npsBaseH1" oninput="saveSettings()" style="width:130px;" type="number"/>
+</div>
+<div class="form-row" style="padding:6px 0;">
+<div class="form-label">
             1~6월 건강보험 보수월액 (원)
             <span class="form-sub" id="previewNhiH1">예상 건보: 0원 · 장기요양: 0원</span>
-          </div>
-          <input type="number" id="nhiBaseH1" oninput="saveSettings()" style="width:130px;" />
-        </div>
-
-        <div style="font-size:12px; font-weight:700; color:#1e40af; margin:10px 0 4px 0;">📅 7~12월 (하반기) 기준소득월액</div>
-        <div class="form-row" style="padding:6px 0;">
-          <div class="form-label">
+</div>
+<input id="nhiBaseH1" oninput="saveSettings()" style="width:130px;" type="number"/>
+</div>
+<div style="font-size:12px; font-weight:700; color:#1e40af; margin:10px 0 4px 0;">📅 7~12월 (하반기) 기준소득월액</div>
+<div class="form-row" style="padding:6px 0;">
+<div class="form-label">
             7~12월 국민연금 기준소득월액 (원)
             <span class="form-sub" id="previewNpsH2">예상 공제: 0원 (4.75%)</span>
-          </div>
-          <input type="number" id="npsBaseH2" oninput="saveSettings()" style="width:130px;" />
-        </div>
-        <div class="form-row" style="padding:6px 0;">
-          <div class="form-label">
+</div>
+<input id="npsBaseH2" oninput="saveSettings()" style="width:130px;" type="number"/>
+</div>
+<div class="form-row" style="padding:6px 0;">
+<div class="form-label">
             7~12월 건강보험 보수월액 (원)
             <span class="form-sub" id="previewNhiH2">예상 건보: 0원 · 장기요양: 0원</span>
-          </div>
-          <input type="number" id="nhiBaseH2" oninput="saveSettings()" style="width:130px;" />
-        </div>
-
-        <div class="form-row" style="padding:8px 0 2px 0; border-top:1px dashed var(--border); border-bottom:none; margin-top:4px;">
-          <div class="form-label">상조회비 등 기타 고정공제 (원)</div>
-          <input type="number" id="fixedMutualAid" oninput="saveSettings()" style="width:130px;" />
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 3: 설정 및 백업 -->
-  <div id="tab-settings" class="tab-view">
-    <div class="card" id="ledgerFeatureSettingCard">
-      <div class="card-title">📒 가계부 기능 설정</div>
-      <div class="form-row" style="border-bottom:none; padding-bottom:2px;">
-        <div class="form-label">가계부 탭 사용
+</div>
+<input id="nhiBaseH2" oninput="saveSettings()" style="width:130px;" type="number"/>
+</div>
+<div class="form-row" style="padding:8px 0 2px 0; border-top:1px dashed var(--border); border-bottom:none; margin-top:4px;">
+<div class="form-label">상조회비 등 기타 고정공제 (원)</div>
+<input id="fixedMutualAid" oninput="saveSettings()" style="width:130px;" type="number"/>
+</div>
+</div>
+</div>
+</div>
+<!-- TAB 3: 설정 및 백업 -->
+<div class="tab-view" id="tab-settings">
+<div class="card" id="ledgerFeatureSettingCard">
+<div class="card-title">📒 가계부 기능 설정</div>
+<div class="form-row" style="border-bottom:none; padding-bottom:2px;">
+<div class="form-label">가계부 탭 사용
           <span class="form-sub">끄면 하단 메뉴와 가계부 화면이 숨겨집니다. 다시 켜면 기존 기록 그대로 표시됩니다.</span>
-        </div>
-        <input type="checkbox" id="ledgerEnabledToggle" onchange="setLedgerEnabled(this.checked)" checked />
-      </div>
-    </div>
-    <div class="card" id="joinDateCard">
-      <div class="card-title">🏢 입사일자 설정</div>
-      <div class="form-row">
-        <div class="form-label">
+</div>
+<input checked="" id="ledgerEnabledToggle" onchange="setLedgerEnabled(this.checked)" type="checkbox"/>
+</div>
+</div>
+<div class="card" id="simpleModeSettingCard">
+<div class="card-title">✨ 간편모드 설정</div>
+<div class="form-row" style="border-bottom:none; padding-bottom:2px;">
+<div class="form-label">급여계산 · 근무달력 간편모드
+          <span class="form-sub">켜면 급여와 근무 확인에 덜 필요한 부가 카드가 숨겨집니다. 입력 데이터와 계산값은 유지됩니다.</span>
+</div>
+<input id="simpleModeEnabledToggle" onchange="setSimpleModeEnabled(this.checked)" type="checkbox"/>
+</div>
+</div>
+<div class="card" id="joinDateCard">
+<div class="card-title">🏢 입사일자 설정</div>
+<div class="form-row">
+<div class="form-label">
           입사일
           <span class="form-sub" id="tenureMonthRefSub">달력 선택 월 말일 기준 근속 계산</span>
-        </div>
-        <input type="date" id="joinDateInput" onchange="saveJoinDateInput()" />
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">🔄 교대근무 기준일 및 단계 설정</div>
-      <p style="font-size:13px; color:var(--sub); margin-top:0; line-height:1.5;">
+</div>
+<input id="joinDateInput" onchange="saveJoinDateInput()" type="date"/>
+</div>
+</div>
+<div class="card">
+<div class="card-title">🔄 교대근무 기준일 및 단계 설정</div>
+<p style="font-size:13px; color:var(--sub); margin-top:0; line-height:1.5;">
         현재 기본값: <strong>2026년 12월 1일 = 주간 4일차</strong> (12월 2~3일 휴무, 12월 4일 야간 1일차 시작)
       </p>
-      <div class="form-row">
-        <div class="form-label">기준 날짜</div>
-        <input type="date" id="anchorDate" onchange="saveSettings()" />
-      </div>
-      <div class="form-row">
-        <div class="form-label">기준 날짜의 근무 단계</div>
-        <select id="anchorPhase" onchange="saveSettings()">
-          <option value="0">주간 1일차</option>
-          <option value="1">주간 2일차</option>
-          <option value="2">주간 3일차</option>
-          <option value="3">주간 4일차</option>
-          <option value="4">주간 후 휴무 1일차</option>
-          <option value="5">주간 후 휴무 2일차</option>
-          <option value="6">야간 1일차</option>
-          <option value="7">야간 2일차</option>
-          <option value="8">야간 3일차</option>
-          <option value="9">야간 4일차</option>
-          <option value="10">야간 후 휴무 1일차</option>
-          <option value="11">야간 후 휴무 2일차</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- 공휴일 및 대체공휴일 자동 특근 설정 -->
-    <div class="card">
-      <div class="card-title">🎌 공휴일 · 대체공휴일 특근 자동처리</div>
-      <div class="form-row">
-        <div class="form-label">
+<div class="form-row">
+<div class="form-label">기준 날짜</div>
+<input id="anchorDate" onchange="saveSettings()" type="date"/>
+</div>
+<div class="form-row">
+<div class="form-label">기준 날짜의 근무 단계</div>
+<select id="anchorPhase" onchange="saveSettings()">
+<option value="0">주간 1일차</option>
+<option value="1">주간 2일차</option>
+<option value="2">주간 3일차</option>
+<option value="3">주간 4일차</option>
+<option value="4">주간 후 휴무 1일차</option>
+<option value="5">주간 후 휴무 2일차</option>
+<option value="6">야간 1일차</option>
+<option value="7">야간 2일차</option>
+<option value="8">야간 3일차</option>
+<option value="9">야간 4일차</option>
+<option value="10">야간 후 휴무 1일차</option>
+<option value="11">야간 후 휴무 2일차</option>
+</select>
+</div>
+</div>
+<!-- 공휴일 및 대체공휴일 자동 특근 설정 -->
+<div class="card">
+<div class="card-title">🎌 공휴일 · 대체공휴일 특근 자동처리</div>
+<div class="form-row">
+<div class="form-label">
           공휴일/대체공휴일 주간·야간 자동 특근
           <span class="form-sub">근무 예정일이 공휴일이면 주간특근·야간특근으로 자동 처리</span>
-        </div>
-        <input type="checkbox" id="autoHolidayOt" onchange="saveSettings()" />
-      </div>
-
-      <div style="margin-top:10px; background:var(--bg); padding:10px; border-radius:12px;">
-        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">임시공휴일 · 대체공휴일 직접 추가</div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <input type="date" id="customHolDate" style="flex:1; min-width:130px; background:#fff;" />
-          <input type="text" id="customHolName" placeholder="명칭 (예: 대체공휴일)" style="flex:1.2; min-width:120px; background:#fff;" />
-          <button class="btn btn-sm" onclick="addCustomHoliday()">추가</button>
-        </div>
-      </div>
-
-      <div style="margin-top:10px;">
-        <div style="font-size:12px; font-weight:700; color:var(--sub); margin-bottom:6px;">등록된 공휴일 / 대체공휴일 목록</div>
-        <div id="holidayListBox"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">🌿 <span id="leaveSettingsYearLabel">2026</span>년 회계연도 발생 연차 설정</div>
-      <div class="form-row">
-        <div class="form-label">
-          <span id="leaveInputYearLabel">2026</span>년 총 부여 연차 (일)
+</div>
+<input id="autoHolidayOt" onchange="saveSettings()" type="checkbox"/>
+</div>
+<div style="margin-top:10px; background:var(--bg); padding:10px; border-radius:12px;">
+<div style="font-size:12px; font-weight:700; margin-bottom:6px;">임시공휴일 · 대체공휴일 직접 추가</div>
+<div style="display:flex; gap:6px; flex-wrap:wrap;">
+<input id="customHolDate" style="flex:1; min-width:130px; background:#fff;" type="date"/>
+<input id="customHolName" placeholder="명칭 (예: 대체공휴일)" style="flex:1.2; min-width:120px; background:#fff;" type="text"/>
+<button class="btn btn-sm" onclick="addCustomHoliday()">추가</button>
+</div>
+</div>
+<div style="margin-top:10px;">
+<div style="font-size:12px; font-weight:700; color:var(--sub); margin-bottom:6px;">등록된 공휴일 / 대체공휴일 목록</div>
+<div id="holidayListBox"></div>
+</div>
+</div>
+<div class="card">
+<div class="card-title">🌿 <span id="leaveSettingsYearLabel">2026</span>년 회계연도 발생 연차 설정</div>
+<div class="form-row">
+<div class="form-label">
+<span id="leaveInputYearLabel">2026</span>년 총 부여 연차 (일)
           <span class="form-sub">연도별로 따로 저장됨 · 1월 1일 ~ 12월 31일 기준 (0.5일 단위 가능)</span>
-        </div>
-        <input type="number" step="0.5" id="annualLeaveTotal" oninput="saveSettings()" />
-      </div>
-    </div>
-
-    <!-- 초간단 텍스트 동기화 코드 (폰 <-> PC) -->
-    <div class="card">
-      <div class="card-title">📲 폰 ↔ PC 초간단 동기화 코드</div>
-      <p style="font-size:12.5px; color:var(--sub); margin-top:0; line-height:1.5;">
+</div>
+<input id="annualLeaveTotal" oninput="saveSettings()" step="0.5" type="number"/>
+</div>
+</div>
+<!-- 초간단 텍스트 동기화 코드 (폰 <-> PC) -->
+<div class="card">
+<div class="card-title">📲 폰 ↔ PC 초간단 동기화 코드</div>
+<p style="font-size:12.5px; color:var(--sub); margin-top:0; line-height:1.5;">
         파일 주고받을 필요 없이 <strong>동기화 코드 복사</strong> 후 카톡 '나와의 채팅'에 붙여넣고, 다른 기기에서 아래 칸에 붙여넣기 후 <strong>코드 적용하기</strong>를 누르세요.
       </p>
-      <div class="sync-box">
-        <div style="display:flex; gap:8px;">
-          <button class="btn" style="flex:1;" onclick="copySyncCode()">📋 동기화 코드 복사</button>
-          <button class="btn btn-outline" style="padding:10px 12px;" onclick="clearSyncInput()">지우기</button>
-        </div>
-        <textarea id="syncCodeInput" class="sync-textarea" placeholder="다른 기기에서 복사한 동기화 코드를 여기에 붙여넣으세요..."></textarea>
-        <button class="btn btn-outline" style="width:100%; margin-top:8px; border-color:var(--primary); color:var(--primary);" onclick="applySyncCode()">📥 붙여넣은 코드 적용하기</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">💾 데이터 백업 파일 (.json)</div>
-      <p style="font-size:12.5px; color:var(--sub); margin-top:0; line-height:1.5;">
+<div class="sync-box">
+<div style="display:flex; gap:8px;">
+<button class="btn" onclick="copySyncCode()" style="flex:1;">📋 동기화 코드 복사</button>
+<button class="btn btn-outline" onclick="clearSyncInput()" style="padding:10px 12px;">지우기</button>
+</div>
+<textarea class="sync-textarea" id="syncCodeInput" placeholder="다른 기기에서 복사한 동기화 코드를 여기에 붙여넣으세요..."></textarea>
+<button class="btn btn-outline" onclick="applySyncCode()" style="width:100%; margin-top:8px; border-color:var(--primary); color:var(--primary);">📥 붙여넣은 코드 적용하기</button>
+</div>
+</div>
+<div class="card">
+<div class="card-title">💾 데이터 백업 파일 (.json)</div>
+<p style="font-size:12.5px; color:var(--sub); margin-top:0; line-height:1.5;">
         장기 보관용 백업 파일이 필요할 때 사용하세요.
       </p>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <button class="btn btn-outline" style="flex:1;" onclick="exportData()">백업 파일 저장</button>
-        <button class="btn btn-outline" style="flex:1;" onclick="document.getElementById('importFile').click()">백업 불러오기</button>
-        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)" />
-      </div>
-    </div>
-  </div>
+<div style="display:flex; gap:8px; margin-top:8px;">
+<button class="btn btn-outline" onclick="exportData()" style="flex:1;">백업 파일 저장</button>
+<button class="btn btn-outline" onclick="document.getElementById('importFile').click()" style="flex:1;">백업 불러오기</button>
+<input accept=".json" id="importFile" onchange="importData(event)" style="display:none;" type="file"/>
 </div>
-
-
-  <!-- TAB 4: 가계부 -->
-  <div id="tab-ledger" class="tab-view">
-    <!-- 전체 연도 누적 자산 히어로 카드 -->
-    <div class="ledger-hero">
-      <div class="ledger-hero-top">
-        <span>📒 <span id="ledgerHeroRefLabel">2026년 12월</span> 기준 전체 누적 저축액</span>
-        <span style="background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:999px; font-size:11px;">연도 변경 시 자동 이월</span>
-      </div>
-      <div class="ledger-hero-main" id="ledgerGrandTotalDisplay">0원</div>
-      <div class="ledger-hero-grid" style="grid-template-columns: repeat(2, 1fr);">
-        <div>
-          <div class="ledger-hero-cell-lbl">전년도까지 이월</div>
-          <div class="ledger-hero-cell-val" id="ledgerCarryOverDisplay">0원</div>
-        </div>
-        <div>
-          <div class="ledger-hero-cell-lbl"><span id="ledgerHeroYearTag">2026</span>년 누적 현금저축</div>
-          <div class="ledger-hero-cell-val" id="ledgerYearSavingsDisplay">0원</div>
-        </div>
-        <div>
-          <div class="ledger-hero-cell-lbl">가계부 투자 누적 (연금 제외)</div>
-          <div class="ledger-hero-cell-val" style="color:#fde047;" id="ledgerTotalInvestAccDisplay">0원</div>
-        </div>
-        <div>
-          <div class="ledger-hero-cell-lbl"><span id="ledgerHeroYearExpTag">2026</span>년 고정지출</div>
-          <div class="ledger-hero-cell-val" id="ledgerYearFixedExpDisplay">0원</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 대출 현황 스와이프 위젯 캐러셀 -->
-    <div class="loan-carousel-card">
-      <div class="card-title" style="margin-bottom:8px; cursor:pointer;" onclick="toggleLoanWidgetCollapse()">
-        <span>🏦 대출 현황 위젯 (시작일 ~ 만기일)</span>
-        <div style="display:flex; align-items:center; gap:5px;" onclick="event.stopPropagation()">
-          <button type="button" id="loanNavPrevBtn" class="btn-outline" style="padding:3px 8px; font-size:11px; border-radius:7px;" onclick="scrollLoanTrack(-1)" title="이전 대출">‹</button>
-          <button type="button" id="loanNavNextBtn" class="btn-outline" style="padding:3px 8px; font-size:11px; border-radius:7px;" onclick="scrollLoanTrack(1)" title="다음 대출">›</button>
-          <button type="button" id="loanCollapseBtn" class="leave-toggle-btn" onclick="toggleLoanWidgetCollapse()">접기 ▴</button>
-        </div>
-      </div>
-      <div class="loan-summary-strip" id="loanSummaryStrip" style="cursor:pointer;" onclick="toggleLoanWidgetCollapse()"></div>
-      <div id="loanCollapsibleBody">
-        <div class="loan-track" id="loanCarouselTrack" onscroll="updateLoanDots()"></div>
-        <div class="loan-dots-row" id="loanDotsRow"></div>
-      </div>
-    </div>
-
-    <!-- 선택 월 수입 · 고정지출 · 잔여 · 저축 요약 -->
-    <div class="card">
-      <div class="card-title">
-        <span>💳 <span id="ledgerMonthTitle">2026년 12월</span> 가계부 현금흐름</span>
-        <span style="font-size:11px; color:#0f766e; font-weight:700;">급여계산기 자동연동</span>
-      </div>
-
-      <div class="ledger-stat-grid">
-        <div class="ledger-stat-box">
-          <div class="ledger-stat-lbl">이번달 실수령액 (급여+상여·연차)</div>
-          <div class="ledger-stat-val" style="color:#1d4ed8;" id="ledgerMonthIncomeVal">0원</div>
-        </div>
-        <div class="ledger-stat-box">
-          <div class="ledger-stat-lbl">이번달 고정지출 합계</div>
-          <div class="ledger-stat-val" style="color:#e11d48;" id="ledgerMonthFixedExpVal">0원</div>
-        </div>
-        <div class="ledger-stat-box" style="background:#f5f3ff; border:1px solid #ddd6fe;">
-          <div class="ledger-stat-lbl" style="color:#6d28d9;">이번달 투자액 (종목+연금·IRP)</div>
-          <div class="ledger-stat-val" style="color:#7c3aed;" id="ledgerMonthInvestVal">0원</div>
-        </div>
-        <div class="ledger-stat-box" style="background:#faf5ff; border:1px solid #e9d5ff;">
-          <div class="ledger-stat-lbl" style="color:#6b21a8;">가계부 투자 누적 (연금 제외)</div>
-          <div class="ledger-stat-val" style="color:#7c3aed;" id="ledgerMonthCumInvestVal">0원</div>
-        </div>
-        <div class="ledger-stat-box" style="background:#f0fdfa; border:1px solid #ccfbf1;">
-          <div class="ledger-stat-lbl" style="color:#0f766e;">월급 − 고정지출 남은 돈</div>
-          <div class="ledger-stat-val" style="color:#0d9488;" id="ledgerMonthAfterFixedVal">0원</div>
-        </div>
-        <div class="ledger-stat-box" style="background:#eff6ff; border:1px solid #dbeafe;">
-          <div class="ledger-stat-lbl" style="color:#1e40af;">이번달 순수 현금저축</div>
-          <div class="ledger-stat-val" style="color:#1d4ed8;" id="ledgerMonthActualSaveVal">0원</div>
-        </div>
-      </div>
-
-      <!-- 이번달 저축액 및 생활비(용돈) 설정 -->
-      <div class="form-row" style="padding:8px 0;">
-        <div class="form-label">
+</div>
+</div>
+</div>
+<!-- TAB 4: 가계부 -->
+<div class="tab-view" id="tab-ledger">
+<!-- 전체 연도 누적 자산 히어로 카드 -->
+<div class="ledger-hero">
+<div class="ledger-hero-top">
+<span>📒 <span id="ledgerHeroRefLabel">2026년 12월</span> 기준 전체 누적 저축액</span>
+<span style="background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:999px; font-size:11px;">연도 변경 시 자동 이월</span>
+</div>
+<div class="ledger-hero-main" id="ledgerGrandTotalDisplay">0원</div>
+<div class="ledger-hero-grid" style="grid-template-columns: repeat(2, 1fr);">
+<div>
+<div class="ledger-hero-cell-lbl">전년도까지 이월</div>
+<div class="ledger-hero-cell-val" id="ledgerCarryOverDisplay">0원</div>
+</div>
+<div>
+<div class="ledger-hero-cell-lbl"><span id="ledgerHeroYearTag">2026</span>년 누적 현금저축</div>
+<div class="ledger-hero-cell-val" id="ledgerYearSavingsDisplay">0원</div>
+</div>
+<div>
+<div class="ledger-hero-cell-lbl">가계부 투자 누적 (연금 제외)</div>
+<div class="ledger-hero-cell-val" id="ledgerTotalInvestAccDisplay" style="color:#fde047;">0원</div>
+</div>
+<div>
+<div class="ledger-hero-cell-lbl"><span id="ledgerHeroYearExpTag">2026</span>년 고정지출</div>
+<div class="ledger-hero-cell-val" id="ledgerYearFixedExpDisplay">0원</div>
+</div>
+</div>
+</div>
+<!-- 대출 현황 스와이프 위젯 캐러셀 -->
+<div class="loan-carousel-card" data-simple-hide="true">
+<div class="card-title" onclick="toggleLoanWidgetCollapse()" style="margin-bottom:8px; cursor:pointer;">
+<span>🏦 대출 현황 위젯 (시작일 ~ 만기일)</span>
+<div onclick="event.stopPropagation()" style="display:flex; align-items:center; gap:5px;">
+<button class="btn-outline" id="loanNavPrevBtn" onclick="scrollLoanTrack(-1)" style="padding:3px 8px; font-size:11px; border-radius:7px;" title="이전 대출" type="button">‹</button>
+<button class="btn-outline" id="loanNavNextBtn" onclick="scrollLoanTrack(1)" style="padding:3px 8px; font-size:11px; border-radius:7px;" title="다음 대출" type="button">›</button>
+<button class="leave-toggle-btn" id="loanCollapseBtn" onclick="toggleLoanWidgetCollapse()" type="button">접기 ▴</button>
+</div>
+</div>
+<div class="loan-summary-strip" id="loanSummaryStrip" onclick="toggleLoanWidgetCollapse()" style="cursor:pointer;"></div>
+<div id="loanCollapsibleBody">
+<div class="loan-track" id="loanCarouselTrack" onscroll="updateLoanDots()"></div>
+<div class="loan-dots-row" id="loanDotsRow"></div>
+</div>
+</div>
+<!-- 선택 월 수입 · 고정지출 · 잔여 · 저축 요약 -->
+<div class="card">
+<div class="card-title">
+<span>💳 <span id="ledgerMonthTitle">2026년 12월</span> 가계부 현금흐름</span>
+<span style="font-size:11px; color:#0f766e; font-weight:700;">급여계산기 자동연동</span>
+</div>
+<div class="ledger-stat-grid">
+<div class="ledger-stat-box">
+<div class="ledger-stat-lbl">이번달 실수령액 (급여+상여·연차)</div>
+<div class="ledger-stat-val" id="ledgerMonthIncomeVal" style="color:#1d4ed8;">0원</div>
+</div>
+<div class="ledger-stat-box">
+<div class="ledger-stat-lbl">이번달 고정지출 합계</div>
+<div class="ledger-stat-val" id="ledgerMonthFixedExpVal" style="color:#e11d48;">0원</div>
+</div>
+<div class="ledger-stat-box" style="background:#f5f3ff; border:1px solid #ddd6fe;">
+<div class="ledger-stat-lbl" style="color:#6d28d9;">이번달 투자액 (종목+연금·IRP)</div>
+<div class="ledger-stat-val" id="ledgerMonthInvestVal" style="color:#7c3aed;">0원</div>
+</div>
+<div class="ledger-stat-box" style="background:#faf5ff; border:1px solid #e9d5ff;">
+<div class="ledger-stat-lbl" style="color:#6b21a8;">가계부 투자 누적 (연금 제외)</div>
+<div class="ledger-stat-val" id="ledgerMonthCumInvestVal" style="color:#7c3aed;">0원</div>
+</div>
+<div class="ledger-stat-box" style="background:#f0fdfa; border:1px solid #ccfbf1;">
+<div class="ledger-stat-lbl" style="color:#0f766e;">월급 − 고정지출 남은 돈</div>
+<div class="ledger-stat-val" id="ledgerMonthAfterFixedVal" style="color:#0d9488;">0원</div>
+</div>
+<div class="ledger-stat-box" style="background:#eff6ff; border:1px solid #dbeafe;">
+<div class="ledger-stat-lbl" style="color:#1e40af;">이번달 순수 현금저축</div>
+<div class="ledger-stat-val" id="ledgerMonthActualSaveVal" style="color:#1d4ed8;">0원</div>
+</div>
+</div>
+<!-- 이번달 저축액 및 생활비(용돈) 설정 -->
+<div class="form-row" style="padding:8px 0;">
+<div class="form-label">
           이번달 저축 방식
           <span class="form-sub">남은 돈 전액 저축 또는 생활비 제외 후 저축·목표저축 선택</span>
-        </div>
-        <select id="ledgerSaveMode" onchange="saveLedgerMonthPlan()" style="width:155px;">
-          <option value="REMAIN_ALL">남은 돈 전액 저축</option>
-          <option value="AFTER_LIVING">남은 돈 − 생활비</option>
-          <option value="FIXED_TARGET">매월 목표액 저축</option>
-        </select>
-      </div>
-
-      <div class="form-row" id="ledgerLivingCostRow" style="display:none; padding:8px 0;">
-        <div class="form-label">
+</div>
+<select id="ledgerSaveMode" onchange="saveLedgerMonthPlan()" style="width:155px;">
+<option value="REMAIN_ALL">남은 돈 전액 저축</option>
+<option value="AFTER_LIVING">남은 돈 − 생활비</option>
+<option value="FIXED_TARGET">매월 목표액 저축</option>
+</select>
+</div>
+<div class="form-row" id="ledgerLivingCostRow" style="display:none; padding:8px 0;">
+<div class="form-label">
           월 변동 생활비·용돈 차감액 (원)
           <span class="form-sub">고정지출 외 이번달 쓸 생활비를 빼고 나머지를 저축</span>
-        </div>
-        <input type="number" id="ledgerLivingCostInput" placeholder="0" oninput="saveLedgerMonthPlan()" />
-      </div>
-
-      <div class="form-row" id="ledgerTargetSaveRow" style="display:none; padding:8px 0;">
-        <div class="form-label">
+</div>
+<input id="ledgerLivingCostInput" oninput="saveLedgerMonthPlan()" placeholder="0" type="number"/>
+</div>
+<div class="form-row" id="ledgerTargetSaveRow" style="display:none; padding:8px 0;">
+<div class="form-label">
           이번달 목표 저축액 (원)
           <span class="form-sub">적금·투자 등 이번달 저축할 금액 직접 지정</span>
-        </div>
-        <input type="number" id="ledgerTargetSaveInput" placeholder="0" oninput="saveLedgerMonthPlan()" />
-      </div>
-
-      <div class="form-row" style="padding:8px 0;">
-        <div class="form-label">
+</div>
+<input id="ledgerTargetSaveInput" oninput="saveLedgerMonthPlan()" placeholder="0" type="number"/>
+</div>
+<div class="form-row" style="padding:8px 0;">
+<div class="form-label">
           추가 수입 · 보너스 · 환급금 (원, 선택)
           <span class="form-sub">연말정산 환급, 부수입 등 이번달 추가 입금액</span>
-        </div>
-        <input type="number" id="ledgerExtraIncomeInput" placeholder="0" oninput="saveLedgerMonthPlan()" />
-      </div>
-
-      <div class="ledger-flow-bar" id="ledgerMonthSummaryBar" style="margin-top:8px;"></div>
-    </div>
-
-    <!-- 개인연금(연금저축) & IRP 누적 적립액 계산기 -->
-    <div class="card">
-      <div class="card-title">
-        <span>🏦 개인연금(연금저축) & IRP 적립 플랜</span>
-        <label class="chk-wrap" style="font-size:12px; color:#0f766e; font-weight:700;">
-          <input type="checkbox" id="ledgerPensionEnabled" onchange="saveLedgerPensionPlan()" style="width:17px; height:17px;" />
-          <span>사용함</span>
-        </label>
-      </div>
-
-      <div id="ledgerPensionSummaryBox" style="background:linear-gradient(135deg, #1e3a8a, #2563eb); color:#fff; border-radius:13px; padding:13px 15px; margin-bottom:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; opacity:0.9;">
-          <span id="ledgerPensionRefLabel">2027년 12월 말 기준 연금계좌 평가액</span>
-          <span id="ledgerPensionTaxBadge" style="background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:999px; font-weight:700;">세액공제 한도 0%</span>
-        </div>
-        <div style="font-size:23px; font-weight:800; margin:5px 0 6px 0;" id="ledgerPensionTotalDisplay">0원</div>
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; background:rgba(255,255,255,0.13); border-radius:9px; padding:7px 6px; text-align:center;">
-          <div>
-            <div style="font-size:10px; opacity:0.86;">개인연금 누적</div>
-            <div style="font-size:12.5px; font-weight:800;" id="ledgerPensionSavAccDisplay">0원</div>
-          </div>
-          <div>
-            <div style="font-size:10px; opacity:0.86;">IRP 누적</div>
-            <div style="font-size:12.5px; font-weight:800;" id="ledgerPensionIrpAccDisplay">0원</div>
-          </div>
-          <div>
-            <div style="font-size:10px; opacity:0.86;" id="ledgerPensionRefundYearLbl">다음해 3월 절세</div>
-            <div style="font-size:12.5px; font-weight:800; color:#fde047;" id="ledgerPensionTaxSavedDisplay">+0원</div>
-          </div>
-        </div>
-      </div>
-
-      <div id="ledgerPensionFields">
-        <div class="form-row" style="padding:7px 0;">
-          <div class="form-label">
+</div>
+<input id="ledgerExtraIncomeInput" oninput="saveLedgerMonthPlan()" placeholder="0" type="number"/>
+</div>
+<div class="ledger-flow-bar" id="ledgerMonthSummaryBar" style="margin-top:8px;"></div>
+</div>
+<!-- 개인연금(연금저축) & IRP 누적 적립액 계산기 -->
+<div class="card" data-simple-hide="true">
+<div class="card-title">
+<span>🏦 개인연금(연금저축) &amp; IRP 적립 플랜</span>
+<label class="chk-wrap" style="font-size:12px; color:#0f766e; font-weight:700;">
+<input id="ledgerPensionEnabled" onchange="saveLedgerPensionPlan()" style="width:17px; height:17px;" type="checkbox"/>
+<span>사용함</span>
+</label>
+</div>
+<div id="ledgerPensionSummaryBox" style="background:linear-gradient(135deg, #1e3a8a, #2563eb); color:#fff; border-radius:13px; padding:13px 15px; margin-bottom:10px;">
+<div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; opacity:0.9;">
+<span id="ledgerPensionRefLabel">2027년 12월 말 기준 연금계좌 평가액</span>
+<span id="ledgerPensionTaxBadge" style="background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:999px; font-weight:700;">세액공제 한도 0%</span>
+</div>
+<div id="ledgerPensionTotalDisplay" style="font-size:23px; font-weight:800; margin:5px 0 6px 0;">0원</div>
+<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; background:rgba(255,255,255,0.13); border-radius:9px; padding:7px 6px; text-align:center;">
+<div>
+<div style="font-size:10px; opacity:0.86;">개인연금 누적</div>
+<div id="ledgerPensionSavAccDisplay" style="font-size:12.5px; font-weight:800;">0원</div>
+</div>
+<div>
+<div style="font-size:10px; opacity:0.86;">IRP 누적</div>
+<div id="ledgerPensionIrpAccDisplay" style="font-size:12.5px; font-weight:800;">0원</div>
+</div>
+<div>
+<div id="ledgerPensionRefundYearLbl" style="font-size:10px; opacity:0.86;">다음해 3월 절세</div>
+<div id="ledgerPensionTaxSavedDisplay" style="font-size:12.5px; font-weight:800; color:#fde047;">+0원</div>
+</div>
+</div>
+</div>
+<div id="ledgerPensionFields">
+<div class="form-row" style="padding:7px 0;">
+<div class="form-label">
             납입 기간 (회계연도 1/1~12/31)
             <span class="form-sub" id="ledgerPensionStartSub">설정 기간에만 납입(종료 후 복리 운용만 유지) · 납입 연도 다음해 3월 환급 반영</span>
-          </div>
-          <div style="display:flex; align-items:center; gap:4px;">
-            <select id="ledgerPensionStartYear" onchange="saveLedgerPensionPlan()" style="width:94px;">
-              <option value="2025">2025년</option>
-              <option value="2026">2026년</option>
-              <option value="2027">2027년</option>
-              <option value="2028">2028년</option>
-              <option value="2029">2029년</option>
-              <option value="2030">2030년</option>
-              <option value="2031">2031년</option>
-              <option value="2032">2032년</option>
-              <option value="2033">2033년</option>
-              <option value="2034">2034년</option>
-              <option value="2035">2035년</option>
-              <option value="2036">2036년</option>
-              <option value="2037">2037년</option>
-              <option value="2038">2038년</option>
-              <option value="2039">2039년</option>
-              <option value="2040">2040년</option>
-              <option value="2041">2041년</option>
-              <option value="2042">2042년</option>
-              <option value="2043">2043년</option>
-              <option value="2044">2044년</option>
-              <option value="2045">2045년</option>
-              <option value="2046">2046년</option>
-              <option value="2047">2047년</option>
-              <option value="2048">2048년</option>
-              <option value="2049">2049년</option>
-              <option value="2050">2050년</option>
-            </select>
-            <span style="font-size:12px; color:var(--sub); font-weight:700;">~</span>
-            <select id="ledgerPensionEndYear" onchange="saveLedgerPensionPlan()" style="width:98px;">
-              <option value="2025">2025년까지</option>
-              <option value="2026">2026년까지</option>
-              <option value="2027">2027년까지</option>
-              <option value="2028">2028년까지</option>
-              <option value="2029">2029년까지</option>
-              <option value="2030">2030년까지</option>
-              <option value="2031">2031년까지</option>
-              <option value="2032">2032년까지</option>
-              <option value="2033">2033년까지</option>
-              <option value="2034">2034년까지</option>
-              <option value="2035">2035년까지</option>
-              <option value="2036">2036년까지</option>
-              <option value="2037">2037년까지</option>
-              <option value="2038">2038년까지</option>
-              <option value="2039">2039년까지</option>
-              <option value="2040">2040년까지</option>
-              <option value="2041">2041년까지</option>
-              <option value="2042">2042년까지</option>
-              <option value="2043">2043년까지</option>
-              <option value="2044">2044년까지</option>
-              <option value="2045">2045년까지</option>
-              <option value="2046">2046년까지</option>
-              <option value="2047">2047년까지</option>
-              <option value="2048">2048년까지</option>
-              <option value="2049">2049년까지</option>
-              <option value="2050">2050년까지</option>
-              <option value="9999">계속 납입</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row" style="padding:7px 0;">
-          <div class="form-label">
+</div>
+<div style="display:flex; align-items:center; gap:4px;">
+<select id="ledgerPensionStartYear" onchange="saveLedgerPensionPlan()" style="width:94px;">
+<option value="2025">2025년</option>
+<option value="2026">2026년</option>
+<option value="2027">2027년</option>
+<option value="2028">2028년</option>
+<option value="2029">2029년</option>
+<option value="2030">2030년</option>
+<option value="2031">2031년</option>
+<option value="2032">2032년</option>
+<option value="2033">2033년</option>
+<option value="2034">2034년</option>
+<option value="2035">2035년</option>
+<option value="2036">2036년</option>
+<option value="2037">2037년</option>
+<option value="2038">2038년</option>
+<option value="2039">2039년</option>
+<option value="2040">2040년</option>
+<option value="2041">2041년</option>
+<option value="2042">2042년</option>
+<option value="2043">2043년</option>
+<option value="2044">2044년</option>
+<option value="2045">2045년</option>
+<option value="2046">2046년</option>
+<option value="2047">2047년</option>
+<option value="2048">2048년</option>
+<option value="2049">2049년</option>
+<option value="2050">2050년</option>
+</select>
+<span style="font-size:12px; color:var(--sub); font-weight:700;">~</span>
+<select id="ledgerPensionEndYear" onchange="saveLedgerPensionPlan()" style="width:98px;">
+<option value="2025">2025년까지</option>
+<option value="2026">2026년까지</option>
+<option value="2027">2027년까지</option>
+<option value="2028">2028년까지</option>
+<option value="2029">2029년까지</option>
+<option value="2030">2030년까지</option>
+<option value="2031">2031년까지</option>
+<option value="2032">2032년까지</option>
+<option value="2033">2033년까지</option>
+<option value="2034">2034년까지</option>
+<option value="2035">2035년까지</option>
+<option value="2036">2036년까지</option>
+<option value="2037">2037년까지</option>
+<option value="2038">2038년까지</option>
+<option value="2039">2039년까지</option>
+<option value="2040">2040년까지</option>
+<option value="2041">2041년까지</option>
+<option value="2042">2042년까지</option>
+<option value="2043">2043년까지</option>
+<option value="2044">2044년까지</option>
+<option value="2045">2045년까지</option>
+<option value="2046">2046년까지</option>
+<option value="2047">2047년까지</option>
+<option value="2048">2048년까지</option>
+<option value="2049">2049년까지</option>
+<option value="2050">2050년까지</option>
+<option value="9999">계속 납입</option>
+</select>
+</div>
+</div>
+<div class="form-row" style="padding:7px 0;">
+<div class="form-label">
             개인연금(연금저축) 월 납입액 (원)
             <span class="form-sub">연간 세액공제 한도 600만원 (월 50만원 시 100% 충족)</span>
-          </div>
-          <input type="number" id="ledgerPensionMonthlySav" placeholder="500000" oninput="saveLedgerPensionPlan()" />
-        </div>
-
-        <div class="form-row" style="padding:7px 0;">
-          <div class="form-label">
+</div>
+<input id="ledgerPensionMonthlySav" oninput="saveLedgerPensionPlan()" placeholder="500000" type="number"/>
+</div>
+<div class="form-row" style="padding:7px 0;">
+<div class="form-label">
             IRP 월 납입액 (원)
             <span class="form-sub">개인연금 포함 합산 900만원 한도 (월 25만원 시 합산 900만)</span>
-          </div>
-          <input type="number" id="ledgerPensionMonthlyIrp" placeholder="250000" oninput="saveLedgerPensionPlan()" />
-        </div>
-
-        <div class="form-row" style="padding:7px 0;">
-          <div class="form-label">
+</div>
+<input id="ledgerPensionMonthlyIrp" oninput="saveLedgerPensionPlan()" placeholder="250000" type="number"/>
+</div>
+<div class="form-row" style="padding:7px 0;">
+<div class="form-label">
             연평균 예상 수익률 (%, 복리)
             <span class="form-sub">0% 입력 시 순수 납입 원금만 누적 계산</span>
-          </div>
-          <input type="number" step="0.1" id="ledgerPensionReturnRate" placeholder="6" oninput="saveLedgerPensionPlan()" />
-        </div>
-
-        <div class="form-row" style="padding:7px 0;">
-          <div class="form-label">
+</div>
+<input id="ledgerPensionReturnRate" oninput="saveLedgerPensionPlan()" placeholder="6" step="0.1" type="number"/>
+</div>
+<div class="form-row" style="padding:7px 0;">
+<div class="form-label">
             연말정산 환급 계산 자동 연동
             <span class="form-sub" id="ledgerPensionSyncSub">납입 연도의 연말정산에 자동 합산 → 다음해 3월 급여에 환급 반영</span>
-          </div>
-          <input type="checkbox" id="ledgerPensionSyncTax" onchange="saveLedgerPensionPlan()" />
-        </div>
-
-        <div class="form-row" style="padding:7px 0;">
-          <div class="form-label">
+</div>
+<input id="ledgerPensionSyncTax" onchange="saveLedgerPensionPlan()" type="checkbox"/>
+</div>
+<div class="form-row" style="padding:7px 0;">
+<div class="form-label">
             월 현금 저축액에서 연금 납입분 분리
             <span class="form-sub">체크 시 월급 잔여분에서 연금 납입액을 빼고 순수 현금 저축만 계산</span>
-          </div>
-          <input type="checkbox" id="ledgerPensionDeductCash" onchange="saveLedgerPensionPlan()" />
-        </div>
-      </div>
-
-      <div class="formula-box" id="ledgerPensionDetailBox" style="margin-top:8px;"></div>
-    </div>
-
-    <!-- 월단위 고정지출 & 투자 항목 관리 (추가 / 삭제 / 연도별 그룹화) -->
-    <div class="card">
-      <div class="card-title">
-        <span>📌 <span id="ledgerExpMonthLabel">2026년 12월</span> 고정지출 · 투자 항목 관리</span>
-        <label class="chk-wrap" style="font-size:11.5px; color:#0f766e; font-weight:700;">
-          <input type="checkbox" id="ledgerGroupViewToggle" checked onchange="toggleLedgerGroupViewMode(this.checked)" style="width:15px; height:15px;" />
-          <span>그룹별 묶어보기</span>
-        </label>
-      </div>
-
-      <div id="ledgerInvestBreakdownBox" style="display:none; background:#f5f3ff; border:1px solid #ddd6fe; border-radius:11px; padding:10px 12px; margin-bottom:10px; font-size:12px;"></div>
-
-      <!-- 연도별 그룹 및 그룹 내 카테고리·가격 설정 박스 -->
-      <div class="group-manage-box">
-        <div class="group-manage-header" style="flex-wrap:wrap;">
-          <span>🗂️ <span id="ledgerGroupYearLabel">2026</span>년 그룹 설정 (그룹 클릭 시 내부 카테고리·가격 편집)</span>
-          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
-            <button type="button" class="btn-outline" style="padding:2px 7px; font-size:10.5px; border-radius:6px; font-weight:700;" onclick="copyPrevYearExpenseGroups()" title="직전 연도 그룹과 카테고리 구성을 가져오기">전년도 그룹 구성 복사</button>
-            <button type="button" class="group-import-btn" onclick="openPrevYearGroupImportModal()" title="전년도 그룹과 그 안의 카테고리·가격을 이번달 가계부에 통째로 불러오기">📥 전년도 그룹·항목 불러오기</button>
-            <button type="button" class="btn-outline" id="ledgerGroupSettingsToggle" onclick="toggleLedgerGroupSettings()" style="padding:3px 9px; font-size:11px; font-weight:700;">펼치기 ＋</button>
-          </div>
-        </div>
-        <div id="ledgerGroupSettingsContent" style="display:none;">
-          <div class="group-chips-wrap" id="ledgerYearGroupChips"></div>
-          <div class="group-add-inline">
-            <input type="text" id="newExpenseGroupName" placeholder="새 그룹 추가 (예: 보험비, 통신·구독, 주거·공과금)" onkeydown="if(event.key==='Enter') addYearExpenseGroup()" />
-            <button type="button" class="btn btn-sm" style="background:#0f766e; padding:6px 11px; font-size:12px;" onclick="addYearExpenseGroup()">+ 그룹 추가</button>
-          </div>
-          <!-- 선택된 그룹 내 카테고리 & 기본 가격 설정 패널 -->
-          <div id="ledgerGroupCategoryEditor" class="group-preset-panel"></div>
-        </div>
-      </div>
-
-      <div class="allow-add-box">
-        <div class="allow-inputs" style="gap:6px;">
-          <select id="newFixedExpType" style="width:94px; flex:none; text-align:center; font-size:12.5px; padding:7px 4px; background:#fff; color:#e11d48;" onchange="this.style.color = this.value === 'CREDIT' ? '#15803d' : (this.value === 'INVEST' ? '#7c3aed' : '#e11d48')">
-            <option value="EXPENSE">- 지출</option>
-            <option value="CREDIT">+ 차감(지원금)</option>
-            <option value="INVEST">📈 투자</option>
-          </select>
-          <input type="text" id="newFixedExpName" list="groupCategoryDatalist" placeholder="항목/카테고리명 (선택 또는 직접입력)" oninput="onNewFixedExpNameInput(this.value)" />
-          <datalist id="groupCategoryDatalist"></datalist>
-          <input type="number" id="newFixedExpAmount" placeholder="금액(원)" />
-        </div>
-        <div class="allow-checks" style="gap:6px; flex-wrap:wrap; margin-top:2px;">
-          <select id="newFixedExpGroup" onchange="onNewFixedExpGroupChange(this.value)" style="width:auto; flex:1; min-width:120px; text-align:left; font-size:12.5px; padding:7px 8px; background:#fff;" title="해당 연도 그룹 선택">
-            <option value="미분류">그룹: 미분류</option>
-          </select>
-          <select id="newFixedExpScope" style="width:auto; flex:1.3; min-width:155px; text-align:left; font-size:12.5px; padding:7px 8px; background:#fff;">
-            <option value="FROM_THIS_MONTH">이번달부터 계속 반복 (매월)</option>
-            <option value="ONLY_THIS_YEAR">이번년도만 반복 (12월까지)</option>
-            <option value="ONLY_THIS_MONTH">이번달에만 1회 적용</option>
-          </select>
-          <button class="btn btn-sm" style="background:#0d9488;" onclick="addFixedExpense()">등록하기</button>
-        </div>
-      </div>
-
-      <div id="fixedExpenseList"></div>
-    </div>
-
-    <!-- 해당 연도 1~12월 월별 가계부 누적 추이표 -->
-    <div class="card">
-      <div class="card-title">
-        <span>📈 <span id="ledgerTableYearLabel">2026</span>년 월별 잔액 & 누적 저축표</span>
-        <span style="font-size:11px; color:var(--sub); font-weight:500;">행 클릭 시 해당 월 이동</span>
-      </div>
-      <div class="salary-table-wrap">
-        <table class="ledger-table" id="ledgerMonthlyTable"></table>
-      </div>
-    </div>
-
-    <!-- 연도별 고정지출 및 누적 저축 요약 (시작연도 설정 + 연도별 체크 제외) -->
-    <div class="card">
-      <div class="card-title">
-        <span>🗓️ 연도별 고정지출 & 누적 자산 현황</span>
-        <span style="font-size:11px; color:#0f766e; font-weight:700;">체크 해제 시 누적 제외</span>
-      </div>
-
-      <div class="form-row" style="padding:6px 0 10px 0; margin-bottom:8px; border-bottom:1px solid var(--border);">
-        <div class="form-label">
+</div>
+<input id="ledgerPensionDeductCash" onchange="saveLedgerPensionPlan()" type="checkbox"/>
+</div>
+</div>
+<div class="formula-box" id="ledgerPensionDetailBox" style="margin-top:8px;"></div>
+</div>
+<!-- 월단위 고정지출 & 투자 항목 관리 (추가 / 삭제 / 연도별 그룹화) -->
+<div class="card" data-simple-hide="true">
+<div class="card-title">
+<span>📌 <span id="ledgerExpMonthLabel">2026년 12월</span> 고정지출 · 투자 항목 관리</span>
+<label class="chk-wrap" style="font-size:11.5px; color:#0f766e; font-weight:700;">
+<input checked="" id="ledgerGroupViewToggle" onchange="toggleLedgerGroupViewMode(this.checked)" style="width:15px; height:15px;" type="checkbox"/>
+<span>그룹별 묶어보기</span>
+</label>
+</div>
+<div id="ledgerInvestBreakdownBox" style="display:none; background:#f5f3ff; border:1px solid #ddd6fe; border-radius:11px; padding:10px 12px; margin-bottom:10px; font-size:12px;"></div>
+<!-- 연도별 그룹 및 그룹 내 카테고리·가격 설정 박스 -->
+<div class="group-manage-box">
+<div class="group-manage-header" style="flex-wrap:wrap;">
+<span>🗂️ <span id="ledgerGroupYearLabel">2026</span>년 그룹 설정 (그룹 클릭 시 내부 카테고리·가격 편집)</span>
+<div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+<button class="btn-outline" onclick="copyPrevYearExpenseGroups()" style="padding:2px 7px; font-size:10.5px; border-radius:6px; font-weight:700;" title="직전 연도 그룹과 카테고리 구성을 가져오기" type="button">전년도 그룹 구성 복사</button>
+<button class="group-import-btn" onclick="openPrevYearGroupImportModal()" title="전년도 그룹과 그 안의 카테고리·가격을 이번달 가계부에 통째로 불러오기" type="button">📥 전년도 그룹·항목 불러오기</button>
+<button class="btn-outline" id="ledgerGroupSettingsToggle" onclick="toggleLedgerGroupSettings()" style="padding:3px 9px; font-size:11px; font-weight:700;" type="button">펼치기 ＋</button>
+</div>
+</div>
+<div id="ledgerGroupSettingsContent" style="display:none;">
+<div class="group-chips-wrap" id="ledgerYearGroupChips"></div>
+<div class="group-add-inline">
+<input id="newExpenseGroupName" onkeydown="if(event.key==='Enter') addYearExpenseGroup()" placeholder="새 그룹 추가 (예: 보험비, 통신·구독, 주거·공과금)" type="text"/>
+<button class="btn btn-sm" onclick="addYearExpenseGroup()" style="background:#0f766e; padding:6px 11px; font-size:12px;" type="button">+ 그룹 추가</button>
+</div>
+<!-- 선택된 그룹 내 카테고리 & 기본 가격 설정 패널 -->
+<div class="group-preset-panel" id="ledgerGroupCategoryEditor"></div>
+</div>
+</div>
+<div class="allow-add-box">
+<div class="allow-inputs" style="gap:6px;">
+<select id="newFixedExpType" onchange="this.style.color = this.value === 'CREDIT' ? '#15803d' : (this.value === 'INVEST' ? '#7c3aed' : '#e11d48')" style="width:94px; flex:none; text-align:center; font-size:12.5px; padding:7px 4px; background:#fff; color:#e11d48;">
+<option value="EXPENSE">- 지출</option>
+<option value="CREDIT">+ 차감(지원금)</option>
+<option value="INVEST">📈 투자</option>
+</select>
+<input id="newFixedExpName" list="groupCategoryDatalist" oninput="onNewFixedExpNameInput(this.value)" placeholder="항목/카테고리명 (선택 또는 직접입력)" type="text"/>
+<datalist id="groupCategoryDatalist"></datalist>
+<input id="newFixedExpAmount" placeholder="금액(원)" type="number"/>
+</div>
+<div class="allow-checks" style="gap:6px; flex-wrap:wrap; margin-top:2px;">
+<select id="newFixedExpGroup" onchange="onNewFixedExpGroupChange(this.value)" style="width:auto; flex:1; min-width:120px; text-align:left; font-size:12.5px; padding:7px 8px; background:#fff;" title="해당 연도 그룹 선택">
+<option value="미분류">그룹: 미분류</option>
+</select>
+<select id="newFixedExpScope" style="width:auto; flex:1.3; min-width:155px; text-align:left; font-size:12.5px; padding:7px 8px; background:#fff;">
+<option value="FROM_THIS_MONTH">이번달부터 계속 반복 (매월)</option>
+<option value="ONLY_THIS_YEAR">이번년도만 반복 (12월까지)</option>
+<option value="ONLY_THIS_MONTH">이번달에만 1회 적용</option>
+</select>
+<button class="btn btn-sm" onclick="addFixedExpense()" style="background:#0d9488;">등록하기</button>
+</div>
+</div>
+<div id="fixedExpenseList"></div>
+</div>
+<!-- 해당 연도 1~12월 월별 가계부 누적 추이표 -->
+<div class="card" data-simple-hide="true">
+<div class="card-title">
+<span>📈 <span id="ledgerTableYearLabel">2026</span>년 월별 잔액 &amp; 누적 저축표</span>
+<span style="font-size:11px; color:var(--sub); font-weight:500;">행 클릭 시 해당 월 이동</span>
+</div>
+<div class="salary-table-wrap">
+<table class="ledger-table" id="ledgerMonthlyTable"></table>
+</div>
+</div>
+<!-- 연도별 고정지출 및 누적 저축 요약 (시작연도 설정 + 연도별 체크 제외) -->
+<div class="card" data-simple-hide="true">
+<div class="card-title">
+<span>🗓️ 연도별 고정지출 &amp; 누적 자산 현황</span>
+<span style="font-size:11px; color:#0f766e; font-weight:700;">체크 해제 시 누적 제외</span>
+</div>
+<div class="form-row" style="padding:6px 0 10px 0; margin-bottom:8px; border-bottom:1px solid var(--border);">
+<div class="form-label">
           누적 계산 시작 연도
           <span class="form-sub">설정한 연도부터 전체 누적 저축액 합산 시작</span>
-        </div>
-        <select id="ledgerStartYearSelect" onchange="saveLedgerStartYear(this.value)" style="width:120px;">
-          <option value="AUTO">입사연도 자동</option>
-        </select>
-      </div>
-
-      <div id="ledgerYearlySummaryList"></div>
-      <div class="formula-box" style="margin-top:8px;">
+</div>
+<select id="ledgerStartYearSelect" onchange="saveLedgerStartYear(this.value)" style="width:120px;">
+<option value="AUTO">입사연도 자동</option>
+</select>
+</div>
+<div id="ledgerYearlySummaryList"></div>
+<div class="formula-box" style="margin-top:8px;">
         • <strong>연도별 포함/제외 체크:</strong> 각 연도 왼쪽 체크박스를 해제하면 해당 연도 저축액은 전체 누적 총금액에서 빠집니다. (시작 연도 설정과 함께 사용 가능)<br/>
         • <strong>고정지출 반복 규칙:</strong> '이번달부터 계속 반복'은 다음 달·다음 연도까지 유지되고, '이번년도만 반복'은 등록한 연도의 12월까지만 반복 적용되며 다음 연도에는 자동 종료됩니다. 특정 월에서 '이번달만 빼기' 또는 '이후 종료'를 선택할 수 있습니다.
       </div>
-    </div>
-  </div>
-
+</div>
+</div>
 <!-- Bottom Navigation -->
 <nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchTab('calendar', this)">
-    <span class="nav-icon">📅</span>
-    <span>근무달력</span>
-  </button>
-  <button class="nav-btn" onclick="switchTab('salary', this)">
-    <span class="nav-icon">💰</span>
-    <span>급여계산</span>
-  </button>
-  <button class="nav-btn" id="ledgerNavBtn" onclick="switchTab('ledger', this)">
-    <span class="nav-icon">📒</span>
-    <span>가계부</span>
-  </button>
-  <button class="nav-btn" onclick="switchTab('settings', this)">
-    <span class="nav-icon">⚙️</span>
-    <span>기준일·동기화</span>
-  </button>
+<button class="nav-btn active" onclick="switchTab('calendar', this)">
+<span class="nav-icon">📅</span>
+<span>근무달력</span>
+</button>
+<button class="nav-btn" onclick="switchTab('salary', this)">
+<span class="nav-icon">💰</span>
+<span>급여계산</span>
+</button>
+<button class="nav-btn" id="ledgerNavBtn" onclick="switchTab('ledger', this)">
+<span class="nav-icon">📒</span>
+<span>가계부</span>
+</button>
+<button class="nav-btn" onclick="switchTab('settings', this)">
+<span class="nav-icon">⚙️</span>
+<span>기준일·동기화</span>
+</button>
 </nav>
-
 <!-- Annual Leave History Modal -->
 <div class="modal-backdrop" id="leaveHistoryModal" onclick="closeLeaveHistoryModal(event)">
-  <div class="modal-sheet leave-history-modal" onclick="event.stopPropagation()">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-      <div>
-        <div style="font-size:18px; font-weight:850; letter-spacing:-.4px;">🌿 연차 누적 사용 내역</div>
-        <div style="font-size:12px; color:var(--sub); margin-top:4px;">선택한 연도의 연차·반차 사용 기록</div>
-      </div>
-      <button type="button" onclick="closeLeaveHistoryModal()" style="border:0; background:var(--surface); border-radius:10px; width:34px; height:34px; font-size:18px; color:var(--sub);">✕</button>
-    </div>
-    <div id="leaveHistoryModalBody" class="leave-history-modal-body"></div>
-  </div>
+<div class="modal-sheet leave-history-modal" onclick="event.stopPropagation()">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+<div>
+<div style="font-size:18px; font-weight:850; letter-spacing:-.4px;">🌿 연차 누적 사용 내역</div>
+<div style="font-size:12px; color:var(--sub); margin-top:4px;">선택한 연도의 연차·반차 사용 기록</div>
 </div>
-
+<button onclick="closeLeaveHistoryModal()" style="border:0; background:var(--surface); border-radius:10px; width:34px; height:34px; font-size:18px; color:var(--sub);" type="button">✕</button>
+</div>
+<div class="leave-history-modal-body" id="leaveHistoryModalBody"></div>
+</div>
+</div>
 <!-- Date Edit Modal -->
 <div class="modal-backdrop" id="editModal" onclick="closeModal(event)">
-  <div class="modal-sheet" onclick="event.stopPropagation()">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong id="modalDateTitle" style="font-size:17px;">2026-12-01</strong>
-      <button onclick="closeModal()" style="border:none; background:none; font-size:20px; color:var(--sub);">✕</button>
-    </div>
-    <div style="font-size:12px; color:var(--sub); margin-top:4px;" id="modalDefaultInfo">기본 자동 패턴: 주간 4일차</div>
-
-    <div class="status-grid" id="statusOptions">
-      <div class="status-opt" data-val="AUTO" onclick="selectStatus('AUTO')">기본 패턴</div>
-      <div class="status-opt" data-val="DAY" onclick="selectStatus('DAY')">주간근무</div>
-      <div class="status-opt" data-val="NIGHT" onclick="selectStatus('NIGHT')">야간근무</div>
-      <div class="status-opt" data-val="OFF" onclick="selectStatus('OFF')">휴무</div>
-      <div class="status-opt" data-val="OT_DAY" onclick="selectStatus('OT_DAY')">주간특근</div>
-      <div class="status-opt" data-val="OT_NIGHT" onclick="selectStatus('OT_NIGHT')">야간특근</div>
-      <div class="status-opt" data-val="LEAVE" onclick="selectStatus('LEAVE')">연차(1일)</div>
-      <div class="status-opt" data-val="HALF" onclick="selectStatus('HALF')">반차(0.5일)</div>
-      <div class="status-opt" data-val="VACATION" onclick="selectStatus('VACATION')">휴가(유급)</div>
-      <div class="status-opt" data-val="HEALTH" onclick="selectStatus('HEALTH')">보건휴무(유급)</div>
-      <div class="status-opt" data-val="LATE" onclick="selectStatus('LATE')">지각</div>
-      <div class="status-opt" data-val="ABSENT" onclick="selectStatus('ABSENT')">결근(무급)</div>
-    </div>
-
-    <div id="may2025PayFields" style="display:none; margin:12px 0; padding:13px; border:1px solid #c7d2fe; border-radius:14px; background:linear-gradient(135deg,#eef2ff,#f8faff);">
-      <div style="font-weight:800; color:#4338ca; margin-bottom:5px;">🧾 2025년 5월 입사 초기 급여 입력</div>
-      <div style="font-size:12px; color:#64748b; margin-bottom:10px;">5월 19~31일은 209시간 기본급 대신 날짜별 시급 × 실제 근무시간으로 계산합니다.</div>
-      <div class="form-row" style="border:0; padding:5px 0;">
-        <div class="form-label">적용 시급 (원)</div>
-        <input type="number" min="0" step="1" id="modalMayHourlyWage" placeholder="예: 10500" style="width:150px;" />
-      </div>
-      <div class="form-row" style="border:0; padding:5px 0;">
-        <div class="form-label">실제 근무시간 (시간)</div>
-        <input type="number" min="0" step="0.1" id="modalMayWorkedHours" placeholder="예: 10.5" style="width:150px;" />
-      </div>
-    </div>
-
-    <div class="form-row" id="lateShiftTypeRow" style="display:none;">
-      <div class="form-label">
+<div class="modal-sheet" onclick="event.stopPropagation()">
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<strong id="modalDateTitle" style="font-size:17px;">2026-12-01</strong>
+<button onclick="closeModal()" style="border:none; background:none; font-size:20px; color:var(--sub);">✕</button>
+</div>
+<div id="modalDefaultInfo" style="font-size:12px; color:var(--sub); margin-top:4px;">기본 자동 패턴: 주간 4일차</div>
+<div class="status-grid" id="statusOptions">
+<div class="status-opt" data-val="AUTO" onclick="selectStatus('AUTO')">기본 패턴</div>
+<div class="status-opt" data-val="DAY" onclick="selectStatus('DAY')">주간근무</div>
+<div class="status-opt" data-val="NIGHT" onclick="selectStatus('NIGHT')">야간근무</div>
+<div class="status-opt" data-val="OFF" onclick="selectStatus('OFF')">휴무</div>
+<div class="status-opt" data-val="OT_DAY" onclick="selectStatus('OT_DAY')">주간특근</div>
+<div class="status-opt" data-val="OT_NIGHT" onclick="selectStatus('OT_NIGHT')">야간특근</div>
+<div class="status-opt" data-val="LEAVE" onclick="selectStatus('LEAVE')">연차(1일)</div>
+<div class="status-opt" data-val="HALF" onclick="selectStatus('HALF')">반차(0.5일)</div>
+<div class="status-opt" data-val="VACATION" onclick="selectStatus('VACATION')">휴가(유급)</div>
+<div class="status-opt" data-val="HEALTH" onclick="selectStatus('HEALTH')">보건휴무(유급)</div>
+<div class="status-opt" data-val="LATE" onclick="selectStatus('LATE')">지각</div>
+<div class="status-opt" data-val="ABSENT" onclick="selectStatus('ABSENT')">결근(무급)</div>
+</div>
+<div id="may2025PayFields" style="display:none; margin:12px 0; padding:13px; border:1px solid #c7d2fe; border-radius:14px; background:linear-gradient(135deg,#eef2ff,#f8faff);">
+<div style="font-weight:800; color:#4338ca; margin-bottom:5px;">🧾 2025년 5월 입사 초기 급여 입력</div>
+<div style="font-size:12px; color:#64748b; margin-bottom:10px;">5월 19~31일은 209시간 기본급 대신 날짜별 시급 × 실제 근무시간으로 계산합니다.</div>
+<div class="form-row" style="border:0; padding:5px 0;">
+<div class="form-label">적용 시급 (원)</div>
+<input id="modalMayHourlyWage" min="0" placeholder="예: 10500" step="1" style="width:150px;" type="number"/>
+</div>
+<div class="form-row" style="border:0; padding:5px 0;">
+<div class="form-label">실제 근무시간 (시간)</div>
+<input id="modalMayWorkedHours" min="0" placeholder="예: 10.5" step="0.1" style="width:150px;" type="number"/>
+</div>
+</div>
+<div class="form-row" id="lateShiftTypeRow" style="display:none;">
+<div class="form-label">
         지각 날 근무 구분
         <span class="form-sub">야간이면 야간근무 인정시간 기준으로 자동 계산</span>
-      </div>
-      <select id="modalLateShiftType" style="width:135px;">
-        <option value="DAY">주간 지각</option>
-        <option value="NIGHT">야간 지각</option>
-      </select>
-    </div>
-
-    <div class="form-row" id="lateHoursRow" style="display:none;">
-      <div class="form-label">
+</div>
+<select id="modalLateShiftType" style="width:135px;">
+<option value="DAY">주간 지각</option>
+<option value="NIGHT">야간 지각</option>
+</select>
+</div>
+<div class="form-row" id="lateHoursRow" style="display:none;">
+<div class="form-label">
         지각 날 실제 총 근무시간 (기본근무 + 잔업, h)
         <span class="form-sub">지각시간은 잔업부터 차감하고, 잔업을 초과한 시간만 기본급에서 차감</span>
-      </div>
-      <input type="number" step="0.5" id="modalWorkedHours" value="8" />
-    </div>
-
-    <div class="form-row">
-      <div class="form-label">
+</div>
+<input id="modalWorkedHours" step="0.5" type="number" value="8"/>
+</div>
+<div class="form-row">
+<div class="form-label">
         연장근무 조정 시간 (h)
         <span class="form-sub">숫자 입력 후 +/- 버튼 또는 - 직접 입력 (예: -2.5)</span>
-      </div>
-      <div style="display:flex; align-items:center; gap:6px;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="toggleExtraOtSign()" style="padding:8px 10px; font-weight:800; min-width:44px;">+ / -</button>
-        <input type="text" inputmode="decimal" id="modalExtraOt" value="0" style="width:92px; text-align:right;" />
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-label">메모</div>
-      <input type="text" id="modalMemo" placeholder="특이사항 입력" style="width:180px;" />
-    </div>
-
-    <div style="display:flex; gap:8px; margin-top:14px;">
-      <button class="btn btn-outline" style="flex:1;" onclick="resetDayRecord()">초기화</button>
-      <button class="btn" style="flex:2;" onclick="saveDayRecord()">저장하기</button>
-    </div>
-  </div>
 </div>
-
-
+<div style="display:flex; align-items:center; gap:6px;">
+<button class="btn btn-outline btn-sm" onclick="toggleExtraOtSign()" style="padding:8px 10px; font-weight:800; min-width:44px;" type="button">+ / -</button>
+<input id="modalExtraOt" inputmode="decimal" style="width:92px; text-align:right;" type="text" value="0"/>
+</div>
+</div>
+<div class="form-row">
+<div class="form-label">메모</div>
+<input id="modalMemo" placeholder="특이사항 입력" style="width:180px;" type="text"/>
+</div>
+<div style="display:flex; gap:8px; margin-top:14px;">
+<button class="btn btn-outline" onclick="resetDayRecord()" style="flex:1;">초기화</button>
+<button class="btn" onclick="saveDayRecord()" style="flex:2;">저장하기</button>
+</div>
+</div>
+</div>
 <!-- 전년도 그룹 및 항목 불러오기 Modal -->
 <div class="loan-modal-backdrop" id="prevGroupImportModal" onclick="closePrevYearGroupImportModal(event)">
-  <div class="loan-modal-sheet" onclick="event.stopPropagation()">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <strong id="prevGroupModalTitle" style="font-size:16.5px;">📥 전년도 그룹 · 항목 불러오기</strong>
-      <button type="button" onclick="closePrevYearGroupImportModal()" style="border:none; background:none; font-size:20px; color:var(--sub); cursor:pointer;">✕</button>
-    </div>
-    <p id="prevGroupModalDesc" style="font-size:12px; color:var(--sub); margin:0 0 10px 0; line-height:1.45;">
+<div class="loan-modal-sheet" onclick="event.stopPropagation()">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+<strong id="prevGroupModalTitle" style="font-size:16.5px;">📥 전년도 그룹 · 항목 불러오기</strong>
+<button onclick="closePrevYearGroupImportModal()" style="border:none; background:none; font-size:20px; color:var(--sub); cursor:pointer;" type="button">✕</button>
+</div>
+<p id="prevGroupModalDesc" style="font-size:12px; color:var(--sub); margin:0 0 10px 0; line-height:1.45;">
       전년도에 등록했던 그룹의 <strong>카테고리(그룹)·항목명·가격</strong>을 그대로 가져옵니다. 불러온 뒤 각 항목의 가격을 눌러 바로 수정할 수 있습니다.
     </p>
-
-    <div class="form-row" style="padding:7px 0;">
-      <div class="form-label">불러올 기준 연도</div>
-      <select id="prevGroupSourceYearSelect" onchange="renderPrevYearGroupImportList()" style="width:115px;"></select>
-    </div>
-
-    <div class="form-row" style="padding:7px 0;">
-      <div class="form-label">
+<div class="form-row" style="padding:7px 0;">
+<div class="form-label">불러올 기준 연도</div>
+<select id="prevGroupSourceYearSelect" onchange="renderPrevYearGroupImportList()" style="width:115px;"></select>
+</div>
+<div class="form-row" style="padding:7px 0;">
+<div class="form-label">
         불러온 항목 반복 방식
         <span class="form-sub">선택한 현재 월부터 어떤 방식으로 적용할지 선택</span>
-      </div>
-      <select id="prevGroupImportScopeSelect" style="width:165px;">
-        <option value="ONLY_THIS_YEAR">이번년도만 반복 (12월까지)</option>
-        <option value="FROM_THIS_MONTH">이번달부터 계속 반복 (매월)</option>
-        <option value="ONLY_THIS_MONTH">이번달에만 1회 적용</option>
-      </select>
-    </div>
-
-    <div id="prevGroupImportList" style="max-height:280px; overflow-y:auto; margin-top:10px; display:flex; flex-direction:column; gap:8px;"></div>
-
-    <div style="display:flex; gap:8px; margin-top:14px;">
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="closePrevYearGroupImportModal()">닫기</button>
-      <button type="button" class="btn" style="flex:2; background:#0d9488;" onclick="importAllPrevYearGroups()">전체 그룹 한번에 불러오기</button>
-    </div>
-  </div>
 </div>
-
+<select id="prevGroupImportScopeSelect" style="width:165px;">
+<option value="ONLY_THIS_YEAR">이번년도만 반복 (12월까지)</option>
+<option value="FROM_THIS_MONTH">이번달부터 계속 반복 (매월)</option>
+<option value="ONLY_THIS_MONTH">이번달에만 1회 적용</option>
+</select>
+</div>
+<div id="prevGroupImportList" style="max-height:280px; overflow-y:auto; margin-top:10px; display:flex; flex-direction:column; gap:8px;"></div>
+<div style="display:flex; gap:8px; margin-top:14px;">
+<button class="btn btn-outline" onclick="closePrevYearGroupImportModal()" style="flex:1;" type="button">닫기</button>
+<button class="btn" onclick="importAllPrevYearGroups()" style="flex:2; background:#0d9488;" type="button">전체 그룹 한번에 불러오기</button>
+</div>
+</div>
+</div>
 <!-- Loan Widget Modal -->
 <div class="loan-modal-backdrop" id="loanModal" onclick="closeLoanModal(event)">
-  <div class="loan-modal-sheet" onclick="event.stopPropagation()">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <strong id="loanModalTitle" style="font-size:17px;">🏦 새 대출 위젯 추가</strong>
-      <button onclick="closeLoanModal()" style="border:none; background:none; font-size:20px; color:var(--sub); cursor:pointer;">✕</button>
-    </div>
-
-    <div class="form-row" style="padding:8px 0;">
-      <div class="form-label">대출명 / 금융사</div>
-      <input type="text" id="loanNameInput" placeholder="예: 주택담보대출, 전세대출, 마통" style="width:185px;" />
-    </div>
-
-    <div class="form-row" style="padding:8px 0;">
-      <div class="form-label">
+<div class="loan-modal-sheet" onclick="event.stopPropagation()">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+<strong id="loanModalTitle" style="font-size:17px;">🏦 새 대출 위젯 추가</strong>
+<button onclick="closeLoanModal()" style="border:none; background:none; font-size:20px; color:var(--sub); cursor:pointer;">✕</button>
+</div>
+<div class="form-row" style="padding:8px 0;">
+<div class="form-label">대출명 / 금융사</div>
+<input id="loanNameInput" placeholder="예: 주택담보대출, 전세대출, 마통" style="width:185px;" type="text"/>
+</div>
+<div class="form-row" style="padding:8px 0;">
+<div class="form-label">
         대출 시작 날짜
         <span class="form-sub">실행일 또는 상환 시작일</span>
-      </div>
-      <input type="date" id="loanStartDateInput" style="width:155px;" />
-    </div>
-
-    <div class="form-row" style="padding:8px 0;">
-      <div class="form-label">
+</div>
+<input id="loanStartDateInput" style="width:155px;" type="date"/>
+</div>
+<div class="form-row" style="padding:8px 0;">
+<div class="form-label">
         대출 끝나는 날짜 (만기일)
         <span class="form-sub">상환 종료 예정일</span>
-      </div>
-      <input type="date" id="loanEndDateInput" style="width:155px;" />
-    </div>
-
-    <div class="form-row" style="padding:8px 0; border-bottom:none;">
-      <div class="form-label">카드 테마 색상</div>
-      <select id="loanThemeInput" style="width:145px;">
-        <option value="slate">딥 네이비</option>
-        <option value="teal">에메랄드 틸</option>
-        <option value="indigo">로얄 인디고</option>
-        <option value="rose">버건디 로즈</option>
-      </select>
-    </div>
-
-    <div style="display:flex; gap:8px; margin-top:14px;">
-      <button type="button" class="btn btn-outline" id="loanDeleteBtn" style="display:none; color:#dc2626; border-color:#fecaca;" onclick="deleteCurrentEditingLoan()">삭제</button>
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeLoanModal()">취소</button>
-      <button type="button" class="btn" style="flex:2; background:#0d9488;" onclick="saveLoanItem()">위젯 저장</button>
-    </div>
-  </div>
 </div>
-
+<input id="loanEndDateInput" style="width:155px;" type="date"/>
+</div>
+<div class="form-row" style="padding:8px 0; border-bottom:none;">
+<div class="form-label">카드 테마 색상</div>
+<select id="loanThemeInput" style="width:145px;">
+<option value="slate">딥 네이비</option>
+<option value="teal">에메랄드 틸</option>
+<option value="indigo">로얄 인디고</option>
+<option value="rose">버건디 로즈</option>
+</select>
+</div>
+<div style="display:flex; gap:8px; margin-top:14px;">
+<button class="btn btn-outline" id="loanDeleteBtn" onclick="deleteCurrentEditingLoan()" style="display:none; color:#dc2626; border-color:#fecaca;" type="button">삭제</button>
+<button class="btn btn-outline" onclick="closeLoanModal()" style="flex:1;" type="button">취소</button>
+<button class="btn" onclick="saveLoanItem()" style="flex:2; background:#0d9488;" type="button">위젯 저장</button>
+</div>
+</div>
+</div>
 <div class="toast" id="toastBox"></div>
-
 <script>
   const STORAGE_KEY = 'shift_work_app_data_v17';
   const PATTERN = ['DAY','DAY','DAY','DAY','OFF','OFF','NIGHT','NIGHT','NIGHT','NIGHT','OFF','OFF'];
@@ -4722,6 +4638,20 @@ header .month-nav .calendar-select-wrap::before {
     if (nav) nav.style.display = enabled ? '' : 'none';
     if (tab && !enabled) tab.classList.remove('active');
     if (toggle) toggle.checked = enabled;
+  }
+
+  function setSimpleModeEnabled(enabled) {
+    state.simpleModeEnabled = !!enabled;
+    applySimpleModeVisibility();
+    persistState();
+    showToast(state.simpleModeEnabled ? '간편모드가 켜졌습니다.' : '전체모드로 전환했습니다.');
+  }
+
+  function applySimpleModeVisibility() {
+    if (typeof state.simpleModeEnabled !== 'boolean') state.simpleModeEnabled = false;
+    document.body.classList.toggle('simple-mode', state.simpleModeEnabled);
+    const toggle = document.getElementById('simpleModeEnabledToggle');
+    if (toggle) toggle.checked = state.simpleModeEnabled;
   }
 
   function switchTab(tabName, btn) {
@@ -9346,6 +9276,7 @@ header .month-nav .calendar-select-wrap::before {
 
   function renderAll() {
     applyLedgerVisibility();
+    applySimpleModeVisibility();
     updateTenureBadge();
     document.getElementById('anchorDate').value = state.anchorDate;
     document.getElementById('anchorPhase').value = state.anchorPhase;
@@ -9388,9 +9319,9 @@ header .month-nav .calendar-select-wrap::before {
   loadState();
   ensureExtraBonusState();
   applyLedgerVisibility();
+  applySimpleModeVisibility();
   renderAll();
 </script>
-
 <script>
 /* 급여계산 탭: 상세내역 카드를 제외한 나머지 카드 기본 접힘 */
 (function () {
@@ -9447,9 +9378,6 @@ header .month-nav .calendar-select-wrap::before {
   }
 })();
 </script>
-
-
-
 <script>
 /* Motion controller: only adds animation classes; no layout, header, navigation markup or app data changes. */
 (function () {
@@ -9504,9 +9432,6 @@ header .month-nav .calendar-select-wrap::before {
   else setTimeout(startInitialMotion, 80);
 })();
 </script>
-
-
-
 <style>
 /* 팝업 등장 모션: 오버레이는 부드럽게 페이드, 팝업 본체는 아래에서 살짝 떠오르며 탄성 있게 등장 */
 @keyframes popupBackdropIn {
@@ -9545,6 +9470,5 @@ header .month-nav .calendar-select-wrap::before {
   .calendar-picker-overlay.open .calendar-picker-card { animation-duration: .01ms !important; }
 }
 </style>
-
 </body>
 </html>
