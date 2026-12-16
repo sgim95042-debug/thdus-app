@@ -4568,8 +4568,9 @@ header .month-nav .calendar-select-wrap::before {
     kicker.textContent = isYear ? 'SELECT YEAR' : 'SELECT MONTH';
     wrap.className = 'calendar-picker-grid' + (isYear ? '' : ' months');
     // 입사 전인 2025년은 월 선택을 5월부터 제공
+    // 선택한 연도까지만 표시하고 그 이후 연도는 목록에 만들지 않음
     const values = isYear
-      ? Array.from({length: Math.max(1, currentYear + 10 - 2025 + 1)}, (_,i)=>2025+i)
+      ? Array.from({length: Math.max(1, currentYear - 2025 + 1)}, (_,i)=>2025+i)
       : (() => {
           const hire = state.joinDate || '2025-05-19';
           const first = currentYear === Number(hire.slice(0,4)) ? Number(hire.slice(5,7)) - 1 : 0;
@@ -4623,7 +4624,8 @@ header .month-nav .calendar-select-wrap::before {
   function renderYearSelect() {
     const sel = document.getElementById('yearSelect');
     if (!sel) return;
-    const maxYear = Math.max(2036, currentYear + 10);
+    // 상단 연도 선택 목록도 현재 선택 연도까지만 표시
+    const maxYear = Math.max(2025, currentYear);
     if (sel.options.length === 0 || Number(sel.options[sel.options.length - 1].value) !== maxYear) {
       sel.innerHTML = '';
       for (let y = 2025; y <= maxYear; y++) {
