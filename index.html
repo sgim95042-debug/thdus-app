@@ -2552,6 +2552,109 @@ html[data-theme=dark] #calendarGrid .cal-cell.occasion.mint.today{background:#19
 #planner input[type=checkbox]{width:18px;height:18px}
 #planner button{width:auto}
 #ocDetail .agBtn{margin:3px;overflow-wrap:anywhere;max-width:100%}
+</style><style>
+.container #tab-ledger{overflow:visible}
+#tab-ledger .ledger-hero{
+ background:radial-gradient(ellipse at 98% 0%,#eed5ff38,transparent 52%),linear-gradient(120deg,#5455bd,#7553c2 67%,#8952b8)!important;
+ box-shadow:0 9px 22px #583caa24!important;
+}
+#tab-ledger .ledger-hero-grid{background:#ffffff19;border:1px solid #ffffff26;border-radius:14px}
+#tab-ledger .ledger-hero-cell-lbl{color:#f8f5ff;opacity:1}
+#tab-ledger .loan-carousel-card{margin-bottom:12px}
+#tab-ledger.tab-view{transform-origin:top center}
+</style><style>
+html[data-theme=light]{--bg:#f4f6fc;--text:#212946;--sub:#636e89;--border:#e5e9f5;--primary-light:#edf0ff;--paper:#ffffffed;--soft:#f4f6fc;--ink:#5055c9;--bar:#fafbffed;background:radial-gradient(ellipse at top left,#dfe8ff,transparent 48%),radial-gradient(ellipse at top right,#eee5ff,transparent 50%),linear-gradient(#f5f6fc,#edf8f6) fixed!important;background-attachment:fixed!important}
+html[data-theme=dark]{--bg:#101423;--card:#1a2134;--text:#ecf0ff;--sub:#b1bbd2;--border:#303a51;--paper:#1a2134;--soft:#242e46;--ink:#b4baff;--bar:#161d30f5;background:var(--bg)!important}
+html[data-theme] body{font-variant-numeric:tabular-nums;word-break:keep-all;padding-top:var(--iosTop,64px)!important}
+html[data-theme=light] body{background:transparent!important}
+html[data-theme] body header,html[data-theme] body .bottom-nav{background:var(--bar)!important;border-color:var(--border)!important;box-shadow:0 3px 22px #2029570a!important}
+html[data-theme] body header{position:fixed!important;height:auto!important;padding:10px max(14px,calc((100vw - 900px)/2))!important;padding-top:max(10px,env(safe-area-inset-top))!important}
+header h1{display:flex;align-items:center;gap:8px;color:var(--text)}
+header h1 svg{background:linear-gradient(135deg,#8380fa,#5054cf);color:white;padding:5px;width:29px;height:29px;border-radius:10px;box-shadow:0 4px 9px #4146be26}
+header .month-nav{min-width:0;gap:5px}
+header .month-nav button{background:var(--soft)!important;color:var(--ink)!important;border:0!important;border-radius:12px!important;min-height:34px}
+html[data-theme] .tab-view>.card,html[data-theme] #planner{background:var(--paper)!important;border:1px solid var(--border)!important;box-shadow:0 5px 18px #28306409,0 1px 2px #28306406!important;border-radius:22px!important;backdrop-filter:none;margin-bottom:12px}
+html[data-theme] #planner{margin:auto;background:var(--card)!important}
+.card-title{letter-spacing:-.35px;line-height:1.45}
+html[data-theme] .bottom-nav .nav-btn{background:none!important;color:var(--sub);font-size:11px;gap:3px}
+html[data-theme] .bottom-nav .nav-btn.active{color:var(--ink)!important}
+.bottom-nav .nav-icon{display:grid;place-items:center;width:50px;height:30px;border-radius:18px}
+.nav-btn.active .nav-icon{background:var(--soft);box-shadow:inset 0 0 0 1px #818cf833}
+html[data-theme=light] .nav-btn.active .nav-icon{background:#e7e9ff}
+html[data-theme] #annualLeaveSummary .sum-box,html[data-theme] #monthSummary .sum-box{background:var(--soft)!important;border:0!important;border-radius:14px;padding:11px 3px}
+html[data-theme=light] #monthSummary .sum-box:nth-child(1){background:#fff5e4!important}
+html[data-theme=light] #monthSummary .sum-box:nth-child(2){background:#efedff!important}
+html[data-theme=light] #monthSummary .sum-box:nth-child(3){background:#ffedf1!important}
+html[data-theme=light] #monthSummary .sum-box:nth-child(4){background:#e3f9f1!important}
+#monthSummary{gap:6px}
+#monthSummary .sum-label{font-size:11px;font-weight:650}
+#monthSummary .sum-val{font-size:18px}
+#tab-ledger,#tab-salary,#tab-calendar,#tab-settings{padding-top:0!important}
+html[data-theme=light] .card :is(input:not([type=checkbox]):not([type=radio]),select,textarea):not([style*="background"]){border-color:#e1e6f2!important;box-shadow:none!important}
+html[data-theme] .card .btn:not(.btn-danger):not(.btn-outline):not([style]):not([class*="secondary"]){border-radius:12px;box-shadow:0 3px 8px #3f46b213}
+#calendarGrid{grid-template-columns:repeat(7,minmax(0,1fr))}
+#calendarGrid .cal-cell{min-width:0;box-shadow:none}
+#calendarGrid .cal-cell.today{border:2px solid #3182f6!important}
+#calendarGrid .cal-date{font-size:13px}
+#agenda .agItem{border-bottom:1px solid var(--border);padding:12px 0}
+#agenda .agItem:last-child{border:none}
+#agenda strong{font-size:15px}
+#agenda .agBtn,.agBtn{color:var(--ink);background:var(--soft)}
+#agenda select{font-size:12px}
+@media(max-width:660px){
+html[data-theme] body header{flex-direction:column;align-items:stretch;gap:8px;padding:9px 13px!important}
+header .header-left{flex:auto;width:100%;padding:0}
+header .month-nav{width:100%;justify-content:space-between}
+header .month-nav .calendar-select-wrap{flex:1;min-width:0}
+header .month-nav #yearSelect,header .month-nav #monthSelect{width:100%!important;min-width:0!important}
+#tab-calendar .card:has(#calendarGrid){padding:12px 5px!important}
+#calendarGrid{gap:3px}
+#calendarGrid .cal-cell{padding:6px 0;border-radius:10px}
+#calendarGrid .cal-allow-line{font-size:clamp(7px,2.16vw,10px);letter-spacing:-.4px}
+#calendarGrid .badge{font-size:clamp(8px,2.36vw,10px);padding:3px 0}
+#tab-calendar .card:first-child{padding:12px}
+}
+@media(min-width:661px){#calendarGrid .cal-cell{min-height:96px}#calendarGrid .cal-allow-line{font-size:11px}#calendarGrid .badge{font-size:12px}}
+html[data-theme=light]{background:#f2f2f7!important;--text:#19191d;--sub:#696974;--border:#e6e6ec;--bar:rgba(250,250,253,.82);--ink:#076bda;--soft:#efeff4;--paper:#fff}
+html[data-theme=dark]{--bg:#000;--paper:#1c1c1e;--soft:#2c2c2e;--bar:#1c1c1edb;--ink:#5badff;--border:#353538}
+body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+html[data-theme] body header{border:0!important;box-shadow:0 1px 0 #86868d26!important}
+header h1{font-size:19px;letter-spacing:-.8px}
+header .tenure-badge{background:var(--soft)!important;color:var(--sub)!important;border:none;font-size:12px}
+header .month-nav button{border-radius:50%!important;width:35px;height:35px}
+#themeToggle{font-size:0!important}
+#themeToggle:before{content:"☾";font-size:23px}
+html[data-theme=dark] #themeToggle:before{content:"☀"}
+html[data-theme] body .bottom-nav{margin:auto;bottom:calc(10px + env(safe-area-inset-bottom));width:min(94%,480px);height:65px;border-radius:42px;padding:5px;border:1px solid #a5a5ad38!important;box-shadow:0 7px 25px #17173b1f,inset 0 1px 1px #ffffff4a!important}
+html[data-theme] .bottom-nav .nav-btn{border-radius:38px;gap:1px;font-size:11px}
+html[data-theme] .bottom-nav .nav-btn.active{background:var(--soft)!important}
+html[data-theme] .bottom-nav .nav-icon{background:none;box-shadow:none;height:26px}
+body .container{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+.tab-view{transform-origin:top center}
+html[data-theme] .tab-view>.card,html[data-theme] .loan-carousel-card{box-shadow:none!important;border:0!important;border-radius:19px!important}
+#tab-settings .form-row{padding-top:10px;padding-bottom:10px}
+#tab-settings .form-row input[type=checkbox],#ocCard input[type=checkbox]{
+appearance:none!important;-webkit-appearance:none!important;flex:none;margin:0;width:46px!important;height:28px!important;padding:0!important;border:none!important;border-radius:20px!important;background:#a2a2ac66!important;position:relative;transition:background .2s}
+#tab-settings .form-row input[type=checkbox]:checked,#ocCard input[type=checkbox]:checked{background:#34c759!important}
+#tab-settings .form-row input[type=checkbox]:before,#ocCard input[type=checkbox]:before{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:transform .2s}
+#tab-settings .form-row input[type=checkbox]:checked:before,#ocCard input[type=checkbox]:checked:before{transform:translateX(18px)}
+#tab-salary .net-pay-box{background:radial-gradient(ellipse at top right,#99baff66,transparent 65%),linear-gradient(120deg,#135ebf,#5149c4)!important;border-radius:21px}
+#tab-ledger .ledger-hero{border-radius:21px}
+#tab-ledger .ledger-hero-main,.net-pay-amount{letter-spacing:-1px;font-size:clamp(27px,6vw,34px);line-height:1.25}
+html[data-theme=dark] #calendarGrid .cal-allow-night{color:#b5bcff}
+html[data-theme=dark] #calendarGrid .cal-allow-ot{color:#ffb958}
+html[data-theme=dark] #calendarGrid .cal-allow-spec{color:#ff9292}
+#tab-settings #ocCard .ocRow{flex-wrap:wrap}
+#ocCard #ocKind,#ocCard #ocType{flex:1 1 90px}
+@media(prefers-reduced-motion:reduce){.tab-view,.card,.nav-btn{animation:none!important;transition:none!important}}
+@media(max-width:470px){#tab-ledger .ledger-hero-top{flex-wrap:wrap;gap:5px}#tab-ledger .ledger-hero-top>span:last-child{font-size:10px!important}}html[data-theme=light] .bottom-nav .nav-btn.active .nav-icon{background:none}</style><style>
+#quarterlyHealthSummary{container-type:inline-size}
+.quarter-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#quarterlyHealthSummary .quarter-chips>span{display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;min-height:30px;padding:4px 2px!important;line-height:16px;font-size:11px;letter-spacing:-.35px;border-radius:9px!important;font-variant-numeric:tabular-nums}
+.quarter-chips>span:not(.health-month-chip){border:1px solid transparent}
+@container (min-width:474px){.quarter-chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+html[data-theme=dark] .quarter-chips>span:not(.health-month-chip){background:#303034!important;color:#c2c2cd!important}
+html[data-theme=dark] .quarter-chips>span.health-month-chip{background:#45285f!important;color:#e3bcff!important}
 </style></head>
 <body>
 <dialog id="planner">
@@ -2575,7 +2678,7 @@ html[data-theme=dark] #calendarGrid .cal-cell.occasion.mint.today{background:#19
 </div>
 <header>
 <div class="header-left">
-<h1>📅 교대근무 · 급여관리</h1>
+<h1>근무달력</h1>
 <span class="tenure-badge" id="tenureBadge" onclick="switchJoinDateSetting()" title="입사일 설정으로 이동">1년 6개월</span>
 </div>
 <div class="month-nav">
@@ -3068,7 +3171,6 @@ html[data-theme=dark] #calendarGrid .cal-cell.occasion.mint.today{background:#19
 </div>
 </div>
 </div>
-</div>
 <!-- TAB 4: 가계부 -->
 <div class="tab-view" id="tab-ledger">
 <!-- 전체 연도 누적 자산 히어로 카드 -->
@@ -3402,23 +3504,24 @@ html[data-theme=dark] #calendarGrid .cal-cell.occasion.mint.today{background:#19
       </div>
 </div>
 </div>
+</div>
 <!-- Bottom Navigation -->
 <nav class="bottom-nav">
 <button class="nav-btn active" onclick="switchTab('calendar', this)">
-<span class="nav-icon">📅</span>
+<span class="nav-icon"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></svg></span>
 <span>근무달력</span>
 </button>
 <button class="nav-btn" onclick="switchTab('salary', this)">
-<span class="nav-icon">💰</span>
+<span class="nav-icon"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9V7H5a2 2 0 0 1 0-4h12v4M3 5v13q0 2 2 2h15v-5m1-5h-5a3 3 0 0 0 0 6h5zM16 13h.1"/></svg></span>
 <span>급여계산</span>
 </button>
 <button class="nav-btn" id="ledgerNavBtn" onclick="switchTab('ledger', this)">
-<span class="nav-icon">📒</span>
+<span class="nav-icon"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h13q1 0 1 1v16H6q-2 0-2-2V5q0-2 2-2M8 3v17m4-12h4m-4 4h3"/></svg></span>
 <span>가계부</span>
 </button>
 <button class="nav-btn" onclick="switchTab('settings', this)">
-<span class="nav-icon">⚙️</span>
-<span>기준일·동기화</span>
+<span class="nav-icon"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h4m4 0h10M3 17h10m4 0h4M7 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg></span>
+<span>설정</span>
 </button>
 </nav>
 <!-- Annual Leave History Modal -->
@@ -4815,10 +4918,10 @@ html[data-theme=dark] #calendarGrid .cal-cell.occasion.mint.today{background:#19
     ag('agHint').textContent=e?.repeat?'수정하거나 삭제하면 매년 반복되는 일정 전체에 적용됩니다.':'생일은 매년 반복을 체크해 주세요. 시간은 선택 사항입니다.';
     ag('planner').showModal();
   }
-  function agSave(remove){
+  async function agSave(remove){
     const list=state.occasions??=[],i=list.indexOf(agEditing);
     if(remove){
-      if(i<0||!confirm(agEditing.repeat?'반복 일정 전체를 삭제할까요?':'이 일정을 삭제할까요?'))return;
+      if(i<0||!await iosAsk(agEditing.repeat?'반복 일정 전체를 삭제할까요?':'이 일정을 삭제할까요?'))return;
       list.splice(i,1);
     }else{
       const e={repeat:ag('agRepeat').checked};
@@ -4873,7 +4976,7 @@ html[data-theme=dark] #calendarGrid .cal-cell.occasion.mint.today{background:#19
       const dates=ocWhen(e,currentYear);
       info.textContent=({solar:'양력',lunar:'음력',leap:'음력 윤달'})[e.type]+' '+e.y+'.'+e.m+'.'+e.d+(e.repeat?'부터 매년':' 한 번')+' → '+(dates.join(', ')||currentYear+'년 해당 없음');
       label.append(info);del.className='btn btn-sm';del.textContent='삭제';
-      del.onclick=()=>{if(confirm(e.name+' 일정을 삭제할까요?')){state.occasions.splice(i,1);persistState();renderAll()}};
+      del.onclick=async()=>{if(await iosAsk(e.name+' 일정을 삭제할까요?')){state.occasions.splice(i,1);persistState();renderAll()}};
       const edit=document.createElement('button');edit.className='agBtn';edit.textContent='수정';edit.onclick=()=>agOpen('',e);label.append(document.createElement('br'),edit);row.append(label,kind,del);list.append(row);
     });
   }
@@ -4986,7 +5089,7 @@ html[data-theme=dark] #calendarGrid .cal-cell.occasion.mint.today{background:#19
         <span>🩺 분기별 보건휴무 (${healthUsedCount}/4회 사용)</span>
         <span style="font-size:10.5px; font-weight:500;">분기당 1회 제한</span>
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:4px;">${qBadgesHtml}</div>
+      <div class="quarter-chips">${qBadgesHtml}</div>
     `;
 
     const histEl = document.getElementById('leaveHistoryModalBody') || document.getElementById('leaveHistoryList');
@@ -9669,5 +9772,164 @@ html[data-theme=dark] #calendarGrid .cal-cell.occasion.mint.today{background:#19
   .calendar-picker-overlay.open .calendar-picker-card { animation-duration: .01ms !important; }
 }
 </style>
+<script>
+(()=>{
+ const head=document.querySelector('header');
+ const update=()=>document.documentElement.style.setProperty('--iosTop',head.offsetHeight+'px');
+ update();new ResizeObserver(update).observe(head);
+ const refresh=()=>{head.querySelector('h1').textContent=document.querySelector('.nav-btn.active span:last-child')?.textContent||'근무달력'};
+ new MutationObserver(refresh).observe(document.querySelector('.bottom-nav'),{attributes:true,subtree:true,attributeFilter:['class']});refresh();
+})();
+</script><style>
+html[data-theme] body :is(.modal-sheet,.loan-modal-sheet) button.btn.btn-outline{background:var(--soft)!important;color:var(--pick)!important;border:0!important;box-shadow:none!important} html[data-theme] #iosPanel .item[aria-pressed=true]{color:var(--pick)!important} html[data-theme] #iosPanel .days .on{color:white!important}
+html[data-theme]{--sheet:rgba(252,252,255,.97);--fog:rgba(22,25,43,.32);--pick:#076ee6;--tint:#e6f1ff}
+html[data-theme=dark]{--sheet:rgba(30,30,34,.98);--fog:rgba(0,0,0,.52);--pick:#70baff;--tint:#183453}
+html:has(dialog[open],.modal-backdrop.open,.loan-modal-backdrop.open,.calendar-picker-overlay.open){overflow:hidden}
+body :is(.modal-backdrop,.loan-modal-backdrop,.calendar-picker-overlay).open,dialog::backdrop,#planner::backdrop{background:var(--fog)!important;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+body :is(.modal-backdrop,.loan-modal-backdrop,.calendar-picker-overlay).open{z-index:2100!important;padding:12px 10px max(12px,env(safe-area-inset-bottom))!important;align-items:center!important}
+body .toast{z-index:2600}
+html[data-theme] body :is(.modal-sheet,.loan-modal-sheet,.calendar-picker-card,#planner,#iosPanel){
+ background:var(--sheet)!important;color:var(--text)!important;border:1px solid #ffffff40!important;border-radius:27px!important;box-shadow:0 20px 64px #10153030!important;max-height:90vh!important;max-height:90dvh!important;overflow:auto!important;overscroll-behavior:contain;box-sizing:border-box}
+body :is(.modal-sheet,.loan-modal-sheet){padding:18px!important;width:min(100%,480px)!important}
+html[data-theme] body :is(.modal-backdrop,.loan-modal-backdrop,.calendar-picker-overlay).open>:first-child,body dialog[open]{animation:sheetUp .29s cubic-bezier(.2,.78,.25,1) both!important;transform-origin:center bottom}
+@keyframes sheetUp{from{opacity:0;transform:translateY(24px) scale(.972)}to{opacity:1;transform:none}}
+@media(max-width:600px){
+body :is(.modal-backdrop,.loan-modal-backdrop).open{align-items:flex-end!important}
+body :is(.modal-sheet,.loan-modal-sheet,.calendar-picker-card,#planner,#iosPanel:not(.danger))::before{content:"";display:block;background:#93939b66;width:38px;height:5px;border-radius:10px;margin:0 auto 13px}
+body .calendar-picker-card{padding-top:12px}
+body #iosPanel:not(.danger),html[data-theme] body #planner{margin:auto auto max(12px,env(safe-area-inset-bottom))!important;width:calc(100% - 20px);max-width:none}
+}
+body :is(.modal-sheet,.loan-modal-sheet)>div:first-child>button,body .calendar-picker-close,#iosPanel .x{border-radius:50%!important;width:32px!important;height:32px!important;background:var(--soft)!important;border:none;color:var(--sub)!important;font-size:17px!important;padding:0;flex:none}
+body :is(.modal-sheet,.loan-modal-sheet,#planner) .btn{min-height:44px;border-radius:15px;box-shadow:none}
+body :is(.modal-sheet,.loan-modal-sheet,#planner) .btn:not(.btn-outline):not(.btn-danger):not([style*="background"]){background:#0876eb!important;color:white!important}
+body :is(.modal-sheet,.loan-modal-sheet,#planner) :is(input:not([type=checkbox]),textarea,select),html[data-theme] #iosPanel input{background:var(--soft)!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:12px!important;color:var(--text)!important;min-height:38px;max-width:100%}
+body :is(.modal-sheet,.loan-modal-sheet) .form-row{gap:9px;flex-wrap:wrap}
+#editModal .status-grid{gap:7px}
+html[data-theme] #editModal .status-opt,html[data-theme] #calendarPickerModal .calendar-picker-option{background:var(--soft)!important;color:var(--text)!important;border:0!important;box-shadow:none;border-radius:14px;min-height:42px;display:grid;place-items:center}
+html[data-theme] #editModal .status-opt.selected,html[data-theme] #calendarPickerModal .calendar-picker-option.selected{background:#0876eb!important;color:white!important;box-shadow:0 4px 10px #017aff22}
+#calendarPickerModal .calendar-picker-head{background:none;padding:15px 18px 5px}
+#calendarPickerModal .calendar-picker-kicker{display:none}
+#calendarPickerModal .calendar-picker-title{font-size:19px}
+#calendarPickerModal .calendar-picker-content{padding-bottom:20px}
+#calendarPickerModal .calendar-picker-grid:not(.months){grid-template-columns:repeat(3,minmax(0,1fr))}
+#editModal .agBtn{background:var(--tint);color:var(--pick);border:none;border-radius:12px}
+body select:not(#yearSelect):not(#monthSelect){appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='16' viewBox='0 0 11 16'%3E%3Cpath d='M2 6l3.5-3.5L9 6M2 10l3.5 3.5L9 10' fill='none' stroke='%23888995' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E")!important;background-position:right 7px center!important;background-repeat:no-repeat!important;padding-right:21px!important;cursor:pointer;text-overflow:ellipsis}
+#iosPanel{margin:auto;width:min(410px,94vw);padding:16px;max-width:none}
+#iosPanel[open]{display:flex;flex-direction:column;gap:10px}
+#iosPanel:not(.danger)::before{flex:none;margin-bottom:0}
+#iosPanel .top,#iosPanel .bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#iosPanel h2{font-size:18px;letter-spacing:-.5px;margin:0;overflow-wrap:anywhere}
+#iosPanel button{font:inherit;font-size:15px;color:var(--pick);background:none;border:none;cursor:pointer;border-radius:13px;min-height:40px;padding:6px 10px}
+#iosPanel button:active{background:var(--tint)}
+#iosPanel .list{overflow:auto;overscroll-behavior:contain;max-height:58dvh}
+#iosPanel .item{width:100%;min-height:47px;color:var(--text);display:flex;align-items:center;text-align:left;justify-content:space-between;overflow-wrap:anywhere;gap:8px;padding:10px 14px}
+#iosPanel .item[aria-pressed=true]{color:var(--pick);background:var(--tint);font-weight:700}
+#iosPanel .item[aria-pressed=true]:after{content:"✓";font-size:18px}
+#iosPanel button:disabled{opacity:.46}
+#iosPanel input{width:100%;padding:9px 12px;font-size:16px}
+#iosPanel.danger{width:min(310px,88vw);text-align:center;padding:22px 0 0}
+#iosPanel.danger p{margin:0;padding:0 20px 10px;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
+#iosPanel.danger .bar{border-top:1px solid var(--border);gap:0}
+#iosPanel.danger button{flex:1;border-radius:0;height:49px;font-weight:650}
+#iosPanel.danger button+button{border-left:1px solid var(--border);color:#f04444}
+#iosPanel .days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;align-items:center;gap:2px}
+#iosPanel .days span{font-size:12px;color:var(--sub);padding:5px 0}
+#iosPanel .days button{padding:0;color:var(--text)}
+#iosPanel .days button.on,#iosPanel button.ok{background:#0876eb;color:white;font-weight:650}
+#iosPanel .clock{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0;font-size:24px}
+#iosPanel .clock input{width:90px;font-size:30px;text-align:center}
+@media(prefers-reduced-motion:reduce){html[data-theme] body :is(.modal-backdrop,.loan-modal-backdrop,.calendar-picker-overlay).open>:first-child,body dialog[open]{animation:none!important}}
+</style>
+<dialog id="iosPanel" aria-labelledby="iosHeading"></dialog>
+<script>
+(()=>{
+const panel=document.getElementById('iosPanel');
+const make=(tag,parent,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n};
+const button=(p,text,fn,cls='')=>{const b=make('button',p,cls,text);b.type='button';b.onclick=fn;return b};
+function start(title,danger=false){
+ panel.replaceChildren();panel.className=danger?'danger':'';
+ const top=danger?panel:make('div',panel,'top');
+ make('h2',top,'',title).id='iosHeading';
+ if(!danger)button(top,'×',()=>panel.close(),'x').setAttribute('aria-label','닫기');
+}
+window.iosAsk=message=>new Promise(resolve=>{
+ start('일정 삭제',true);make('p',panel,'',message);const bar=make('div',panel,'bar');
+ button(bar,'취소',()=>panel.close());button(bar,'삭제',()=>panel.close('yes'));
+ panel.returnValue='';panel.addEventListener('close',()=>resolve(panel.returnValue==='yes'),{once:true});panel.showModal();
+});
+panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}});
+const titles={loanThemeInput:'대출 카드 색상',agTime:'일정 시간',ocYear:'시작 연도',ocMonth:'월 선택',ocDay:'일 선택',joinDateInput:'입사일',anchorDate:'교대근무 기준일',customHolDate:'공휴일 날짜',taxReductionStartDate:'감면 시작일',loanStartDateInput:'대출 시작일',loanEndDateInput:'대출 만기일',newFixedExpType:'지출 유형',newFixedExpGroup:'그룹 선택',newFixedExpScope:'적용 기간',ledgerSaveMode:'저축 방식',anchorPhase:'기준일 근무',modalLateShiftType:'지각 근무 유형'};
+function commit(n,val){
+ const before=n.value;
+ if(n.tagName==='SELECT')n.selectedIndex=val;else n.value=val;
+ panel.close();
+ if(before!==n.value){for(const name of ['input','change'])n.dispatchEvent(new Event(name,{bubbles:true}))}
+}
+function choice(n){
+ const options=Array.from(n.options).filter(o=>!o.hidden);
+ let search;
+ if(options.length>12){search=make('input',panel);search.type='search';search.placeholder='목록 검색';search.setAttribute('aria-label','목록 검색')}
+ const list=make('div',panel,'list');
+ function draw(query=''){
+ list.replaceChildren();
+ for(const o of options){
+ if(!o.label.toLowerCase().includes(query.toLowerCase().trim()))continue;
+ const b=button(list,o.label||'선택 안 함',()=>commit(n,o.index),'item');
+ b.disabled=o.disabled||o.parentElement.disabled;b.setAttribute('aria-pressed',o.selected);
+ }
+ if(!list.children.length)make('p',list,'','검색 결과가 없어요.');
+ }
+ draw();if(search)search.oninput=()=>draw(search.value);
+ panel.showModal();const selected=list.querySelector('[aria-pressed=true]');
+ if(selected)list.scrollTop=selected.offsetTop-list.offsetTop-list.clientHeight/2+20;
+}
+const pad=v=>String(v).padStart(2,'0');
+function clock(n){
+ const box=make('div',panel,'clock'),vals=(n.value||'09:00').split(':');
+ const inputs=vals.map((v,i)=>{if(i)make('span',box,'',':');const f=make('input',box);f.inputMode='numeric';f.maxLength=2;f.value=v;f.onfocus=()=>f.select();f.setAttribute('aria-label',i?'분':'시');return f});
+ const hint=make('small',panel,'','24시간 기준으로 입력하세요.');
+ const bar=make('div',panel,'bar');button(bar,'시간 지우기',()=>commit(n,''));
+ button(bar,'완료',()=>{if(inputs.some((x,i)=>!/^\d{1,2}$/.test(x.value)||+x.value>(i?59:23)))return hint.textContent='시는 00~23, 분은 00~59까지 입력해 주세요.';commit(n,inputs.map(x=>pad(+x.value)).join(':'))},'ok');
+ panel.showModal();
+}
+function date(n){
+ const now=new Date(),today=agToday();
+ let [y,m]=(n.value||today).split('-').map(Number);
+ const bar=make('div',panel,'bar'),grid=make('div',panel,'days'),footer=make('div',panel,'bar');
+ button(footer,'오늘',()=>commit(n,today));if(!n.required)button(footer,'지우기',()=>commit(n,''));
+ function draw(){
+ bar.replaceChildren();grid.replaceChildren();
+ const move=d=>{let a=new Date(y,m-1+d,1);if(a.getFullYear()<100||a.getFullYear()>9999)return;y=a.getFullYear();m=a.getMonth()+1;draw()};
+ for(const [s,d] of [['«',-12],['‹',-1],[y+'년 '+m+'월',0],['›',1],['»',12]]){
+ if(!d)make('strong',bar,'',s);else button(bar,s,()=>move(d)).setAttribute('aria-label',({'-12':'이전 해','-1':'이전 달','1':'다음 달','12':'다음 해'})[d]);
+ }
+ for(const w of '일월화수목금토')make('span',grid,'',w);
+ for(let i=0;i<new Date(y,m-1,1).getDay();i++)make('span',grid);
+ for(let i=1;i<=new Date(y,m,0).getDate();i++){
+ const iso=String(y).padStart(4,'0')+'-'+pad(m)+'-'+pad(i);
+ const b=button(grid,i,()=>commit(n,iso),n.value===iso?'on':'');
+ if(iso===today)b.style.boxShadow='inset 0 0 0 1px var(--pick)';
+ b.disabled=!!((n.min&&iso<n.min)||(n.max&&iso>n.max));
+ }
+ }
+ draw();panel.showModal();
+}
+const target=e=>e.target.closest?.('select:not([multiple]),input[type=date],input[type=time]');
+function open(e){
+ const n=target(e);if(!n||n.disabled||n.readOnly||panel.open)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(n.id==='yearSelect'||n.id==='monthSelect'){openCalendarPicker(n.id==='yearSelect'?'year':'month');return}
+ const label=n.closest('.form-row')?.querySelector('.form-label')?.firstChild?.textContent.trim();
+ start(titles[n.id]||n.getAttribute('aria-label')||label||'항목 선택');
+ if(n.type==='date')date(n);else if(n.type==='time')clock(n);else choice(n);
+}
+document.addEventListener('mousedown',e=>{if(target(e))e.preventDefault()},true);
+document.addEventListener('click',open,true);
+document.addEventListener('keydown',e=>{
+ if(['Enter',' ','ArrowDown','ArrowUp','F4'].includes(e.key)&&target(e))open(e);
+ if(e.key==='Escape'&&!document.querySelector('dialog[open]'))document.querySelector('.calendar-picker-overlay.open .calendar-picker-close,.modal-backdrop.open .modal-sheet>div:first-child button,.loan-modal-backdrop.open .loan-modal-sheet>div:first-child button')?.click()
+},true);
+})();
+</script>
 </body>
 </html>
