@@ -2665,6 +2665,8 @@ header .header-left #tenureBadge{margin-left:0}
 <div class="header-left">
 <h1>근무달력</h1>
 <span class="tenure-badge" id="tenureBadge" onclick="switchJoinDateSetting()" title="입사일 설정으로 이동">1년 6개월</span>
+<button type="button" id="headerSimpleMode" aria-label="간편모드" aria-pressed="false" title="간편모드 전환" onclick="setSimpleModeEnabled(!state.simpleModeEnabled)">간편모드 <span id="headerSimpleModeState" aria-hidden="true">OFF</span></button>
+<button type="button" id="headerWorkspaceMode" aria-label="데스크탑 화면" aria-pressed="false" title="데스크탑으로 전환">모바일</button>
 <button type="button" id="backNow" onclick="jumpToMonth(agToday());window.scrollTo(0,0)">이번 달</button>
 <button type="button" id="fastEvent" title="일정 추가" aria-label="일정 추가" onclick="const first=formatDateStr(currentYear,currentMonth,1);agOpen(agToday().slice(0,7)===first.slice(0,7)?agToday():first)">＋</button>
 </div>
@@ -2696,6 +2698,10 @@ header .header-left #tenureBadge{margin-left:0}
 </div>
 <div class="leave-grid" id="annualLeaveSummary"></div>
 <div class="leave-history" id="leaveHistoryList" style="display:none;"></div>
+<details class="leave-quantity-card" id="leaveQuantityCard" ontoggle="if(this.open)renderLeaveQuantities(currentYear)">
+  <summary>연차 일수별 비교표</summary>
+  <div id="leaveQuantityResult"></div>
+</details>
 </div>
 <div class="card" style="padding: 12px 8px;">
 <div id="gridTools"><strong id="gridTitle"></strong></div>
@@ -2713,6 +2719,7 @@ header .header-left #tenureBadge{margin-left:0}
 <div class="tab-view" id="tab-salary">
 <div class="net-pay-box">
 <div class="net-pay-title"><span id="salarySelectedMonthLabel">2026년 12월</span> 월급 실수령액 (상여 제외 · 세후)</div>
+<div class="pay-period-flow" id="salaryWorkPayPeriod"></div>
 <div class="net-pay-amount" id="netPayDisplay">0원</div>
 <div class="net-pay-sub">
 <span id="grossPaySub">월급 세전: 0원</span>
@@ -2729,6 +2736,20 @@ header .header-left #tenureBadge{margin-left:0}
 </div>
 </div>
 </div>
+<section class="pay-compare-panel pay-compare-actual" id="actualPayPanel" aria-labelledby="actualPayTitle">
+  <h3 class="pay-compare-title" id="actualPayTitle">예상 월급 vs 실제 입금액</h3>
+  <div class="pay-compare-totals">
+    <div><span>예상 입금액</span><strong id="actualPayEstimate"></strong></div>
+    <div><span>차이 (실제 − 예상)</span><strong id="actualPayDifference" aria-live="polite">—</strong></div>
+  </div>
+  <form class="pay-compare-form" onsubmit="saveActualPay(event)">
+    <div class="pay-compare-field"><label for="actualPayInput">실제 입금액 (원)</label>
+    <input type="text" inputmode="numeric" id="actualPayInput" placeholder="선택 입력" autocomplete="off" maxlength="22"/></div>
+    <button type="submit" class="btn btn-sm">저장</button>
+    <button type="button" class="btn btn-outline btn-sm" id="actualPayClear" onclick="clearActualPay()" hidden>지우기</button>
+  </form>
+  <p class="pay-compare-note">같은 달에 받은 월급·상여·연차수당을 합쳐서 입력해. 3월 연말정산을 반영하도록 설정했다면 그 금액도 예상액에 포함돼. 실제 입금액은 비교에만 사용해.</p>
+</section>
 <div class="year-banner">
 <div>
 <div class="year-banner-label"><span id="annualSummaryYearLabel">2026</span>년 1~12월 연간 예상 실수령액</div>
@@ -2796,7 +2817,7 @@ header .header-left #tenureBadge{margin-left:0}
 <!-- 연말정산 예상 환급액 계산기 -->
 <div class="card" data-simple-hide="true">
 <div class="card-title">
-<span>🧾 <span id="yearendYearTitle">2026</span>년 연말정산 예상 환급액</span>
+<span>🧾 <span id="yearendYearTitle">2026</span>년 연말정산 예상액</span>
 <span style="font-size:11px; color:var(--primary); font-weight:700;">1~12월 급여·4대보험 자동연동</span>
 </div>
 <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;">
@@ -2806,10 +2827,11 @@ header .header-left #tenureBadge{margin-left:0}
 </div>
 <div id="yearendRefundDisplay" style="font-size:24px; font-weight:800; color:#1d4ed8;">+0원</div>
 <div style="font-size:11px; color:var(--sub); margin-top:4px; display:flex; justify-content:space-between;">
-<span id="yearendPaidTaxSub">기납부세액(1~12월): 0원</span>
+<span id="yearendPaidTaxSub">기납부세액 추정 (귀속 1~12월): 0원</span>
 <span id="yearendFinalTaxSub">결정세액: 0원</span>
 </div>
 </div>
+<div class="formula-box" id="yearendHealthSummary" style="margin-top:10px;" aria-live="polite"></div>
 <div class="form-row">
 <div class="form-label">
           1년치 현금영수증 사용액 (원)
@@ -2840,12 +2862,19 @@ header .header-left #tenureBadge{margin-left:0}
 </div>
 <div class="form-row" style="background:#f0fdf4; border-radius:10px; padding:8px 10px; margin-top:4px; border:1px solid #bbf7d0;">
 <div class="form-label">
-          다음해 3월 급여·가계부에 환급/추납 자동 반영
-          <span class="form-sub" id="nextMarchReflectSub">다음연도 3월 월급 실수령액 및 가계부 수입에 자동 합산</span>
+          다음해 3월 급여·가계부에 세금 환급/추납만 자동 반영
+          <span class="form-sub" id="nextMarchReflectSub">다음연도 3월 월급과 가계부에 세금 정산만 반영 (건강보험 별도)</span>
 </div>
 <input id="yearendReflectMarch" onchange="saveYearEndTaxInputs()" type="checkbox"/>
 </div>
 <div class="formula-box" id="yearendBreakdownDetail" style="margin-top:10px;"></div>
+<details id="yearendHealthDetails" style="margin-top:8px; color:var(--text);">
+  <summary style="font-weight:700; cursor:pointer;">건강보험·장기요양 월별 차액 / 신고 기준금액 입력</summary>
+  <div class="salary-table-wrap" style="margin-top:8px; overflow-x:auto;">
+    <table class="salary-table" id="yearendHealthTable" style="min-width:570px;"></table>
+  </div>
+  <div id="yearendHealthNote" class="form-sub" style="margin-top:6px;"></div>
+</details>
 </div>
 <!-- 급여 명세 상세 -->
 <div class="card">
@@ -2959,9 +2988,9 @@ header .header-left #tenureBadge{margin-left:0}
 <div class="form-row">
 <div class="form-label">
           야간근무 인정시간 (시간)
-          <span class="form-sub">22:00~06:00 중 휴게 제외 시간 (예: 7)</span>
+          <span class="form-sub">22:00~06:00 중 휴게 제외 시간 (예: 6.8)</span>
 </div>
-<input id="nightHours" oninput="saveSettings()" step="0.5" type="number"/>
+<input id="nightHours" oninput="saveSettings()" min="0" step="0.1" type="number"/>
 </div>
 <div class="form-row">
 <div class="form-label">
@@ -3530,6 +3559,7 @@ header .header-left #tenureBadge{margin-left:0}
 <!-- Date Edit Modal -->
 <div class="modal-backdrop" id="editModal" onclick="closeModal(event)">
 <div class="modal-sheet" onclick="event.stopPropagation()">
+<div class="edit-scroll-body">
 <div style="display:flex; justify-content:space-between; align-items:center;">
 <strong id="modalDateTitle" style="font-size:17px;">2026-12-01</strong>
 <button onclick="closeModal()" style="border:none; background:none; font-size:20px; color:var(--sub);">✕</button>
@@ -3554,11 +3584,11 @@ header .header-left #tenureBadge{margin-left:0}
 <div style="font-size:12px; color:#64748b; margin-bottom:10px;">5월 19~31일은 209시간 기본급 대신 날짜별 시급 × 실제 근무시간으로 계산합니다.</div>
 <div class="form-row" style="border:0; padding:5px 0;">
 <div class="form-label">적용 시급 (원)</div>
-<input id="modalMayHourlyWage" min="0" placeholder="예: 10500" step="1" style="width:150px;" type="number"/>
+<input id="modalMayHourlyWage" oninput="renderShiftPayPreview()" min="0" placeholder="예: 10500" step="1" style="width:150px;" type="number"/>
 </div>
 <div class="form-row" style="border:0; padding:5px 0;">
 <div class="form-label">실제 근무시간 (시간)</div>
-<input id="modalMayWorkedHours" min="0" placeholder="예: 10.5" step="0.1" style="width:150px;" type="number"/>
+<input id="modalMayWorkedHours" oninput="renderShiftPayPreview()" min="0" placeholder="예: 10.5" step="0.1" style="width:150px;" type="number"/>
 </div>
 </div>
 <div class="form-row" id="lateShiftTypeRow" style="display:none;">
@@ -3582,17 +3612,30 @@ header .header-left #tenureBadge{margin-left:0}
 <div class="form-label">
         연장근무 조정 시간 (h)
         <span class="form-sub">숫자 입력 후 +/- 버튼 또는 - 직접 입력 (예: -2.5)</span>
+<span class="form-sub">야간근무·야간특근에서 잔업을 빼면 야간수당 인정시간도 1시간 줄어요.</span>
 </div>
 <div style="display:flex; align-items:center; gap:6px;">
 <button class="btn btn-outline btn-sm" onclick="toggleExtraOtSign()" style="padding:8px 10px; font-weight:800; min-width:44px;" type="button">+ / -</button>
-<input id="modalExtraOt" inputmode="decimal" style="width:92px; text-align:right;" type="text" value="0"/>
+<input id="modalExtraOt" oninput="renderShiftPayPreview()" inputmode="decimal" style="width:92px; text-align:right;" type="text" value="0"/>
 </div>
 </div>
 <div class="form-row">
 <div class="form-label">메모</div>
 <input id="modalMemo" placeholder="특이사항 입력" style="width:180px;" type="text"/>
 </div>
-<div style="display:flex; gap:8px; margin-top:14px;">
+<p class="pay-compare-note" id="shiftPreviewHint">주간특근 또는 야간특근을 눌러 저장 전에 예상 입금액을 비교할 수 있어.</p>
+<section class="pay-compare-panel" id="shiftPayPreview" aria-labelledby="shiftPreviewTitle" hidden>
+  <h3 class="pay-compare-title" id="shiftPreviewTitle">특근 미리보기</h3>
+  <p class="pay-compare-note" id="shiftPreviewPeriod"></p>
+  <div class="pay-compare-totals">
+    <div><span>현재 예상</span><strong id="shiftPayBefore"></strong></div>
+    <div><span>특근 적용 시</span><strong id="shiftPayAfter"></strong></div>
+  </div>
+  <div class="pay-compare-delta"><span>예상 입금 차이</span><strong id="shiftPayDelta" aria-live="polite"></strong></div>
+  <p class="pay-compare-note">저장하기를 누르기 전까지 근무 기록은 바뀌지 않아.</p>
+</section>
+</div>
+<div class="edit-fixed-actions" style="display:flex; gap:8px; margin-top:14px;">
 <button class="btn btn-outline" onclick="resetDayRecord()" style="flex:1;">초기화</button>
 <button class="btn" onclick="saveDayRecord()" style="flex:2;">저장하기</button>
 </div>
@@ -4805,6 +4848,10 @@ header .header-left #tenureBadge{margin-left:0}
     document.body.classList.toggle('simple-mode', state.simpleModeEnabled);
     const toggle = document.getElementById('simpleModeEnabledToggle');
     if (toggle) toggle.checked = state.simpleModeEnabled;
+    const headerToggle = document.getElementById('headerSimpleMode');
+    if (headerToggle) headerToggle.setAttribute('aria-pressed', String(state.simpleModeEnabled));
+    const headerState = document.getElementById('headerSimpleModeState');
+    if (headerState) headerState.textContent = state.simpleModeEnabled ? 'ON' : 'OFF';
   }
 
   function switchTab(tabName, btn) {
@@ -5091,6 +5138,7 @@ header .header-left #tenureBadge{margin-left:0}
         `<span class="leave-chip" onclick="jumpToDate('${it.dateStr}')">${it.label}</span>`
       ).join('');
     }
+    if (document.getElementById('leaveQuantityCard').open) renderLeaveQuantities(currentYear);
   }
 
   function getBonusPercentForWorkMonth(year, monthIdx) {
@@ -5186,8 +5234,28 @@ header .header-left #tenureBadge{margin-left:0}
     return Number(state.ordWage) || 0;
   }
 
+  function getDayRecognizedNightHours(eff) {
+    const configured = Number(state.nightHours ?? 6.8);
+    const fullHours = Number.isFinite(configured) ? Math.max(0, configured) : 6.8;
+    if (eff.status === 'NIGHT' || eff.status === 'OT_NIGHT') {
+      // 이 계산기의 근무 기준: 야간 잔업을 줄인 날은 식사시간 1시간을 야간 인정시간에서도 제외.
+      return Number(eff.extraOt) < 0 ? Math.max(0, fullHours - 1) : fullHours;
+    }
+    if (eff.status === 'LATE' && eff.lateShiftType === 'NIGHT') {
+      const shiftHours = Number(state.shiftHours) || 10.5;
+      const workedHours = Math.max(0, Number(eff.workedHours) || 0);
+      return fullHours * (shiftHours > 0 ? Math.min(1, workedHours / shiftHours) : 1);
+    }
+    return 0;
+  }
+
+  function calcNightPremium(ordinaryHourlyWage, recognizedHours) {
+    // 야간 가산은 특근 여부와 관계없이 통상시급의 50%.
+    return Math.round(ordinaryHourlyWage * 0.5 * recognizedHours);
+  }
+
   function getDayAllowanceLines(eff, ordWage) {
-    const nightH = Number(state.nightHours) || 6.8;
+    const nightPay = calcNightPremium(ordWage, getDayRecognizedNightHours(eff));
     const shiftH = Number(state.shiftHours) || 10;
     const extraOt = Number(eff.extraOt) || 0;
     const lines = [];
@@ -5199,7 +5267,6 @@ header .header-left #tenureBadge{margin-left:0}
     } else if (eff.status === 'NIGHT') {
       const otH = Math.max(0, Math.max(0, shiftH - 8) + extraOt);
       const otPay = Math.round(ordWage * 1.5 * otH);
-      const nightPay = Math.round(ordWage * 0.5 * nightH);
       if (nightPay > 0) lines.push({ cls: 'cal-allow-night', text: `야 ${nightPay.toLocaleString()}` });
       if (otPay > 0) lines.push({ cls: 'cal-allow-ot', text: `잔 ${otPay.toLocaleString()}` });
     } else if (eff.status === 'OT_DAY') {
@@ -5209,18 +5276,13 @@ header .header-left #tenureBadge{margin-left:0}
     } else if (eff.status === 'OT_NIGHT') {
       const specH = Math.max(0, Math.max(0, shiftH - 8) + extraOt);
       const specOtPay = Math.round(ordWage * 2.0 * specH);
-      const specNightPay = Math.round((ordWage * 2.0) * 0.5 * nightH);
-      if (specNightPay > 0) lines.push({ cls: 'cal-allow-night', text: `야 ${specNightPay.toLocaleString()}` });
+      if (nightPay > 0) lines.push({ cls: 'cal-allow-night', text: `야 ${nightPay.toLocaleString()}` });
       if (specOtPay > 0) lines.push({ cls: 'cal-allow-spec', text: `잔 ${specOtPay.toLocaleString()}` });
     } else if (eff.status === 'LATE') {
       const workedH = Math.max(0, Number(eff.workedHours));
       const otH = Math.max(0, Math.max(0, workedH - 8) + extraOt);
       const otPay = Math.round(ordWage * 1.5 * otH);
-      if (eff.lateShiftType === 'NIGHT') {
-        const ratio = shiftH > 0 ? Math.min(1, workedH / shiftH) : 1;
-        const nightPay = Math.round(ordWage * 0.5 * (nightH * ratio));
-        if (nightPay > 0) lines.push({ cls: 'cal-allow-night', text: `야 ${nightPay.toLocaleString()}` });
-      }
+      if (nightPay > 0) lines.push({ cls: 'cal-allow-night', text: `야 ${nightPay.toLocaleString()}` });
       if (otPay > 0) lines.push({ cls: 'cal-allow-ot', text: `잔 ${otPay.toLocaleString()}` });
     }
     return lines;
@@ -5231,7 +5293,185 @@ header .header-left #tenureBadge{margin-left:0}
     if (btns && btns[1]) switchTab('salary', btns[1]);
   }
 
-  function calculateYearMonthlySalaries(year) {
+  function getNextPayMonth(year, monthIdx) {
+    return monthIdx === 11 ? { year: year + 1, monthIdx: 0 } : { year, monthIdx: monthIdx + 1 };
+  }
+
+  function formatWorkPayPeriod(workYear, workMonth, payYear, payMonth) {
+    return `${workYear}년 ${workMonth + 1}월 근무 → ${payYear}년 ${payMonth + 1}월 입금`;
+  }
+
+  function formatCompareWon(value, signed = false) {
+    const sign = value < 0 ? '−' : signed && value > 0 ? '+' : '';
+    return `${sign}${Math.abs(value).toLocaleString('ko-KR')}원`;
+  }
+
+  function comparePayMonthAvailable(workYear, workMonth) {
+    const endDay = new Date(workYear, workMonth + 1, 0).getDate();
+    return formatDateStr(workYear, workMonth, endDay) >= (state.joinDate || '2025-05-19') &&
+      !(workYear === 2025 && workMonth < 4);
+  }
+
+  function renderActualPayComparison(workYear, workMonth, estimatedNet) {
+    const available = comparePayMonthAvailable(workYear, workMonth);
+    document.getElementById('salaryWorkPayPeriod').textContent = available
+      ? formatWorkPayPeriod(workYear, workMonth, currentYear, currentMonth)
+      : `${currentYear}년 ${currentMonth + 1}월 입금 · 입사 전 근무분 없음`;
+    const panel = document.getElementById('actualPayPanel');
+    panel.hidden = !available;
+    if (!available) return;
+    panel.dataset.estimate = String(estimatedNet);
+    const saved = state.actualPayByReceiptMonth?.[getYmKey(currentYear, currentMonth)];
+    const hasSaved = Number.isSafeInteger(saved) && saved >= 0;
+    document.getElementById('actualPayInput').value = hasSaved ? saved.toLocaleString('ko-KR') : '';
+    document.getElementById('actualPayEstimate').textContent = formatCompareWon(estimatedNet);
+    document.getElementById('actualPayDifference').textContent = hasSaved ? formatCompareWon(saved - estimatedNet, true) : '—';
+    document.getElementById('actualPayClear').hidden = !hasSaved;
+  }
+
+  function saveActualPay(event) {
+    event.preventDefault();
+    const panel = document.getElementById('actualPayPanel');
+    if (panel.hidden) return;
+    const input = document.getElementById('actualPayInput');
+    const raw = input.value.trim().replace(/,/g, '');
+    const amount = Number(raw);
+    if (!/^\d+$/.test(raw) || !Number.isSafeInteger(amount)) {
+      showToast('실제 입금액을 0 이상의 원 단위 숫자로 입력해줘.');
+      input.focus();
+      return;
+    }
+    const key = getYmKey(currentYear, currentMonth);
+    state.actualPayByReceiptMonth = { ...state.actualPayByReceiptMonth, [key]: amount };
+    persistState();
+    refreshActualPayComparison();
+    showToast('실제 입금액을 저장했어.');
+  }
+
+  function clearActualPay() {
+    const panel = document.getElementById('actualPayPanel');
+    if (panel.hidden || !state.actualPayByReceiptMonth) return;
+    delete state.actualPayByReceiptMonth[getYmKey(currentYear, currentMonth)];
+    persistState();
+    refreshActualPayComparison();
+    showToast('실제 입금액을 지웠어.');
+  }
+
+  function refreshActualPayComparison() {
+    const work = getPrevYearMonth(currentYear, currentMonth);
+    const estimate = Number(document.getElementById('actualPayPanel').dataset.estimate);
+    renderActualPayComparison(work.year, work.monthIdx, estimate);
+  }
+
+  function compareDraftShiftPay(dateStr, draft) {
+    const [workYear, workMonthNumber] = dateStr.split('-').map(Number);
+    const workMonth = workMonthNumber - 1;
+    const pay = getNextPayMonth(workYear, workMonth);
+    const liveState = state;
+    try {
+      // The payroll engine lazily initializes yearly defaults. Isolate those writes too.
+      state = JSON.parse(JSON.stringify(liveState));
+      const before = getPrevMonthPaidSalarySnapshot(pay.year, pay.monthIdx);
+      state.records[dateStr] = draft;
+      const after = getPrevMonthPaidSalarySnapshot(pay.year, pay.monthIdx);
+      const total = snap => snap.regularNetPay + snap.bonusNetPay + snap.marchRefundPay;
+      return { period: formatWorkPayPeriod(workYear, workMonth, pay.year, pay.monthIdx), before: total(before), after: total(after) };
+    } finally {
+      state = liveState;
+    }
+  }
+
+  function renderShiftPayPreview() {
+    const panel = document.getElementById('shiftPayPreview');
+    const hint = document.getElementById('shiftPreviewHint');
+    const eligible = editingDateStr && editingDateStr >= (state.joinDate || '2025-05-19') &&
+      !(editingDateStr >= '2025-04-01' && editingDateStr < '2025-05-01');
+    const show = !!eligible && (selectedStatus === 'OT_DAY' || selectedStatus === 'OT_NIGHT');
+    panel.hidden = !show;
+    hint.hidden = !eligible || show;
+    if (!show) return;
+    const snapshot = compareDraftShiftPay(editingDateStr, buildDayRecordDraft().record);
+    document.getElementById('shiftPreviewPeriod').textContent = snapshot.period + ' · 예상 세후 합계';
+    document.getElementById('shiftPayBefore').textContent = formatCompareWon(snapshot.before);
+    document.getElementById('shiftPayAfter').textContent = formatCompareWon(snapshot.after);
+    document.getElementById('shiftPayDelta').textContent = formatCompareWon(snapshot.after - snapshot.before, true);
+  }
+
+  function packLeaveScenario(year, includePayout, payoutDays) {
+    const pack = calculateYearMonthlySalaries(year, includePayout, payoutDays);
+    const tax = computeYearEndTaxResult(year, pack);
+    const health = computeHealthSettlement(year, pack);
+    const payoutGross = pack.months[11].res.leaveAllowancePay;
+    const totalGross = pack.months.reduce((n, { res }) => n + res.grossPay, 0);
+    const payrollNet = pack.months.reduce((n, { res }) => n + res.netPay, 0);
+    const monthlyHealth = pack.months.reduce((n, { res }) => n + res.nhi + res.ltc, 0);
+    const finalHealth = health.paidHealth + health.paidCare + health.balance;
+    // Refund replaces withheld income/local tax with final tax. Replace estimated monthly health with the
+    // annual model's final premium (rather than subtracting a balance tied to another monthly basis).
+    const finalNet = payrollNet + tax.diffRefund + monthlyHealth - finalHealth;
+    return {
+      remaining: pack.remainingLeaveDec, payoutGross, totalGross, payrollNet,
+      withholdingCorrection: tax.diffRefund, finalTax: tax.totalDeterminedTax, finalHealth, finalNet,
+      taxableSalary: tax.totalSalary, smeReduction: tax.smeReduction,
+      pensionEligible: tax.pensionEligible, pensionCreditRate: tax.pensionTotalRatePct,
+      otherContrib: pack.months.reduce((n, { res }) => n + res.nps + res.ei + (res.mutualAid || 0), 0),
+      months: pack.months
+    };
+  }
+
+  function compareLeaveQuantities(year, includePayout) {
+    const original = state;
+    try {
+      state = JSON.parse(JSON.stringify(original));
+      const baseline = packLeaveScenario(year, false);
+      const remaining = baseline.remaining;
+      const rowFor = (days, result) => ({
+        days, gross: result.payoutGross, taxableSalary: result.taxableSalary,
+        finalTax: result.finalTax, extraTax: result.finalTax - baseline.finalTax,
+        extraInsurance: (result.finalHealth + result.otherContrib) - (baseline.finalHealth + baseline.otherContrib),
+        net: result.finalNet - baseline.finalNet, smeReduction: result.smeReduction,
+        pensionEligible: result.pensionEligible, pensionCreditRate: result.pensionCreditRate
+      });
+      const rows = [rowFor(0, baseline)];
+      if (includePayout && remaining > 0) {
+        // Expected real-world balances can be compared in half days. Keep malformed large imported balances bounded.
+        const step = Math.max(0.5, Math.ceil(remaining / 120 * 2) / 2);
+        for (let days = step; days < remaining; days += step) rows.push(rowFor(days, packLeaveScenario(year, true, days)));
+        rows.push(rowFor(remaining, packLeaveScenario(year, true, remaining)));
+      }
+      const best = rows.reduce((winner, row) => row.net > winner.net ? row : winner);
+      const noAddedTax = rows.reduce((last, row) => row.extraTax <= 0 ? row : last, rows[0]);
+      return { rows, best, noAddedTax, remaining, baseline: rows[0] };
+    } finally {
+      state = original;
+    }
+  }
+
+  function renderLeaveQuantities(year) {
+    const box = document.getElementById('leaveQuantityResult');
+    const { rows, best, noAddedTax } = compareLeaveQuantities(year, true);
+    const won = formatCompareWon;
+    const markup = rows.map((row, i) => {
+      const delta = i === 0 ? null : row.net - rows[i - 1].net;
+      const label = (row === best ? '<small>세후 최대</small>' : '') +
+        (row === noAddedTax && row.days > 0 ? '<small>추가세금 없음 최대</small>' : '');
+      return `<tr${row === best ? ' class="leave-quantity-best"' : ''}>
+        <th scope="row">${row.days.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}일${label}</th>
+        <td>${won(row.extraTax,true)}</td><td>${won(row.net,true)}</td>
+        <td>${delta === null ? '—' : won(delta,true)}</td>
+      </tr>`;
+    }).join('');
+    box.innerHTML = `
+      <div class="leave-quantity-scroll" tabindex="0" role="region" aria-label="연차 수당과 세금 비교표">
+        <table class="leave-quantity-table">
+          <caption>${year}년 귀속 예상 · 회사가 미사용수당을 지급하는 경우<br>0일 대비 세금·보험료 반영</caption>
+          <thead><tr><th scope="col">남길 일수</th><th scope="col">추가 세금</th><th scope="col">세후 수당</th><th scope="col">직전 행 대비<br>세후 차이</th></tr></thead>
+          <tbody>${markup}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function calculateYearMonthlySalaries(year, includeLeavePayout = true, payoutDays) {
     let extraOrdSum = 0;
     let totalAllowSum = 0;
     let taxFreeSum = 0;
@@ -5271,37 +5511,11 @@ header .header-left #tenureBadge{margin-left:0}
       else if (st === 'HALF') usedLeaveThroughDec += 0.5;
     });
     const remainingLeaveDec = Math.max(0, getYearAnnualLeaveTotal(year) - usedLeaveThroughDec);
-    const decLeaveAllowance = Math.round((h2Spec.ordWage * 8) * remainingLeaveDec);
+    const paidDays = payoutDays === undefined ? remainingLeaveDec : Math.min(remainingLeaveDec, Math.max(0, Number(payoutDays) || 0));
+    const decLeaveAllowance = includeLeavePayout ? Math.round((h2Spec.ordWage * 8) * paidDays) : 0;
 
-    // 지급일(귀속연도) 기준 감면 한도 계산:
-    // 전년도 12월 근무분은 당해 1월에 지급되므로 새해 한도(200만원)로 리셋되어 첫 번째로 차감됨
-    let priorDecSmeUsed = 0;
-    if (year - 1 >= 2024) {
-      const prevWageSpec = getYearWageSpec(year - 1);
-      const prevH1Base = Number(prevWageSpec.baseWageH1) || 0;
-      const prevH2Base = Number(prevWageSpec.baseWageH2) || 0;
-      const prevIsBonusOn = !!prevWageSpec.bonusEnabled;
-      const prevBonusPct = prevIsBonusOn ? (Number(prevWageSpec.bonusRate !== undefined ? prevWageSpec.bonusRate : state.bonusRate) || 0) : 0;
-      const prevH2Spec = buildHalf(prevH2Base, prevWageSpec.ordWageH2);
-      const prevYrPrefix = `${year - 1}-`;
-      let prevUsedLeave = 0;
-      Object.keys(state.records).forEach(dateStr => {
-        if (!dateStr.startsWith(prevYrPrefix)) return;
-        const st = state.records[dateStr].status;
-        if (st === 'LEAVE') prevUsedLeave += 1;
-        else if (st === 'HALF') prevUsedLeave += 0.5;
-      });
-      const prevRemLeave = Math.max(0, getYearAnnualLeaveTotal(year - 1) - prevUsedLeave);
-      const prevDecLeave = Math.round((prevH2Spec.ordWage * 8) * prevRemLeave);
-      const prevDecBonus = calcBonusForYearMonth(year - 1, 11, prevH1Base, prevH2Base, prevBonusPct) + getExtraBonusAmount(year - 1, 11);
-      const prevDecRes = calculateMonthSalary(
-        year - 1, 11, prevH2Spec.baseWageNum, prevH2Spec.monthlyBase209,
-        fixedOrd, totalAllowSum, taxFreeSum, prevH2Spec.ordWage, prevDecBonus, prevDecLeave, 0
-      );
-      priorDecSmeUsed = prevDecRes.smeDiscountThisMonth;
-    }
-
-    let smeUsedInYear = priorDecSmeUsed;
+    // 급여 감면 한도는 지급월이 아니라 근무 귀속연도(1~12월)별로 누적한다.
+    let smeUsedInYear = 0;
     const months = [];
     for (let m = 0; m < 12; m++) {
       const fallbackSpec = m < 6 ? h1Spec : h2Spec;
@@ -5316,20 +5530,16 @@ header .header-left #tenureBadge{margin-left:0}
       const extraBonusPay = getExtraBonusAmount(year, m);
       const mBonus = regularBonusPay + extraBonusPay;
       const mLeave = m === 11 ? decLeaveAllowance : 0;
-      // m === 11(12월 근무분)은 다음해 1월에 급여를 받으므로 다음해 새 한도(0원 사용 상태에서 시작) 적용!
-      const priorUsedForThisWorkMonth = m === 11 ? 0 : smeUsedInYear;
       const hireDate = state.joinDate || '2025-05-19';
       const monthEndStr = `${year}-${String(m + 1).padStart(2, '0')}-${String(new Date(year, m + 1, 0).getDate()).padStart(2, '0')}`;
       const preHireMonth = monthEndStr < hireDate;
       const res = preHireMonth
-        ? calculateMonthSalary(year, m, 0, 0, 0, 0, 0, 0, 0, 0, priorUsedForThisWorkMonth)
+        ? calculateMonthSalary(year, m, 0, 0, 0, 0, 0, 0, 0, 0, smeUsedInYear)
         : calculateMonthSalary(
             year, m, mSpec.baseWageNum, mSpec.monthlyBase209,
-            fixedOrd, totalAllowSum, taxFreeSum, mSpec.ordWage, mBonus, mLeave, priorUsedForThisWorkMonth
+            fixedOrd, totalAllowSum, taxFreeSum, mSpec.ordWage, mBonus, mLeave, smeUsedInYear
           );
-      if (m < 11) {
-        smeUsedInYear += res.smeDiscountThisMonth;
-      }
+      smeUsedInYear += res.smeDiscountThisMonth;
       months.push({
         monthIdx: m,
         spec: mSpec,
@@ -5338,7 +5548,7 @@ header .header-left #tenureBadge{margin-left:0}
         extraBonusPay,
         leavePay: mLeave,
         res,
-        cumSmeUsed: m === 11 ? res.smeDiscountThisMonth : smeUsedInYear
+        cumSmeUsed: smeUsedInYear
       });
     }
     return {
@@ -5751,13 +5961,10 @@ header .header-left #tenureBadge{margin-left:0}
     return new Date(endYear, endMonth, 0);
   }
 
-  function getPayYearMonthFromWork(workYear, workMonthIdx) {
-    if (workMonthIdx === 11) return { year: workYear + 1, monthIdx: 0 };
-    return { year: workYear, monthIdx: workMonthIdx + 1 };
-  }
-
   function isTaxReductionActiveForMonth(year, monthIdx) {
     if (!state.taxReduction90) return false;
+    const monthEnd = formatDateStr(year, monthIdx, new Date(year, monthIdx + 1, 0).getDate());
+    if (monthEnd < (state.joinDate || '2025-05-19')) return false;
     const startStr = state.taxReductionStartDate;
     if (!startStr) return true;
     const startParts = startStr.split('-').map(Number);
@@ -5765,8 +5972,7 @@ header .header-left #tenureBadge{margin-left:0}
     const startYm = startParts[0] * 12 + (startParts[1] - 1);
     const endDt = getTaxReductionEndDate(startStr);
     const endYm = endDt.getFullYear() * 12 + endDt.getMonth();
-    const payYmObj = getPayYearMonthFromWork(year, monthIdx);
-    const targetYm = payYmObj.year * 12 + payYmObj.monthIdx;
+    const targetYm = year * 12 + monthIdx;
     return targetYm >= startYm && targetYm <= endYm;
   }
 
@@ -5807,14 +6013,13 @@ header .header-left #tenureBadge{margin-left:0}
     const shiftH = Number(state.shiftHours) || 10.5;
     let regularShifts = 0;
     let nightShifts = 0;
-    let effNightOtCount = 0;
+    let totalNightCalcHours = 0;
     let otShifts = 0;
     let otExtraHours = 0;
     let extraOtHours = 0;
     let absentDays = 0;
     let lateDeductPay = 0;
     let dailyOvertimeHours = 0;
-    let lateNightHours = 0;
 
     let blockWorkCount = 0;
     let blockHasAbsent = false;
@@ -5836,6 +6041,7 @@ header .header-left #tenureBadge{margin-left:0}
       const dateStr = formatDateStr(year, monthIdx, d);
       const eff = getEffectiveDay(dateStr);
       const isWorkScheduled = ['DAY', 'NIGHT', 'LATE', 'LEAVE', 'HALF', 'VACATION', 'HEALTH', 'ABSENT'].includes(eff.status);
+      totalNightCalcHours += getDayRecognizedNightHours(eff);
 
       if (eff.status === 'DAY') {
         regularShifts += 1;
@@ -5853,23 +6059,16 @@ header .header-left #tenureBadge{margin-left:0}
         dailyOvertimeHours += Math.max(0, shiftH - 8);
         blockWorkCount += 1;
       } else if (eff.status === 'LATE') {
-        const isNightLate = eff.lateShiftType === 'NIGHT';
         const workedH = Math.max(0, Number(eff.workedHours));
-        const fullNightH = Number(state.nightHours) || 7;
         const baseShortfall = Math.max(0, Math.min(8, shiftH) - Math.min(8, workedH));
         lateDeductPay += Math.round(baseShortfall * baseWageNum);
         dailyOvertimeHours += Math.max(0, workedH - 8);
-        if (isNightLate) {
-          const ratio = shiftH > 0 ? Math.min(1, workedH / shiftH) : 1;
-          lateNightHours += fullNightH * ratio;
-        }
         blockWorkCount += 1;
       } else if (eff.status === 'OT_DAY') {
         otShifts += 1;
       } else if (eff.status === 'OT_NIGHT') {
         otShifts += 1;
         nightShifts += 1;
-        effNightOtCount += 1;
       } else if (eff.status === 'ABSENT') {
         absentDays += 1;
         blockHasAbsent = true;
@@ -5893,9 +6092,7 @@ header .header-left #tenureBadge{margin-left:0}
 
     const extHoursTotal = Math.max(0, dailyOvertimeHours + extraOtHours);
     const extPay = Math.round(extHoursTotal * calcOrdWage * 1.5);
-    const normalNightShifts = Math.max(0, nightShifts - (effNightOtCount || 0));
-    const totalNightCalcHours = (normalNightShifts * Number(state.nightHours)) + ((effNightOtCount || 0) * 2 * Number(state.nightHours)) + lateNightHours;
-    const nightPay = Math.round(totalNightCalcHours * calcOrdWage * 0.5);
+    const nightPay = calcNightPremium(calcOrdWage, totalNightCalcHours);
     const totalSpecialOtHours = Math.max(0, (otShifts * Number(state.shiftHours)) + otExtraHours);
     const specialOtPay = Math.round(totalSpecialOtHours * calcOrdWage * 2.0);
 
@@ -6006,11 +6203,11 @@ header .header-left #tenureBadge{margin-left:0}
 
     return {
       regularShifts, nightShifts, otShifts, absentDays, absentDeduct,
-      extHoursTotal, extPay, nightPay, totalSpecialOtHours, specialOtPay,
+      extHoursTotal, extPay, nightPay, totalNightCalcHours, totalSpecialOtHours, specialOtPay,
       weeklyHolidayDeductPay, lateDeductPay,
       bonusPay, bonusEi, bonusNetPay,
       regularGrossPay, regularEi, regularDeduct, regularNetPay,
-      leaveAllowancePay, grossPay, nps, nhi, ltc, ei, mutualAid, useFixedIns, rawIncomeTax, finalIncomeTax, localTax, totalDeduct, netPay, taxRedActive, smeDiscountThisMonth, remainingSmeCapAfterMonth: Math.max(0, remainingSmeCap - smeDiscountThisMonth)
+      leaveAllowancePay, grossPay, taxablePay, nps, nhi, ltc, ei, mutualAid, useFixedIns, rawIncomeTax, finalIncomeTax, localTax, totalDeduct, netPay, taxRedActive, smeDiscountThisMonth, remainingSmeCapAfterMonth: Math.max(0, remainingSmeCap - smeDiscountThisMonth)
     };
   }
 
@@ -6174,10 +6371,13 @@ header .header-left #tenureBadge{margin-left:0}
         ? ` <span style="font-size:10px; color:${mMarchRefund >= 0 ? '#15803d' : '#dc2626'};">(${marchAdjForCurrentYear.sourceYear}연말정산 ${mMarchRefund >= 0 ? '+' : ''}${mMarchRefund.toLocaleString()}원)</span>`
         : '';
       const rowRegularNet = mRes.regularNetPay + mMarchRefund;
+      const smeCapYearTag = srcYear !== currentYear
+        ? `<br/><span style="font-size:10px; font-weight:500; color:var(--sub);">${srcYear}년 귀속</span>`
+        : '';
       const smeCapCellHtml = state.taxReduction90
         ? (mRes.taxRedActive
-            ? `<td style="color:${mRes.remainingSmeCapAfterMonth === 0 ? '#dc2626' : '#15803d'}; font-weight:700;">${mRes.remainingSmeCapAfterMonth.toLocaleString()}원<br/><span style="font-size:10px; font-weight:500; color:var(--sub);">(-${mRes.smeDiscountThisMonth.toLocaleString()})</span></td>`
-            : `<td style="color:var(--sub); font-size:11px;">기간만료</td>`)
+            ? `<td style="color:${mRes.remainingSmeCapAfterMonth === 0 ? '#dc2626' : '#15803d'}; font-weight:700;">${mRes.remainingSmeCapAfterMonth.toLocaleString()}원<br/><span style="font-size:10px; font-weight:500; color:var(--sub);">(-${mRes.smeDiscountThisMonth.toLocaleString()})</span>${smeCapYearTag}</td>`
+            : `<td style="color:var(--sub); font-size:11px;">기간 외${smeCapYearTag}</td>`)
         : `<td style="color:var(--sub); font-size:11px;">미적용</td>`;
 
       tableRowsHtml += `
@@ -6222,7 +6422,7 @@ header .header-left #tenureBadge{margin-left:0}
           <th>특근</th>
           <th>세전</th>
           <th>공제</th>
-          <th>감면잔여한도</th>
+          <th>감면 잔여한도<br/><span style="font-size:10px;">근무 귀속 기준</span></th>
           <th>실수령</th>
         </tr>
       </thead>
@@ -6233,7 +6433,9 @@ header .header-left #tenureBadge{margin-left:0}
           <td>${paidYearOtShifts}일</td>
           <td>${paidYearGrossSum.toLocaleString()}원</td>
           <td style="color:#e11d48;">-${paidYearDeductSum.toLocaleString()}원</td>
-          <td style="color:#15803d;">당해 잔여 ${(2000000 - curYearPack.totalSmeUsedInYear).toLocaleString()}원<br/><span style="font-size:10px; font-weight:500; color:var(--sub);">(누적 -${curYearPack.totalSmeUsedInYear.toLocaleString()})</span></td>
+          <td style="color:#15803d;">${state.taxReduction90
+            ? `${currentYear}년 귀속 잔여 ${(2000000 - curYearPack.totalSmeUsedInYear).toLocaleString()}원<br/><span style="font-size:10px; font-weight:500; color:var(--sub);">(12월 근무분까지 누적 -${curYearPack.totalSmeUsedInYear.toLocaleString()})</span>`
+            : '미적용'}</td>
           <td style="color:#1d4ed8;">${yearNetSum.toLocaleString()}원</td>
         </tr>
       </tbody>
@@ -6286,6 +6488,7 @@ header .header-left #tenureBadge{margin-left:0}
     const curMarchRefund = curMarchAdj ? curMarchAdj.refundAmount : 0;
     const displayNetTotal = cur.regularNetPay + curMarchRefund;
     const regularGrossExclLeave = Math.max(0, cur.regularGrossPay - cur.leaveAllowancePay);
+    renderActualPayComparison(workYear, workMonthIdx, displayNetTotal + cur.bonusNetPay);
 
     document.getElementById('salarySelectedMonthLabel').textContent = isPreHireAprilPay
       ? '2025년 5월 수령액 (입사 전 · 급여 없음)'
@@ -6324,7 +6527,7 @@ header .header-left #tenureBadge{margin-left:0}
       const capExhaustedNext = cur.remainingSmeCapAfterMonth === 0;
       taxHtml = `<span class="strike">${cur.rawIncomeTax.toLocaleString()}원</span> <span class="deduct">-${cur.finalIncomeTax.toLocaleString()}원</span> <span style="font-size:11px; color:#15803d;">(감면 -${cur.smeDiscountThisMonth.toLocaleString()}원${capExhaustedNext ? ' · 연200만소진' : ''})</span>`;
     } else if (state.taxReduction90 && cur.rawIncomeTax > 0) {
-      const reason = !cur.taxRedActive ? '감면기간만료' : '연200만감면한도소진';
+      const reason = !cur.taxRedActive ? '감면기간 외' : '연200만감면한도소진';
       taxHtml = `<span class="deduct">-${cur.finalIncomeTax.toLocaleString()}원</span> <span style="font-size:11px; color:var(--sub);">(${reason})</span>`;
     } else {
       taxHtml = `<span class="deduct">-${cur.finalIncomeTax.toLocaleString()}원</span>`;
@@ -6358,7 +6561,7 @@ header .header-left #tenureBadge{margin-left:0}
       ${cur.lateDeductPay > 0 ? `<div class="pay-line"><span>지각 기본시간 공제</span><span class="deduct">-${cur.lateDeductPay.toLocaleString()}원</span></div>` : ''}
       ${cur.weeklyHolidayDeductPay > 0 ? `<div class="pay-line"><span>주휴수당 차감 (결근)</span><span class="deduct">-${cur.weeklyHolidayDeductPay.toLocaleString()}원</span></div>` : ''}
       <div class="pay-line"><span>연장근무수당 (통상시급 × ${cur.extHoursTotal.toFixed(1)}h × 1.5)</span><span class="plus">+${cur.extPay.toLocaleString()}원</span></div>
-      <div class="pay-line"><span>야간근무수당 (통상시급 × ${(cur.nightShifts * Number(state.nightHours)).toFixed(1)}h × 0.5)</span><span class="plus">+${cur.nightPay.toLocaleString()}원</span></div>
+      <div class="pay-line"><span>야간근무수당 (통상시급 × ${cur.totalNightCalcHours.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}h × 0.5)</span><span class="plus">+${cur.nightPay.toLocaleString()}원</span></div>
       <div class="pay-line"><span>특근수당 (통상시급 × ${cur.totalSpecialOtHours.toFixed(1)}h × 2.0)</span><span class="plus">+${cur.specialOtPay.toLocaleString()}원</span></div>
       ${isPrevDecMonth ? `<div class="pay-line" style="background:#f0fdf4; border-radius:8px; padding:7px 8px; margin:4px 0;">
         <span>${workMonthLabel} 연차수당 합산 (잔여 ${workMonthRemainingLeave}일 × 8h × ${workActiveSpec.ordWage.toLocaleString()}원 · 과세합산)</span>
@@ -6378,7 +6581,7 @@ header .header-left #tenureBadge{margin-left:0}
       <div class="pay-line"><span>4대보험·공제 소계</span><span class="deduct">-${(cur.nps+cur.nhi+cur.ltc+cur.regularEi+cur.mutualAid).toLocaleString()}원</span></div>
       <div class="pay-line"><span>근로소득세</span><span>${taxHtml}</span></div>
       ${state.taxReduction90 ? `<div class="pay-line" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:6px 9px; margin:3px 0; font-size:12.5px;">
-        <span style="color:#166534; font-weight:700;">📉 ${currentYear}년 지급기준 소득세 감면 한도 (연 200만원)</span>
+        <span style="color:#166534; font-weight:700;">📉 ${workYear}년 귀속 소득세 감면 한도 (연 200만원)</span>
         <span style="color:#15803d; font-weight:800;">잔여 ${cur.remainingSmeCapAfterMonth.toLocaleString()}원 <span style="font-weight:500; font-size:11px; color:#475569;">(누적사용 ${(2000000 - cur.remainingSmeCapAfterMonth).toLocaleString()}원)</span></span>
       </div>` : ''}
       <div class="pay-line"><span>지방소득세 (소득세의 10%)</span><span class="deduct">-${cur.localTax.toLocaleString()}원</span></div>
@@ -6802,80 +7005,38 @@ header .header-left #tenureBadge{margin-left:0}
     }
   }
 
-  function computeYearEndTaxResult(targetYear) {
-    let extraOrdSum = 0;
-    let totalAllowSum = 0;
-    let taxFreeSum = 0;
-    (state.allowances || []).forEach(item => {
-      totalAllowSum += Number(item.amount) || 0;
-      if (item.isOrdinary) extraOrdSum += Number(item.amount) || 0;
-      if (item.isTaxFree) taxFreeSum += Number(item.amount) || 0;
-    });
-
-    const yWageSpec = getYearWageSpec(targetYear);
-    const h1BaseWage = Number(yWageSpec.baseWageH1) || 0;
-    const h2BaseWage = Number(yWageSpec.baseWageH2) || 0;
-    const fixedOrd = Number(state.fixedOrdMonthly) || 0;
-    const isBonusOn = !!yWageSpec.bonusEnabled;
-    const bonusPct = isBonusOn ? (Number(yWageSpec.bonusRate !== undefined ? yWageSpec.bonusRate : state.bonusRate) || 0) : 0;
-
-    function buildHalf(halfBaseWage, fallbackManualOrd) {
-      const mBase209 = Math.round(halfBaseWage * 209);
-      const mBonus = Math.round((mBase209 * (bonusPct / 100)) / 12);
-      const ordNum = mBase209 + mBonus + fixedOrd + extraOrdSum;
-      const manualVal = (fallbackManualOrd !== undefined && fallbackManualOrd !== null && fallbackManualOrd !== '')
-        ? (Number(fallbackManualOrd) || 0)
-        : (Number(state.ordWage) || 0);
-      const ordW = state.autoOrdWage ? Math.round(ordNum / 209) : manualVal;
-      return { baseWageNum: halfBaseWage, monthlyBase209: mBase209, ordWage: ordW };
-    }
-
-    const h1Spec = buildHalf(h1BaseWage, yWageSpec.ordWageH1);
-    const h2Spec = buildHalf(h2BaseWage, yWageSpec.ordWageH2);
-
-    const yrPrefix = `${targetYear}-`;
-    let usedLeave = 0;
-    Object.keys(state.records).forEach(dateStr => {
-      if (!dateStr.startsWith(yrPrefix) || dateStr < (state.joinDate || '2025-05-19')) return;
-      const st = state.records[dateStr].status;
-      if (st === 'LEAVE') usedLeave += 1;
-      else if (st === 'HALF') usedLeave += 0.5;
-    });
-    const remainingLeave = Math.max(0, getYearAnnualLeaveTotal(targetYear) - usedLeave);
-    const decLeaveAllowance = Math.round((h2Spec.ordWage * 8) * remainingLeave);
-
+  function computeYearEndTaxResult(targetYear, targetYearPack = calculateYearMonthlySalaries(targetYear)) {
     let yearGrossSum = 0;
     let yearBonusSum = 0;
+    let totalSalary = 0;
+    let smeEligibleSalary = 0;
+    let smeActiveMonths = 0;
     let yearNpsSum = 0;
     let yearNhiLtcSum = 0;
     let yearEiSum = 0;
     let yearPaidIncomeTaxSum = 0;
     let yearPaidLocalTaxSum = 0;
 
-    const targetYearPack = calculateYearMonthlySalaries(targetYear);
-    let actualMonthlySmeTotal = 0;
-    for (let m = 0; m < 12; m++) {
-      const mEntry = targetYearPack.months[m];
-      const mBonus = mEntry.bonusPay;
-      const mRes = mEntry.res;
-      yearGrossSum += mRes.grossPay;
-      yearBonusSum += mBonus;
-      yearNpsSum += mRes.nps;
-      yearNhiLtcSum += (mRes.nhi + mRes.ltc);
-      yearEiSum += mRes.ei;
-      yearPaidIncomeTaxSum += mRes.finalIncomeTax;
-      yearPaidLocalTaxSum += mRes.localTax;
-      actualMonthlySmeTotal += (mRes.smeDiscountThisMonth || 0);
+    const hireDate = state.joinDate || '2025-05-19';
+    for (const { monthIdx, bonusPay, res } of targetYearPack.months) {
+      const monthEnd = formatDateStr(targetYear, monthIdx, new Date(targetYear, monthIdx + 1, 0).getDate());
+      if (monthEnd < hireDate) continue;
+      yearGrossSum += res.grossPay;
+      yearBonusSum += bonusPay;
+      totalSalary += res.taxablePay;
+      if (res.taxRedActive) {
+        smeActiveMonths++;
+        smeEligibleSalary += res.taxablePay;
+      }
+      yearNpsSum += res.nps;
+      yearNhiLtcSum += res.nhi + res.ltc;
+      yearEiSum += res.ei;
+      yearPaidIncomeTaxSum += res.finalIncomeTax;
+      yearPaidLocalTaxSum += res.localTax;
     }
-
-    const hireDateForTax = state.joinDate || '2025-05-19';
-    const employedMonthsForTax = Array.from({length:12}, (_,m) => {
-      const monthEnd = `${targetYear}-${String(m+1).padStart(2,'0')}-${String(new Date(targetYear,m+1,0).getDate()).padStart(2,'0')}`;
-      const monthStart = `${targetYear}-${String(m+1).padStart(2,'0')}-01`;
-      return (monthStart >= hireDateForTax || hireDateForTax.endsWith('-01')) ? 1 : 0;
-    }).reduce((a,b)=>a+b,0);
-    const yearTaxFreeSum = taxFreeSum * employedMonthsForTax;
-    const totalSalary = Math.max(0, yearGrossSum - yearTaxFreeSum);
+    const yearTaxFreeSum = Math.max(0, yearGrossSum - totalSalary);
+    // 이 계산기는 현재 회사의 근로소득만 추정한다.
+    const smeEligibleShare = totalSalary > 0 ? Math.min(1, smeEligibleSalary / totalSalary) : 0;
 
     const savedInputs = (state.yearEndTaxInputs && state.yearEndTaxInputs[targetYear]) || {
       cashReceipt: 0,
@@ -6898,7 +7059,7 @@ header .header-left #tenureBadge{margin-left:0}
     const personalDeduct = familyCount * 1500000;
 
     const npsDeduct = yearNpsSum;
-    const insuranceDeduct = yearNhiLtcSum + yearEiSum;
+    const insurancePaid = yearNhiLtcSum + yearEiSum;
 
     const threshold25 = Math.floor(totalSalary * 0.25);
     const creditAmt = savedInputs.creditCard || 0;
@@ -6920,38 +7081,47 @@ header .header-left #tenureBadge{margin-left:0}
     const cardBasicLimit = totalSalary <= 70000000 ? 3000000 : 2500000;
     const cardDeduct = Math.min(cardDeductRaw, cardBasicLimit);
 
-    const taxBase = Math.max(0, earnedIncome - personalDeduct - npsDeduct - insuranceDeduct - cardDeduct);
-    let calcTax = 0;
-    if (taxBase <= 14000000) calcTax = taxBase * 0.06;
-    else if (taxBase <= 50000000) calcTax = 840000 + (taxBase - 14000000) * 0.15;
-    else if (taxBase <= 88000000) calcTax = 6240000 + (taxBase - 50000000) * 0.24;
-    else if (taxBase <= 150000000) calcTax = 15360000 + (taxBase - 88000000) * 0.35;
-    else if (taxBase <= 300000000) calcTax = 37060000 + (taxBase - 150000000) * 0.38;
-    else if (taxBase <= 500000000) calcTax = 94060000 + (taxBase - 300000000) * 0.40;
-    else if (taxBase <= 1000000000) calcTax = 174060000 + (taxBase - 500000000) * 0.42;
-    else calcTax = 384060000 + (taxBase - 1000000000) * 0.45;
-    calcTax = Math.floor(calcTax);
+    function computeDeductionOption(useStandardTaxCredit) {
+      const insuranceDeduct = useStandardTaxCredit ? 0 : insurancePaid;
+      const standardTaxCredit = useStandardTaxCredit ? 130000 : 0;
+      const taxBase = Math.max(0, earnedIncome - personalDeduct - npsDeduct - insuranceDeduct - cardDeduct);
+      let calcTax = 0;
+      if (taxBase <= 14000000) calcTax = taxBase * 0.06;
+      else if (taxBase <= 50000000) calcTax = 840000 + (taxBase - 14000000) * 0.15;
+      else if (taxBase <= 88000000) calcTax = 6240000 + (taxBase - 50000000) * 0.24;
+      else if (taxBase <= 150000000) calcTax = 15360000 + (taxBase - 88000000) * 0.35;
+      else if (taxBase <= 300000000) calcTax = 37060000 + (taxBase - 150000000) * 0.38;
+      else if (taxBase <= 500000000) calcTax = 94060000 + (taxBase - 300000000) * 0.40;
+      else if (taxBase <= 1000000000) calcTax = 174060000 + (taxBase - 500000000) * 0.42;
+      else calcTax = 384060000 + (taxBase - 1000000000) * 0.45;
+      calcTax = Math.floor(calcTax);
 
-    let earnedTaxCredit = calcTax <= 1300000
-      ? calcTax * 0.55
-      : 715000 + (calcTax - 1300000) * 0.30;
-    let creditLimit = 740000;
-    if (totalSalary > 33000000 && totalSalary <= 70000000) {
-      creditLimit = Math.max(660000, 740000 - (totalSalary - 33000000) * 0.008);
-    } else if (totalSalary > 70000000) {
-      creditLimit = Math.max(500000, 660000 - (totalSalary - 70000000) * 0.5);
+      // 월별 원천징수 감면액과 별개로 연간 산출세액과 감면대상 총급여 비율로 계산.
+      const smeReduction = Math.min(2000000, Math.floor(calcTax * smeEligibleShare * 0.9));
+      const basicCredit = calcTax <= 1300000 ? calcTax * 0.55 : 715000 + (calcTax - 1300000) * 0.30;
+      let creditLimit = 740000;
+      if (totalSalary > 120000000) {
+        creditLimit = Math.max(200000, 500000 - (totalSalary - 120000000) * 0.5);
+      } else if (totalSalary > 70000000) {
+        creditLimit = Math.max(500000, 660000 - (totalSalary - 70000000) * 0.5);
+      } else if (totalSalary > 33000000) {
+        creditLimit = Math.max(660000, 740000 - (totalSalary - 33000000) * 0.008);
+      }
+      const earnedTaxCredit = calcTax > 0
+        ? Math.floor(Math.min(basicCredit, creditLimit) * (calcTax - smeReduction) / calcTax)
+        : 0;
+      const incomeBeforePension = Math.max(0, calcTax - smeReduction - earnedTaxCredit - standardTaxCredit);
+      return { taxBase, calcTax, earnedTaxCredit, smeReduction, insuranceDeduct, standardTaxCredit,
+        useStandardTaxCredit, incomeBeforePension };
     }
-    earnedTaxCredit = Math.floor(Math.min(earnedTaxCredit, creditLimit));
 
-    let smeActiveMonths = 0;
-    if (isTaxReductionActiveForMonth(targetYear - 1, 11)) smeActiveMonths++;
-    for (let m = 0; m < 11; m++) {
-      if (isTaxReductionActiveForMonth(targetYear, m)) smeActiveMonths++;
-    }
-    let smeReduction = 0;
-    if (smeActiveMonths > 0 && calcTax > 0) {
-      smeReduction = Math.min(2000000, actualMonthlySmeTotal);
-    }
+    // 건강·장기요양·고용보험 특별소득공제와 표준세액공제는 둘 중 하나만 적용.
+    const insuranceOption = computeDeductionOption(false);
+    const standardOption = computeDeductionOption(true);
+    const chosen = standardOption.incomeBeforePension < insuranceOption.incomeBeforePension
+      ? standardOption : insuranceOption;
+    const { taxBase, calcTax, earnedTaxCredit, smeReduction, insuranceDeduct, standardTaxCredit,
+      useStandardTaxCredit, incomeBeforePension } = chosen;
 
     // 연금저축(한도 600만) + IRP(합산 한도 900만) 세액공제 계산
     // 가계부 탭의 개인연금·IRP 플랜이 활성화되어 있고 연말정산 자동연동이 켜져 있으면 해당 연도 납입액을 자동 반영
@@ -6978,10 +7148,8 @@ header .header-left #tenureBadge{margin-left:0}
     const pensionTotalRatePct = isLowBracket ? 16.5 : 13.2;
     const pensionIncomeTaxCredit = Math.floor(pensionEligible * pensionIncomeCreditRate);
 
-    const standardTaxCredit = 130000;
-
     // 결정소득세는 0원 미만으로 내려갈 수 없음 (기납부소득세 한도 내에서 환급)
-    const finalIncomeTax = Math.max(0, Math.floor((calcTax - earnedTaxCredit - smeReduction - pensionIncomeTaxCredit - standardTaxCredit) / 10) * 10);
+    const finalIncomeTax = Math.max(0, Math.floor((incomeBeforePension - pensionIncomeTaxCredit) / 10) * 10);
     const finalLocalTax = Math.floor((finalIncomeTax * 0.1) / 10) * 10;
     const totalDeterminedTax = finalIncomeTax + finalLocalTax;
 
@@ -6989,7 +7157,7 @@ header .header-left #tenureBadge{margin-left:0}
     const diffRefund = totalPaidTax - totalDeterminedTax;
 
     // 연금 납입이 없었을 때와 비교한 순수 연금 절세 효과(지방소득세 10% 포함)
-    const noPenIncomeTax = Math.max(0, Math.floor((calcTax - earnedTaxCredit - smeReduction - standardTaxCredit) / 10) * 10);
+    const noPenIncomeTax = Math.max(0, Math.floor(incomeBeforePension / 10) * 10);
     const noPenLocalTax = Math.floor((noPenIncomeTax * 0.1) / 10) * 10;
     const actualPensionTaxSaved = (noPenIncomeTax + noPenLocalTax) - totalDeterminedTax;
     const theoreticalPensionBenefit = Math.floor(pensionEligible * (isLowBracket ? 0.165 : 0.132));
@@ -6998,6 +7166,7 @@ header .header-left #tenureBadge{margin-left:0}
 
     return {
       targetYear,
+      healthYearPack: targetYearPack,
       yearGrossSum,
       yearBonusSum,
       yearTaxFreeSum,
@@ -7005,6 +7174,10 @@ header .header-left #tenureBadge{margin-left:0}
       threshold25,
       npsDeduct,
       insuranceDeduct,
+      insurancePaid,
+      standardTaxCredit,
+      useStandardTaxCredit,
+      smeEligibleSalary,
       cardDeduct,
       cardBasicLimit,
       taxBase,
@@ -7051,6 +7224,7 @@ header .header-left #tenureBadge{margin-left:0}
   function saveYearEndTaxInputs() {
     state.yearEndTaxInputs = state.yearEndTaxInputs || {};
     state.yearEndTaxInputs[currentYear] = {
+      ...(state.yearEndTaxInputs[currentYear] || {}),
       cashReceipt: Math.max(0, Number(document.getElementById('yearendCashReceipt').value) || 0),
       debitCard: Math.max(0, Number(document.getElementById('yearendDebitCard').value) || 0),
       creditCard: Math.max(0, Number(document.getElementById('yearendCreditCard').value) || 0),
@@ -7061,6 +7235,99 @@ header .header-left #tenureBadge{margin-left:0}
     renderCalendar();
     renderSalary();
     renderLedger();
+  }
+
+  function getHealthSettlementRates(year) {
+    if (year <= 2025) return { confirmed: year === 2025, health: 0.03545, care: 0.009182 / 0.0709 };
+    if (year === 2026) return { confirmed: true, health: 0.03595, care: 0.009448 / 0.0719 };
+    return { confirmed: year === 2027, health: 0.03595, care: 0.009994 / 0.0719 };
+  }
+
+  function calcHealthSettlementPremium(basis, rates) {
+    const health = Math.floor((basis * rates.health + 1e-8) / 10) * 10;
+    const care = Math.floor((health * rates.care + 1e-8) / 10) * 10;
+    return { health, care, total: health + care };
+  }
+
+  function computeHealthSettlement(year, yearPack = calculateYearMonthlySalaries(year)) {
+    const rates = getHealthSettlementRates(year);
+    const spec = getYearFixedInsuranceSpec(year);
+    const bases = state.yearEndTaxInputs?.[year]?.healthBases || {};
+    const hire = state.joinDate || '2025-05-19';
+    const hireMonth = hire.slice(0, 7);
+    const dayOne = hire.endsWith('-01');
+    const rows = [];
+    let totalWages = 0, billedMonths = 0, paidHealth = 0, paidCare = 0, monthlyTotal = 0;
+    for (const { monthIdx, res } of yearPack.months) {
+      const key = formatDateStr(year, monthIdx, 1).slice(0, 7);
+      if (key < hireMonth) continue;
+      const billed = key !== hireMonth || dayOne;
+      const wages = Math.max(0, res.taxablePay || 0);
+      totalWages += wages;
+      if (billed) billedMonths++;
+      const fallback = Math.max(0, spec.enabled
+        ? Number(monthIdx < 6 ? spec.nhiBaseH1 : spec.nhiBaseH2) || 0
+        : wages - (Number(res.bonusPay) || 0));
+      const entered = Number(bases[monthIdx]) > 0 ? Math.trunc(Number(bases[monthIdx])) : null;
+      const basis = entered ?? fallback;
+      const paid = calcHealthSettlementPremium(billed ? basis : 0, rates);
+      const wagePremium = calcHealthSettlementPremium(billed ? wages : 0, rates);
+      const diff = wagePremium.total - paid.total;
+      paidHealth += paid.health;
+      paidCare += paid.care;
+      monthlyTotal += diff;
+      rows.push({ monthIdx, billed, wages, basis, entered, paid, wagePremium, diff });
+    }
+    const annualBasis = rows.length ? Math.floor(totalWages / rows.length) : 0;
+    const annualPremium = calcHealthSettlementPremium(annualBasis, rates);
+    const healthDiff = annualPremium.health * billedMonths - paidHealth;
+    const careDiff = annualPremium.care * billedMonths - paidCare;
+    return { rows, rates, annualBasis, billedMonths, totalWages, paidHealth, paidCare, monthlyTotal,
+      healthDiff, careDiff, balance: healthDiff + careDiff };
+  }
+
+  function saveHealthSettlementBasis(monthIdx, input) {
+    if (!Number.isInteger(monthIdx) || monthIdx < 0 || monthIdx > 11 || !input.validity.valid) return;
+    state.yearEndTaxInputs ||= {};
+    const saved = state.yearEndTaxInputs[currentYear] ||= {};
+    saved.healthBases ||= {};
+    if (input.value === '') delete saved.healthBases[monthIdx];
+    else saved.healthBases[monthIdx] = Math.trunc(Number(input.value));
+    persistState();
+    renderYearEndTax();
+  }
+
+  function renderHealthSettlement(insurance, taxBalance) {
+    const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+    const direction = n => n > 0 ? '추가 납부 ' + won(n) : n < 0 ? '환급 ' + won(-n) : '차액 없음';
+    const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + won(Math.abs(n));
+    const net = taxBalance - insurance.balance;
+    document.getElementById('yearendHealthSummary').innerHTML = `
+      <strong>세금 + 건강보험 정산 합계 (예상): ${direction(-net)}</strong><br/>
+      소득세·지방세: ${direction(-taxBalance)}<br/>
+      건강보험·장기요양: ${direction(insurance.balance)}
+      (건강 ${signed(insurance.healthDiff)} · 장기요양 ${signed(insurance.careDiff)})<br/>
+      <span style="color:var(--sub);">합계는 두 정산의 순액이에요. 같은 달에 청구된다는 뜻은 아니에요.</span>
+    `;
+    const rowsHtml = insurance.rows.map(row => {
+      const month = row.monthIdx + 1;
+      const label = month + '월 신고 보수월액';
+      return `<tr><td>${month}월${row.billed ? '' : '<br/>취득월 미부과'}</td><td>${won(row.wages)}</td>
+        <td>${row.billed ? `<input id="healthBasis${row.monthIdx}" aria-label="${label}" title="${label}" type="number" inputmode="numeric" step="1" min="1" max="1000000000" style="width:105px;" value="${row.entered ?? ''}" placeholder="${row.basis.toLocaleString('ko-KR')}" onchange="saveHealthSettlementBasis(${row.monthIdx}, this)">` : '—'}</td>
+        <td>${won(row.paid.total)}</td><td>${won(row.wagePremium.total)}</td><td style="font-weight:700;">${signed(row.diff)}</td></tr>`;
+    }).join('');
+    document.getElementById('yearendHealthTable').innerHTML = `
+      <thead><tr><th>근무월</th><th>보수 추정<br/>상여·수당 포함</th><th>신고 기준<br/>보수월액</th><th>기공제<br/>추정</th><th>급여 기준<br/>보험료</th><th>월 차액</th></tr></thead>
+      <tbody>${rowsHtml || '<tr><td colspan="6">입사 전이라 정산할 급여가 없어요.</td></tr>'}
+      ${insurance.rows.length ? `<tr class="total-row"><td colspan="3">월별 비교 합계</td><td>${won(insurance.paidHealth + insurance.paidCare)}</td><td>${won(insurance.paidHealth + insurance.paidCare + insurance.monthlyTotal)}</td><td>${signed(insurance.monthlyTotal)}</td></tr>
+      <tr class="total-row"><td colspan="3">연간 정산 추정<br/>평균 보수 ${won(insurance.annualBasis)} · 부과 ${insurance.billedMonths}개월</td><td>${won(insurance.paidHealth + insurance.paidCare)}</td><td>${won(insurance.paidHealth + insurance.paidCare + insurance.balance)}</td><td>${signed(insurance.balance)}</td></tr>` : ''}</tbody>
+    `;
+    document.getElementById('yearendHealthNote').textContent =
+      '빈칸이면 고정 보험 설정의 상·하반기 건보 기준을 사용해요(고정 설정이 꺼져 있으면 상여를 뺀 급여 기준). ' +
+      '입력값은 이 정산표에서만 사용해요. 보험료는 근로자 부담분이며, +는 추가납부, −는 환급이에요. ' +
+      '연간 정산은 평균 보수와 부과 월수로 다시 계산하므로 월별 차액 합계와 다를 수 있어요. ' +
+      '비과세로 설정한 항목은 제외했으며 실제 고지액은 회사 신고 보수, 자격, 상·하한, 분할납부 등에 따라 달라요.' +
+      (insurance.rates.confirmed ? '' : ' 이 연도는 가장 가까운 적용 요율을 가정했어요.');
   }
 
   function renderYearEndTax(annualStats) {
@@ -7075,6 +7342,7 @@ header .header-left #tenureBadge{margin-left:0}
 
     const res = computeYearEndTaxResult(currentYear);
     const diffRefund = res.diffRefund;
+    renderHealthSettlement(computeHealthSettlement(currentYear, res.healthYearPack), diffRefund);
 
     const cashEl = document.getElementById('yearendCashReceipt');
     const debitEl = document.getElementById('yearendDebitCard');
@@ -7106,7 +7374,7 @@ header .header-left #tenureBadge{margin-left:0}
 
     const marchSubEl = document.getElementById('nextMarchReflectSub');
     if (marchSubEl) {
-      marchSubEl.textContent = `${currentYear + 1}년 3월 월급 실수령액 및 가계부 수입에 ${diffRefund >= 0 ? `+${diffRefund.toLocaleString()}원` : `${diffRefund.toLocaleString()}원`} 자동 반영`;
+      marchSubEl.textContent = `${currentYear + 1}년 3월 월급 실수령액 및 가계부 수입에 ${diffRefund >= 0 ? `+${diffRefund.toLocaleString()}원` : `${diffRefund.toLocaleString()}원`} 자동 반영 (세금만 · 건강보험 별도)`;
     }
 
     const badgeEl = document.getElementById('yearendStatusBadge');
@@ -7125,7 +7393,7 @@ header .header-left #tenureBadge{margin-left:0}
       displayEl.textContent = `${diffRefund.toLocaleString()}원`;
     }
 
-    document.getElementById('yearendPaidTaxSub').textContent = `기납부세액(1~12월): ${res.totalPaidTax.toLocaleString()}원`;
+    document.getElementById('yearendPaidTaxSub').textContent = `기납부세액 추정 (귀속 1~12월): ${res.totalPaidTax.toLocaleString()}원`;
     document.getElementById('yearendFinalTaxSub').textContent = `결정세액: ${res.totalDeterminedTax.toLocaleString()}원`;
 
     const pensionNoteHtml = res.pensionPaid > 0
@@ -7134,12 +7402,13 @@ header .header-left #tenureBadge{margin-left:0}
 
     document.getElementById('yearendBreakdownDetail').innerHTML = `
       <strong>📐 ${currentYear}년 연말정산 자동 산출 내역 (→ ${currentYear + 1}년 3월 정산)</strong><br/>
+      • 현재 회사의 급여와 입력된 공제만 반영한 예상치입니다. 기납부세액은 급여 계산기 기준으로 추정하며 실제 결과는 원천징수영수증에서 확인하세요.<br/>
       • 연간 총급여액(정기·추가상여 ${(res.yearBonusSum || 0).toLocaleString()}원 합산 · 비과세 제외): <strong>${res.totalSalary.toLocaleString()}원</strong> (25% 기준선: ${res.threshold25.toLocaleString()}원)<br/>
-      • 자동 반영 4대보험 공제: 국민연금 ${res.npsDeduct.toLocaleString()}원 + 건강·장기·고용 ${res.insuranceDeduct.toLocaleString()}원<br/>
+      • 국민연금 소득공제: ${res.npsDeduct.toLocaleString()}원 · ${res.useStandardTaxCredit ? `표준세액공제 ${res.standardTaxCredit.toLocaleString()}원 선택 (건강·장기·고용보험료 공제 미적용)` : `건강·장기·고용보험료 소득공제 ${res.insuranceDeduct.toLocaleString()}원 선택 (표준세액공제 미적용)`}<br/>
       • 현금영수증·직불(30%) + 신용카드(15%) 소득공제: <strong>${res.cardDeduct.toLocaleString()}원</strong> (한도 ${res.cardBasicLimit.toLocaleString()}원)${pensionNoteHtml}<br/>
       • 종합소득 과세표준: ${res.taxBase.toLocaleString()}원 → 산출세액 ${res.calcTax.toLocaleString()}원<br/>
-      • 세액공제·감면: 근로소득 ${res.earnedTaxCredit.toLocaleString()}원 + 연금계좌 ${res.pensionIncomeTaxCredit.toLocaleString()}원 + 표준 130,000원${res.smeReduction > 0 ? ` + 중소기업감면 ${res.smeReduction.toLocaleString()}원(${res.smeActiveMonths}개월)` : ''}<br/>
-      • 기납부세액 ${res.totalPaidTax.toLocaleString()}원 − 결정세액 ${res.totalDeterminedTax.toLocaleString()}원 = <strong style="color:${diffRefund >= 0 ? '#1d4ed8' : '#dc2626'};">${currentYear + 1}년 3월 ${diffRefund >= 0 ? `+${diffRefund.toLocaleString()}원 환급` : `${Math.abs(diffRefund).toLocaleString()}원 추가납부`}</strong>
+      • 세액공제·감면: 근로소득 ${res.earnedTaxCredit.toLocaleString()}원 + 연금계좌 ${res.pensionIncomeTaxCredit.toLocaleString()}원${res.standardTaxCredit > 0 ? ` + 표준 ${res.standardTaxCredit.toLocaleString()}원` : ''}${res.smeReduction > 0 ? ` + 중소기업감면 추정 ${res.smeReduction.toLocaleString()}원 (감면대상 총급여 ${res.smeEligibleSalary.toLocaleString()}원 · ${res.smeActiveMonths}개월)` : ''}<br/>
+      • 기납부세액 추정 ${res.totalPaidTax.toLocaleString()}원 − 결정세액 ${res.totalDeterminedTax.toLocaleString()}원 = <strong style="color:${diffRefund >= 0 ? '#1d4ed8' : '#dc2626'};">${currentYear + 1}년 3월 ${diffRefund >= 0 ? `+${diffRefund.toLocaleString()}원 환급` : `${Math.abs(diffRefund).toLocaleString()}원 추가납부`}</strong>
     `;
   }
 
@@ -7342,6 +7611,7 @@ header .header-left #tenureBadge{margin-left:0}
     if (lateTypeRow) {
       lateTypeRow.style.display = val === 'LATE' ? 'flex' : 'none';
     }
+    renderShiftPayPreview();
   }
 
   function toggleExtraOtSign() {
@@ -7354,6 +7624,7 @@ header .header-left #tenureBadge{margin-left:0}
     }
     if (raw === '-') {
       inp.value = '0';
+      renderShiftPayPreview();
       return;
     }
     const num = Number(raw);
@@ -7364,6 +7635,30 @@ header .header-left #tenureBadge{margin-left:0}
     } else {
       inp.value = '-' + raw;
     }
+    renderShiftPayPreview();
+  }
+
+  function buildDayRecordDraft() {
+    const lateShiftType = document.getElementById('modalLateShiftType').value || 'DAY';
+    const workedHours = Number(document.getElementById('modalWorkedHours').value);
+    const extraOt = Number(document.getElementById('modalExtraOt').value) || 0;
+    const memo = document.getElementById('modalMemo').value.trim();
+    const isMay2025Entry = editingDateStr >= '2025-05-19' && editingDateStr <= '2025-05-31';
+    const mayHourlyWage = isMay2025Entry ? Math.max(0, Number(document.getElementById('modalMayHourlyWage').value) || 0) : undefined;
+    const mayWorkedHours = isMay2025Entry ? Math.max(0, Number(document.getElementById('modalMayWorkedHours').value) || 0) : undefined;
+    const hasMayPayInput = isMay2025Entry && (mayHourlyWage > 0 || mayWorkedHours > 0);
+    return {
+      shouldRemove: selectedStatus === 'AUTO' && extraOt === 0 && !memo && !hasMayPayInput,
+      record: {
+        ...(state.records[editingDateStr] || {}),
+        status: selectedStatus,
+        lateShiftType,
+        workedHours: isNaN(workedHours) ? (Number(state.shiftHours) || 10.5) : workedHours,
+        extraOt,
+        memo,
+        ...(isMay2025Entry ? { mayHourlyWage, mayWorkedHours } : {})
+      }
+    };
   }
 
   function saveDayRecord() {
@@ -7375,27 +7670,9 @@ header .header-left #tenureBadge{margin-left:0}
         return;
       }
     }
-    const lateShiftType = document.getElementById('modalLateShiftType').value || 'DAY';
-    const workedHours = Number(document.getElementById('modalWorkedHours').value);
-    const extraOt = Number(document.getElementById('modalExtraOt').value) || 0;
-    const memo = document.getElementById('modalMemo').value.trim();
-    const isMay2025Entry = editingDateStr >= '2025-05-19' && editingDateStr <= '2025-05-31';
-    const mayHourlyWage = isMay2025Entry ? Math.max(0, Number(document.getElementById('modalMayHourlyWage').value) || 0) : undefined;
-    const mayWorkedHours = isMay2025Entry ? Math.max(0, Number(document.getElementById('modalMayWorkedHours').value) || 0) : undefined;
-    const hasMayPayInput = isMay2025Entry && (mayHourlyWage > 0 || mayWorkedHours > 0);
-    if (selectedStatus === 'AUTO' && extraOt === 0 && !memo && !hasMayPayInput) {
-      delete state.records[editingDateStr];
-    } else {
-      state.records[editingDateStr] = {
-        ...(state.records[editingDateStr] || {}),
-        status: selectedStatus,
-        lateShiftType,
-        workedHours: isNaN(workedHours) ? (Number(state.shiftHours) || 10.5) : workedHours,
-        extraOt,
-        memo,
-        ...(isMay2025Entry ? { mayHourlyWage, mayWorkedHours } : {})
-      };
-    }
+    const { shouldRemove, record } = buildDayRecordDraft();
+    if (shouldRemove) delete state.records[editingDateStr];
+    else state.records[editingDateStr] = record;
     persistState();
     closeModal();
     renderCalendar();
@@ -9934,14 +10211,34 @@ document.addEventListener('keydown',e=>{
 })();
 </script>
 <script>document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('todayCard').dataset.date!==agToday())renderCalendar()});</script><style>
-/* Keep title and tenure together on folded and unfolded displays. */
+/* Compact fixed header: remove centered wide-screen gutter and keep the left controls together. */
 html[data-theme] body header .header-left{justify-content:flex-start;gap:6px;min-width:0;padding-right:0}
 header .header-left h1{flex:0 0 auto;margin:0;white-space:nowrap}
-header .header-left #tenureBadge{flex:0 0 auto;margin:0!important}
-header .header-left #backNow{margin-left:auto;flex:0 0 auto}
-header .header-left #fastEvent{flex:0 0 auto}
-@media(min-width:661px){html[data-theme] body header .header-left{flex:1 1 auto;width:auto}header .month-nav{flex:0 0 auto}}
-@media(max-width:360px){header .header-left h1{font-size:16px}header .header-left #tenureBadge{padding-inline:6px;font-size:11px}}
+header .header-left #tenureBadge{display:block;line-height:28px;flex:0 1 auto;min-width:0;margin:0!important;overflow:hidden;text-overflow:ellipsis;padding-block:0}
+header .header-left :is(#backNow,#fastEvent,#headerSimpleMode){margin:0;flex:0 0 auto}
+header .header-left #headerSimpleMode{margin-inline-start:auto}
+#headerSimpleMode{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;min-height:34px;padding:5px 8px;border:1px solid var(--border);border-radius:11px;background:var(--soft);color:var(--text);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+#headerSimpleModeState{font-size:10px;line-height:1;font-weight:800;color:var(--sub)}
+#headerSimpleMode[aria-pressed="true"]{background:var(--primary-light);border-color:var(--primary);color:var(--ink)}
+#headerSimpleMode[aria-pressed="true"] #headerSimpleModeState{color:inherit}
+#headerSimpleMode:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media(min-width:661px){
+  html[data-theme] body header{padding-inline:max(14px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-right,0px))!important}
+  html[data-theme] body header .header-left{flex:1 1 auto;width:auto}
+  header .month-nav{flex:0 0 auto}
+}
+@media(max-width:660px){
+  html[data-theme] body header{padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))!important}
+  html[data-theme] body header .header-left{gap:5px}
+}
+@media(max-width:390px){
+  header .header-left h1{font-size:16px}
+  header .header-left #tenureBadge{padding-inline:5px;font-size:10px}
+  #headerSimpleMode{padding-inline:5px;font-size:10px;gap:3px}
+  #headerSimpleModeState{font-size:9px}
+  header .header-left #backNow{padding-inline:5px;font-size:11px}
+  header .header-left #fastEvent{width:30px}
+}
 </style>
 <style>
 /* Unified explicit theme palette; independent of device appearance. */
@@ -9960,28 +10257,196 @@ html[data-theme="dark"] body .group-chip.active{background:#176b67!important;col
 html[data-theme="dark"] body .cal-cell.empty{background:transparent!important;border:0!important}
 html[data-theme="dark"] body input::placeholder,html[data-theme="dark"] body textarea::placeholder{color:#a1aec2!important;opacity:1}
 </style>
-<style>
-/* Fit modal to the actual visible browser viewport. */
-html[data-theme] body #editModal.modal-backdrop.open {
- position:fixed!important; inset:auto!important; top:var(--edit-vtop,0px)!important; left:var(--edit-vleft,0px)!important;
- width:var(--edit-vwidth,100%)!important; height:100vh!important; height:var(--edit-vheight,100dvh)!important;
- box-sizing:border-box!important; padding:10px 10px max(10px,env(safe-area-inset-bottom))!important;
- align-items:center!important; justify-content:center!important; overflow:hidden!important;
+<style id="calendar-desktop-layout">
+  html[data-theme] body.desktop-workspace { --desktop-nav-h: 49px; padding-top: calc(var(--iosTop, 64px) + var(--desktop-nav-h)) !important; padding-bottom: 0; }
+  html[data-theme] body.desktop-workspace .bottom-nav {
+    top: var(--iosTop, 64px); bottom: auto; inset-inline: 0; margin: 0; width: 100%;
+    height: var(--desktop-nav-h); justify-content: flex-start; gap: 6px;
+    border: 0 !important; border-bottom: 1px solid var(--border) !important;
+    border-radius: 0; background: var(--paper) !important;
+    box-shadow: 0 2px 9px rgba(22,32,49,.06) !important;
+    padding: 4px max(14px, calc((100% - 1240px)/2 + 24px));
+  }
+  html[data-theme] body.desktop-workspace .bottom-nav .nav-btn {
+    flex: 0 0 auto; flex-direction: row; gap: 6px; height: 100%; min-width: 0;
+    padding: 0 12px; white-space: nowrap; border-radius: 9px; font-size: 13px;
+  }
+  html[data-theme] body.desktop-workspace .bottom-nav .nav-btn .nav-icon {
+    width: 20px; height: 22px; background: none; box-shadow: none;
+  }
+  html[data-theme] body.desktop-workspace .bottom-nav .nav-btn.active { background: var(--primary-light) !important; }
+  html[data-theme] body.desktop-workspace .container { padding-bottom: 32px !important; }
+  html[data-theme] body.desktop-workspace .container:has(> #tab-calendar.active) {
+    width: 100%; max-width: 1240px;
+    padding-inline: clamp(10px, 2.2vw, 24px);
+    padding-top: clamp(12px, 2vw, 24px);
+  }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready.active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(174px, 29%);
+    gap: clamp(10px, 1.65vw, 20px); align-items: start;
+  }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready :is(.desktop-calendar-main,.desktop-calendar-aside) { min-width: 0; }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready .desktop-calendar-main { grid-column: 1; grid-row: 1; margin: 0; }
+  body.desktop-workspace .desktop-calendar-aside { grid-column: 2; grid-row: 1; display: grid; gap: 10px; }
+  html[data-theme] body.desktop-workspace #tab-calendar.desktop-calendar-ready .desktop-calendar-aside > .card {
+    background: var(--paper) !important; color: var(--text); border: 1px solid var(--border) !important;
+    border-radius: 15px; box-shadow: 0 3px 12px rgba(22,32,49,.06); padding: 13px 12px; margin: 0; min-width: 0;
+  }
+  html[data-theme] body.desktop-workspace #tab-calendar.desktop-calendar-ready .desktop-calendar-main {
+    border-radius: 15px !important; padding: clamp(9px, 1.4vw, 18px) !important;
+  }
+  body.desktop-workspace .desktop-calendar-aside .desktop-summary-heading { margin: 0 0 8px; font-size: 14px; color: var(--text); }
+  body.desktop-workspace .desktop-calendar-aside #monthSummary { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  body.desktop-workspace .desktop-calendar-aside :is(.cal-mini-pay,.cal-mini-leave) { flex-wrap: wrap; gap: 4px; }
+  body.desktop-workspace .desktop-calendar-aside :is(.cal-mini-pay-right,.cal-mini-leave-right) { min-width: 0; white-space: normal; }
+  body.desktop-workspace .desktop-calendar-aside #agenda { margin: 0; padding: 0; border: 0; }
+  body.desktop-workspace .desktop-calendar-aside #agenda .agLine { flex-wrap: wrap; gap: 5px; }
+  body.desktop-workspace .desktop-calendar-aside #agenda :is(.agBtn,select) { padding: 5px 6px; }
+  body.desktop-workspace .desktop-calendar-aside #agenda .agItem { overflow-wrap: anywhere; }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready #gridTools { margin: 0 0 12px; font-size: clamp(15px, 2vw, 20px); }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready #calendarGrid { gap: clamp(3px, .55vw, 7px); }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready .cal-cell { min-height: clamp(77px, 10vw, 112px); border-radius: 8px; }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready .cal-allow-line { font-size: clamp(8px, 1.4vw, 11px); }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready .badge { font-size: clamp(8px, 1.35vw, 12px); }
+  body.desktop-workspace #tab-settings .card, body.desktop-workspace #annualSalaryTableCard { scroll-margin-top: calc(var(--iosTop, 64px) + var(--desktop-nav-h) + 10px); }
+@media (max-width: 700px) {
+  body.desktop-workspace .desktop-calendar-aside #todayCard { display: grid; justify-content: stretch; text-align: left; gap: 3px; }
+  body.desktop-workspace .desktop-calendar-aside #todayCard span+span { border: 0; padding: 0; }
+  body.desktop-workspace .desktop-calendar-aside .leave-grid { gap: 3px; grid-template-columns: repeat(3, minmax(0,1fr)); }
+  body.desktop-workspace .desktop-calendar-aside .leave-grid > * { min-width: 0; padding-inline: 2px; }
+  body.desktop-workspace .desktop-calendar-aside #agenda strong { flex-basis: 100%; }
 }
-html[data-theme] body #editModal.modal-backdrop.open > .modal-sheet {
- min-height:0!important; max-height:100%!important; overflow-y:auto!important; overflow-x:hidden!important;
- flex:0 1 auto!important; -webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain;
+@media (min-width: 661px) {
+  /* A cover screen in browser desktop-site mode can report a large CSS viewport. */
+  html[data-theme] body.mobile-workspace header {
+    flex-direction: column; align-items: stretch; gap: 8px;
+    padding: 9px max(13px, env(safe-area-inset-right,0px)) 9px max(13px, env(safe-area-inset-left,0px)) !important;
+  }
+  html[data-theme] body.mobile-workspace header .header-left { flex: auto; width: 100%; }
+  body.mobile-workspace header .month-nav { width: 100%; margin-inline-start: 0; justify-content: space-between; }
+  body.mobile-workspace header .month-nav .calendar-select-wrap { flex: 1; min-width: 0; }
 }
-html[data-theme] body #editModal .modal-sheet > div:last-child {
- position:sticky; bottom:-18px; z-index:2; background:var(--sheet,var(--card));
- padding:10px 0 14px; margin-top:8px!important; border-top:1px solid var(--border);
+header .header-left #headerWorkspaceMode {
+  flex: 0 0 auto; margin: 0; padding: 4px 7px; min-height: 34px;
+  border: 1px solid var(--border); border-radius: 11px; background: var(--soft);
+  color: var(--text); font: inherit; font-size: 11px; font-weight: 750; white-space: nowrap; cursor: pointer;
+}
+header .header-left #headerWorkspaceMode[aria-pressed="true"] {
+  background: var(--primary-light); border-color: var(--primary); color: var(--ink);
+}
+header .header-left #headerWorkspaceMode:focus-visible {
+  outline: 2px solid var(--primary); outline-offset: 2px;
+}
+@media (max-width: 390px) {
+  header .header-left #headerWorkspaceMode { padding-inline: 4px; font-size: 10px; }
+  html[data-theme] body header .header-left { gap: 4px; }
+}
+@media (max-width: 539px) {
+  /* Explicit desktop mode stays desktop; only the calendar workspace scrolls sideways on narrow screens. */
+  html[data-theme] body.desktop-workspace .container:has(> #tab-calendar.active) { overflow-x: auto; }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready.active { min-width: 590px; }
+  html[data-theme] body.desktop-workspace .bottom-nav { padding-inline: 6px; gap: 2px; }
+  html[data-theme] body.desktop-workspace .bottom-nav .nav-btn { flex: 1 1 0; padding-inline: 2px; gap: 3px; font-size: 11px; }
+  html[data-theme] body.desktop-workspace .bottom-nav .nav-btn .nav-icon { width: 16px; }
 }
 </style>
-<script>
-(()=>{const modal=document.getElementById('editModal'); if(!modal)return;
-const fit=()=>{const v=window.visualViewport; if(!v)return; for(const [k,n] of Object.entries({top:v.offsetTop,left:v.offsetLeft,width:v.width,height:v.height}))modal.style.setProperty('--edit-v'+k,n+'px');};
-fit(); window.addEventListener('resize',fit); if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);} new MutationObserver(fit).observe(modal,{attributes:true,attributeFilter:['class']});
+<script id="calendar-desktop-behavior">
+(() => {
+  const calendar = document.getElementById('tab-calendar');
+  const toggle = document.getElementById('headerWorkspaceMode');
+  if (!calendar || !toggle) return;
+  const summaryCard = document.getElementById('todayCard')?.closest('.card');
+  const leaveCard = document.getElementById('annualLeaveSummary')?.closest('.card');
+  const mainCard = document.getElementById('calendarGrid')?.closest('.card');
+  const agenda = document.getElementById('agenda');
+  if (!summaryCard || !leaveCard || !mainCard || !agenda) return;
+  const aside = document.createElement('aside');
+  aside.className = 'desktop-calendar-aside';
+  aside.setAttribute('aria-label', '근무 요약 및 일정');
+  const agendaCard = document.createElement('div');
+  agendaCard.className = 'card desktop-agenda-card';
+  const title = document.createElement('h2');
+  title.className = 'desktop-summary-heading';
+  title.textContent = '근무 요약';
+
+  const positions = [summaryCard, leaveCard, agenda].map(node => {
+    const anchor = document.createComment('original calendar position');
+    node.before(anchor);
+    return { node, anchor };
+  });
+  let desktop = false;
+  const update = (useDesktop) => {
+    toggle.textContent = useDesktop ? '데스크탑' : '모바일';
+    toggle.title = useDesktop ? '모바일로 전환' : '데스크탑으로 전환';
+    toggle.setAttribute('aria-pressed', String(useDesktop));
+    document.body.classList.toggle('desktop-workspace', useDesktop);
+    document.body.classList.toggle('mobile-workspace', !useDesktop);
+    if (useDesktop === desktop) return;
+    desktop = useDesktop;
+    if (desktop) {
+      mainCard.classList.add('desktop-calendar-main');
+      summaryCard.prepend(title);
+      agendaCard.append(agenda);
+      aside.append(summaryCard, leaveCard, agendaCard);
+      calendar.append(aside);
+      calendar.classList.add('desktop-calendar-ready');
+    } else {
+      title.remove();
+      for (const { node, anchor } of positions) anchor.after(node);
+      aside.remove();
+      mainCard.classList.remove('desktop-calendar-main');
+      calendar.classList.remove('desktop-calendar-ready');
+    }
+  };
+  toggle.addEventListener('click', () => update(!desktop));
+  update(false);
 })();
+</script>
+<style>
+.pay-period-flow { margin:.35rem 0 .1rem; font-size:.76rem; font-weight:700; color:inherit; overflow-wrap:anywhere }
+.pay-compare-panel { padding:12px; background:var(--paper,var(--card)); border:1px solid var(--border); border-radius:14px; color:var(--text); margin:10px 0 }
+.pay-compare-panel[hidden], #shiftPreviewHint[hidden], #actualPayClear[hidden] { display:none !important }
+.pay-compare-title { font-size:.9rem; margin:0 0 7px; font-weight:800 }
+.pay-compare-totals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; font-size:.74rem; margin:6px 0 }
+.pay-compare-totals > div { background:var(--soft,var(--bg)); padding:7px 8px; border-radius:8px; min-width:0 }
+.pay-compare-totals span { display:block; color:var(--sub) }
+.pay-compare-totals strong { display:block; font-size:.89rem; margin-top:2px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.pay-compare-form { display:flex; flex-wrap:wrap; align-items:flex-end; gap:6px; margin-top:8px }
+.pay-compare-field { flex:1 1 115px; min-width:0 }
+.pay-compare-field label { display:block; margin:0 0 3px; font-size:.73rem; font-weight:700 }
+#actualPayInput { box-sizing:border-box; width:100%; min-height:34px; padding:5px 8px; border:1px solid var(--border); border-radius:8px; background:var(--paper,var(--card)); color:var(--text); font:inherit; font-size:16px }
+.pay-compare-form .btn { min-height:34px; flex:none }
+.pay-compare-note { color:var(--sub); font-size:.73rem; line-height:1.45; margin:6px 0 0 }
+.pay-compare-delta { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:5px; font-size:.81rem; margin:8px 0 0 }
+.pay-compare-delta strong { color:var(--ink,var(--primary)); font-size:1rem; overflow-wrap:anywhere }
+</style>
+<style>
+.leave-quantity-card { margin-top:10px; border:1px solid var(--border); border-radius:12px; background:var(--paper,var(--card)); color:var(--text) }
+.leave-quantity-card > summary { padding:10px; font-size:.84rem; font-weight:800; cursor:pointer }
+.leave-quantity-scroll { overflow:auto; max-height:17.5rem; margin:0 8px 8px; border:1px solid var(--border); border-radius:8px }
+.leave-quantity-table { border-collapse:separate; border-spacing:0; min-width:15.25rem; width:100%; color:var(--text); font-size:.67rem; font-variant-numeric:tabular-nums }
+.leave-quantity-table caption { text-align:left; color:var(--sub); font-size:.65rem; padding:5px 6px; line-height:1.35 }
+.leave-quantity-table th,.leave-quantity-table td { padding:5px 4px; border-bottom:1px solid var(--border); text-align:right; white-space:nowrap }
+.leave-quantity-table thead th { background:var(--soft,var(--bg)); color:var(--sub); position:sticky; top:0; z-index:1 }
+.leave-quantity-table th:first-child { text-align:left }
+.leave-quantity-table th small { display:block; font-size:.58rem }
+.leave-quantity-table .leave-quantity-best { color:var(--ink,var(--primary)); background:var(--soft,var(--bg)); font-weight:800 }
+</style>
+<style id="edit-modal-viewport-fix">
+html[data-theme] body #editModal.open, body #editModal.open {
+ position:fixed!important; inset:auto!important; top:var(--edit-vv-top,0px)!important; left:var(--edit-vv-left,0px)!important; width:var(--edit-vv-width,100%)!important; height:var(--edit-vv-height,100vh)!important; max-height:none!important; box-sizing:border-box; overflow:hidden!important; padding:10px 10px max(10px,env(safe-area-inset-bottom))!important;
+}
+html[data-theme] body #editModal.open > .modal-sheet, body #editModal.open > .modal-sheet {
+ display:flex!important; flex-direction:column; min-height:0!important; max-height:100%!important; overflow:hidden!important; flex-shrink:1; padding:16px!important;
+}
+#editModal .modal-sheet::before {flex-shrink:0;}
+#editModal .edit-scroll-body {min-height:0; flex:1 1 auto; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y;}
+#editModal .edit-fixed-actions {flex:0 0 auto; margin-top:8px!important; padding-top:8px; border-top:1px solid var(--border);}
+#editModal .edit-fixed-actions .btn {min-height:44px;}
+</style>
+<script>
+(()=>{const modal=document.getElementById('editModal');const viewport=window.visualViewport;const sync=()=>{const r=document.documentElement.style;r.setProperty('--edit-vv-height',(viewport?viewport.height:window.innerHeight)+'px');r.setProperty('--edit-vv-width',(viewport?viewport.width:window.innerWidth)+'px');r.setProperty('--edit-vv-top',(viewport?viewport.offsetTop:0)+'px');r.setProperty('--edit-vv-left',(viewport?viewport.offsetLeft:0)+'px');};sync();window.addEventListener('resize',sync);if(viewport){viewport.addEventListener('resize',sync);viewport.addEventListener('scroll',sync);}new MutationObserver(()=>{if(modal.classList.contains('open')){sync();modal.querySelector('.edit-scroll-body').scrollTop=0;}}).observe(modal,{attributes:true,attributeFilter:['class']});})();
 </script>
 </body>
 </html>
