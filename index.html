@@ -10078,7 +10078,7 @@ body :is(.modal-sheet,.loan-modal-sheet,.calendar-picker-card,#planner,#iosPanel
 body .calendar-picker-card{padding-top:12px}
 body #iosPanel:not(.danger),html[data-theme] body #planner{margin:auto auto max(12px,env(safe-area-inset-bottom))!important;width:calc(100% - 20px);max-width:none}
 }
-body :is(.modal-sheet,.loan-modal-sheet)>div:first-child>button,body .calendar-picker-close,#iosPanel .x{border-radius:50%!important;width:32px!important;height:32px!important;background:var(--soft)!important;border:none;color:var(--sub)!important;font-size:17px!important;padding:0;flex:none}
+body :is(.modal-sheet,.loan-modal-sheet)>div:first-child>button:not(.agBtn),body #editModal .edit-scroll-body>div:first-child>button,body .calendar-picker-close,#iosPanel .x{border-radius:50%!important;width:32px!important;height:32px!important;background:var(--soft)!important;border:none;color:var(--sub)!important;font-size:17px!important;padding:0;flex:none}
 body :is(.modal-sheet,.loan-modal-sheet,#planner) .btn{min-height:44px;border-radius:15px;box-shadow:none}
 body :is(.modal-sheet,.loan-modal-sheet,#planner) .btn:not(.btn-outline):not(.btn-danger):not([style*="background"]){background:#0876eb!important;color:white!important}
 body :is(.modal-sheet,.loan-modal-sheet,#planner) :is(input:not([type=checkbox]),textarea,select),html[data-theme] #iosPanel input{background:var(--soft)!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:12px!important;color:var(--text)!important;min-height:38px;max-width:100%}
@@ -10448,5 +10448,8 @@ html[data-theme] body #editModal.open > .modal-sheet, body #editModal.open > .mo
 <script>
 (()=>{const modal=document.getElementById('editModal');const viewport=window.visualViewport;const sync=()=>{const r=document.documentElement.style;r.setProperty('--edit-vv-height',(viewport?viewport.height:window.innerHeight)+'px');r.setProperty('--edit-vv-width',(viewport?viewport.width:window.innerWidth)+'px');r.setProperty('--edit-vv-top',(viewport?viewport.offsetTop:0)+'px');r.setProperty('--edit-vv-left',(viewport?viewport.offsetLeft:0)+'px');};sync();window.addEventListener('resize',sync);if(viewport){viewport.addEventListener('resize',sync);viewport.addEventListener('scroll',sync);}new MutationObserver(()=>{if(modal.classList.contains('open')){sync();modal.querySelector('.edit-scroll-body').scrollTop=0;}}).observe(modal,{attributes:true,attributeFilter:['class']});})();
 </script>
+<style id="agenda-button-layout-fix">
+html body #editModal .edit-scroll-body > button.agBtn {display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;max-width:100%;height:auto!important;min-height:34px;padding:7px 12px!important;border-radius:12px!important;white-space:nowrap!important;word-break:keep-all;font-size:12px!important;line-height:1.4;}
+</style>
 </body>
 </html>
