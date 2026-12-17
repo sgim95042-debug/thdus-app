@@ -2967,9 +2967,9 @@ header .header-left #tenureBadge{margin-left:0}
 <div class="form-row">
 <div class="form-label">
           야간근무 인정시간 (시간)
-          <span class="form-sub">22:00~06:00 중 휴게 제외 시간 (예: 7)</span>
+          <span class="form-sub">22:00~06:00 중 휴게 제외 시간 (예: 6.8)</span>
 </div>
-<input id="nightHours" oninput="saveSettings()" step="0.5" type="number"/>
+<input id="nightHours" oninput="saveSettings()" min="0" step="0.1" type="number"/>
 </div>
 <div class="form-row">
 <div class="form-label">
@@ -5194,8 +5194,25 @@ header .header-left #tenureBadge{margin-left:0}
     return Number(state.ordWage) || 0;
   }
 
+  function getDayRecognizedNightHours(eff) {
+    const configured = Number(state.nightHours ?? 6.8);
+    const fullHours = Number.isFinite(configured) ? Math.max(0, configured) : 6.8;
+    if (eff.status === 'NIGHT' || eff.status === 'OT_NIGHT') return fullHours;
+    if (eff.status === 'LATE' && eff.lateShiftType === 'NIGHT') {
+      const shiftHours = Number(state.shiftHours) || 10.5;
+      const workedHours = Math.max(0, Number(eff.workedHours) || 0);
+      return fullHours * (shiftHours > 0 ? Math.min(1, workedHours / shiftHours) : 1);
+    }
+    return 0;
+  }
+
+  function calcNightPremium(ordinaryHourlyWage, recognizedHours) {
+    // 야간 가산은 특근 여부와 관계없이 통상시급의 50%.
+    return Math.round(ordinaryHourlyWage * 0.5 * recognizedHours);
+  }
+
   function getDayAllowanceLines(eff, ordWage) {
-    const nightH = Number(state.nightHours) || 6.8;
+    const nightPay = calcNightPremium(ordWage, getDayRecognizedNightHours(eff));
     const shiftH = Number(state.shiftHours) || 10;
     const extraOt = Number(eff.extraOt) || 0;
     const lines = [];
@@ -5207,7 +5224,6 @@ header .header-left #tenureBadge{margin-left:0}
     } else if (eff.status === 'NIGHT') {
       const otH = Math.max(0, Math.max(0, shiftH - 8) + extraOt);
       const otPay = Math.round(ordWage * 1.5 * otH);
-      const nightPay = Math.round(ordWage * 0.5 * nightH);
       if (nightPay > 0) lines.push({ cls: 'cal-allow-night', text: `야 ${nightPay.toLocaleString()}` });
       if (otPay > 0) lines.push({ cls: 'cal-allow-ot', text: `잔 ${otPay.toLocaleString()}` });
     } else if (eff.status === 'OT_DAY') {
@@ -5217,18 +5233,13 @@ header .header-left #tenureBadge{margin-left:0}
     } else if (eff.status === 'OT_NIGHT') {
       const specH = Math.max(0, Math.max(0, shiftH - 8) + extraOt);
       const specOtPay = Math.round(ordWage * 2.0 * specH);
-      const specNightPay = Math.round((ordWage * 2.0) * 0.5 * nightH);
-      if (specNightPay > 0) lines.push({ cls: 'cal-allow-night', text: `야 ${specNightPay.toLocaleString()}` });
+      if (nightPay > 0) lines.push({ cls: 'cal-allow-night', text: `야 ${nightPay.toLocaleString()}` });
       if (specOtPay > 0) lines.push({ cls: 'cal-allow-spec', text: `잔 ${specOtPay.toLocaleString()}` });
     } else if (eff.status === 'LATE') {
       const workedH = Math.max(0, Number(eff.workedHours));
       const otH = Math.max(0, Math.max(0, workedH - 8) + extraOt);
       const otPay = Math.round(ordWage * 1.5 * otH);
-      if (eff.lateShiftType === 'NIGHT') {
-        const ratio = shiftH > 0 ? Math.min(1, workedH / shiftH) : 1;
-        const nightPay = Math.round(ordWage * 0.5 * (nightH * ratio));
-        if (nightPay > 0) lines.push({ cls: 'cal-allow-night', text: `야 ${nightPay.toLocaleString()}` });
-      }
+      if (nightPay > 0) lines.push({ cls: 'cal-allow-night', text: `야 ${nightPay.toLocaleString()}` });
       if (otPay > 0) lines.push({ cls: 'cal-allow-ot', text: `잔 ${otPay.toLocaleString()}` });
     }
     return lines;
@@ -5780,14 +5791,13 @@ header .header-left #tenureBadge{margin-left:0}
     const shiftH = Number(state.shiftHours) || 10.5;
     let regularShifts = 0;
     let nightShifts = 0;
-    let effNightOtCount = 0;
+    let totalNightCalcHours = 0;
     let otShifts = 0;
     let otExtraHours = 0;
     let extraOtHours = 0;
     let absentDays = 0;
     let lateDeductPay = 0;
     let dailyOvertimeHours = 0;
-    let lateNightHours = 0;
 
     let blockWorkCount = 0;
     let blockHasAbsent = false;
@@ -5809,6 +5819,7 @@ header .header-left #tenureBadge{margin-left:0}
       const dateStr = formatDateStr(year, monthIdx, d);
       const eff = getEffectiveDay(dateStr);
       const isWorkScheduled = ['DAY', 'NIGHT', 'LATE', 'LEAVE', 'HALF', 'VACATION', 'HEALTH', 'ABSENT'].includes(eff.status);
+      totalNightCalcHours += getDayRecognizedNightHours(eff);
 
       if (eff.status === 'DAY') {
         regularShifts += 1;
@@ -5826,23 +5837,16 @@ header .header-left #tenureBadge{margin-left:0}
         dailyOvertimeHours += Math.max(0, shiftH - 8);
         blockWorkCount += 1;
       } else if (eff.status === 'LATE') {
-        const isNightLate = eff.lateShiftType === 'NIGHT';
         const workedH = Math.max(0, Number(eff.workedHours));
-        const fullNightH = Number(state.nightHours) || 7;
         const baseShortfall = Math.max(0, Math.min(8, shiftH) - Math.min(8, workedH));
         lateDeductPay += Math.round(baseShortfall * baseWageNum);
         dailyOvertimeHours += Math.max(0, workedH - 8);
-        if (isNightLate) {
-          const ratio = shiftH > 0 ? Math.min(1, workedH / shiftH) : 1;
-          lateNightHours += fullNightH * ratio;
-        }
         blockWorkCount += 1;
       } else if (eff.status === 'OT_DAY') {
         otShifts += 1;
       } else if (eff.status === 'OT_NIGHT') {
         otShifts += 1;
         nightShifts += 1;
-        effNightOtCount += 1;
       } else if (eff.status === 'ABSENT') {
         absentDays += 1;
         blockHasAbsent = true;
@@ -5866,9 +5870,7 @@ header .header-left #tenureBadge{margin-left:0}
 
     const extHoursTotal = Math.max(0, dailyOvertimeHours + extraOtHours);
     const extPay = Math.round(extHoursTotal * calcOrdWage * 1.5);
-    const normalNightShifts = Math.max(0, nightShifts - (effNightOtCount || 0));
-    const totalNightCalcHours = (normalNightShifts * Number(state.nightHours)) + ((effNightOtCount || 0) * 2 * Number(state.nightHours)) + lateNightHours;
-    const nightPay = Math.round(totalNightCalcHours * calcOrdWage * 0.5);
+    const nightPay = calcNightPremium(calcOrdWage, totalNightCalcHours);
     const totalSpecialOtHours = Math.max(0, (otShifts * Number(state.shiftHours)) + otExtraHours);
     const specialOtPay = Math.round(totalSpecialOtHours * calcOrdWage * 2.0);
 
@@ -5979,7 +5981,7 @@ header .header-left #tenureBadge{margin-left:0}
 
     return {
       regularShifts, nightShifts, otShifts, absentDays, absentDeduct,
-      extHoursTotal, extPay, nightPay, totalSpecialOtHours, specialOtPay,
+      extHoursTotal, extPay, nightPay, totalNightCalcHours, totalSpecialOtHours, specialOtPay,
       weeklyHolidayDeductPay, lateDeductPay,
       bonusPay, bonusEi, bonusNetPay,
       regularGrossPay, regularEi, regularDeduct, regularNetPay,
@@ -6336,7 +6338,7 @@ header .header-left #tenureBadge{margin-left:0}
       ${cur.lateDeductPay > 0 ? `<div class="pay-line"><span>지각 기본시간 공제</span><span class="deduct">-${cur.lateDeductPay.toLocaleString()}원</span></div>` : ''}
       ${cur.weeklyHolidayDeductPay > 0 ? `<div class="pay-line"><span>주휴수당 차감 (결근)</span><span class="deduct">-${cur.weeklyHolidayDeductPay.toLocaleString()}원</span></div>` : ''}
       <div class="pay-line"><span>연장근무수당 (통상시급 × ${cur.extHoursTotal.toFixed(1)}h × 1.5)</span><span class="plus">+${cur.extPay.toLocaleString()}원</span></div>
-      <div class="pay-line"><span>야간근무수당 (통상시급 × ${(cur.nightShifts * Number(state.nightHours)).toFixed(1)}h × 0.5)</span><span class="plus">+${cur.nightPay.toLocaleString()}원</span></div>
+      <div class="pay-line"><span>야간근무수당 (통상시급 × ${cur.totalNightCalcHours.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}h × 0.5)</span><span class="plus">+${cur.nightPay.toLocaleString()}원</span></div>
       <div class="pay-line"><span>특근수당 (통상시급 × ${cur.totalSpecialOtHours.toFixed(1)}h × 2.0)</span><span class="plus">+${cur.specialOtPay.toLocaleString()}원</span></div>
       ${isPrevDecMonth ? `<div class="pay-line" style="background:#f0fdf4; border-radius:8px; padding:7px 8px; margin:4px 0;">
         <span>${workMonthLabel} 연차수당 합산 (잔여 ${workMonthRemainingLeave}일 × 8h × ${workActiveSpec.ordWage.toLocaleString()}원 · 과세합산)</span>
