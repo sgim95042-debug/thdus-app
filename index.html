@@ -2655,6 +2655,16 @@ html[data-theme=dark] #calendarGrid .cal-allow-spec{color:#ff9292}
 @container (min-width:474px){.quarter-chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
 html[data-theme=dark] .quarter-chips>span:not(.health-month-chip){background:#303034!important;color:#c2c2cd!important}
 html[data-theme=dark] .quarter-chips>span.health-month-chip{background:#45285f!important;color:#e3bcff!important}
+</style><style>
+#calendarGrid{grid-auto-rows:1fr}
+#calendarGrid .cal-cell:not(.empty){padding-block:4px;justify-content:flex-start}
+#calendarGrid .cal-cell:is(.today,.occasion){padding-block:3px}
+#calendarGrid .cal-date{line-height:17px}
+#calendarGrid .hol-pill{line-height:12px;margin:1px 0 2px;padding:0 1px;letter-spacing:-.3px}
+#calendarGrid .cal-cell:not(:has(.hol-pill)) .cal-date{margin-bottom:5px}
+#calendarGrid .cal-cell:not(.empty):not(:has(.hol-pill))::after{content:"";flex:0 0 10px}
+#calendarGrid .badge{margin:0;line-height:13px;padding-block:2px}
+#calendarGrid .cal-allow-box{margin-top:2px;width:100%}
 </style></head>
 <body>
 <dialog id="planner">
