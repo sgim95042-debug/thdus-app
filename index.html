@@ -2640,7 +2640,27 @@ header .header-left #tenureBadge{margin-left:0}
 #tab-settings .card{scroll-margin-top:calc(var(--iosTop,100px) + 10px)}
 @media(max-width:720px){header .header-left{gap:5px}#backNow{padding-inline:6px}}
 @media(min-width:661px) and (max-width:790px){header .month-nav{gap:2px}header .month-nav .year-wrap{width:91px}header .month-nav .month-wrap{width:74px}}
-</style></head>
+</style><style id="annual-view-added">#annualViewToggle{border:1px solid var(--border);background:var(--off-bg);color:var(--text);border-radius:12px;padding:8px 12px;font-weight:750;font-size:12px;cursor:pointer}
+#annualCalendar[hidden]{display:none!important}.annual-view-open>.weekdays,.annual-view-open>#calendarGrid,.annual-view-open>#agenda,.annual-view-open>#calOrdWageInfo{display:none!important}
+.annual-legend{display:flex;flex-wrap:wrap;gap:7px 12px;margin:8px 4px 14px;font-size:11px;color:var(--sub)}.annual-legend span{display:flex;align-items:center;gap:4px}.annual-legend i{width:12px;height:12px;border-radius:4px}
+.annual-year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.annual-month{min-width:0;display:block;text-align:center;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:14px;padding:8px 3px;cursor:pointer;font-family:inherit}.annual-month.selected{border-color:var(--primary)}.annual-month strong{display:block;font-size:13px;margin-bottom:7px}.annual-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:clamp(16px,3.6vw,25px);gap:2px;align-items:center}.annual-week{font-size:9px;color:var(--sub)}.annual-day{display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:clamp(9px,2.3vw,13px);font-weight:650;min-width:0;height:100%;color:#435064;background:#edf0f5}.annual-day.DAY,.annual-day.LATE{background:#ffedce;color:#89520e}.annual-day.NIGHT{background:#e4dcff;color:#59429d}.annual-day.OT_DAY,.annual-day.OT_NIGHT{background:#ffdde5;color:#a53b57}.annual-day.LEAVE,.annual-day.HALF,.annual-day.VACATION{background:#d6f4e4;color:#236e50}.annual-day.HEALTH{background:#f1dcf7;color:#85458e}.annual-day.PREHIRE{background:transparent;color:var(--sub);opacity:.55}.annual-day.ABSENT{background:#f4d3d3;color:#922}.annual-day.sunday{color:#b43b50}.annual-day.saturday{color:#345fa7}.annual-day.is-today{background:var(--primary);color:white;outline:1px solid var(--primary)}
+@media(max-width:350px){.annual-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+html body #annualCalendar .annual-year-grid{align-items:stretch;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+html body #annualCalendar .annual-month{appearance:none;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;min-height:0!important;height:auto!important;padding:8px 3px!important;gap:0!important;line-height:1.2!important;box-sizing:border-box}
+html body #annualCalendar .annual-month strong{display:block;flex:none;height:22px;line-height:22px;margin:0 0 5px!important;padding:0!important;font-size:13px!important}
+html body #annualCalendar .annual-days{width:100%;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:16px repeat(6,clamp(13px,2.8vw,22px));grid-auto-rows:0;gap:2px;align-items:stretch;align-content:start}
+html body #annualCalendar .annual-week{display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1}
+html body #annualCalendar .annual-day{font-size:clamp(9px,2.1vw,12px);line-height:1;padding:0!important;font-variant-numeric:tabular-nums}
+html body #annualCalendar .annual-day.NIGHT{background:#c8e4fa!important;color:#24547e}
+html body #annualCalendar .annual-day.HEALTH{background:#e6c9f4!important;color:#74398d}
+html[data-theme="dark"] body #annualCalendar .annual-day.NIGHT{background:#294d70!important;color:#c7e7ff}
+html[data-theme="dark"] body #annualCalendar .annual-day.HEALTH{background:#59376c!important;color:#f0d3ff}
+html body #annualCalendar .annual-day.is-today{background:var(--primary)!important;color:#fff!important}
+html body #annualCalendar .annual-legend i{flex:none;width:12px;height:12px}
+@media(max-width:350px){html body #annualCalendar .annual-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#gridTools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px} html[data-theme="dark"] #annualCalendar .annual-day.OFF{background:#344052;color:#e2e8f0}</style></head>
 <body>
 <dialog id="planner">
 <div class="agLine" style="margin:0"><strong id="agTitle"></strong><button class="agBtn" onclick="ag('planner').close()">닫기</button></div>
@@ -2692,18 +2712,16 @@ header .header-left #tenureBadge{margin-left:0}
 <div class="cal-mini-leave" id="calMiniLeaveBox" onclick="jumpToSalaryTab()" title="급여계산 탭으로 이동"></div>
 </div>
 <!-- 회계연도 연차 현황 -->
-<div class="card" id="annualLeaveFoldCard">
-<button type="button" class="card-title" id="annualLeaveFoldToggle" aria-expanded="true" aria-controls="annualLeaveFoldBody">
-<span>🌿 <span id="leaveYearTitle">2026</span>년 연차 현황 (1/1~12/31)</span><span class="leave-fold-arrow" aria-hidden="true"></span>
-</button>
-<div id="annualLeaveFoldBody">
+<div class="card">
+<div class="card-title">
+<span>🌿 <span id="leaveYearTitle">2026</span>년 연차 현황 (1/1~12/31)</span>
+</div>
 <div class="leave-grid" id="annualLeaveSummary"></div>
 <div class="leave-history" id="leaveHistoryList" style="display:none;"></div>
 <details class="leave-quantity-card" id="leaveQuantityCard" ontoggle="if(this.open)renderLeaveQuantities(currentYear)">
   <summary>연차 일수별 비교표</summary>
   <div id="leaveQuantityResult"></div>
 </details>
-</div>
 </div>
 <div class="card" style="padding: 12px 8px;">
 <div id="gridTools"><strong id="gridTitle"></strong><button type="button" id="annualViewToggle" onclick="toggleAnnualView()" aria-pressed="false">연간 보기</button></div><section id="annualCalendar" hidden></section>
@@ -5704,7 +5722,6 @@ header .header-left #tenureBadge{margin-left:0}
     }
   }
 
-
 function toggleAnnualView(force){
  const panel=document.getElementById('annualCalendar'), open=typeof force==='boolean'?force:panel.hidden;
  panel.hidden=!open; const card=panel.parentElement; card.classList.toggle('annual-view-open',open);
@@ -5742,7 +5759,7 @@ function renderAnnualCalendar(){
     document.getElementById('todayShift').textContent=shiftLabel(now);
     document.getElementById('nextDay').textContent=shiftLabel(tomorrow);
     document.getElementById('gridTitle').textContent=(currentMonth+1)+'월 근무표';
-    if(document.getElementById('annualCalendar').hidden===false) renderAnnualCalendar();
+    if(!document.getElementById('annualCalendar').hidden) renderAnnualCalendar();
     agRender();
     renderYearSelect();
     renderMonthSelect();
@@ -10480,105 +10497,5 @@ html[data-theme] body #editModal.open > .modal-sheet, body #editModal.open > .mo
 <style id="agenda-button-layout-fix">
 html body #editModal .edit-scroll-body > button.agBtn {display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;max-width:100%;height:auto!important;min-height:34px;padding:7px 12px!important;border-radius:12px!important;white-space:nowrap!important;word-break:keep-all;font-size:12px!important;line-height:1.4;}
 </style>
-<style id="pastel-glass-redesign">
-html[data-theme=light]{--paper:rgba(255,255,255,.64);--card:rgba(255,255,255,.72);--soft:#edf0fa;--bar:rgba(250,250,255,.72);--border:rgba(112,119,163,.17);--ink:#5149a9;--primary:#6558c8;--text:#252740;--sub:#646981;--glass-edge:rgba(255,255,255,.9);--glass-shadow:0 10px 30px rgba(74,65,135,.09),inset 0 1px 0 rgba(255,255,255,.9);--blue-glass:linear-gradient(135deg,#e4e9ff,#f2edff);--mint-glass:linear-gradient(135deg,#dff5ed,#eefbf7);--rose-glass:linear-gradient(135deg,#fbe5ed,#fff1e8);--lav-glass:linear-gradient(135deg,#ece5ff,#f8f1ff);background:radial-gradient(ellipse at 5% 12%,#e4dcff,transparent 55%),radial-gradient(ellipse at 95% 42%,#d6f3ee,transparent 55%),radial-gradient(ellipse at 15% 95%,#f9e0e9,transparent 55%),#eef2fc!important;background-attachment:fixed!important}
-html[data-theme=dark]{--paper:rgba(37,40,62,.8);--card:rgba(37,40,62,.85);--soft:#353952;--bar:rgba(28,30,48,.83);--border:#50536c;--ink:#c5baff;--primary:#a69af4;--text:#f1efff;--sub:#b9b9d0;--glass-edge:#555974;--glass-shadow:0 10px 30px #090b2233,inset 0 1px 0 #ffffff12;--blue-glass:linear-gradient(135deg,#303d65,#393351);--mint-glass:linear-gradient(135deg,#244b48,#293c46);--rose-glass:linear-gradient(135deg,#523747,#473b49);--lav-glass:linear-gradient(135deg,#42375d,#35334e);background:radial-gradient(ellipse at 0 0,#373052,transparent 60%),radial-gradient(ellipse at 100% 65%,#203d46,transparent 60%),#171a2c!important;background-attachment:fixed!important}
-html[data-theme] body{background:transparent!important;color:var(--text)}
-html[data-theme] body header,html[data-theme] body .bottom-nav{background:var(--bar)!important;backdrop-filter:blur(24px) saturate(150%)!important;-webkit-backdrop-filter:blur(24px) saturate(150%)!important;border:1px solid var(--glass-edge)!important;box-shadow:var(--glass-shadow)!important}
-html[data-theme] body .tab-view .card,html[data-theme] body #planner,html[data-theme] body .loan-carousel-card,html[data-theme] body .pay-compare-panel{background:var(--paper)!important;border:1px solid var(--glass-edge)!important;border-radius:24px!important;box-shadow:var(--glass-shadow)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-html[data-theme] body #tab-calendar .card:has(#annualLeaveSummary){background:var(--lav-glass)!important}
-html[data-theme] body #tab-calendar .card:has(#monthSummary){background:var(--paper)!important}
-html[data-theme] body #tab-calendar .card:has(#calendarGrid){background:var(--paper)!important;padding:15px 8px!important}
-html[data-theme] body .net-pay-box{background:var(--blue-glass)!important;color:var(--text)!important;border:1px solid var(--glass-edge)!important;border-radius:25px!important;box-shadow:var(--glass-shadow)!important}
-html[data-theme] body .leave-pay-box,html[data-theme] body .ledger-hero{background:var(--mint-glass)!important;color:var(--text)!important;border:1px solid var(--glass-edge)!important;border-radius:25px!important;box-shadow:var(--glass-shadow)!important}
-html[data-theme] body .net-pay-amount,html[data-theme] body .ledger-hero-main{font-size:clamp(25px,6vw,34px)!important;letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--ink)!important}
-html[data-theme] body .cal-mini-pay,html[data-theme] body .year-banner{background:var(--blue-glass)!important;border:1px solid var(--glass-edge)!important;border-radius:17px!important}
-html[data-theme] body .cal-mini-leave{background:var(--mint-glass)!important;border:1px solid var(--glass-edge)!important;border-radius:17px!important}
-html[data-theme] body :is(.cal-mini-pay,.cal-mini-leave){padding:12px!important;gap:6px!important;flex-wrap:wrap}
-html[data-theme] body :is(.cal-mini-pay-right,.cal-mini-leave-right){flex:1 1 auto;min-width:0;white-space:normal!important}
-html[data-theme] body :is(.cal-mini-net,.cal-mini-leave-val){font-size:17px!important;font-variant-numeric:tabular-nums}
-html[data-theme] body #monthSummary .sum-box:nth-child(1){background:var(--rose-glass)!important}
-html[data-theme] body #monthSummary .sum-box:nth-child(2){background:var(--lav-glass)!important}
-html[data-theme] body #monthSummary .sum-box:nth-child(3){background:var(--rose-glass)!important}
-html[data-theme] body #monthSummary .sum-box:nth-child(4){background:var(--mint-glass)!important}
-html[data-theme] body #annualLeaveSummary .sum-box,html[data-theme] body .ledger-stat-box{background:var(--paper)!important;border:1px solid var(--glass-edge)!important;border-radius:16px!important}
-html[data-theme] body #todayCard{background:var(--blue-glass)!important;border-radius:17px!important;min-height:44px}
-html[data-theme] body #calendarGrid .cal-cell:not(.empty):not(.occasion){background:var(--paper)!important;border:1px solid var(--border)!important;box-shadow:none!important;border-radius:13px!important}
-html[data-theme] body #calendarGrid .cal-cell.today{border:2px solid var(--primary)!important}
-html[data-theme] body #calendarGrid .badge{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;max-width:96%;min-width:0;padding:3px 5px!important;border-radius:7px!important;font-weight:750!important;line-height:1.25!important;box-shadow:none!important;border:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html[data-theme] body #calendarGrid .badge.b-day{background:#ffedce!important;color:#89520e!important}
-html[data-theme] body #calendarGrid .badge.b-night{background:#e4dcff!important;color:#59429d!important}
-html[data-theme] body #calendarGrid .badge.b-off{background:#e9edf4!important;color:#526078!important}
-html[data-theme] body #calendarGrid .badge.b-ot{background:#ffdde5!important;color:#a53b57!important}
-html[data-theme] body #calendarGrid .badge.b-leave{background:#d6f4e4!important;color:#236e50!important}
-html[data-theme] body #calendarGrid .badge.b-health{background:#f1dcf7!important;color:#85458e!important}
-html[data-theme] body #calendarGrid .badge.b-prehire{background:#e7e8ee!important;color:#626579!important}
-html[data-theme] body #calendarGrid{gap:4px!important}
-html[data-theme] body #calendarGrid .cal-date{font-weight:750!important;margin-bottom:4px}
-html[data-theme] body .card-title{font-size:15px!important;font-weight:800!important;letter-spacing:-.4px}
-html[data-theme] body :is(.group-section-head,.formula-box,.ledger-flow-bar,.leave-quantity-card){background:var(--paper)!important;border-color:var(--border)!important;border-radius:15px!important}
-html[data-theme] body :is(.modal-sheet,.loan-modal-sheet,#iosPanel){background:var(--card)!important;color:var(--text)!important;border:1px solid var(--glass-edge)!important;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);box-shadow:var(--glass-shadow)!important}
-html[data-theme] body :is(.btn,.status-opt){border-radius:13px!important;min-height:36px}
-html[data-theme] body .bottom-nav .nav-btn.active{background:var(--lav-glass)!important;border-radius:20px!important;color:var(--ink)!important}
-html[data-theme] body .bottom-nav .nav-btn.active .nav-icon{background:transparent!important;box-shadow:none!important}
-html[data-theme] body .header-left :is(#headerSimpleMode,#headerWorkspaceMode,#backNow,#fastEvent),html[data-theme] body .month-nav button{background:var(--paper)!important;border:1px solid var(--glass-edge)!important;border-radius:13px!important}
-html[data-theme] body :is(button,select,input,summary):focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-@media(max-width:660px){html[data-theme] body.mobile-workspace #tab-calendar.active{display:flex;flex-direction:column}html[data-theme] body #calendarGrid .badge{font-size:clamp(8px,2.5vw,11px)!important;padding-inline:3px!important}html[data-theme] body #calendarGrid .cal-cell{min-height:76px!important}}
-@media(prefers-reduced-motion:no-preference){html[data-theme] body :is(.nav-btn,.btn,.status-opt,.cal-cell){transition:background-color .18s,box-shadow .18s,transform .18s}html[data-theme] body :is(.nav-btn,.btn,.status-opt,.cal-cell:not(.empty)):active{transform:scale(.97)}}
-</style>
-
-<style>
-html[data-theme="light"] body .net-pay-box{background:linear-gradient(135deg,#d9e7ff,#b9c9fa)!important;color:#203568!important;border:1px solid #a6b9ee!important;box-shadow:0 8px 24px #627bc52b!important}
-html[data-theme="light"] body .ledger-hero{background:linear-gradient(135deg,#d2f4e9,#a9dfd5)!important;color:#124b48!important;border:1px solid #91cfc3!important;box-shadow:0 8px 24px #368f8026!important}
-html[data-theme="light"] body .net-pay-box :is(.net-pay-title,.net-pay-amount,.net-pay-sub,.pay-period-flow){color:#203568!important;opacity:1!important}
-html[data-theme="light"] body .ledger-hero :is(.ledger-hero-top,.ledger-hero-main,.ledger-hero-cell-lbl,.ledger-hero-cell-val){color:#124b48!important;opacity:1!important}
-html[data-theme="light"] body .ledger-hero #ledgerTotalInvestAccDisplay{color:#70438c!important}
-html[data-theme="light"] body .ledger-hero-grid{background:#ffffff85!important;border:1px solid #ffffffa0!important}
-#annualViewToggle{border:1px solid var(--border);background:var(--lav-glass);color:var(--text);border-radius:12px;padding:8px 12px;font-weight:750;font-size:12px;cursor:pointer}
-#annualCalendar[hidden]{display:none!important}.annual-view-open>.weekdays,.annual-view-open>#calendarGrid,.annual-view-open>#agenda,.annual-view-open>#calOrdWageInfo{display:none!important}
-.annual-legend{display:flex;flex-wrap:wrap;gap:7px 12px;margin:8px 4px 14px;font-size:11px;color:var(--sub)}.annual-legend span{display:flex;align-items:center;gap:4px}.annual-legend i{width:12px;height:12px;border-radius:4px}
-.annual-year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.annual-month{min-width:0;display:block;text-align:center;border:1px solid var(--border);background:var(--paper);color:var(--text);border-radius:14px;padding:8px 3px;cursor:pointer;font-family:inherit}.annual-month.selected{border-color:var(--primary)}.annual-month strong{display:block;font-size:13px;margin-bottom:7px}.annual-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:clamp(16px,3.6vw,25px);gap:2px;align-items:center}.annual-week{font-size:9px;color:var(--sub)}.annual-day{display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:clamp(9px,2.3vw,13px);font-weight:650;min-width:0;height:100%;color:#435064;background:#edf0f5}.annual-day.DAY,.annual-day.LATE{background:#ffedce;color:#89520e}.annual-day.NIGHT{background:#e4dcff;color:#59429d}.annual-day.OT_DAY,.annual-day.OT_NIGHT{background:#ffdde5;color:#a53b57}.annual-day.LEAVE,.annual-day.HALF,.annual-day.VACATION{background:#d6f4e4;color:#236e50}.annual-day.HEALTH{background:#f1dcf7;color:#85458e}.annual-day.PREHIRE{background:transparent;color:var(--sub);opacity:.55}.annual-day.ABSENT{background:#f4d3d3;color:#922}.annual-day.sunday{color:#b43b50}.annual-day.saturday{color:#345fa7}.annual-day.is-today{background:var(--primary);color:white;outline:1px solid var(--primary)}
-@media(max-width:350px){.annual-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-
-<style id="annual-alignment-fix">
-html body #annualCalendar .annual-year-grid{align-items:stretch;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
-html body #annualCalendar .annual-month{appearance:none;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;min-height:0!important;height:auto!important;padding:8px 3px!important;gap:0!important;line-height:1.2!important;box-sizing:border-box}
-html body #annualCalendar .annual-month strong{display:block;flex:none;height:22px;line-height:22px;margin:0 0 5px!important;padding:0!important;font-size:13px!important}
-html body #annualCalendar .annual-days{width:100%;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:16px repeat(6,clamp(13px,2.8vw,22px));grid-auto-rows:0;gap:2px;align-items:stretch;align-content:start}
-html body #annualCalendar .annual-week{display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1}
-html body #annualCalendar .annual-day{font-size:clamp(9px,2.1vw,12px);line-height:1;padding:0!important;font-variant-numeric:tabular-nums}
-html body #annualCalendar .annual-day.NIGHT{background:#c8e4fa!important;color:#24547e}
-html body #annualCalendar .annual-day.HEALTH{background:#e6c9f4!important;color:#74398d}
-html[data-theme="dark"] body #annualCalendar .annual-day.NIGHT{background:#294d70!important;color:#c7e7ff}
-html[data-theme="dark"] body #annualCalendar .annual-day.HEALTH{background:#59376c!important;color:#f0d3ff}
-html body #annualCalendar .annual-day.is-today{background:var(--primary)!important;color:#fff!important}
-html body #annualCalendar .annual-legend i{flex:none;width:12px;height:12px}
-@media(max-width:350px){html body #annualCalendar .annual-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-<style id="monthly-shift-color-sync">
-html[data-theme] body #calendarGrid .badge.b-night{background:#c8e4fa!important;color:#24547e!important}
-html[data-theme] body #calendarGrid .badge.b-health{background:#e6c9f4!important;color:#74398d!important}
-html[data-theme="dark"] body #calendarGrid .badge.b-night{background:#294d70!important;color:#c7e7ff!important}
-html[data-theme="dark"] body #calendarGrid .badge.b-health{background:#59376c!important;color:#f0d3ff!important}
-</style>
-<style id="hero-white-text">
-html[data-theme] body #tab-salary .net-pay-box,html[data-theme] body #tab-ledger .ledger-hero{color:#fff!important}
-html[data-theme] body #tab-salary .net-pay-box *,html[data-theme] body #tab-ledger .ledger-hero *{color:#fff!important;opacity:1!important}
-html[data-theme="light"] body #tab-salary .net-pay-box{background:linear-gradient(135deg,#5278b8,#6556a8)!important;border-color:#ffffff80!important}
-html[data-theme="light"] body #tab-ledger .ledger-hero{background:linear-gradient(135deg,#347f80,#376b86)!important;border-color:#ffffff80!important}
-html[data-theme] body #tab-ledger .ledger-hero-grid{background:#ffffff18!important;border-color:#ffffff35!important}
-html[data-theme] body #tab-salary .net-pay-box .pay-period-flow{background:transparent!important;border:0!important;box-shadow:none!important}
-</style>
-<style id="annual-leave-fold-style">
-html body #annualLeaveFoldToggle{width:100%;display:flex!important;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:transparent!important;color:var(--text)!important;border:0!important;box-shadow:none!important;padding:4px 0!important;min-height:36px;cursor:pointer;font:inherit;font-weight:800;margin:0 0 10px!important}
-html body #annualLeaveFoldToggle[aria-expanded="false"]{margin-bottom:0!important}
-#annualLeaveFoldBody[hidden]{display:none!important}
-.leave-fold-arrow{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(225deg);margin:4px 8px 0 4px;flex:none;transition:transform .18s ease;color:var(--sub)}
-#annualLeaveFoldToggle[aria-expanded="false"] .leave-fold-arrow{transform:rotate(45deg);margin-top:-4px}
-</style>
-<script id="annual-leave-fold-script">
-(()=>{const btn=document.getElementById('annualLeaveFoldToggle'),body=document.getElementById('annualLeaveFoldBody');const key='annualLeaveCardCollapsed.v1';let closed=false;try{closed=localStorage.getItem(key)==='1'}catch(e){}function apply(){body.hidden=closed;btn.setAttribute('aria-expanded',String(!closed));}btn.addEventListener('click',()=>{closed=!closed;apply();try{localStorage.setItem(key,closed?'1':'0')}catch(e){}});apply();})();
-</script>
 </body>
 </html>
