@@ -2665,6 +2665,8 @@ header .header-left #tenureBadge{margin-left:0}
 <div class="header-left">
 <h1>근무달력</h1>
 <span class="tenure-badge" id="tenureBadge" onclick="switchJoinDateSetting()" title="입사일 설정으로 이동">1년 6개월</span>
+<button type="button" id="headerSimpleMode" aria-label="간편모드" aria-pressed="false" title="간편모드 전환" onclick="setSimpleModeEnabled(!state.simpleModeEnabled)">간편모드 <span id="headerSimpleModeState" aria-hidden="true">OFF</span></button>
+<button type="button" id="headerWorkspaceMode" aria-label="데스크탑 화면" aria-pressed="false" title="데스크탑으로 전환">모바일</button>
 <button type="button" id="backNow" onclick="jumpToMonth(agToday());window.scrollTo(0,0)">이번 달</button>
 <button type="button" id="fastEvent" title="일정 추가" aria-label="일정 추가" onclick="const first=formatDateStr(currentYear,currentMonth,1);agOpen(agToday().slice(0,7)===first.slice(0,7)?agToday():first)">＋</button>
 </div>
@@ -2696,6 +2698,10 @@ header .header-left #tenureBadge{margin-left:0}
 </div>
 <div class="leave-grid" id="annualLeaveSummary"></div>
 <div class="leave-history" id="leaveHistoryList" style="display:none;"></div>
+<details class="leave-quantity-card" id="leaveQuantityCard" ontoggle="if(this.open)renderLeaveQuantities(currentYear)">
+  <summary>연차 일수별 비교표</summary>
+  <div id="leaveQuantityResult"></div>
+</details>
 </div>
 <div class="card" style="padding: 12px 8px;">
 <div id="gridTools"><strong id="gridTitle"></strong></div>
@@ -2713,6 +2719,7 @@ header .header-left #tenureBadge{margin-left:0}
 <div class="tab-view" id="tab-salary">
 <div class="net-pay-box">
 <div class="net-pay-title"><span id="salarySelectedMonthLabel">2026년 12월</span> 월급 실수령액 (상여 제외 · 세후)</div>
+<div class="pay-period-flow" id="salaryWorkPayPeriod"></div>
 <div class="net-pay-amount" id="netPayDisplay">0원</div>
 <div class="net-pay-sub">
 <span id="grossPaySub">월급 세전: 0원</span>
@@ -2729,6 +2736,20 @@ header .header-left #tenureBadge{margin-left:0}
 </div>
 </div>
 </div>
+<section class="pay-compare-panel pay-compare-actual" id="actualPayPanel" aria-labelledby="actualPayTitle">
+  <h3 class="pay-compare-title" id="actualPayTitle">예상 월급 vs 실제 입금액</h3>
+  <div class="pay-compare-totals">
+    <div><span>예상 입금액</span><strong id="actualPayEstimate"></strong></div>
+    <div><span>차이 (실제 − 예상)</span><strong id="actualPayDifference" aria-live="polite">—</strong></div>
+  </div>
+  <form class="pay-compare-form" onsubmit="saveActualPay(event)">
+    <div class="pay-compare-field"><label for="actualPayInput">실제 입금액 (원)</label>
+    <input type="text" inputmode="numeric" id="actualPayInput" placeholder="선택 입력" autocomplete="off" maxlength="22"/></div>
+    <button type="submit" class="btn btn-sm">저장</button>
+    <button type="button" class="btn btn-outline btn-sm" id="actualPayClear" onclick="clearActualPay()" hidden>지우기</button>
+  </form>
+  <p class="pay-compare-note">같은 달에 받은 월급·상여·연차수당을 합쳐서 입력해. 3월 연말정산을 반영하도록 설정했다면 그 금액도 예상액에 포함돼. 실제 입금액은 비교에만 사용해.</p>
+</section>
 <div class="year-banner">
 <div>
 <div class="year-banner-label"><span id="annualSummaryYearLabel">2026</span>년 1~12월 연간 예상 실수령액</div>
@@ -3562,11 +3583,11 @@ header .header-left #tenureBadge{margin-left:0}
 <div style="font-size:12px; color:#64748b; margin-bottom:10px;">5월 19~31일은 209시간 기본급 대신 날짜별 시급 × 실제 근무시간으로 계산합니다.</div>
 <div class="form-row" style="border:0; padding:5px 0;">
 <div class="form-label">적용 시급 (원)</div>
-<input id="modalMayHourlyWage" min="0" placeholder="예: 10500" step="1" style="width:150px;" type="number"/>
+<input id="modalMayHourlyWage" oninput="renderShiftPayPreview()" min="0" placeholder="예: 10500" step="1" style="width:150px;" type="number"/>
 </div>
 <div class="form-row" style="border:0; padding:5px 0;">
 <div class="form-label">실제 근무시간 (시간)</div>
-<input id="modalMayWorkedHours" min="0" placeholder="예: 10.5" step="0.1" style="width:150px;" type="number"/>
+<input id="modalMayWorkedHours" oninput="renderShiftPayPreview()" min="0" placeholder="예: 10.5" step="0.1" style="width:150px;" type="number"/>
 </div>
 </div>
 <div class="form-row" id="lateShiftTypeRow" style="display:none;">
@@ -3593,13 +3614,24 @@ header .header-left #tenureBadge{margin-left:0}
 </div>
 <div style="display:flex; align-items:center; gap:6px;">
 <button class="btn btn-outline btn-sm" onclick="toggleExtraOtSign()" style="padding:8px 10px; font-weight:800; min-width:44px;" type="button">+ / -</button>
-<input id="modalExtraOt" inputmode="decimal" style="width:92px; text-align:right;" type="text" value="0"/>
+<input id="modalExtraOt" oninput="renderShiftPayPreview()" inputmode="decimal" style="width:92px; text-align:right;" type="text" value="0"/>
 </div>
 </div>
 <div class="form-row">
 <div class="form-label">메모</div>
 <input id="modalMemo" placeholder="특이사항 입력" style="width:180px;" type="text"/>
 </div>
+<p class="pay-compare-note" id="shiftPreviewHint">주간특근 또는 야간특근을 눌러 저장 전에 예상 입금액을 비교할 수 있어.</p>
+<section class="pay-compare-panel" id="shiftPayPreview" aria-labelledby="shiftPreviewTitle" hidden>
+  <h3 class="pay-compare-title" id="shiftPreviewTitle">특근 미리보기</h3>
+  <p class="pay-compare-note" id="shiftPreviewPeriod"></p>
+  <div class="pay-compare-totals">
+    <div><span>현재 예상</span><strong id="shiftPayBefore"></strong></div>
+    <div><span>특근 적용 시</span><strong id="shiftPayAfter"></strong></div>
+  </div>
+  <div class="pay-compare-delta"><span>예상 입금 차이</span><strong id="shiftPayDelta" aria-live="polite"></strong></div>
+  <p class="pay-compare-note">저장하기를 누르기 전까지 근무 기록은 바뀌지 않아.</p>
+</section>
 <div style="display:flex; gap:8px; margin-top:14px;">
 <button class="btn btn-outline" onclick="resetDayRecord()" style="flex:1;">초기화</button>
 <button class="btn" onclick="saveDayRecord()" style="flex:2;">저장하기</button>
@@ -4813,6 +4845,10 @@ header .header-left #tenureBadge{margin-left:0}
     document.body.classList.toggle('simple-mode', state.simpleModeEnabled);
     const toggle = document.getElementById('simpleModeEnabledToggle');
     if (toggle) toggle.checked = state.simpleModeEnabled;
+    const headerToggle = document.getElementById('headerSimpleMode');
+    if (headerToggle) headerToggle.setAttribute('aria-pressed', String(state.simpleModeEnabled));
+    const headerState = document.getElementById('headerSimpleModeState');
+    if (headerState) headerState.textContent = state.simpleModeEnabled ? 'ON' : 'OFF';
   }
 
   function switchTab(tabName, btn) {
@@ -5099,6 +5135,7 @@ header .header-left #tenureBadge{margin-left:0}
         `<span class="leave-chip" onclick="jumpToDate('${it.dateStr}')">${it.label}</span>`
       ).join('');
     }
+    if (document.getElementById('leaveQuantityCard').open) renderLeaveQuantities(currentYear);
   }
 
   function getBonusPercentForWorkMonth(year, monthIdx) {
@@ -5250,7 +5287,185 @@ header .header-left #tenureBadge{margin-left:0}
     if (btns && btns[1]) switchTab('salary', btns[1]);
   }
 
-  function calculateYearMonthlySalaries(year) {
+  function getNextPayMonth(year, monthIdx) {
+    return monthIdx === 11 ? { year: year + 1, monthIdx: 0 } : { year, monthIdx: monthIdx + 1 };
+  }
+
+  function formatWorkPayPeriod(workYear, workMonth, payYear, payMonth) {
+    return `${workYear}년 ${workMonth + 1}월 근무 → ${payYear}년 ${payMonth + 1}월 입금`;
+  }
+
+  function formatCompareWon(value, signed = false) {
+    const sign = value < 0 ? '−' : signed && value > 0 ? '+' : '';
+    return `${sign}${Math.abs(value).toLocaleString('ko-KR')}원`;
+  }
+
+  function comparePayMonthAvailable(workYear, workMonth) {
+    const endDay = new Date(workYear, workMonth + 1, 0).getDate();
+    return formatDateStr(workYear, workMonth, endDay) >= (state.joinDate || '2025-05-19') &&
+      !(workYear === 2025 && workMonth < 4);
+  }
+
+  function renderActualPayComparison(workYear, workMonth, estimatedNet) {
+    const available = comparePayMonthAvailable(workYear, workMonth);
+    document.getElementById('salaryWorkPayPeriod').textContent = available
+      ? formatWorkPayPeriod(workYear, workMonth, currentYear, currentMonth)
+      : `${currentYear}년 ${currentMonth + 1}월 입금 · 입사 전 근무분 없음`;
+    const panel = document.getElementById('actualPayPanel');
+    panel.hidden = !available;
+    if (!available) return;
+    panel.dataset.estimate = String(estimatedNet);
+    const saved = state.actualPayByReceiptMonth?.[getYmKey(currentYear, currentMonth)];
+    const hasSaved = Number.isSafeInteger(saved) && saved >= 0;
+    document.getElementById('actualPayInput').value = hasSaved ? saved.toLocaleString('ko-KR') : '';
+    document.getElementById('actualPayEstimate').textContent = formatCompareWon(estimatedNet);
+    document.getElementById('actualPayDifference').textContent = hasSaved ? formatCompareWon(saved - estimatedNet, true) : '—';
+    document.getElementById('actualPayClear').hidden = !hasSaved;
+  }
+
+  function saveActualPay(event) {
+    event.preventDefault();
+    const panel = document.getElementById('actualPayPanel');
+    if (panel.hidden) return;
+    const input = document.getElementById('actualPayInput');
+    const raw = input.value.trim().replace(/,/g, '');
+    const amount = Number(raw);
+    if (!/^\d+$/.test(raw) || !Number.isSafeInteger(amount)) {
+      showToast('실제 입금액을 0 이상의 원 단위 숫자로 입력해줘.');
+      input.focus();
+      return;
+    }
+    const key = getYmKey(currentYear, currentMonth);
+    state.actualPayByReceiptMonth = { ...state.actualPayByReceiptMonth, [key]: amount };
+    persistState();
+    refreshActualPayComparison();
+    showToast('실제 입금액을 저장했어.');
+  }
+
+  function clearActualPay() {
+    const panel = document.getElementById('actualPayPanel');
+    if (panel.hidden || !state.actualPayByReceiptMonth) return;
+    delete state.actualPayByReceiptMonth[getYmKey(currentYear, currentMonth)];
+    persistState();
+    refreshActualPayComparison();
+    showToast('실제 입금액을 지웠어.');
+  }
+
+  function refreshActualPayComparison() {
+    const work = getPrevYearMonth(currentYear, currentMonth);
+    const estimate = Number(document.getElementById('actualPayPanel').dataset.estimate);
+    renderActualPayComparison(work.year, work.monthIdx, estimate);
+  }
+
+  function compareDraftShiftPay(dateStr, draft) {
+    const [workYear, workMonthNumber] = dateStr.split('-').map(Number);
+    const workMonth = workMonthNumber - 1;
+    const pay = getNextPayMonth(workYear, workMonth);
+    const liveState = state;
+    try {
+      // The payroll engine lazily initializes yearly defaults. Isolate those writes too.
+      state = JSON.parse(JSON.stringify(liveState));
+      const before = getPrevMonthPaidSalarySnapshot(pay.year, pay.monthIdx);
+      state.records[dateStr] = draft;
+      const after = getPrevMonthPaidSalarySnapshot(pay.year, pay.monthIdx);
+      const total = snap => snap.regularNetPay + snap.bonusNetPay + snap.marchRefundPay;
+      return { period: formatWorkPayPeriod(workYear, workMonth, pay.year, pay.monthIdx), before: total(before), after: total(after) };
+    } finally {
+      state = liveState;
+    }
+  }
+
+  function renderShiftPayPreview() {
+    const panel = document.getElementById('shiftPayPreview');
+    const hint = document.getElementById('shiftPreviewHint');
+    const eligible = editingDateStr && editingDateStr >= (state.joinDate || '2025-05-19') &&
+      !(editingDateStr >= '2025-04-01' && editingDateStr < '2025-05-01');
+    const show = !!eligible && (selectedStatus === 'OT_DAY' || selectedStatus === 'OT_NIGHT');
+    panel.hidden = !show;
+    hint.hidden = !eligible || show;
+    if (!show) return;
+    const snapshot = compareDraftShiftPay(editingDateStr, buildDayRecordDraft().record);
+    document.getElementById('shiftPreviewPeriod').textContent = snapshot.period + ' · 예상 세후 합계';
+    document.getElementById('shiftPayBefore').textContent = formatCompareWon(snapshot.before);
+    document.getElementById('shiftPayAfter').textContent = formatCompareWon(snapshot.after);
+    document.getElementById('shiftPayDelta').textContent = formatCompareWon(snapshot.after - snapshot.before, true);
+  }
+
+  function packLeaveScenario(year, includePayout, payoutDays) {
+    const pack = calculateYearMonthlySalaries(year, includePayout, payoutDays);
+    const tax = computeYearEndTaxResult(year, pack);
+    const health = computeHealthSettlement(year, pack);
+    const payoutGross = pack.months[11].res.leaveAllowancePay;
+    const totalGross = pack.months.reduce((n, { res }) => n + res.grossPay, 0);
+    const payrollNet = pack.months.reduce((n, { res }) => n + res.netPay, 0);
+    const monthlyHealth = pack.months.reduce((n, { res }) => n + res.nhi + res.ltc, 0);
+    const finalHealth = health.paidHealth + health.paidCare + health.balance;
+    // Refund replaces withheld income/local tax with final tax. Replace estimated monthly health with the
+    // annual model's final premium (rather than subtracting a balance tied to another monthly basis).
+    const finalNet = payrollNet + tax.diffRefund + monthlyHealth - finalHealth;
+    return {
+      remaining: pack.remainingLeaveDec, payoutGross, totalGross, payrollNet,
+      withholdingCorrection: tax.diffRefund, finalTax: tax.totalDeterminedTax, finalHealth, finalNet,
+      taxableSalary: tax.totalSalary, smeReduction: tax.smeReduction,
+      pensionEligible: tax.pensionEligible, pensionCreditRate: tax.pensionTotalRatePct,
+      otherContrib: pack.months.reduce((n, { res }) => n + res.nps + res.ei + (res.mutualAid || 0), 0),
+      months: pack.months
+    };
+  }
+
+  function compareLeaveQuantities(year, includePayout) {
+    const original = state;
+    try {
+      state = JSON.parse(JSON.stringify(original));
+      const baseline = packLeaveScenario(year, false);
+      const remaining = baseline.remaining;
+      const rowFor = (days, result) => ({
+        days, gross: result.payoutGross, taxableSalary: result.taxableSalary,
+        finalTax: result.finalTax, extraTax: result.finalTax - baseline.finalTax,
+        extraInsurance: (result.finalHealth + result.otherContrib) - (baseline.finalHealth + baseline.otherContrib),
+        net: result.finalNet - baseline.finalNet, smeReduction: result.smeReduction,
+        pensionEligible: result.pensionEligible, pensionCreditRate: result.pensionCreditRate
+      });
+      const rows = [rowFor(0, baseline)];
+      if (includePayout && remaining > 0) {
+        // Expected real-world balances can be compared in half days. Keep malformed large imported balances bounded.
+        const step = Math.max(0.5, Math.ceil(remaining / 120 * 2) / 2);
+        for (let days = step; days < remaining; days += step) rows.push(rowFor(days, packLeaveScenario(year, true, days)));
+        rows.push(rowFor(remaining, packLeaveScenario(year, true, remaining)));
+      }
+      const best = rows.reduce((winner, row) => row.net > winner.net ? row : winner);
+      const noAddedTax = rows.reduce((last, row) => row.extraTax <= 0 ? row : last, rows[0]);
+      return { rows, best, noAddedTax, remaining, baseline: rows[0] };
+    } finally {
+      state = original;
+    }
+  }
+
+  function renderLeaveQuantities(year) {
+    const box = document.getElementById('leaveQuantityResult');
+    const { rows, best, noAddedTax } = compareLeaveQuantities(year, true);
+    const won = formatCompareWon;
+    const markup = rows.map((row, i) => {
+      const delta = i === 0 ? null : row.net - rows[i - 1].net;
+      const label = (row === best ? '<small>세후 최대</small>' : '') +
+        (row === noAddedTax && row.days > 0 ? '<small>추가세금 없음 최대</small>' : '');
+      return `<tr${row === best ? ' class="leave-quantity-best"' : ''}>
+        <th scope="row">${row.days.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}일${label}</th>
+        <td>${won(row.extraTax,true)}</td><td>${won(row.net,true)}</td>
+        <td>${delta === null ? '—' : won(delta,true)}</td>
+      </tr>`;
+    }).join('');
+    box.innerHTML = `
+      <div class="leave-quantity-scroll" tabindex="0" role="region" aria-label="연차 수당과 세금 비교표">
+        <table class="leave-quantity-table">
+          <caption>${year}년 귀속 예상 · 회사가 미사용수당을 지급하는 경우<br>0일 대비 세금·보험료 반영</caption>
+          <thead><tr><th scope="col">남길 일수</th><th scope="col">추가 세금</th><th scope="col">세후 수당</th><th scope="col">직전 행 대비<br>세후 차이</th></tr></thead>
+          <tbody>${markup}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function calculateYearMonthlySalaries(year, includeLeavePayout = true, payoutDays) {
     let extraOrdSum = 0;
     let totalAllowSum = 0;
     let taxFreeSum = 0;
@@ -5290,7 +5505,8 @@ header .header-left #tenureBadge{margin-left:0}
       else if (st === 'HALF') usedLeaveThroughDec += 0.5;
     });
     const remainingLeaveDec = Math.max(0, getYearAnnualLeaveTotal(year) - usedLeaveThroughDec);
-    const decLeaveAllowance = Math.round((h2Spec.ordWage * 8) * remainingLeaveDec);
+    const paidDays = payoutDays === undefined ? remainingLeaveDec : Math.min(remainingLeaveDec, Math.max(0, Number(payoutDays) || 0));
+    const decLeaveAllowance = includeLeavePayout ? Math.round((h2Spec.ordWage * 8) * paidDays) : 0;
 
     // 급여 감면 한도는 지급월이 아니라 근무 귀속연도(1~12월)별로 누적한다.
     let smeUsedInYear = 0;
@@ -6266,6 +6482,7 @@ header .header-left #tenureBadge{margin-left:0}
     const curMarchRefund = curMarchAdj ? curMarchAdj.refundAmount : 0;
     const displayNetTotal = cur.regularNetPay + curMarchRefund;
     const regularGrossExclLeave = Math.max(0, cur.regularGrossPay - cur.leaveAllowancePay);
+    renderActualPayComparison(workYear, workMonthIdx, displayNetTotal + cur.bonusNetPay);
 
     document.getElementById('salarySelectedMonthLabel').textContent = isPreHireAprilPay
       ? '2025년 5월 수령액 (입사 전 · 급여 없음)'
@@ -6782,7 +6999,7 @@ header .header-left #tenureBadge{margin-left:0}
     }
   }
 
-  function computeYearEndTaxResult(targetYear) {
+  function computeYearEndTaxResult(targetYear, targetYearPack = calculateYearMonthlySalaries(targetYear)) {
     let yearGrossSum = 0;
     let yearBonusSum = 0;
     let totalSalary = 0;
@@ -6794,7 +7011,6 @@ header .header-left #tenureBadge{margin-left:0}
     let yearPaidIncomeTaxSum = 0;
     let yearPaidLocalTaxSum = 0;
 
-    const targetYearPack = calculateYearMonthlySalaries(targetYear);
     const hireDate = state.joinDate || '2025-05-19';
     for (const { monthIdx, bonusPay, res } of targetYearPack.months) {
       const monthEnd = formatDateStr(targetYear, monthIdx, new Date(targetYear, monthIdx + 1, 0).getDate());
@@ -7389,6 +7605,7 @@ header .header-left #tenureBadge{margin-left:0}
     if (lateTypeRow) {
       lateTypeRow.style.display = val === 'LATE' ? 'flex' : 'none';
     }
+    renderShiftPayPreview();
   }
 
   function toggleExtraOtSign() {
@@ -7401,6 +7618,7 @@ header .header-left #tenureBadge{margin-left:0}
     }
     if (raw === '-') {
       inp.value = '0';
+      renderShiftPayPreview();
       return;
     }
     const num = Number(raw);
@@ -7411,6 +7629,30 @@ header .header-left #tenureBadge{margin-left:0}
     } else {
       inp.value = '-' + raw;
     }
+    renderShiftPayPreview();
+  }
+
+  function buildDayRecordDraft() {
+    const lateShiftType = document.getElementById('modalLateShiftType').value || 'DAY';
+    const workedHours = Number(document.getElementById('modalWorkedHours').value);
+    const extraOt = Number(document.getElementById('modalExtraOt').value) || 0;
+    const memo = document.getElementById('modalMemo').value.trim();
+    const isMay2025Entry = editingDateStr >= '2025-05-19' && editingDateStr <= '2025-05-31';
+    const mayHourlyWage = isMay2025Entry ? Math.max(0, Number(document.getElementById('modalMayHourlyWage').value) || 0) : undefined;
+    const mayWorkedHours = isMay2025Entry ? Math.max(0, Number(document.getElementById('modalMayWorkedHours').value) || 0) : undefined;
+    const hasMayPayInput = isMay2025Entry && (mayHourlyWage > 0 || mayWorkedHours > 0);
+    return {
+      shouldRemove: selectedStatus === 'AUTO' && extraOt === 0 && !memo && !hasMayPayInput,
+      record: {
+        ...(state.records[editingDateStr] || {}),
+        status: selectedStatus,
+        lateShiftType,
+        workedHours: isNaN(workedHours) ? (Number(state.shiftHours) || 10.5) : workedHours,
+        extraOt,
+        memo,
+        ...(isMay2025Entry ? { mayHourlyWage, mayWorkedHours } : {})
+      }
+    };
   }
 
   function saveDayRecord() {
@@ -7422,27 +7664,9 @@ header .header-left #tenureBadge{margin-left:0}
         return;
       }
     }
-    const lateShiftType = document.getElementById('modalLateShiftType').value || 'DAY';
-    const workedHours = Number(document.getElementById('modalWorkedHours').value);
-    const extraOt = Number(document.getElementById('modalExtraOt').value) || 0;
-    const memo = document.getElementById('modalMemo').value.trim();
-    const isMay2025Entry = editingDateStr >= '2025-05-19' && editingDateStr <= '2025-05-31';
-    const mayHourlyWage = isMay2025Entry ? Math.max(0, Number(document.getElementById('modalMayHourlyWage').value) || 0) : undefined;
-    const mayWorkedHours = isMay2025Entry ? Math.max(0, Number(document.getElementById('modalMayWorkedHours').value) || 0) : undefined;
-    const hasMayPayInput = isMay2025Entry && (mayHourlyWage > 0 || mayWorkedHours > 0);
-    if (selectedStatus === 'AUTO' && extraOt === 0 && !memo && !hasMayPayInput) {
-      delete state.records[editingDateStr];
-    } else {
-      state.records[editingDateStr] = {
-        ...(state.records[editingDateStr] || {}),
-        status: selectedStatus,
-        lateShiftType,
-        workedHours: isNaN(workedHours) ? (Number(state.shiftHours) || 10.5) : workedHours,
-        extraOt,
-        memo,
-        ...(isMay2025Entry ? { mayHourlyWage, mayWorkedHours } : {})
-      };
-    }
+    const { shouldRemove, record } = buildDayRecordDraft();
+    if (shouldRemove) delete state.records[editingDateStr];
+    else state.records[editingDateStr] = record;
     persistState();
     closeModal();
     renderCalendar();
@@ -9981,14 +10205,34 @@ document.addEventListener('keydown',e=>{
 })();
 </script>
 <script>document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('todayCard').dataset.date!==agToday())renderCalendar()});</script><style>
-/* Keep title and tenure together on folded and unfolded displays. */
+/* Compact fixed header: remove centered wide-screen gutter and keep the left controls together. */
 html[data-theme] body header .header-left{justify-content:flex-start;gap:6px;min-width:0;padding-right:0}
 header .header-left h1{flex:0 0 auto;margin:0;white-space:nowrap}
-header .header-left #tenureBadge{flex:0 0 auto;margin:0!important}
-header .header-left #backNow{margin-left:auto;flex:0 0 auto}
-header .header-left #fastEvent{flex:0 0 auto}
-@media(min-width:661px){html[data-theme] body header .header-left{flex:1 1 auto;width:auto}header .month-nav{flex:0 0 auto}}
-@media(max-width:360px){header .header-left h1{font-size:16px}header .header-left #tenureBadge{padding-inline:6px;font-size:11px}}
+header .header-left #tenureBadge{display:block;line-height:28px;flex:0 1 auto;min-width:0;margin:0!important;overflow:hidden;text-overflow:ellipsis;padding-block:0}
+header .header-left :is(#backNow,#fastEvent,#headerSimpleMode){margin:0;flex:0 0 auto}
+header .header-left #headerSimpleMode{margin-inline-start:auto}
+#headerSimpleMode{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;min-height:34px;padding:5px 8px;border:1px solid var(--border);border-radius:11px;background:var(--soft);color:var(--text);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+#headerSimpleModeState{font-size:10px;line-height:1;font-weight:800;color:var(--sub)}
+#headerSimpleMode[aria-pressed="true"]{background:var(--primary-light);border-color:var(--primary);color:var(--ink)}
+#headerSimpleMode[aria-pressed="true"] #headerSimpleModeState{color:inherit}
+#headerSimpleMode:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media(min-width:661px){
+  html[data-theme] body header{padding-inline:max(14px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-right,0px))!important}
+  html[data-theme] body header .header-left{flex:1 1 auto;width:auto}
+  header .month-nav{flex:0 0 auto}
+}
+@media(max-width:660px){
+  html[data-theme] body header{padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))!important}
+  html[data-theme] body header .header-left{gap:5px}
+}
+@media(max-width:390px){
+  header .header-left h1{font-size:16px}
+  header .header-left #tenureBadge{padding-inline:5px;font-size:10px}
+  #headerSimpleMode{padding-inline:5px;font-size:10px;gap:3px}
+  #headerSimpleModeState{font-size:9px}
+  header .header-left #backNow{padding-inline:5px;font-size:11px}
+  header .header-left #fastEvent{width:30px}
+}
 </style>
 <style>
 /* Unified explicit theme palette; independent of device appearance. */
@@ -10006,6 +10250,182 @@ html[data-theme="dark"] body .cal-allow-ot{color:#fcd34d!important}
 html[data-theme="dark"] body .group-chip.active{background:#176b67!important;color:#fff!important}
 html[data-theme="dark"] body .cal-cell.empty{background:transparent!important;border:0!important}
 html[data-theme="dark"] body input::placeholder,html[data-theme="dark"] body textarea::placeholder{color:#a1aec2!important;opacity:1}
+</style>
+<style id="calendar-desktop-layout">
+  html[data-theme] body.desktop-workspace { --desktop-nav-h: 49px; padding-top: calc(var(--iosTop, 64px) + var(--desktop-nav-h)) !important; padding-bottom: 0; }
+  html[data-theme] body.desktop-workspace .bottom-nav {
+    top: var(--iosTop, 64px); bottom: auto; inset-inline: 0; margin: 0; width: 100%;
+    height: var(--desktop-nav-h); justify-content: flex-start; gap: 6px;
+    border: 0 !important; border-bottom: 1px solid var(--border) !important;
+    border-radius: 0; background: var(--paper) !important;
+    box-shadow: 0 2px 9px rgba(22,32,49,.06) !important;
+    padding: 4px max(14px, calc((100% - 1240px)/2 + 24px));
+  }
+  html[data-theme] body.desktop-workspace .bottom-nav .nav-btn {
+    flex: 0 0 auto; flex-direction: row; gap: 6px; height: 100%; min-width: 0;
+    padding: 0 12px; white-space: nowrap; border-radius: 9px; font-size: 13px;
+  }
+  html[data-theme] body.desktop-workspace .bottom-nav .nav-btn .nav-icon {
+    width: 20px; height: 22px; background: none; box-shadow: none;
+  }
+  html[data-theme] body.desktop-workspace .bottom-nav .nav-btn.active { background: var(--primary-light) !important; }
+  html[data-theme] body.desktop-workspace .container { padding-bottom: 32px !important; }
+  html[data-theme] body.desktop-workspace .container:has(> #tab-calendar.active) {
+    width: 100%; max-width: 1240px;
+    padding-inline: clamp(10px, 2.2vw, 24px);
+    padding-top: clamp(12px, 2vw, 24px);
+  }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready.active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(174px, 29%);
+    gap: clamp(10px, 1.65vw, 20px); align-items: start;
+  }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready :is(.desktop-calendar-main,.desktop-calendar-aside) { min-width: 0; }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready .desktop-calendar-main { grid-column: 1; grid-row: 1; margin: 0; }
+  body.desktop-workspace .desktop-calendar-aside { grid-column: 2; grid-row: 1; display: grid; gap: 10px; }
+  html[data-theme] body.desktop-workspace #tab-calendar.desktop-calendar-ready .desktop-calendar-aside > .card {
+    background: var(--paper) !important; color: var(--text); border: 1px solid var(--border) !important;
+    border-radius: 15px; box-shadow: 0 3px 12px rgba(22,32,49,.06); padding: 13px 12px; margin: 0; min-width: 0;
+  }
+  html[data-theme] body.desktop-workspace #tab-calendar.desktop-calendar-ready .desktop-calendar-main {
+    border-radius: 15px !important; padding: clamp(9px, 1.4vw, 18px) !important;
+  }
+  body.desktop-workspace .desktop-calendar-aside .desktop-summary-heading { margin: 0 0 8px; font-size: 14px; color: var(--text); }
+  body.desktop-workspace .desktop-calendar-aside #monthSummary { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  body.desktop-workspace .desktop-calendar-aside :is(.cal-mini-pay,.cal-mini-leave) { flex-wrap: wrap; gap: 4px; }
+  body.desktop-workspace .desktop-calendar-aside :is(.cal-mini-pay-right,.cal-mini-leave-right) { min-width: 0; white-space: normal; }
+  body.desktop-workspace .desktop-calendar-aside #agenda { margin: 0; padding: 0; border: 0; }
+  body.desktop-workspace .desktop-calendar-aside #agenda .agLine { flex-wrap: wrap; gap: 5px; }
+  body.desktop-workspace .desktop-calendar-aside #agenda :is(.agBtn,select) { padding: 5px 6px; }
+  body.desktop-workspace .desktop-calendar-aside #agenda .agItem { overflow-wrap: anywhere; }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready #gridTools { margin: 0 0 12px; font-size: clamp(15px, 2vw, 20px); }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready #calendarGrid { gap: clamp(3px, .55vw, 7px); }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready .cal-cell { min-height: clamp(77px, 10vw, 112px); border-radius: 8px; }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready .cal-allow-line { font-size: clamp(8px, 1.4vw, 11px); }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready .badge { font-size: clamp(8px, 1.35vw, 12px); }
+  body.desktop-workspace #tab-settings .card, body.desktop-workspace #annualSalaryTableCard { scroll-margin-top: calc(var(--iosTop, 64px) + var(--desktop-nav-h) + 10px); }
+@media (max-width: 700px) {
+  body.desktop-workspace .desktop-calendar-aside #todayCard { display: grid; justify-content: stretch; text-align: left; gap: 3px; }
+  body.desktop-workspace .desktop-calendar-aside #todayCard span+span { border: 0; padding: 0; }
+  body.desktop-workspace .desktop-calendar-aside .leave-grid { gap: 3px; grid-template-columns: repeat(3, minmax(0,1fr)); }
+  body.desktop-workspace .desktop-calendar-aside .leave-grid > * { min-width: 0; padding-inline: 2px; }
+  body.desktop-workspace .desktop-calendar-aside #agenda strong { flex-basis: 100%; }
+}
+@media (min-width: 661px) {
+  /* A cover screen in browser desktop-site mode can report a large CSS viewport. */
+  html[data-theme] body.mobile-workspace header {
+    flex-direction: column; align-items: stretch; gap: 8px;
+    padding: 9px max(13px, env(safe-area-inset-right,0px)) 9px max(13px, env(safe-area-inset-left,0px)) !important;
+  }
+  html[data-theme] body.mobile-workspace header .header-left { flex: auto; width: 100%; }
+  body.mobile-workspace header .month-nav { width: 100%; margin-inline-start: 0; justify-content: space-between; }
+  body.mobile-workspace header .month-nav .calendar-select-wrap { flex: 1; min-width: 0; }
+}
+header .header-left #headerWorkspaceMode {
+  flex: 0 0 auto; margin: 0; padding: 4px 7px; min-height: 34px;
+  border: 1px solid var(--border); border-radius: 11px; background: var(--soft);
+  color: var(--text); font: inherit; font-size: 11px; font-weight: 750; white-space: nowrap; cursor: pointer;
+}
+header .header-left #headerWorkspaceMode[aria-pressed="true"] {
+  background: var(--primary-light); border-color: var(--primary); color: var(--ink);
+}
+header .header-left #headerWorkspaceMode:focus-visible {
+  outline: 2px solid var(--primary); outline-offset: 2px;
+}
+@media (max-width: 390px) {
+  header .header-left #headerWorkspaceMode { padding-inline: 4px; font-size: 10px; }
+  html[data-theme] body header .header-left { gap: 4px; }
+}
+@media (max-width: 539px) {
+  /* Explicit desktop mode stays desktop; only the calendar workspace scrolls sideways on narrow screens. */
+  html[data-theme] body.desktop-workspace .container:has(> #tab-calendar.active) { overflow-x: auto; }
+  body.desktop-workspace #tab-calendar.desktop-calendar-ready.active { min-width: 590px; }
+  html[data-theme] body.desktop-workspace .bottom-nav { padding-inline: 6px; gap: 2px; }
+  html[data-theme] body.desktop-workspace .bottom-nav .nav-btn { flex: 1 1 0; padding-inline: 2px; gap: 3px; font-size: 11px; }
+  html[data-theme] body.desktop-workspace .bottom-nav .nav-btn .nav-icon { width: 16px; }
+}
+</style>
+<script id="calendar-desktop-behavior">
+(() => {
+  const calendar = document.getElementById('tab-calendar');
+  const toggle = document.getElementById('headerWorkspaceMode');
+  if (!calendar || !toggle) return;
+  const summaryCard = document.getElementById('todayCard')?.closest('.card');
+  const leaveCard = document.getElementById('annualLeaveSummary')?.closest('.card');
+  const mainCard = document.getElementById('calendarGrid')?.closest('.card');
+  const agenda = document.getElementById('agenda');
+  if (!summaryCard || !leaveCard || !mainCard || !agenda) return;
+  const aside = document.createElement('aside');
+  aside.className = 'desktop-calendar-aside';
+  aside.setAttribute('aria-label', '근무 요약 및 일정');
+  const agendaCard = document.createElement('div');
+  agendaCard.className = 'card desktop-agenda-card';
+  const title = document.createElement('h2');
+  title.className = 'desktop-summary-heading';
+  title.textContent = '근무 요약';
+
+  const positions = [summaryCard, leaveCard, agenda].map(node => {
+    const anchor = document.createComment('original calendar position');
+    node.before(anchor);
+    return { node, anchor };
+  });
+  let desktop = false;
+  const update = (useDesktop) => {
+    toggle.textContent = useDesktop ? '데스크탑' : '모바일';
+    toggle.title = useDesktop ? '모바일로 전환' : '데스크탑으로 전환';
+    toggle.setAttribute('aria-pressed', String(useDesktop));
+    document.body.classList.toggle('desktop-workspace', useDesktop);
+    document.body.classList.toggle('mobile-workspace', !useDesktop);
+    if (useDesktop === desktop) return;
+    desktop = useDesktop;
+    if (desktop) {
+      mainCard.classList.add('desktop-calendar-main');
+      summaryCard.prepend(title);
+      agendaCard.append(agenda);
+      aside.append(summaryCard, leaveCard, agendaCard);
+      calendar.append(aside);
+      calendar.classList.add('desktop-calendar-ready');
+    } else {
+      title.remove();
+      for (const { node, anchor } of positions) anchor.after(node);
+      aside.remove();
+      mainCard.classList.remove('desktop-calendar-main');
+      calendar.classList.remove('desktop-calendar-ready');
+    }
+  };
+  toggle.addEventListener('click', () => update(!desktop));
+  update(false);
+})();
+</script>
+<style>
+.pay-period-flow { margin:.35rem 0 .1rem; font-size:.76rem; font-weight:700; color:inherit; overflow-wrap:anywhere }
+.pay-compare-panel { padding:12px; background:var(--paper,var(--card)); border:1px solid var(--border); border-radius:14px; color:var(--text); margin:10px 0 }
+.pay-compare-panel[hidden], #shiftPreviewHint[hidden], #actualPayClear[hidden] { display:none !important }
+.pay-compare-title { font-size:.9rem; margin:0 0 7px; font-weight:800 }
+.pay-compare-totals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; font-size:.74rem; margin:6px 0 }
+.pay-compare-totals > div { background:var(--soft,var(--bg)); padding:7px 8px; border-radius:8px; min-width:0 }
+.pay-compare-totals span { display:block; color:var(--sub) }
+.pay-compare-totals strong { display:block; font-size:.89rem; margin-top:2px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.pay-compare-form { display:flex; flex-wrap:wrap; align-items:flex-end; gap:6px; margin-top:8px }
+.pay-compare-field { flex:1 1 115px; min-width:0 }
+.pay-compare-field label { display:block; margin:0 0 3px; font-size:.73rem; font-weight:700 }
+#actualPayInput { box-sizing:border-box; width:100%; min-height:34px; padding:5px 8px; border:1px solid var(--border); border-radius:8px; background:var(--paper,var(--card)); color:var(--text); font:inherit; font-size:16px }
+.pay-compare-form .btn { min-height:34px; flex:none }
+.pay-compare-note { color:var(--sub); font-size:.73rem; line-height:1.45; margin:6px 0 0 }
+.pay-compare-delta { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:5px; font-size:.81rem; margin:8px 0 0 }
+.pay-compare-delta strong { color:var(--ink,var(--primary)); font-size:1rem; overflow-wrap:anywhere }
+</style>
+<style>
+.leave-quantity-card { margin-top:10px; border:1px solid var(--border); border-radius:12px; background:var(--paper,var(--card)); color:var(--text) }
+.leave-quantity-card > summary { padding:10px; font-size:.84rem; font-weight:800; cursor:pointer }
+.leave-quantity-scroll { overflow:auto; max-height:17.5rem; margin:0 8px 8px; border:1px solid var(--border); border-radius:8px }
+.leave-quantity-table { border-collapse:separate; border-spacing:0; min-width:15.25rem; width:100%; color:var(--text); font-size:.67rem; font-variant-numeric:tabular-nums }
+.leave-quantity-table caption { text-align:left; color:var(--sub); font-size:.65rem; padding:5px 6px; line-height:1.35 }
+.leave-quantity-table th,.leave-quantity-table td { padding:5px 4px; border-bottom:1px solid var(--border); text-align:right; white-space:nowrap }
+.leave-quantity-table thead th { background:var(--soft,var(--bg)); color:var(--sub); position:sticky; top:0; z-index:1 }
+.leave-quantity-table th:first-child { text-align:left }
+.leave-quantity-table th small { display:block; font-size:.58rem }
+.leave-quantity-table .leave-quantity-best { color:var(--ink,var(--primary)); background:var(--soft,var(--bg)); font-weight:800 }
 </style>
 </body>
 </html>
