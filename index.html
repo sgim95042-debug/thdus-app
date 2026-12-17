@@ -2675,6 +2675,22 @@ html[data-theme=dark] .quarter-chips>span.health-month-chip{background:#45285f!i
 #leaveHistoryModalBody>span:not(.leave-chip){grid-column:1/-1;text-align:center}
 @media(min-width:440px){#leaveHistoryModalBody{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:359px){#leaveHistoryModalBody .leave-chip{font-size:12px}}
+</style><style>
+#fastEvent,#backNow,#moneyView,#jumpPrefs button,#todayCard{background:var(--soft);color:var(--ink);border:0;border-radius:11px;font:inherit;font-size:12px;font-weight:650;cursor:pointer;min-height:34px;padding:6px 9px;white-space:nowrap}
+#fastEvent{font-size:21px;line-height:1;width:34px;padding:0;border-radius:50%}
+#backNow{margin-left:auto}
+header .header-left #tenureBadge{margin-left:0}
+#todayCard{display:flex;align-items:center;justify-content:space-evenly;gap:6px;width:100%;margin-bottom:10px;color:var(--text);flex-wrap:wrap;padding:10px 6px}
+#todayCard b{color:var(--ink);margin-left:5px}
+#todayCard span+span{border-left:1px solid var(--border);padding-left:12px}
+#gridTools{display:flex;align-items:center;justify-content:space-between;margin:0 5px 8px;font-size:14px}
+#jumpPrefs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px}
+#jumpPrefs button{padding:6px 2px;background:var(--paper);border:1px solid var(--border)}
+#calendarGrid.tight .cal-allow-box,#calendarGrid.tight .cal-cell::after{display:none}
+#calendarGrid.tight .cal-cell{min-height:62px!important}
+#tab-settings .card{scroll-margin-top:calc(var(--iosTop,100px) + 10px)}
+@media(max-width:720px){header .header-left{gap:5px}#backNow{padding-inline:6px}}
+@media(min-width:661px) and (max-width:790px){header .month-nav{gap:2px}header .month-nav .year-wrap{width:91px}header .month-nav .month-wrap{width:74px}}
 </style></head>
 <body>
 <dialog id="planner">
@@ -2700,6 +2716,8 @@ html[data-theme=dark] .quarter-chips>span.health-month-chip{background:#45285f!i
 <div class="header-left">
 <h1>근무달력</h1>
 <span class="tenure-badge" id="tenureBadge" onclick="switchJoinDateSetting()" title="입사일 설정으로 이동">1년 6개월</span>
+<button type="button" id="backNow" onclick="jumpToMonth(agToday());window.scrollTo(0,0)">이번 달</button>
+<button type="button" id="fastEvent" title="일정 추가" aria-label="일정 추가" onclick="const first=formatDateStr(currentYear,currentMonth,1);agOpen(agToday().slice(0,7)===first.slice(0,7)?agToday():first)">＋</button>
 </div>
 <div class="month-nav">
 <button aria-label="야간모드 전환" id="themeToggle" onclick="toggleTheme()" type="button">🌙</button>
@@ -2717,6 +2735,7 @@ html[data-theme=dark] .quarter-chips>span.health-month-chip{background:#45285f!i
 <!-- TAB 1: 근무달력 -->
 <div class="tab-view active" id="tab-calendar">
 <div class="card">
+<button type="button" id="todayCard" onclick="jumpToDate(agToday())"><span>오늘 <small id="todayStamp"></small><b id="todayShift"></b></span><span>내일<b id="nextDay"></b></span></button>
 <div class="summary-grid" id="monthSummary"></div>
 <div class="cal-mini-pay" id="calMiniPayBox" onclick="jumpToSalaryTab()" title="급여계산 탭으로 이동"></div>
 <div class="cal-mini-leave" id="calMiniLeaveBox" onclick="jumpToSalaryTab()" title="급여계산 탭으로 이동"></div>
@@ -2730,6 +2749,7 @@ html[data-theme=dark] .quarter-chips>span.health-month-chip{background:#45285f!i
 <div class="leave-history" id="leaveHistoryList" style="display:none;"></div>
 </div>
 <div class="card" style="padding: 12px 8px;">
+<div id="gridTools"><strong id="gridTitle"></strong><button type="button" id="moneyView" aria-pressed="true" onclick="flipAmounts()">수당 숨기기</button></div>
 <div class="weekdays">
 <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
 </div>
@@ -3068,6 +3088,7 @@ html[data-theme=dark] .quarter-chips>span.health-month-chip{background:#45285f!i
 </div>
 <!-- TAB 3: 설정 및 백업 -->
 <div class="tab-view" id="tab-settings">
+<div id="jumpPrefs"><button type="button" onclick="document.getElementById('anchorDate').closest('.card').scrollIntoView()">교대 설정</button><button type="button" onclick="document.getElementById('ocName').closest('.card').scrollIntoView()">일정</button><button type="button" onclick="document.getElementById('syncCodeInput').closest('.card').scrollIntoView()">동기화</button><button type="button" onclick="document.getElementById('importFile').closest('.card').scrollIntoView()">백업</button></div>
 <div class="card" id="ledgerFeatureSettingCard">
 <div class="card-title">📒 가계부 기능 설정</div>
 <div class="form-row" style="border-bottom:none; padding-bottom:2px;">
@@ -4843,6 +4864,7 @@ html[data-theme=dark] .quarter-chips>span.health-month-chip{background:#45285f!i
     document.getElementById('tab-' + tabName).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    window.scrollTo(0,0);
     renderAll();
   }
 
@@ -5521,7 +5543,24 @@ html[data-theme=dark] .quarter-chips>span.health-month-chip{background:#45285f!i
     }
   }
 
+  function flipAmounts(){
+    const hidden=document.getElementById('calendarGrid').classList.toggle('tight');
+    const b=document.getElementById('moneyView');
+    b.textContent=hidden?'수당 보기':'수당 숨기기';
+    b.setAttribute('aria-pressed',String(!hidden));
+  }
   function renderCalendar() {
+    const now=new Date(),tomorrow=new Date(now);
+    tomorrow.setDate(now.getDate()+1);
+    const shiftLabel=d=>{
+      const e=getEffectiveDay(formatDateStr(d.getFullYear(),d.getMonth(),d.getDate()));
+      return e.isPreHire?'입사 전':(STATUS_META[e.status]?.label||'휴무');
+    };
+    document.getElementById('todayCard').dataset.date=agToday();
+    document.getElementById('todayStamp').textContent=(now.getMonth()+1)+'/'+now.getDate()+' ('+'일월화수목금토'[now.getDay()]+')';
+    document.getElementById('todayShift').textContent=shiftLabel(now);
+    document.getElementById('nextDay').textContent=shiftLabel(tomorrow);
+    document.getElementById('gridTitle').textContent=(currentMonth+1)+'월 근무표';
     agRender();
     renderYearSelect();
     renderMonthSelect();
@@ -7513,8 +7552,8 @@ html[data-theme=dark] .quarter-chips>span.health-month-chip{background:#45285f!i
 
   function switchJoinDateSetting() {
     const btns = document.querySelectorAll('.nav-btn');
-    if (btns && btns[2]) {
-      switchTab('settings', btns[2]);
+    if (btns && btns[3]) {
+      switchTab('settings', btns[3]);
       const card = document.getElementById('joinDateCard');
       if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -9951,5 +9990,5 @@ document.addEventListener('keydown',e=>{
 },true);
 })();
 </script>
-</body>
+<script>document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('todayCard').dataset.date!==agToday())renderCalendar()});</script></body>
 </html>
