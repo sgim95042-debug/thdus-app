@@ -2640,27 +2640,54 @@ header .header-left #tenureBadge{margin-left:0}
 #tab-settings .card{scroll-margin-top:calc(var(--iosTop,100px) + 10px)}
 @media(max-width:720px){header .header-left{gap:5px}#backNow{padding-inline:6px}}
 @media(min-width:661px) and (max-width:790px){header .month-nav{gap:2px}header .month-nav .year-wrap{width:91px}header .month-nav .month-wrap{width:74px}}
-</style><style id="annual-view-added">#annualViewToggle{border:1px solid var(--border);background:var(--off-bg);color:var(--text);border-radius:12px;padding:8px 12px;font-weight:750;font-size:12px;cursor:pointer}
-#annualCalendar[hidden]{display:none!important}.annual-view-open>.weekdays,.annual-view-open>#calendarGrid,.annual-view-open>#agenda,.annual-view-open>#calOrdWageInfo{display:none!important}
-.annual-legend{display:flex;flex-wrap:wrap;gap:7px 12px;margin:8px 4px 14px;font-size:11px;color:var(--sub)}.annual-legend span{display:flex;align-items:center;gap:4px}.annual-legend i{width:12px;height:12px;border-radius:4px}
-.annual-year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.annual-month{min-width:0;display:block;text-align:center;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:14px;padding:8px 3px;cursor:pointer;font-family:inherit}.annual-month.selected{border-color:var(--primary)}.annual-month strong{display:block;font-size:13px;margin-bottom:7px}.annual-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:clamp(16px,3.6vw,25px);gap:2px;align-items:center}.annual-week{font-size:9px;color:var(--sub)}.annual-day{display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:clamp(9px,2.3vw,13px);font-weight:650;min-width:0;height:100%;color:#435064;background:#edf0f5}.annual-day.DAY,.annual-day.LATE{background:#ffedce;color:#89520e}.annual-day.NIGHT{background:#e4dcff;color:#59429d}.annual-day.OT_DAY,.annual-day.OT_NIGHT{background:#ffdde5;color:#a53b57}.annual-day.LEAVE,.annual-day.HALF,.annual-day.VACATION{background:#d6f4e4;color:#236e50}.annual-day.HEALTH{background:#f1dcf7;color:#85458e}.annual-day.PREHIRE{background:transparent;color:var(--sub);opacity:.55}.annual-day.ABSENT{background:#f4d3d3;color:#922}.annual-day.sunday{color:#b43b50}.annual-day.saturday{color:#345fa7}.annual-day.is-today{background:var(--primary);color:white;outline:1px solid var(--primary)}
-@media(max-width:350px){.annual-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-html body #annualCalendar .annual-year-grid{align-items:stretch;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
-html body #annualCalendar .annual-month{appearance:none;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;min-height:0!important;height:auto!important;padding:8px 3px!important;gap:0!important;line-height:1.2!important;box-sizing:border-box}
-html body #annualCalendar .annual-month strong{display:block;flex:none;height:22px;line-height:22px;margin:0 0 5px!important;padding:0!important;font-size:13px!important}
-html body #annualCalendar .annual-days{width:100%;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:16px repeat(6,clamp(13px,2.8vw,22px));grid-auto-rows:0;gap:2px;align-items:stretch;align-content:start}
-html body #annualCalendar .annual-week{display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1}
-html body #annualCalendar .annual-day{font-size:clamp(9px,2.1vw,12px);line-height:1;padding:0!important;font-variant-numeric:tabular-nums}
-html body #annualCalendar .annual-day.NIGHT{background:#c8e4fa!important;color:#24547e}
-html body #annualCalendar .annual-day.HEALTH{background:#e6c9f4!important;color:#74398d}
-html[data-theme="dark"] body #annualCalendar .annual-day.NIGHT{background:#294d70!important;color:#c7e7ff}
-html[data-theme="dark"] body #annualCalendar .annual-day.HEALTH{background:#59376c!important;color:#f0d3ff}
-html body #annualCalendar .annual-day.is-today{background:var(--primary)!important;color:#fff!important}
-html body #annualCalendar .annual-legend i{flex:none;width:12px;height:12px}
-@media(max-width:350px){html body #annualCalendar .annual-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-#gridTools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px} html[data-theme="dark"] #annualCalendar .annual-day.OFF{background:#344052;color:#e2e8f0}</style></head>
+</style><style id="finance-compact-polish">
+/* Scoped finance dashboard refinement */
+#tab-salary,#tab-ledger{--fin-surface:rgba(255,255,255,.62);--fin-line:rgba(100,116,139,.13);font-variant-numeric:tabular-nums}
+html[data-theme=dark] :is(#tab-salary,#tab-ledger){--fin-surface:rgba(148,163,184,.075);--fin-line:rgba(148,163,184,.15)}
+html[data-theme] :is(#tab-salary,#tab-ledger)>.card,html[data-theme] #tab-ledger>.loan-carousel-card{padding:14px!important;margin-bottom:10px!important;border:1px solid var(--fin-line)!important;border-radius:18px!important}
+:is(#tab-salary,#tab-ledger) .card-title{font-size:13.5px!important;line-height:1.45;gap:8px;letter-spacing:-.35px;margin-bottom:9px;flex-wrap:wrap}
+:is(#tab-salary,#tab-ledger) .card-title>span:first-child{min-width:0}
+:is(#tab-salary,#tab-ledger) .form-row{gap:10px;padding-block:8px}
+:is(#tab-salary,#tab-ledger) .form-label{font-size:12.5px;line-height:1.45;min-width:0}
+:is(#tab-salary,#tab-ledger) .form-sub{font-size:10.5px;line-height:1.45}
+:is(#tab-salary,#tab-ledger) .form-row :is(input,select){max-width:48%;min-width:0;font-size:12px;border-radius:10px}
+#tab-salary .net-pay-box,#tab-ledger .ledger-hero{padding:16px!important;margin-bottom:10px!important;border-radius:21px!important;color:#fff!important}
+#tab-salary .net-pay-box{background:radial-gradient(ellipse at 100% 0%,#9ebaff55,transparent 65%),linear-gradient(125deg,#285bc4,#5945ad)!important}
+#tab-ledger .ledger-hero{background:radial-gradient(ellipse at 100% 0%,#75e4d244,transparent 65%),linear-gradient(125deg,#087e83,#15566d)!important}
+#tab-salary .net-pay-box *,#tab-ledger .ledger-hero *{color:#fff!important;border-color:transparent!important;box-shadow:none!important}
+#tab-salary .net-pay-title,#tab-ledger .ledger-hero-top{font-size:12px!important;line-height:1.5;opacity:.95}
+#tab-salary .net-pay-amount,#tab-ledger .ledger-hero-main{font-size:clamp(26px,6vw,34px)!important;letter-spacing:-1.1px;line-height:1.2;margin:9px 0 12px!important}
+#tab-salary .net-pay-sub{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;opacity:1;font-size:11px!important}
+#tab-salary .net-pay-sub>span{background:#ffffff15!important;padding:8px;border-radius:10px;overflow-wrap:anywhere}
+#tab-salary #bonusBannerBox>div{gap:8px;flex-wrap:wrap}
+#tab-ledger .ledger-hero-grid{background:transparent!important;padding:0!important;gap:6px!important;text-align:left!important}
+#tab-ledger .ledger-hero-grid>div{background:#ffffff14!important;border:0!important;border-radius:10px;padding:9px 10px;min-width:0}
+#tab-ledger .ledger-hero-cell-lbl{font-size:10px!important;line-height:1.35;min-height:14px;opacity:.83}
+#tab-ledger .ledger-hero-cell-val{font-size:14px!important;line-height:1.4;overflow-wrap:anywhere}
+#tab-ledger .ledger-stat-grid{gap:7px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html[data-theme] #tab-ledger .ledger-stat-box{background:var(--fin-surface)!important;border:1px solid var(--fin-line)!important;padding:10px!important;border-radius:12px!important;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+html[data-theme] #tab-ledger .ledger-stat-lbl{color:var(--sub)!important;font-size:10.5px!important;line-height:1.4;margin:0!important;letter-spacing:-.25px}
+#tab-ledger .ledger-stat-val{font-size:clamp(14px,3.6vw,19px)!important;letter-spacing:-.5px;overflow-wrap:anywhere}
+html[data-theme] #tab-ledger .ledger-stat-box:has(#ledgerMonthActualSaveVal){background:var(--primary-light)!important;border-color:var(--primary)!important}
+#tab-salary .year-banner{padding:12px!important;border-radius:15px!important;gap:8px;flex-wrap:wrap;margin-bottom:10px!important}
+#tab-salary .year-banner-val{font-size:21px!important;letter-spacing:-.6px}
+#tab-salary .pay-compare-panel{border-radius:16px!important;padding:12px!important;margin-bottom:10px!important}
+#tab-salary .pay-compare-totals>div{min-width:0;overflow-wrap:anywhere}
+#tab-salary .pay-line{font-size:12.5px;gap:8px;padding-block:7px;line-height:1.4}
+#tab-salary .pay-line> :last-child{text-align:right;flex-shrink:0}
+:is(#tab-salary,#tab-ledger) :is(.salary-table,.ledger-table) th{font-size:10.5px}
+:is(#tab-salary,#tab-ledger) :is(.salary-table,.ledger-table) td{padding-block:9px}
+#tab-ledger .group-section-head{gap:6px;flex-wrap:wrap;padding:10px}
+#tab-ledger .loan-carousel-card .card-title>div{margin-left:auto}
+#tab-ledger .expense-item{gap:8px}
+@media(max-width:360px){#tab-ledger .ledger-hero-grid>div{padding:8px 6px}#tab-ledger .ledger-stat-box{padding:8px!important}#tab-salary .net-pay-sub{font-size:10px!important}}
+</style><style id="ios-overtime-color-fix">
+html[data-theme] body #monthSummary .sum-box:nth-child(3){background:#ffe1e6!important;border:0!important;}
+html[data-theme] body #monthSummary .sum-box:nth-child(3) .sum-val{color:#d70015!important;}
+html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3){background:#49232c!important;}
+html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:#ff6961!important;}
+</style>
+</head>
 <body>
 <dialog id="planner">
 <div class="agLine" style="margin:0"><strong id="agTitle"></strong><button class="agBtn" onclick="ag('planner').close()">닫기</button></div>
@@ -2712,16 +2739,18 @@ html body #annualCalendar .annual-legend i{flex:none;width:12px;height:12px}
 <div class="cal-mini-leave" id="calMiniLeaveBox" onclick="jumpToSalaryTab()" title="급여계산 탭으로 이동"></div>
 </div>
 <!-- 회계연도 연차 현황 -->
-<div class="card">
-<div class="card-title">
-<span>🌿 <span id="leaveYearTitle">2026</span>년 연차 현황 (1/1~12/31)</span>
-</div>
+<div class="card" id="annualLeaveFoldCard">
+<button type="button" class="card-title" id="annualLeaveFoldToggle" aria-expanded="true" aria-controls="annualLeaveFoldBody">
+<span>🌿 <span id="leaveYearTitle">2026</span>년 연차 현황 (1/1~12/31)</span><span class="leave-fold-arrow" aria-hidden="true"></span>
+</button>
+<div id="annualLeaveFoldBody">
 <div class="leave-grid" id="annualLeaveSummary"></div>
 <div class="leave-history" id="leaveHistoryList" style="display:none;"></div>
 <details class="leave-quantity-card" id="leaveQuantityCard" ontoggle="if(this.open)renderLeaveQuantities(currentYear)">
   <summary>연차 일수별 비교표</summary>
   <div id="leaveQuantityResult"></div>
 </details>
+</div>
 </div>
 <div class="card" style="padding: 12px 8px;">
 <div id="gridTools"><strong id="gridTitle"></strong><button type="button" id="annualViewToggle" onclick="toggleAnnualView()" aria-pressed="false">연간 보기</button></div><section id="annualCalendar" hidden></section>
@@ -2739,7 +2768,7 @@ html body #annualCalendar .annual-legend i{flex:none;width:12px;height:12px}
 <div class="tab-view" id="tab-salary">
 <div class="net-pay-box">
 <div class="net-pay-title"><span id="salarySelectedMonthLabel">2026년 12월</span> 월급 실수령액 (상여 제외 · 세후)</div>
-<div class="pay-period-flow" id="salaryWorkPayPeriod"></div>
+<div class="pay-period-flow" id="salaryWorkPayPeriod" hidden style="display:none!important;"></div>
 <div class="net-pay-amount" id="netPayDisplay">0원</div>
 <div class="net-pay-sub">
 <span id="grossPaySub">월급 세전: 0원</span>
@@ -2756,20 +2785,6 @@ html body #annualCalendar .annual-legend i{flex:none;width:12px;height:12px}
 </div>
 </div>
 </div>
-<section class="pay-compare-panel pay-compare-actual" id="actualPayPanel" aria-labelledby="actualPayTitle">
-  <h3 class="pay-compare-title" id="actualPayTitle">예상 월급 vs 실제 입금액</h3>
-  <div class="pay-compare-totals">
-    <div><span>예상 입금액</span><strong id="actualPayEstimate"></strong></div>
-    <div><span>차이 (실제 − 예상)</span><strong id="actualPayDifference" aria-live="polite">—</strong></div>
-  </div>
-  <form class="pay-compare-form" onsubmit="saveActualPay(event)">
-    <div class="pay-compare-field"><label for="actualPayInput">실제 입금액 (원)</label>
-    <input type="text" inputmode="numeric" id="actualPayInput" placeholder="선택 입력" autocomplete="off" maxlength="22"/></div>
-    <button type="submit" class="btn btn-sm">저장</button>
-    <button type="button" class="btn btn-outline btn-sm" id="actualPayClear" onclick="clearActualPay()" hidden>지우기</button>
-  </form>
-  <p class="pay-compare-note">같은 달에 받은 월급·상여·연차수당을 합쳐서 입력해. 3월 연말정산을 반영하도록 설정했다면 그 금액도 예상액에 포함돼. 실제 입금액은 비교에만 사용해.</p>
-</section>
 <div class="year-banner">
 <div>
 <div class="year-banner-label"><span id="annualSummaryYearLabel">2026</span>년 1~12월 연간 예상 실수령액</div>
@@ -4847,13 +4862,18 @@ html body #annualCalendar .annual-legend i{flex:none;width:12px;height:12px}
 
   function applyLedgerVisibility() {
     if (typeof state.ledgerEnabled !== 'boolean') state.ledgerEnabled = true;
-    const enabled = state.ledgerEnabled;
+    const enabled = state.ledgerEnabled && !state.simpleModeEnabled;
     const nav = document.getElementById('ledgerNavBtn');
     const tab = document.getElementById('tab-ledger');
     const toggle = document.getElementById('ledgerEnabledToggle');
     if (nav) nav.style.display = enabled ? '' : 'none';
-    if (tab && !enabled) tab.classList.remove('active');
-    if (toggle) toggle.checked = enabled;
+    if (tab && !enabled && tab.classList.contains('active')) {
+      tab.classList.remove('active');
+      document.getElementById('tab-calendar').classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('onclick')?.includes("'calendar'")));
+      window.scrollTo(0,0);
+    }
+    if (toggle) { toggle.checked = state.ledgerEnabled; toggle.disabled = !!state.simpleModeEnabled; }
   }
 
   function setSimpleModeEnabled(enabled) {
@@ -4866,6 +4886,7 @@ html body #annualCalendar .annual-legend i{flex:none;width:12px;height:12px}
   function applySimpleModeVisibility() {
     if (typeof state.simpleModeEnabled !== 'boolean') state.simpleModeEnabled = false;
     document.body.classList.toggle('simple-mode', state.simpleModeEnabled);
+    applyLedgerVisibility();
     const toggle = document.getElementById('simpleModeEnabledToggle');
     if (toggle) toggle.checked = state.simpleModeEnabled;
     const headerToggle = document.getElementById('headerSimpleMode');
@@ -4875,7 +4896,7 @@ html body #annualCalendar .annual-legend i{flex:none;width:12px;height:12px}
   }
 
   function switchTab(tabName, btn) {
-    if (tabName === 'ledger' && state.ledgerEnabled === false) return;
+    if (tabName === 'ledger' && (state.ledgerEnabled === false || state.simpleModeEnabled)) return;
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
     document.getElementById('tab-' + tabName).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -5123,11 +5144,13 @@ html body #annualCalendar .annual-legend i{flex:none;width:12px;height:12px}
       }
     });
     const healthUsedCount = qUsed.filter(Boolean).length;
-    const qBadgesHtml = ['1분기(1~3월)', '2분기(4~6월)', '3분기(7~9월)', '4분기(10~12월)'].map((label, idx) => {
+    const qBadgesHtml = ['1~3월', '4~6월', '7~9월', '10~12월'].map((period, idx) => {
       const usedDt = qUsed[idx];
+      const quarter = `${idx + 1}분기`;
+      const name = `<span class="leave-quarter-name">${quarter}</span> `;
       return usedDt
-        ? `<span class="health-month-chip" onclick="jumpToMonth('${currentYear}-${usedDt}')" title="${currentYear}년 ${usedDt} 보건휴무 달력으로 이동" style="background:#f3e8ff; color:#7e22ce; padding:4px 9px; border-radius:9px; font-weight:750;">${label}: ${usedDt} ↗</span>`
-        : `<span style="background:#f2f4f6; color:#6b7684; padding:2px 6px; border-radius:6px; font-weight:600;">${label}: 미사용</span>`;
+        ? `<span class="health-month-chip" role="button" tabindex="0" onclick="jumpToMonth('${currentYear}-${usedDt}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" title="${quarter} (${period}) 보건휴무: ${usedDt}, 달력으로 이동" style="background:#f3e8ff; color:#7e22ce; font-weight:750;">${name}<strong class="leave-quarter-status">${usedDt} <span aria-hidden="true">↗</span></strong></span>`
+        : `<span title="${quarter} (${period}) 보건휴무 미사용" style="background:#f2f4f6; color:#6b7684; font-weight:600;">${name}<span class="leave-quarter-status">미사용</span></span>`;
     }).join('');
 
     document.getElementById('annualLeaveSummary').innerHTML = `
@@ -5332,55 +5355,11 @@ html body #annualCalendar .annual-legend i{flex:none;width:12px;height:12px}
       !(workYear === 2025 && workMonth < 4);
   }
 
-  function renderActualPayComparison(workYear, workMonth, estimatedNet) {
+  function renderSalaryWorkPayPeriod(workYear, workMonth) {
     const available = comparePayMonthAvailable(workYear, workMonth);
     document.getElementById('salaryWorkPayPeriod').textContent = available
       ? formatWorkPayPeriod(workYear, workMonth, currentYear, currentMonth)
       : `${currentYear}년 ${currentMonth + 1}월 입금 · 입사 전 근무분 없음`;
-    const panel = document.getElementById('actualPayPanel');
-    panel.hidden = !available;
-    if (!available) return;
-    panel.dataset.estimate = String(estimatedNet);
-    const saved = state.actualPayByReceiptMonth?.[getYmKey(currentYear, currentMonth)];
-    const hasSaved = Number.isSafeInteger(saved) && saved >= 0;
-    document.getElementById('actualPayInput').value = hasSaved ? saved.toLocaleString('ko-KR') : '';
-    document.getElementById('actualPayEstimate').textContent = formatCompareWon(estimatedNet);
-    document.getElementById('actualPayDifference').textContent = hasSaved ? formatCompareWon(saved - estimatedNet, true) : '—';
-    document.getElementById('actualPayClear').hidden = !hasSaved;
-  }
-
-  function saveActualPay(event) {
-    event.preventDefault();
-    const panel = document.getElementById('actualPayPanel');
-    if (panel.hidden) return;
-    const input = document.getElementById('actualPayInput');
-    const raw = input.value.trim().replace(/,/g, '');
-    const amount = Number(raw);
-    if (!/^\d+$/.test(raw) || !Number.isSafeInteger(amount)) {
-      showToast('실제 입금액을 0 이상의 원 단위 숫자로 입력해줘.');
-      input.focus();
-      return;
-    }
-    const key = getYmKey(currentYear, currentMonth);
-    state.actualPayByReceiptMonth = { ...state.actualPayByReceiptMonth, [key]: amount };
-    persistState();
-    refreshActualPayComparison();
-    showToast('실제 입금액을 저장했어.');
-  }
-
-  function clearActualPay() {
-    const panel = document.getElementById('actualPayPanel');
-    if (panel.hidden || !state.actualPayByReceiptMonth) return;
-    delete state.actualPayByReceiptMonth[getYmKey(currentYear, currentMonth)];
-    persistState();
-    refreshActualPayComparison();
-    showToast('실제 입금액을 지웠어.');
-  }
-
-  function refreshActualPayComparison() {
-    const work = getPrevYearMonth(currentYear, currentMonth);
-    const estimate = Number(document.getElementById('actualPayPanel').dataset.estimate);
-    renderActualPayComparison(work.year, work.monthIdx, estimate);
   }
 
   function compareDraftShiftPay(dateStr, draft) {
@@ -5722,6 +5701,7 @@ html body #annualCalendar .annual-legend i{flex:none;width:12px;height:12px}
     }
   }
 
+
 function toggleAnnualView(force){
  const panel=document.getElementById('annualCalendar'), open=typeof force==='boolean'?force:panel.hidden;
  panel.hidden=!open; const card=panel.parentElement; card.classList.toggle('annual-view-open',open);
@@ -5759,7 +5739,7 @@ function renderAnnualCalendar(){
     document.getElementById('todayShift').textContent=shiftLabel(now);
     document.getElementById('nextDay').textContent=shiftLabel(tomorrow);
     document.getElementById('gridTitle').textContent=(currentMonth+1)+'월 근무표';
-    if(!document.getElementById('annualCalendar').hidden) renderAnnualCalendar();
+    if(document.getElementById('annualCalendar').hidden===false) renderAnnualCalendar();
     agRender();
     renderYearSelect();
     renderMonthSelect();
@@ -6534,7 +6514,7 @@ function renderAnnualCalendar(){
     const curMarchRefund = curMarchAdj ? curMarchAdj.refundAmount : 0;
     const displayNetTotal = cur.regularNetPay + curMarchRefund;
     const regularGrossExclLeave = Math.max(0, cur.regularGrossPay - cur.leaveAllowancePay);
-    renderActualPayComparison(workYear, workMonthIdx, displayNetTotal + cur.bonusNetPay);
+    renderSalaryWorkPayPeriod(workYear, workMonthIdx);
 
     document.getElementById('salarySelectedMonthLabel').textContent = isPreHireAprilPay
       ? '2025년 5월 수령액 (입사 전 · 급여 없음)'
@@ -10452,17 +10432,12 @@ header .header-left #headerWorkspaceMode:focus-visible {
 <style>
 .pay-period-flow { margin:.35rem 0 .1rem; font-size:.76rem; font-weight:700; color:inherit; overflow-wrap:anywhere }
 .pay-compare-panel { padding:12px; background:var(--paper,var(--card)); border:1px solid var(--border); border-radius:14px; color:var(--text); margin:10px 0 }
-.pay-compare-panel[hidden], #shiftPreviewHint[hidden], #actualPayClear[hidden] { display:none !important }
+.pay-compare-panel[hidden], #shiftPreviewHint[hidden] { display:none !important }
 .pay-compare-title { font-size:.9rem; margin:0 0 7px; font-weight:800 }
 .pay-compare-totals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; font-size:.74rem; margin:6px 0 }
 .pay-compare-totals > div { background:var(--soft,var(--bg)); padding:7px 8px; border-radius:8px; min-width:0 }
 .pay-compare-totals span { display:block; color:var(--sub) }
 .pay-compare-totals strong { display:block; font-size:.89rem; margin-top:2px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
-.pay-compare-form { display:flex; flex-wrap:wrap; align-items:flex-end; gap:6px; margin-top:8px }
-.pay-compare-field { flex:1 1 115px; min-width:0 }
-.pay-compare-field label { display:block; margin:0 0 3px; font-size:.73rem; font-weight:700 }
-#actualPayInput { box-sizing:border-box; width:100%; min-height:34px; padding:5px 8px; border:1px solid var(--border); border-radius:8px; background:var(--paper,var(--card)); color:var(--text); font:inherit; font-size:16px }
-.pay-compare-form .btn { min-height:34px; flex:none }
 .pay-compare-note { color:var(--sub); font-size:.73rem; line-height:1.45; margin:6px 0 0 }
 .pay-compare-delta { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:5px; font-size:.81rem; margin:8px 0 0 }
 .pay-compare-delta strong { color:var(--ink,var(--primary)); font-size:1rem; overflow-wrap:anywhere }
@@ -10496,6 +10471,393 @@ html[data-theme] body #editModal.open > .modal-sheet, body #editModal.open > .mo
 </script>
 <style id="agenda-button-layout-fix">
 html body #editModal .edit-scroll-body > button.agBtn {display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;max-width:100%;height:auto!important;min-height:34px;padding:7px 12px!important;border-radius:12px!important;white-space:nowrap!important;word-break:keep-all;font-size:12px!important;line-height:1.4;}
+</style>
+<style id="pastel-glass-redesign">
+html[data-theme=light]{--paper:rgba(255,255,255,.64);--card:rgba(255,255,255,.72);--soft:#edf0fa;--bar:rgba(250,250,255,.72);--border:rgba(112,119,163,.17);--ink:#5149a9;--primary:#6558c8;--text:#252740;--sub:#646981;--glass-edge:rgba(255,255,255,.9);--glass-shadow:0 10px 30px rgba(74,65,135,.09),inset 0 1px 0 rgba(255,255,255,.9);--blue-glass:linear-gradient(135deg,#e4e9ff,#f2edff);--mint-glass:linear-gradient(135deg,#dff5ed,#eefbf7);--rose-glass:linear-gradient(135deg,#fbe5ed,#fff1e8);--lav-glass:linear-gradient(135deg,#ece5ff,#f8f1ff);background:radial-gradient(ellipse at 5% 12%,#e4dcff,transparent 55%),radial-gradient(ellipse at 95% 42%,#d6f3ee,transparent 55%),radial-gradient(ellipse at 15% 95%,#f9e0e9,transparent 55%),#eef2fc!important;background-attachment:fixed!important}
+html[data-theme=dark]{--paper:rgba(37,40,62,.8);--card:rgba(37,40,62,.85);--soft:#353952;--bar:rgba(28,30,48,.83);--border:#50536c;--ink:#c5baff;--primary:#a69af4;--text:#f1efff;--sub:#b9b9d0;--glass-edge:#555974;--glass-shadow:0 10px 30px #090b2233,inset 0 1px 0 #ffffff12;--blue-glass:linear-gradient(135deg,#303d65,#393351);--mint-glass:linear-gradient(135deg,#244b48,#293c46);--rose-glass:linear-gradient(135deg,#523747,#473b49);--lav-glass:linear-gradient(135deg,#42375d,#35334e);background:radial-gradient(ellipse at 0 0,#373052,transparent 60%),radial-gradient(ellipse at 100% 65%,#203d46,transparent 60%),#171a2c!important;background-attachment:fixed!important}
+html[data-theme] body{background:transparent!important;color:var(--text)}
+html[data-theme] body header,html[data-theme] body .bottom-nav{background:var(--bar)!important;backdrop-filter:blur(24px) saturate(150%)!important;-webkit-backdrop-filter:blur(24px) saturate(150%)!important;border:1px solid var(--glass-edge)!important;box-shadow:var(--glass-shadow)!important}
+html[data-theme] body .tab-view .card,html[data-theme] body #planner,html[data-theme] body .loan-carousel-card,html[data-theme] body .pay-compare-panel{background:var(--paper)!important;border:1px solid var(--glass-edge)!important;border-radius:24px!important;box-shadow:var(--glass-shadow)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-theme] body #tab-calendar .card:has(#annualLeaveSummary){background:var(--lav-glass)!important}
+html[data-theme] body #tab-calendar .card:has(#monthSummary){background:var(--paper)!important}
+html[data-theme] body #tab-calendar .card:has(#calendarGrid){background:var(--paper)!important;padding:15px 8px!important}
+html[data-theme] body .net-pay-box{background:var(--blue-glass)!important;color:var(--text)!important;border:1px solid var(--glass-edge)!important;border-radius:25px!important;box-shadow:var(--glass-shadow)!important}
+html[data-theme] body .leave-pay-box,html[data-theme] body .ledger-hero{background:var(--mint-glass)!important;color:var(--text)!important;border:1px solid var(--glass-edge)!important;border-radius:25px!important;box-shadow:var(--glass-shadow)!important}
+html[data-theme] body .net-pay-amount,html[data-theme] body .ledger-hero-main{font-size:clamp(25px,6vw,34px)!important;letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--ink)!important}
+html[data-theme] body .cal-mini-pay,html[data-theme] body .year-banner{background:var(--blue-glass)!important;border:1px solid var(--glass-edge)!important;border-radius:17px!important}
+html[data-theme] body .cal-mini-leave{background:var(--mint-glass)!important;border:1px solid var(--glass-edge)!important;border-radius:17px!important}
+html[data-theme] body :is(.cal-mini-pay,.cal-mini-leave){padding:12px!important;gap:6px!important;flex-wrap:wrap}
+html[data-theme] body :is(.cal-mini-pay-right,.cal-mini-leave-right){flex:1 1 auto;min-width:0;white-space:normal!important}
+html[data-theme] body :is(.cal-mini-net,.cal-mini-leave-val){font-size:17px!important;font-variant-numeric:tabular-nums}
+html[data-theme] body #monthSummary .sum-box:nth-child(1){background:var(--rose-glass)!important}
+html[data-theme] body #monthSummary .sum-box:nth-child(2){background:var(--lav-glass)!important}
+html[data-theme] body #monthSummary .sum-box:nth-child(3){background:var(--rose-glass)!important}
+html[data-theme] body #monthSummary .sum-box:nth-child(4){background:var(--mint-glass)!important}
+html[data-theme] body #annualLeaveSummary .sum-box,html[data-theme] body .ledger-stat-box{background:var(--paper)!important;border:1px solid var(--glass-edge)!important;border-radius:16px!important}
+html[data-theme] body #todayCard{background:var(--blue-glass)!important;border-radius:17px!important;min-height:44px}
+html[data-theme] body #calendarGrid .cal-cell:not(.empty):not(.occasion){background:var(--paper)!important;border:1px solid var(--border)!important;box-shadow:none!important;border-radius:13px!important}
+html[data-theme] body #calendarGrid .cal-cell.today{border:2px solid var(--primary)!important}
+html[data-theme] body #calendarGrid .badge{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;max-width:96%;min-width:0;padding:3px 5px!important;border-radius:7px!important;font-weight:750!important;line-height:1.25!important;box-shadow:none!important;border:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] body #calendarGrid .badge.b-day{background:#ffedce!important;color:#89520e!important}
+html[data-theme] body #calendarGrid .badge.b-night{background:#e4dcff!important;color:#59429d!important}
+html[data-theme] body #calendarGrid .badge.b-off{background:#e9edf4!important;color:#526078!important}
+html[data-theme] body #calendarGrid .badge.b-ot{background:#ffdde5!important;color:#a53b57!important}
+html[data-theme] body #calendarGrid .badge.b-leave{background:#d6f4e4!important;color:#236e50!important}
+html[data-theme] body #calendarGrid .badge.b-health{background:#f1dcf7!important;color:#85458e!important}
+html[data-theme] body #calendarGrid .badge.b-prehire{background:#e7e8ee!important;color:#626579!important}
+html[data-theme] body #calendarGrid{gap:4px!important}
+html[data-theme] body #calendarGrid .cal-date{font-weight:750!important;margin-bottom:4px}
+html[data-theme] body .card-title{font-size:15px!important;font-weight:800!important;letter-spacing:-.4px}
+html[data-theme] body :is(.group-section-head,.formula-box,.ledger-flow-bar,.leave-quantity-card){background:var(--paper)!important;border-color:var(--border)!important;border-radius:15px!important}
+html[data-theme] body :is(.modal-sheet,.loan-modal-sheet,#iosPanel){background:var(--card)!important;color:var(--text)!important;border:1px solid var(--glass-edge)!important;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);box-shadow:var(--glass-shadow)!important}
+html[data-theme] body :is(.btn,.status-opt){border-radius:13px!important;min-height:36px}
+html[data-theme] body .bottom-nav .nav-btn.active{background:var(--lav-glass)!important;border-radius:20px!important;color:var(--ink)!important}
+html[data-theme] body .bottom-nav .nav-btn.active .nav-icon{background:transparent!important;box-shadow:none!important}
+html[data-theme] body .header-left :is(#headerSimpleMode,#headerWorkspaceMode,#backNow,#fastEvent),html[data-theme] body .month-nav button{background:var(--paper)!important;border:1px solid var(--glass-edge)!important;border-radius:13px!important}
+html[data-theme] body :is(button,select,input,summary):focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media(max-width:660px){html[data-theme] body.mobile-workspace #tab-calendar.active{display:flex;flex-direction:column}html[data-theme] body #calendarGrid .badge{font-size:clamp(8px,2.5vw,11px)!important;padding-inline:3px!important}html[data-theme] body #calendarGrid .cal-cell{min-height:76px!important}}
+@media(prefers-reduced-motion:no-preference){html[data-theme] body :is(.nav-btn,.btn,.status-opt,.cal-cell){transition:background-color .18s,box-shadow .18s,transform .18s}html[data-theme] body :is(.nav-btn,.btn,.status-opt,.cal-cell:not(.empty)):active{transform:scale(.97)}}
+</style>
+
+<style>
+html[data-theme="light"] body .net-pay-box{background:linear-gradient(135deg,#d9e7ff,#b9c9fa)!important;color:#203568!important;border:1px solid #a6b9ee!important;box-shadow:0 8px 24px #627bc52b!important}
+html[data-theme="light"] body .ledger-hero{background:linear-gradient(135deg,#d2f4e9,#a9dfd5)!important;color:#124b48!important;border:1px solid #91cfc3!important;box-shadow:0 8px 24px #368f8026!important}
+html[data-theme="light"] body .net-pay-box :is(.net-pay-title,.net-pay-amount,.net-pay-sub,.pay-period-flow){color:#203568!important;opacity:1!important}
+html[data-theme="light"] body .ledger-hero :is(.ledger-hero-top,.ledger-hero-main,.ledger-hero-cell-lbl,.ledger-hero-cell-val){color:#124b48!important;opacity:1!important}
+html[data-theme="light"] body .ledger-hero #ledgerTotalInvestAccDisplay{color:#70438c!important}
+html[data-theme="light"] body .ledger-hero-grid{background:#ffffff85!important;border:1px solid #ffffffa0!important}
+#annualViewToggle{border:1px solid var(--border);background:var(--lav-glass);color:var(--text);border-radius:12px;padding:8px 12px;font-weight:750;font-size:12px;cursor:pointer}
+#annualCalendar[hidden]{display:none!important}.annual-view-open>.weekdays,.annual-view-open>#calendarGrid,.annual-view-open>#agenda,.annual-view-open>#calOrdWageInfo{display:none!important}
+.annual-legend{display:flex;flex-wrap:wrap;gap:7px 12px;margin:8px 4px 14px;font-size:11px;color:var(--sub)}.annual-legend span{display:flex;align-items:center;gap:4px}.annual-legend i{width:12px;height:12px;border-radius:4px}
+.annual-year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.annual-month{min-width:0;display:block;text-align:center;border:1px solid var(--border);background:var(--paper);color:var(--text);border-radius:14px;padding:8px 3px;cursor:pointer;font-family:inherit}.annual-month.selected{border-color:var(--primary)}.annual-month strong{display:block;font-size:13px;margin-bottom:7px}.annual-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:clamp(16px,3.6vw,25px);gap:2px;align-items:center}.annual-week{font-size:9px;color:var(--sub)}.annual-day{display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:clamp(9px,2.3vw,13px);font-weight:650;min-width:0;height:100%;color:#435064;background:#edf0f5}.annual-day.DAY,.annual-day.LATE{background:#ffedce;color:#89520e}.annual-day.NIGHT{background:#e4dcff;color:#59429d}.annual-day.OT_DAY,.annual-day.OT_NIGHT{background:#ffdde5;color:#a53b57}.annual-day.LEAVE,.annual-day.HALF,.annual-day.VACATION{background:#d6f4e4;color:#236e50}.annual-day.HEALTH{background:#f1dcf7;color:#85458e}.annual-day.PREHIRE{background:transparent;color:var(--sub);opacity:.55}.annual-day.ABSENT{background:#f4d3d3;color:#922}.annual-day.sunday{color:#b43b50}.annual-day.saturday{color:#345fa7}.annual-day.is-today{background:var(--primary);color:white;outline:1px solid var(--primary)}
+@media(max-width:350px){.annual-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<style id="annual-alignment-fix">
+html body #annualCalendar .annual-year-grid{align-items:stretch;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+html body #annualCalendar .annual-month{appearance:none;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;min-height:0!important;height:auto!important;padding:8px 3px!important;gap:0!important;line-height:1.2!important;box-sizing:border-box}
+html body #annualCalendar .annual-month strong{display:block;flex:none;height:22px;line-height:22px;margin:0 0 5px!important;padding:0!important;font-size:13px!important}
+html body #annualCalendar .annual-days{width:100%;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:16px repeat(6,clamp(13px,2.8vw,22px));grid-auto-rows:0;gap:2px;align-items:stretch;align-content:start}
+html body #annualCalendar .annual-week{display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1}
+html body #annualCalendar .annual-day{font-size:clamp(9px,2.1vw,12px);line-height:1;padding:0!important;font-variant-numeric:tabular-nums}
+html body #annualCalendar .annual-day.NIGHT{background:#c8e4fa!important;color:#24547e}
+html body #annualCalendar .annual-day.HEALTH{background:#e6c9f4!important;color:#74398d}
+html[data-theme="dark"] body #annualCalendar .annual-day.NIGHT{background:#294d70!important;color:#c7e7ff}
+html[data-theme="dark"] body #annualCalendar .annual-day.HEALTH{background:#59376c!important;color:#f0d3ff}
+html body #annualCalendar .annual-day.is-today{background:var(--primary)!important;color:#fff!important}
+html body #annualCalendar .annual-legend i{flex:none;width:12px;height:12px}
+@media(max-width:350px){html body #annualCalendar .annual-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style id="monthly-shift-color-sync">
+html[data-theme] body #calendarGrid .badge.b-night{background:#c8e4fa!important;color:#24547e!important}
+html[data-theme] body #calendarGrid .badge.b-health{background:#e6c9f4!important;color:#74398d!important}
+html[data-theme="dark"] body #calendarGrid .badge.b-night{background:#294d70!important;color:#c7e7ff!important}
+html[data-theme="dark"] body #calendarGrid .badge.b-health{background:#59376c!important;color:#f0d3ff!important}
+</style>
+<style id="hero-white-text">
+html[data-theme] body #tab-salary .net-pay-box,html[data-theme] body #tab-ledger .ledger-hero{color:#fff!important}
+html[data-theme] body #tab-salary .net-pay-box *,html[data-theme] body #tab-ledger .ledger-hero *{color:#fff!important;opacity:1!important}
+html[data-theme="light"] body #tab-salary .net-pay-box{background:linear-gradient(135deg,#5278b8,#6556a8)!important;border-color:#ffffff80!important}
+html[data-theme="light"] body #tab-ledger .ledger-hero{background:linear-gradient(135deg,#347f80,#376b86)!important;border-color:#ffffff80!important}
+html[data-theme] body #tab-ledger .ledger-hero-grid{background:#ffffff18!important;border-color:#ffffff35!important}
+html[data-theme] body #tab-salary .net-pay-box .pay-period-flow{background:transparent!important;border:0!important;box-shadow:none!important}
+</style>
+<style id="annual-leave-fold-style">
+html body #annualLeaveFoldToggle{width:100%;display:flex!important;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:transparent!important;color:var(--text)!important;border:0!important;box-shadow:none!important;padding:4px 0!important;min-height:36px;cursor:pointer;font:inherit;font-weight:800;margin:0 0 10px!important}
+html body #annualLeaveFoldToggle[aria-expanded="false"]{margin-bottom:0!important}
+#annualLeaveFoldBody[hidden]{display:none!important}
+.leave-fold-arrow{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(225deg);margin:4px 8px 0 4px;flex:none;transition:transform .18s ease;color:var(--sub)}
+#annualLeaveFoldToggle[aria-expanded="false"] .leave-fold-arrow{transform:rotate(45deg);margin-top:-4px}
+</style>
+<script id="annual-leave-fold-script">
+(()=>{const btn=document.getElementById('annualLeaveFoldToggle'),body=document.getElementById('annualLeaveFoldBody');const key='annualLeaveCardCollapsed.v1';let closed=false;try{closed=localStorage.getItem(key)==='1'}catch(e){}function apply(){body.hidden=closed;btn.setAttribute('aria-expanded',String(!closed));}btn.addEventListener('click',()=>{closed=!closed;apply();try{localStorage.setItem(key,closed?'1':'0')}catch(e){}});apply();})();
+</script>
+<style id="premium-glass-polish">
+html[data-theme="light"]{--paper:rgba(255,255,255,.83);--card:#fafaff;--glass-edge:rgba(255,255,255,.96);--border:#dfe3ef;--glass-shadow:0 5px 20px #55518a0d,0 1px 3px #55518a09;--bar:rgba(249,249,255,.9);--ink:#5146a3;background:radial-gradient(ellipse at 0 0,#e5ddff,transparent 55%),radial-gradient(ellipse at 100% 55%,#d9efef,transparent 55%),#f1f3fa!important}
+html[data-theme="dark"]{--paper:rgba(34,39,57,.94);--card:#24293b;--glass-edge:#3b4258;--border:#3b4258;--bar:rgba(25,29,43,.95);--glass-shadow:0 5px 22px #080b192e;--ink:#c9c2ff;background:radial-gradient(ellipse at 0 0,#302a49,transparent 60%),radial-gradient(ellipse at 100% 65%,#19343e,transparent 60%),#151927!important}
+html[data-theme] body .tab-view .card,html[data-theme] body .loan-carousel-card{border-radius:21px!important;box-shadow:var(--glass-shadow)!important}
+html[data-theme] body .card-title{letter-spacing:-.5px!important;font-weight:800!important}
+html[data-theme] body :is(.sum-val,.ledger-stat-val,.pay-line,.year-banner-val,.cal-mini-net,.cal-mini-leave-val){font-variant-numeric:tabular-nums;letter-spacing:-.35px}
+html[data-theme] body :is(#tab-salary .net-pay-box,#tab-ledger .ledger-hero){background:radial-gradient(ellipse at 100% 0,#ffffff26,transparent 55%),linear-gradient(125deg,#4155a1,#7862b4)!important;border:0!important;box-shadow:0 9px 24px #46418c30!important;border-radius:23px!important}
+html[data-theme] body #tab-ledger .ledger-hero{background:radial-gradient(ellipse at 100% 0,#ffffff24,transparent 55%),linear-gradient(125deg,#176e73,#427f91)!important}
+html[data-theme="dark"] body #tab-salary .net-pay-box{background:radial-gradient(ellipse at 100% 0,#ffffff15,transparent 55%),linear-gradient(125deg,#343d78,#594681)!important}
+html[data-theme="dark"] body #tab-ledger .ledger-hero{background:radial-gradient(ellipse at 100% 0,#ffffff15,transparent 55%),linear-gradient(125deg,#20565d,#34596e)!important}
+html[data-theme] body #tab-ledger .ledger-hero-grid{background:#ffffff12!important;border:0!important;box-shadow:none!important;border-radius:13px!important}
+html[data-theme] body #tab-salary .net-pay-box .pay-period-flow{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-theme] body #calendarGrid .cal-cell:not(.empty):not(.occasion){border-radius:11px!important;background:var(--paper)!important;min-width:0}
+html[data-theme] body #calendarGrid .cal-cell.today{border:2px solid var(--primary)!important;box-shadow:0 0 0 2px var(--primary-light)!important}
+html[data-theme] body #calendarGrid .badge{width:100%!important;max-width:100%!important;border-radius:6px!important;letter-spacing:-.4px}
+html[data-theme] body #annualCalendar .annual-month{border-radius:13px!important;box-shadow:0 2px 6px #00000006!important}
+html[data-theme] body #annualCalendar .annual-month.selected{border:1px solid var(--primary)!important;box-shadow:inset 0 0 0 1px var(--primary)!important}
+html[data-theme="dark"] body #annualCalendar .annual-day:not(.PREHIRE):not(.is-today){background:#343c50;color:#cbd5e1}
+html[data-theme="dark"] body #annualCalendar .annual-day:is(.DAY,.LATE){background:#604827;color:#ffe0a2}
+html[data-theme="dark"] body #annualCalendar .annual-day:is(.OT_DAY,.OT_NIGHT,.ABSENT){background:#643746;color:#ffc5d3}
+html[data-theme="dark"] body #annualCalendar .annual-day:is(.LEAVE,.HALF,.VACATION){background:#285747;color:#b7f4d7}
+html[data-theme] body .bottom-nav .nav-btn.active{background:var(--lav-glass)!important;border-radius:15px!important;box-shadow:inset 0 0 0 1px var(--border)!important}
+html[data-theme] body .bottom-nav .nav-btn{min-width:0;letter-spacing:-.3px}
+html[data-theme] body :is(.modal-sheet,.loan-modal-sheet){background:var(--card)!important;box-shadow:0 -8px 40px #00000025!important}
+html[data-theme] body :is(.form-row,.pay-line,.expense-item){border-color:var(--border)}
+html[data-theme] body :is(input[type=text],input[type=number],input[type=date],select,textarea){max-width:100%;border-color:var(--border);font-variant-numeric:tabular-nums}
+html[data-theme] body :is(.btn,.status-opt,.annual-month,.nav-btn){transition:background-color .18s,box-shadow .18s,transform .18s}
+@media(prefers-reduced-motion:reduce){html[data-theme] body :is(.btn,.status-opt,.annual-month,.nav-btn,.cal-cell){transition:none!important;animation:none!important}}
+</style>
+
+<style id="finance-readable-v2">
+html[data-theme] body :is(#tab-salary,#tab-ledger){--read-surface:#fff;--read-soft:#f1f4fa;--read-line:#e0e5ef;--read-muted:#48566b;--read-blue:#2456a6;--read-red:#b42349;--read-green:#087568;--read-purple:#6941a5;font-variant-numeric:tabular-nums;line-height:1.5}
+html[data-theme="dark"] body :is(#tab-salary,#tab-ledger){--read-surface:#242b3c;--read-soft:#1c2333;--read-line:#414b60;--read-muted:#c0cadb;--read-blue:#a6caff;--read-red:#ffabbc;--read-green:#82e2c8;--read-purple:#d6baff}
+html[data-theme] body :is(#tab-salary,#tab-ledger)>.card,html[data-theme] body #tab-ledger>.loan-carousel-card,html[data-theme] body #tab-salary .pay-compare-panel{background:var(--read-surface)!important;border:1px solid var(--read-line)!important;padding:16px!important;margin-bottom:12px!important;border-radius:18px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .card-title{font-size:15px!important;line-height:1.45!important;letter-spacing:-.3px!important;margin-bottom:12px;gap:8px}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .form-label{font-size:14px!important;line-height:1.5;font-weight:600}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .form-sub{font-size:12px!important;color:var(--read-muted)!important;line-height:1.5}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .form-row{padding-block:11px!important;gap:10px;border-color:var(--read-line)}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .form-row :is(input:not([type=checkbox]),select){font-size:14px!important;min-height:36px}
+html[data-theme] body #tab-salary .net-pay-box,html[data-theme] body #tab-ledger .ledger-hero{padding:18px!important}
+html[data-theme] body #tab-salary .net-pay-title,html[data-theme] body #tab-ledger .ledger-hero-top{font-size:13px!important;line-height:1.5;flex-wrap:wrap;gap:5px}
+html[data-theme] body #tab-salary .net-pay-amount,html[data-theme] body #tab-ledger .ledger-hero-main{font-size:clamp(29px,7vw,38px)!important;line-height:1.25;letter-spacing:-.6px!important;overflow-wrap:anywhere}
+html[data-theme] body #tab-salary .net-pay-sub{font-size:12px!important;gap:8px}
+html[data-theme] body #tab-salary .net-pay-sub>span{background:transparent!important;padding:7px 0!important;line-height:1.5}
+html[data-theme] body #tab-ledger .ledger-hero-grid{background:transparent!important;gap:10px!important}
+html[data-theme] body #tab-ledger .ledger-hero-grid>div{background:#ffffff12!important;padding:10px!important;min-width:0}
+html[data-theme] body #tab-ledger .ledger-hero-cell-lbl{font-size:12px!important;line-height:1.45;min-height:2.9em}
+html[data-theme] body #tab-ledger .ledger-hero-cell-val{font-size:16px!important;line-height:1.4;letter-spacing:-.25px}
+html[data-theme] body #tab-ledger .ledger-stat-grid{gap:9px!important}
+html[data-theme] body #tab-ledger .ledger-stat-box{background:var(--read-soft)!important;border:1px solid var(--read-line)!important;padding:12px!important;gap:8px!important}
+html[data-theme] body #tab-ledger .ledger-stat-lbl{font-size:12px!important;color:var(--read-muted)!important;line-height:1.5;min-height:3em;font-weight:600}
+html[data-theme] body #tab-ledger .ledger-stat-val{font-size:clamp(16px,4.2vw,21px)!important;line-height:1.35;letter-spacing:-.3px!important}
+html[data-theme] body #tab-ledger :is(#ledgerMonthIncomeVal,#ledgerMonthActualSaveVal){color:var(--read-blue)!important}
+html[data-theme] body #tab-ledger #ledgerMonthFixedExpVal{color:var(--read-red)!important}
+html[data-theme] body #tab-ledger :is(#ledgerMonthInvestVal,#ledgerMonthCumInvestVal){color:var(--read-purple)!important}
+html[data-theme] body #tab-ledger #ledgerMonthAfterFixedVal{color:var(--read-green)!important}
+html[data-theme] body #tab-ledger .ledger-stat-box:has(#ledgerMonthActualSaveVal){background:var(--primary-light)!important;border-color:var(--primary)!important}
+html[data-theme] body #tab-salary .pay-line{font-size:13.5px!important;line-height:1.55;gap:12px;padding-block:9px!important;border-bottom:1px solid var(--read-line);align-items:baseline}
+html[data-theme] body #tab-salary .pay-line>span:first-child{min-width:0;flex:1;overflow-wrap:anywhere}
+html[data-theme] body #tab-salary .pay-line>span:last-child{font-weight:700;flex:0 0 auto;text-align:right;max-width:48%;overflow-wrap:anywhere}
+html[data-theme] body #tab-salary .pay-line.bold{background:var(--read-soft)!important;padding:11px 9px!important;border-radius:9px;border:0!important;font-size:14px!important}
+html[data-theme] body #tab-salary .pay-line .plus{color:var(--read-blue)!important}html[data-theme] body #tab-salary .pay-line .deduct{color:var(--read-red)!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) :is(.salary-table,.ledger-table) th{font-size:12px!important;background:var(--read-soft)!important;color:var(--read-muted)!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) :is(.salary-table,.ledger-table) td{font-size:12.5px!important;padding:10px 7px!important}
+html[data-theme] body #tab-salary .year-banner-label{font-size:13px!important}html[data-theme] body #tab-salary .year-banner-val{font-size:23px!important}
+html[data-theme] body #tab-ledger .group-section-head{font-size:14px!important;line-height:1.5;padding:11px!important}
+html[data-theme] body #tab-ledger .expense-item{padding-block:11px!important;line-height:1.5}
+@media(max-width:360px){html[data-theme] body :is(#tab-salary,#tab-ledger)>.card{padding:12px!important}html[data-theme] body #tab-ledger .ledger-stat-box{padding:9px!important}html[data-theme] body #tab-ledger .ledger-hero-grid>div{padding:8px!important}html[data-theme] body #tab-salary .pay-line{gap:7px;font-size:13px!important}}
+</style>
+
+<style id="finance-compact-v3">
+html[data-theme] body :is(#tab-salary,#tab-ledger){font-size:12px!important;line-height:1.35}
+html[data-theme] body :is(#tab-salary,#tab-ledger) > .card,html[data-theme] body :is(#tab-salary,#tab-ledger) > .loan-carousel-card,html[data-theme] body :is(#tab-salary,#tab-ledger) .pay-compare-panel{padding:10px 12px!important;margin-bottom:8px!important;border-radius:14px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .card-title{font-size:13px!important;margin-bottom:7px!important;line-height:1.35!important;gap:5px}
+html[data-theme] body :is(#tab-salary,#tab-ledger) :is(.net-pay-box,.ledger-hero,.leave-pay-box){padding:12px!important;margin-bottom:8px!important;border-radius:15px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) :is(.net-pay-amount,.ledger-hero-main){font-size:24px!important;line-height:1.2!important;margin:4px 0 6px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) :is(.net-pay-title,.ledger-hero-top,.net-pay-sub,.leave-pay-title,.leave-pay-sub){font-size:11px!important;line-height:1.35!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .net-pay-sub>span{padding:3px 0!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .ledger-hero-grid{gap:5px!important;padding:5px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .ledger-hero-grid>div{padding:5px 3px!important;border-radius:8px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) :is(.ledger-hero-cell-lbl,.ledger-stat-lbl){font-size:10.5px!important;min-height:0!important;line-height:1.3!important;margin-bottom:3px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) :is(.ledger-hero-cell-val,.ledger-stat-val){font-size:13px!important;line-height:1.3!important;overflow-wrap:anywhere}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .ledger-stat-grid{gap:6px!important;margin-bottom:6px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .ledger-stat-box{padding:7px 9px!important;gap:3px!important;border-radius:9px!important;min-height:0!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) :is(.form-row,.pay-line,.expense-item){padding-block:6px!important;gap:7px!important;line-height:1.35!important;font-size:12px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .pay-line.bold{padding:7px 8px!important;font-size:12.5px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .form-label{font-size:12px!important;line-height:1.35!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .form-sub{font-size:10.5px!important;line-height:1.35!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .form-row :is(input:not([type=checkbox]),select){font-size:12px!important;min-height:30px!important;padding-block:5px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) :is(.salary-table,.ledger-table) :is(th,td){font-size:11px!important;padding:6px 4px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .year-banner{padding:8px 10px!important;margin-bottom:8px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .year-banner-label{font-size:11px!important} html[data-theme] body :is(#tab-salary,#tab-ledger) .year-banner-val{font-size:17px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .leave-pay-amount{font-size:19px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .group-section-head{font-size:12px!important;padding:7px 9px!important;line-height:1.35!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) :is(.formula-box,.ledger-flow-bar,.allow-add-box,.group-manage-box){padding:8px!important;font-size:11px!important;line-height:1.4!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .loan-slide{padding:10px 12px!important;min-height:140px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .loan-metric-box{padding:5px 7px!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) .loan-metric-val{font-size:12px!important}
+</style>
+<style id="private-banking-finish">
+html[data-theme="light"]{--premium-surface:#ffffffeb;--premium-edge:#dce3eb;--premium-shadow:0 3px 12px #2436530b;--premium-accent:#344c73;--premium-inset:#f0f3f8;background:radial-gradient(ellipse at 8% 0,#e0e7f4,transparent 55%),radial-gradient(ellipse at 95% 60%,#e0eeea,transparent 55%),#f3f5f8!important}
+html[data-theme="dark"]{--premium-surface:#202735;--premium-edge:#394454;--premium-shadow:0 3px 14px #0003;--premium-accent:#b7c9e9;--premium-inset:#171e2b;background:radial-gradient(ellipse at 8% 0,#26334b,transparent 55%),radial-gradient(ellipse at 95% 60%,#183638,transparent 55%),#141a24!important}
+html[data-theme] body .tab-view .card,html[data-theme] body .loan-carousel-card,html[data-theme] body .pay-compare-panel{background:var(--premium-surface)!important;border:1px solid var(--premium-edge)!important;box-shadow:var(--premium-shadow)!important;border-radius:14px!important}
+html[data-theme] body .card-title{letter-spacing:-.35px!important;font-weight:750!important}
+html[data-theme] body #tab-salary .net-pay-box,html[data-theme="dark"] body #tab-salary .net-pay-box{background:radial-gradient(ellipse at 95% -20%,#a4bde84d,transparent 62%),linear-gradient(118deg,#182c4c,#344e76 65%,#536b8d)!important;box-shadow:0 5px 15px #142b4933,inset 0 1px 0 #ffffff30!important;border:0!important;color:#fff!important}
+html[data-theme] body #tab-ledger .ledger-hero,html[data-theme="dark"] body #tab-ledger .ledger-hero{background:radial-gradient(ellipse at 95% -20%,#a9d9c43b,transparent 62%),linear-gradient(118deg,#123c40,#245c60 65%,#477b79)!important;box-shadow:0 5px 15px #143e4033,inset 0 1px 0 #ffffff30!important;border:0!important;color:#fff!important}
+html[data-theme] body :is(#tab-salary .net-pay-box,#tab-ledger .ledger-hero) :is(.net-pay-title,.net-pay-amount,.net-pay-sub,.net-pay-sub>span,.ledger-hero-top,.ledger-hero-main,.ledger-hero-cell-lbl,.ledger-hero-cell-val){color:#fff!important;text-shadow:none!important;box-shadow:none!important;border:0!important;font-variant-numeric:tabular-nums}
+html[data-theme] body #tab-ledger .ledger-hero-grid{background:#ffffff0e!important;box-shadow:none!important;border:0!important}
+html[data-theme] body #tab-ledger .ledger-hero-grid>div{background:#ffffff0b!important;border:0!important;box-shadow:none!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) :is(.ledger-stat-box,.ledger-flow-bar,.formula-box,.group-manage-box){background:var(--premium-inset)!important;border-color:var(--premium-edge)!important;box-shadow:none!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) :is(.pay-line,.ledger-flow-row,.ledger-stat-val,.pay-compare-totals,.salary-table,.ledger-table){font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+html[data-theme] body .bottom-nav .nav-btn.active{background:var(--premium-inset)!important;color:var(--premium-accent)!important;box-shadow:inset 0 0 0 1px var(--premium-edge)!important}
+html[data-theme] body :is(.modal-sheet,.loan-modal-sheet){border-color:var(--premium-edge)!important;box-shadow:0 -8px 32px #0003!important}
+html[data-theme] body :is(button,input,select,textarea):focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+html[data-theme] body #salaryWorkPayPeriod{display:none!important}
+</style>
+
+<style id="ios-native-redesign">
+html[data-theme="light"]{--bg:#f2f2f7;--card:#fff;--paper:#fff;--soft:#f2f2f7;--text:#1c1c1e;--sub:#6e6e73;--border:#d1d1d6;--primary:#007aff;--primary-light:#e5f1ff;--ink:#007aff;--bar:rgba(250,250,252,.82);--glass-edge:#ffffffd9;--premium-inset:#f2f2f7;--premium-edge:#d1d1d6;--read-soft:#f2f2f7;--read-muted:#6e6e73;--read-line:#e5e5ea;--blue-glass:#eaf3ff;--mint-glass:#e8f8ed;--lav-glass:#f2f2f7;--rose-glass:#fff0e3;background:#f2f2f7!important;color-scheme:light}
+html[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--paper:#1c1c1e;--soft:#2c2c2e;--text:#f5f5f7;--sub:#a1a1a6;--border:#38383a;--primary:#0a84ff;--primary-light:#142b45;--ink:#0a84ff;--bar:rgba(28,28,30,.84);--glass-edge:#ffffff24;--premium-inset:#2c2c2e;--premium-edge:#38383a;--read-soft:#2c2c2e;--read-muted:#a1a1a6;--read-line:#38383a;--blue-glass:#142b45;--mint-glass:#163526;--lav-glass:#2c2c2e;--rose-glass:#392b20;background:#000!important;color-scheme:dark}
+html[data-theme] body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo",Roboto,sans-serif!important;letter-spacing:-.25px;color:var(--text)!important}
+html[data-theme] body header{border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0!important;box-shadow:none!important;background:var(--bar)!important;backdrop-filter:blur(28px) saturate(180%)!important}
+html[data-theme] body header .header-left{flex-wrap:wrap!important;gap:5px!important;justify-content:flex-start!important}
+html[data-theme] body header .header-left h1{font-size:27px!important;font-weight:750!important;letter-spacing:-1.2px!important;flex:1 0 100%!important;line-height:1.25!important;color:var(--text)!important}
+html[data-theme] body header .header-left :is(#tenureBadge,#headerSimpleMode,#headerWorkspaceMode,#backNow,#fastEvent),html[data-theme] body header .month-nav button{background:var(--soft)!important;color:var(--primary)!important;border:0!important;box-shadow:none!important;border-radius:99px!important;font-weight:600!important}
+html[data-theme] body header .month-nav :is(select,.calendar-select-wrap){background:var(--soft)!important;border:0!important;border-radius:10px!important;color:var(--text)!important;box-shadow:none!important}
+html[data-theme] body .tab-view .card,html[data-theme] body .tab-view .card:has(#annualLeaveSummary),html[data-theme] body .loan-carousel-card,html[data-theme] body .pay-compare-panel{background:var(--card)!important;border:0!important;box-shadow:none!important;border-radius:16px!important;backdrop-filter:none!important}
+html[data-theme] body .card-title{font-weight:650!important;letter-spacing:-.4px!important;color:var(--text)!important}
+html[data-theme] body #calendarGrid{gap:0!important;background:var(--card)!important}
+html[data-theme] body #calendarGrid .cal-cell:not(.empty):not(.occasion){background:transparent!important;border:0!important;border-top:1px solid var(--read-line)!important;border-radius:0!important;box-shadow:none!important}
+html[data-theme] body #calendarGrid .cal-cell.today{border:0!important;border-top:1px solid var(--read-line)!important}
+html[data-theme] body #calendarGrid .today .cal-date{background:#ff3b30!important;color:white!important;border-radius:50%!important;min-width:23px;height:23px;display:inline-flex;align-items:center;justify-content:center}
+html[data-theme] body #calendarGrid .badge{border-radius:5px!important;font-weight:600!important}
+html[data-theme] body #calendarGrid .badge.b-night{background:#dbe8ff!important;color:#174caa!important}html[data-theme] body #calendarGrid .badge.b-health{background:#f1dfff!important;color:#8a2bb0!important}
+html[data-theme="dark"] body #calendarGrid .badge.b-night{background:#183762!important;color:#a7caff!important}html[data-theme="dark"] body #calendarGrid .badge.b-health{background:#48265b!important;color:#e5b3ff!important}
+html[data-theme] body #tab-salary .net-pay-box{background:radial-gradient(ellipse at 100% 0,#ffffff45,transparent 60%),linear-gradient(125deg,#0062dc,#2997ff)!important;border-radius:20px!important;box-shadow:0 5px 14px #007aff25!important}
+html[data-theme] body #tab-ledger .ledger-hero{background:radial-gradient(ellipse at 100% 0,#ffffff35,transparent 60%),linear-gradient(125deg,#202124,#515158)!important;border-radius:20px!important;box-shadow:0 5px 14px #0002!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) :is(.net-pay-amount,.ledger-hero-main){font-size:27px!important;font-weight:650!important;letter-spacing:-1px!important}
+html[data-theme] body #tab-ledger .ledger-hero-grid>div{background:transparent!important;border-radius:0!important}
+html[data-theme] body #tab-ledger .ledger-hero-grid>div+div{border-left:1px solid #ffffff30!important}
+html[data-theme] body :is(#tab-salary,#tab-ledger) :is(.ledger-stat-box,.ledger-flow-bar,.formula-box,.group-manage-box){background:var(--soft)!important;border:0!important;border-radius:12px!important}
+html[data-theme] body #tab-settings .form-row{padding-block:12px!important;border-bottom:1px solid var(--read-line)!important}
+html[data-theme] body #tab-settings .form-row:last-child{border-bottom:0!important}
+html[data-theme] body :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-color:transparent!important;background:var(--soft)!important;color:var(--text)!important;box-shadow:none!important;border-radius:10px!important}
+html[data-theme] body .btn:not(.btn-outline):not(.btn-danger):not([style*="background"]){background:var(--primary)!important;color:white!important;box-shadow:none!important;border-radius:12px!important}
+html[data-theme] body .bottom-nav{background:var(--bar)!important;border:1px solid var(--glass-edge)!important;box-shadow:0 6px 24px #0002,inset 0 1px 1px #ffffff40!important;backdrop-filter:blur(32px) saturate(190%)!important;-webkit-backdrop-filter:blur(32px) saturate(190%)!important;border-radius:36px!important;padding:5px!important;height:65px!important}
+html[data-theme] body .bottom-nav .nav-btn{color:var(--sub)!important;font-size:10px!important;font-weight:550!important;gap:3px!important;border-radius:30px!important}
+html[data-theme] body .bottom-nav .nav-btn.active{color:var(--primary)!important;background:var(--soft)!important;box-shadow:none!important;border-radius:30px!important}
+html[data-theme] body .bottom-nav .nav-icon{background:transparent!important;box-shadow:none!important;color:inherit!important}
+html[data-theme] body .bottom-nav .nav-icon svg{width:24px!important;height:24px!important;stroke-width:1.8!important}
+html[data-theme] body :is(.modal-sheet,.loan-modal-sheet,.calendar-picker-card,#iosPanel){background:var(--card)!important;border:0!important;border-radius:28px!important;box-shadow:0 12px 50px #0003!important;color:var(--text)!important}
+html[data-theme] body :is(.modal-sheet,.loan-modal-sheet){max-height:90dvh;overscroll-behavior:contain}
+html[data-theme] body .status-opt{background:var(--soft)!important;border:0!important;color:var(--text)!important;border-radius:12px!important;box-shadow:none!important}
+html[data-theme] body .status-opt.selected{background:var(--primary-light)!important;color:var(--primary)!important;box-shadow:inset 0 0 0 1.5px var(--primary)!important}
+@media(max-width:380px){html[data-theme] body header .header-left{gap:3px!important}html[data-theme] body header .header-left h1{font-size:25px!important}html[data-theme] body header .header-left :is(#tenureBadge,#headerSimpleMode,#headerWorkspaceMode,#backNow){font-size:10px!important;padding-inline:5px!important}}
+@media(prefers-reduced-motion:no-preference){html[data-theme] body .nav-btn.active .nav-icon{animation:iosPop .28s cubic-bezier(.2,.8,.3,1.4)}@keyframes iosPop{from{transform:scale(.84)}to{transform:scale(1)}}}
+</style>
+
+<style id="ios-interaction-v2">
+html[data-theme] body #iosQuickBar{display:flex;gap:8px;align-items:center;width:100%;min-width:0}#iosQuickBar button{border:0;border-radius:12px;background:var(--soft);color:var(--sub);font:inherit;font-size:13px;padding:8px 12px;cursor:pointer}#iosSearchLaunch{flex:1;text-align:left}#iosQuickBar svg{width:17px;height:17px;vertical-align:middle;margin-right:5px}html[data-theme] body #iosControlLaunch{color:var(--primary)}
+html[data-theme] body #tab-settings input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px!important;height:28px!important;min-width:46px;border:0!important;border-radius:20px!important;background:#78788055!important;position:relative;transition:background .2s;flex:none;cursor:pointer}html[data-theme] body #tab-settings input[type=checkbox]:checked{background:#34c759!important}#tab-settings input[type=checkbox]::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:white;box-shadow:0 2px 5px #0003;transition:transform .2s}#tab-settings input[type=checkbox]:checked::after{transform:translateX(18px)}
+#iosHub{box-sizing:border-box;width:min(460px,calc(100% - 24px));max-height:85dvh;overflow:auto;border:1px solid var(--border);border-radius:30px;padding:18px;background:var(--card);color:var(--text);box-shadow:0 24px 80px #0004}#iosHub::backdrop{background:#0005;backdrop-filter:blur(12px)}#iosHub h2{font-size:24px;letter-spacing:-1px;margin:0}#iosHub .hubHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}#iosHub button{font:inherit;cursor:pointer;border:0;color:var(--text);background:var(--soft);border-radius:14px;padding:12px}#iosHub .hubClose{border-radius:50%;padding:5px 11px;font-size:20px;color:var(--sub)}#iosHub .hubGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#iosHub .hubTile{text-align:left;min-height:88px;display:flex;flex-direction:column;gap:6px;font-weight:650}#iosHub .hubTile b{font-size:23px;font-weight:500}#iosHub .hubTile small{font-size:11px;font-weight:500;color:var(--sub)}#iosHub .hubTile[aria-pressed=true]{background:var(--primary);color:white}#iosHub .hubTile[aria-pressed=true] small{color:white}#iosHub #hubSearch{width:100%!important;text-align:left;font-size:16px!important;padding:12px!important;margin-bottom:10px}#iosHub .hubResult{display:flex;width:100%;text-align:left;align-items:center;gap:12px;background:transparent;border-radius:0;border-bottom:1px solid var(--read-line);min-height:49px}#iosHub .hubResult span{flex:1}#iosHub .hubResult i{font-style:normal;color:var(--sub)}#iosHub .hubEmpty{color:var(--sub);padding:18px;text-align:center}#iosHub[open]{animation:hubAppear .22s ease-out}@keyframes hubAppear{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+html[data-theme] body #tab-settings .card-title{font-size:13px!important;color:var(--sub)!important;font-weight:600!important}html[data-theme] body #tab-settings .card{border-radius:20px!important}html[data-theme] body #tab-settings .form-label{font-weight:500!important}html[data-theme] body #todayCard{border-radius:18px!important;background:var(--soft)!important;color:var(--text)!important;box-shadow:none!important}html[data-theme] body #calendarGrid .cal-date{font-size:14px!important;font-weight:500!important}html[data-theme] body #calendarGrid .cal-cell{min-width:0}html[data-theme] body #calendarGrid .cal-cell.today .cal-date{font-weight:650!important}html[data-theme] body .bottom-nav .nav-btn.active{background:var(--soft)!important;color:var(--primary)!important}html[data-theme] body .bottom-nav .nav-btn{font-size:10px!important} @media(prefers-reduced-motion:reduce){#iosHub[open]{animation:none}}
+</style>
+<dialog id="iosHub" aria-labelledby="hubTitle"><div class="hubHead"><h2 id="hubTitle"></h2><button class="hubClose" aria-label="닫기">×</button></div><div id="hubContent"></div></dialog>
+<script>
+(()=>{
+const hub=document.getElementById('iosHub'), content=document.getElementById('hubContent'), title=document.getElementById('hubTitle');
+const bar=document.createElement('div');bar.id='iosQuickBar';bar.innerHTML='<button type="button" id="iosSearchLaunch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>검색</button><button type="button" id="iosControlLaunch" aria-label="제어센터"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="3"/><rect x="3" y="14" width="18" height="6" rx="3"/><circle cx="8" cy="7" r="1"/><circle cx="16" cy="17" r="1"/></svg>제어센터</button>';document.querySelector('header').append(bar);
+const close=()=>hub.close();hub.querySelector('.hubClose').onclick=close;hub.addEventListener('click',e=>{if(e.target===hub){const r=hub.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
+function tab(name){const b=[...document.querySelectorAll('.nav-btn')].find(x=>x.getAttribute('onclick')?.includes("'"+name+"'"));if(b)b.click()}
+function today(){tab('calendar');jumpToMonth(agToday());window.scrollTo(0,0)}
+function showControl(){title.textContent='제어센터';content.replaceChildren();const grid=document.createElement('div');grid.className='hubGrid';content.append(grid);const tiles=[['◐','다크 모드',document.documentElement.dataset.theme==='dark',()=>toggleTheme()],['≡','간편 모드',!!state.simpleModeEnabled,()=>setSimpleModeEnabled(!state.simpleModeEnabled)],['▣','가계부',state.ledgerEnabled!==false&&!state.simpleModeEnabled,()=>{if(!state.simpleModeEnabled)setLedgerEnabled(state.ledgerEnabled===false);else showToast('전체모드에서 가계부를 사용할 수 있습니다.')}],['▦','오늘',null,()=>{close();today()}],['＋','새 일정',null,()=>{close();agOpen(agToday())}],['▤','연간 캘린더',null,()=>{close();tab('calendar');toggleAnnualView(true)}]];for(const [icon,label,on,action] of tiles){const b=document.createElement('button');b.className='hubTile';if(on!==null)b.setAttribute('aria-pressed',String(on));const i=document.createElement('b');i.textContent=icon;const l=document.createElement('span');l.textContent=label;const s=document.createElement('small');s.textContent=on===null?'열기':on?'켬':'끔';b.append(i,l,s);b.onclick=()=>{action();if(hub.open)showControl()};grid.append(b)}if(!hub.open)hub.showModal()}
+function showSearch(){title.textContent='검색';content.replaceChildren();const input=document.createElement('input');input.id='hubSearch';input.type='search';input.placeholder='기능, 설정 검색';input.setAttribute('aria-label','기능 검색');const results=document.createElement('div');content.append(input,results);const items=[['근무달력','캘린더 교대 근무',()=>tab('calendar')],['오늘 근무','오늘 날짜',today],['일정 추가','캘린더 메모',()=>agOpen(agToday())],['급여계산','월급 수당 실수령',()=>tab('salary')],['가계부','지출 저축 투자',()=>tab('ledger')],['연간 보기','달력 연도',()=>{tab('calendar');toggleAnnualView(true)}],['설정','환경 설정',()=>tab('settings')]];for(const name of ['settings','salary','ledger','calendar']){if(name==='ledger'&&(state.ledgerEnabled===false||state.simpleModeEnabled))continue;document.querySelectorAll('#tab-'+name+' .card-title').forEach(el=>{const card=el.closest('.card');if(!card)return;const label=el.textContent.trim().replace(/\s+/g,' ');if(label)items.push([label,name,()=>{tab(name);requestAnimationFrame(()=>{const details=card.querySelector('details');if(details)details.open=true;card.scrollIntoView({block:'center',behavior:'smooth'})})}])})}function render(){results.replaceChildren();const q=input.value.trim().toLowerCase();const matches=items.filter(x=>(x[0]+' '+x[1]).toLowerCase().includes(q)&&!((state.ledgerEnabled===false||state.simpleModeEnabled)&&x[0]==='가계부')).slice(0,q?25:7);for(const [label,_,action] of matches){const b=document.createElement('button');b.className='hubResult';const s=document.createElement('span');s.textContent=label;const arrow=document.createElement('i');arrow.textContent='›';b.append(s,arrow);b.onclick=()=>{close();action()};results.append(b)}if(!matches.length){const p=document.createElement('p');p.className='hubEmpty';p.textContent='검색 결과 없음';results.append(p)}}input.oninput=render;render();if(!hub.open)hub.showModal();input.focus()}
+bar.querySelector('#iosSearchLaunch').onclick=showSearch;bar.querySelector('#iosControlLaunch').onclick=showControl;
+})();
+</script>
+
+<style id="ios-final-system">
+html[data-theme="light"]{--ios-orange:#fff0d9;--ios-pink:#ffd4e5;--ios-blue:#e0edff;--ios-green:#e0f5e7;--ios-ot:#b50050;--ios-day:#a85400;--ios-night:#1455b4;--ios-leave:#14733c;--ios-purple:#f0e0ff;--ios-health:#8425ad;--bar:rgba(248,248,252,.88)}
+html[data-theme="dark"]{--ios-orange:#392710;--ios-pink:#4b1532;--ios-blue:#142c50;--ios-green:#123c28;--ios-ot:#ff8cbb;--ios-day:#ffb340;--ios-night:#82b6ff;--ios-leave:#69df92;--ios-purple:#38204e;--ios-health:#dda5ff;--bar:rgba(28,28,30,.86)}
+html[data-theme] body{background:var(--bg)!important;letter-spacing:-.35px!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Apple SD Gothic Neo","Noto Sans KR",sans-serif!important}
+html[data-theme] body #monthSummary .sum-box:nth-child(1){background:var(--ios-orange)!important;color:var(--ios-day)!important}
+html[data-theme] body #monthSummary .sum-box:nth-child(2){background:var(--ios-blue)!important;color:var(--ios-night)!important}
+html[data-theme] body #monthSummary .sum-box:nth-child(3){background:var(--ios-pink)!important;color:var(--ios-ot)!important}
+html[data-theme] body #monthSummary .sum-box:nth-child(4){background:var(--ios-green)!important;color:var(--ios-leave)!important}
+html[data-theme] body #monthSummary .sum-box .sum-val,html[data-theme] body #monthSummary .sum-box .sum-label{color:inherit!important}
+html[data-theme] body #monthSummary .sum-box{border:0!important;box-shadow:none!important;border-radius:16px!important;padding:12px 3px!important;min-width:0}
+html[data-theme] body #monthSummary .sum-val{font-size:19px!important;font-weight:700!important;letter-spacing:-.8px}
+html[data-theme] body #monthSummary .sum-label{font-size:10px!important;font-weight:550!important;white-space:nowrap}
+html[data-theme] body header{background:var(--bar)!important;backdrop-filter:blur(32px) saturate(180%)!important;padding-block:8px!important;gap:6px!important;border-bottom:1px solid var(--read-line)!important}
+html[data-theme] body header .header-left h1{font-size:30px!important;font-weight:750!important;letter-spacing:-1.6px!important}
+html[data-theme] body header .header-left :is(#tenureBadge,#headerSimpleMode,#headerWorkspaceMode,#backNow,#fastEvent){background:transparent!important;box-shadow:none!important;border:0!important;font-weight:550!important}
+html[data-theme] body header .month-nav button{background:transparent!important;font-size:20px!important}
+html[data-theme] body header .month-nav :is(select,.calendar-select-wrap){background:var(--soft)!important;border-radius:9px!important}
+html[data-theme] body #iosQuickBar button{background:var(--soft)!important;border-radius:11px!important;font-weight:450!important}
+html[data-theme] body .tab-view .card,html[data-theme] body .tab-view .card:has(#annualLeaveSummary),html[data-theme] body .loan-carousel-card{background:var(--card)!important;border:0!important;border-radius:22px!important;box-shadow:none!important;margin-bottom:12px!important}
+html[data-theme] body #annualLeaveFoldCard{background:var(--card)!important;padding:14px!important}
+html[data-theme] body .card-title{font-size:15px!important;font-weight:650!important;letter-spacing:-.45px!important}
+html[data-theme] body :is(.leave-grid .sum-box,.ledger-stat-box,.formula-box,.group-manage-box,.group-section-head,.ledger-flow-bar,.loan-summary-strip){background:var(--soft)!important;border:0!important;box-shadow:none!important;border-radius:12px!important}
+html[data-theme] body :is(.cal-mini-pay,.cal-mini-leave){border:0!important;box-shadow:none!important;border-radius:13px!important;padding:12px!important}
+html[data-theme] body .cal-mini-pay{background:var(--ios-blue)!important}html[data-theme] body .cal-mini-leave{background:var(--ios-green)!important}
+html[data-theme] body .cal-mini-net{color:var(--ios-night)!important}html[data-theme] body .cal-mini-leave-val{color:var(--ios-leave)!important}
+html[data-theme] body #calendarGrid .badge.b-day{background:var(--ios-orange)!important;color:var(--ios-day)!important}html[data-theme] body #calendarGrid .badge.b-ot{background:var(--ios-pink)!important;color:var(--ios-ot)!important}html[data-theme] body #calendarGrid .badge.b-night{background:var(--ios-blue)!important;color:var(--ios-night)!important}html[data-theme] body #calendarGrid .badge.b-health{background:var(--ios-purple)!important;color:var(--ios-health)!important}html[data-theme] body #calendarGrid .badge.b-leave{background:var(--ios-green)!important;color:var(--ios-leave)!important}
+html[data-theme] body #calendarGrid .cal-cell{padding-top:7px!important;min-height:66px!important}html[data-theme] body #calendarGrid .badge{border-radius:4px!important;font-size:10px!important}html[data-theme] body #gridTitle{font-size:22px!important;font-weight:700!important;letter-spacing:-.8px}
+html[data-theme] body #tab-salary .net-pay-box{background:linear-gradient(145deg,#0969e5,#0046ac)!important}html[data-theme] body #tab-ledger .ledger-hero{background:linear-gradient(145deg,#3b3b40,#17171a)!important}
+html[data-theme] body :is(#tab-salary .net-pay-box,#tab-ledger .ledger-hero){border-radius:24px!important;padding:18px!important;border:0!important;box-shadow:0 5px 16px #0002!important;color:#fff!important}
+html[data-theme] body :is(.net-pay-title,.net-pay-sub,.ledger-hero-top,.ledger-hero-grid,.ledger-hero-cell-lbl,.ledger-hero-cell-val){color:#fff!important;border-color:transparent!important;box-shadow:none!important}
+html[data-theme] body :is(.net-pay-amount,.ledger-hero-main){font-size:30px!important;font-weight:650!important;color:white!important;letter-spacing:-1.3px!important}
+html[data-theme] body #tab-settings .card-title{font-size:12px!important;font-weight:500!important;color:var(--sub)!important}html[data-theme] body #tab-settings .form-row{min-height:46px!important;padding:9px 0!important;border-bottom:1px solid var(--read-line)!important}html[data-theme] body #tab-settings .form-row:last-child{border-bottom:0!important}
+html[data-theme] body :is(.btn-outline,.leave-toggle-btn,.agBtn,#annualViewToggle){background:var(--soft)!important;color:var(--primary)!important;border:0!important;box-shadow:none!important;border-radius:10px!important;font-weight:550!important}
+html[data-theme] body :is(.salary-table,.ledger-table) th{background:var(--soft)!important;color:var(--sub)!important;font-weight:550!important}html[data-theme] body :is(.salary-table,.ledger-table) td{border-color:var(--read-line)!important}
+html[data-theme] body :is(.modal-sheet,.loan-modal-sheet){max-height:88dvh!important;overflow-y:auto!important;overscroll-behavior:contain;padding-bottom:max(22px,env(safe-area-inset-bottom))!important;border-radius:28px 28px 0 0!important}html[data-theme] body :is(.modal-sheet,.loan-modal-sheet)::before{content:"";display:block;width:36px;height:5px;border-radius:8px;background:var(--border);margin:0 auto 14px}
+html[data-theme] body :is(.modal-backdrop,.loan-modal-backdrop){backdrop-filter:blur(7px)!important;background:#0005!important}
+html[data-theme] body:not(.desktop-workspace) .bottom-nav{height:64px!important;border-radius:36px!important;background:var(--bar)!important;box-shadow:0 8px 30px #0002,inset 0 1px 1px #fff5!important;padding:4px!important}
+html[data-theme] body .bottom-nav .nav-btn.active{background:var(--primary-light)!important;color:var(--primary)!important}html[data-theme] body .bottom-nav .nav-btn{font-weight:550!important}
+html[data-theme] body #iosHub{background:var(--bar)!important;backdrop-filter:blur(35px) saturate(180%)!important;border-radius:32px!important}html[data-theme] body #iosHub .hubTile{border-radius:23px!important;min-height:100px!important}html[data-theme] body #iosHub .hubTile[aria-pressed=true]{background:var(--primary)!important;color:#fff!important}
+@media(prefers-reduced-motion:no-preference){html[data-theme] body button{transition:background .18s ease,transform .18s ease!important}html[data-theme] body button:active{transform:scale(.96)}html[data-theme] body .tab-view.active{animation:iosPage .23s ease-out}@keyframes iosPage{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+@media(max-width:380px){html[data-theme] body #monthSummary .sum-label{font-size:9px!important}html[data-theme] body header .header-left h1{font-size:26px!important}}
+</style>
+
+<style id="ios-request-refinement">
+html[data-theme] body #tab-calendar .card:has(#monthSummary){padding:8px!important;margin-bottom:8px!important;border-radius:16px!important}
+html[data-theme] body #todayCard{min-height:28px!important;padding:5px 4px!important;margin-bottom:5px!important;font-size:11px!important;border-radius:10px!important}
+html[data-theme] body #monthSummary{gap:4px!important}
+html[data-theme] body #monthSummary .sum-box{padding:6px 2px!important;border-radius:10px!important}
+html[data-theme] body #monthSummary .sum-label{font-size:10px!important;margin-bottom:2px!important}
+html[data-theme] body #monthSummary .sum-val{font-size:15px!important;line-height:1.2!important}
+html[data-theme] body #tab-calendar :is(.cal-mini-pay,.cal-mini-leave){padding:6px 8px!important;margin-top:5px!important;border-radius:10px!important;gap:4px!important}
+html[data-theme] body #calendarGrid .cal-cell:not(.empty) .cal-date{width:23px!important;height:23px!important;min-height:23px!important;flex:0 0 23px!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:23px!important;margin:0 0 4px!important;padding:0!important}
+html[data-theme] body #calendarGrid .cal-cell:not(.empty){border-width:1px!important}
+html[data-theme] body #calendarGrid .cal-cell:not(.empty):not(:has(.hol-pill))::after{content:none!important}
+html[data-theme] body #calendarGrid .cal-cell .hol-pill{order:2;margin:2px 0 0!important}
+html[data-theme] body #calendarGrid .cal-cell .badge{order:1;flex-shrink:0;margin-top:0!important}
+html[data-theme] body #calendarGrid .cal-cell :is(.cal-allow-box,.sub-tag){order:3}
+html[data-theme] body #tab-salary .net-pay-box{background:radial-gradient(ellipse at 95% 0,#ffffff40,transparent 60%),linear-gradient(135deg,#0064df,#007aff 60%,#168eea)!important;box-shadow:0 5px 16px #007aff35!important}
+html[data-theme] body #tab-ledger .ledger-hero{background:radial-gradient(ellipse at 95% 0,#ffffff35,transparent 60%),linear-gradient(135deg,#007e72,#009b83 65%,#00a69b)!important;box-shadow:0 5px 16px #009b8335!important}
+html[data-theme] body #tab-salary .net-pay-box *,html[data-theme] body #tab-ledger .ledger-hero *{color:#fff!important;text-shadow:none!important}
+html[data-theme] body #calendarPayPinned{position:fixed;z-index:25;top:var(--iosTop,64px);left:50%;transform:translateX(-50%);width:min(calc(100% - 20px),880px);margin:0!important;padding:8px 12px!important;border-radius:0 0 14px 14px!important;background:var(--card)!important;border:1px solid var(--border)!important;box-shadow:0 5px 16px #0002!important;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;flex-wrap:wrap}
+html[data-theme] body #calendarPayPinned[hidden]{display:none!important}
+html[data-theme] body #calendarPayPinned .cal-mini-pay-left{color:var(--sub)!important}
+html[data-theme] body #calendarPayPinned .cal-mini-net{color:var(--primary)!important}
+html[data-theme] body.desktop-workspace #calendarPayPinned{top:calc(var(--iosTop,64px) + var(--desktop-nav-h,49px))}
+</style>
+<script id="calendar-pay-pin">
+(()=>{const source=document.getElementById('calMiniPayBox'),tab=document.getElementById('tab-calendar'),header=document.querySelector('header');if(!source||!tab||!header)return;const pin=document.createElement('div');pin.id='calendarPayPinned';pin.className='cal-mini-pay';pin.hidden=true;pin.setAttribute('role','button');pin.tabIndex=0;pin.onclick=()=>jumpToSalaryTab();pin.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pin.click()}};document.body.append(pin);let pending=false;function update(){pending=false;const desktop=document.body.classList.contains('desktop-workspace');const top=header.getBoundingClientRect().bottom+(desktop?(document.querySelector('.bottom-nav')?.offsetHeight||49):0);pin.hidden=!tab.classList.contains('active')||source.getBoundingClientRect().bottom>top;if(!pin.hidden&&pin.innerHTML!==source.innerHTML)pin.innerHTML=source.innerHTML;}function queue(){if(!pending){pending=true;requestAnimationFrame(update)}}window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue);new MutationObserver(queue).observe(source,{childList:true,subtree:true,characterData:true});new MutationObserver(queue).observe(tab,{attributes:true,attributeFilter:['class']});new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilter:['class']});if(window.ResizeObserver)new ResizeObserver(queue).observe(header);queue();})();
+</script>
+<style id="annual-leave-compact">
+/* Keep the compact treatment local to the calendar's annual leave card. */
+html[data-theme] body #tab-calendar #annualLeaveFoldCard {
+  padding:7px 9px 8px!important; margin-bottom:8px!important; border-radius:15px!important;
+}
+html[data-theme] body #tab-calendar #annualLeaveFoldToggle {
+  min-height:34px; padding:2px 0!important; margin:0 0 3px!important; font-size:13px!important; line-height:1.25;
+}
+html[data-theme] body #tab-calendar #annualLeaveFoldToggle[aria-expanded="false"] { margin-bottom:0!important }
+#annualLeaveFoldBody #annualLeaveSummary { gap:4px }
+html[data-theme] body #annualLeaveFoldBody #annualLeaveSummary .sum-box {
+  padding:4px 3px!important; border-radius:8px!important; min-width:0;
+}
+#annualLeaveFoldBody #annualLeaveSummary .sum-label { margin:0 0 1px; line-height:1.2; font-size:10px }
+#annualLeaveFoldBody #annualLeaveSummary .sum-val { font-size:14px; line-height:1.2 }
+#annualLeaveFoldBody #annualLeaveSummary .leave-open-hint { margin-left:1px; white-space:nowrap }
+#annualLeaveFoldBody #quarterlyHealthSummary {
+  margin-top:5px!important; padding-top:4px!important; gap:3px!important;
+}
+#annualLeaveFoldBody #quarterlyHealthSummary > div:first-child { gap:4px; flex-wrap:wrap; line-height:1.2 }
+#annualLeaveFoldBody #quarterlyHealthSummary .quarter-chips { grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px }
+@container (min-width:244px) {
+  #annualLeaveFoldBody #quarterlyHealthSummary .quarter-chips { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+#annualLeaveFoldBody #quarterlyHealthSummary .quarter-chips > span {
+  display:grid; justify-items:center; align-content:center; row-gap:1px; min-height:32px; min-width:0;
+  padding:3px 1px!important; border-radius:7px!important; font-size:10px; line-height:1.1; letter-spacing:-.3px;
+}
+#annualLeaveFoldBody #quarterlyHealthSummary .quarter-chips > span :is(span,strong) {
+  background:transparent!important; border:0!important; color:inherit!important;
+}
+#annualLeaveFoldBody #quarterlyHealthSummary .quarter-chips .leave-quarter-status {
+  font-size:10.5px; white-space:nowrap; color:inherit;
+}
+html[data-theme] body #annualLeaveFoldBody #leaveQuantityCard {
+  margin-top:5px; border-radius:9px!important;
+}
+#annualLeaveFoldBody #leaveQuantityCard > summary { padding:6px 8px; font-size:12px; line-height:1.2; min-height:28px }
+#annualLeaveFoldBody #leaveQuantityCard .leave-quantity-scroll { max-height:11rem; margin:0 4px 4px }
 </style>
 </body>
 </html>
