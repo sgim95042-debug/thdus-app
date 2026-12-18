@@ -2795,8 +2795,8 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 </div>
 <div class="card" id="annualSalaryTableCard" style="display:none;">
 <div class="card-title">
-<span>📊 <span id="tableYearLabel">2026</span>년 월별 급여 명세표</span>
-<span style="font-size:11px; color:var(--sub); font-weight:500;">행 클릭 시 해당 월 이동</span>
+<span>📊 <span id="tableYearLabel">2026년 귀속</span> 월별 급여 명세표</span>
+<span style="font-size:11px; color:var(--sub); font-weight:500;">행을 누르면 해당 급여 상세로 이동</span>
 </div>
 <div class="salary-table-wrap">
 <table class="salary-table" id="annualSalaryTable"></table>
@@ -5971,6 +5971,15 @@ function renderAnnualCalendar(){
     }
   }
 
+  function openAccruedSalaryDetails(workMonthIdx) {
+    if (!Number.isInteger(workMonthIdx) || workMonthIdx < 0 || workMonthIdx > 11) return;
+    const pay = getNextPayMonth(currentYear, workMonthIdx);
+    currentYear = pay.year;
+    currentMonth = pay.monthIdx;
+    renderAll();
+    requestAnimationFrame(() => document.getElementById('payBreakdown')?.closest('.card')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  }
+
   function selectMonthFromTable(mIdx) {
     currentMonth = mIdx;
     renderAll();
@@ -6371,63 +6380,56 @@ function renderAnnualCalendar(){
       yearPaidLocalTaxSum += mRes.localTax;
     }
 
-    // 1~12월 지급 기준(전월 급여 지급: 1월→전년12월급여, 2월→1월급여 ...) 명세표 및 실수령 합계
+    // 위쪽 연간 실수령 요약은 기존 입금월 기준을 유지한다.
     let paidYearGrossSum = 0;
-    let paidYearDeductSum = 0;
-    let paidYearOtShifts = 0;
-
     for (let m = 0; m < 12; m++) {
-      // 2025년은 5월 19일 입사이므로 1~5월 지급분(전년도 12월~당해 4월 근무분)은 제외하고 6월부터 표시
       if (currentYear === 2025 && m < 5) continue;
-      const srcPack = m === 0 ? prevYearPack : curYearPack;
-      const srcMonthIdx = m === 0 ? 11 : m - 1;
-      const srcYear = m === 0 ? currentYear - 1 : currentYear;
-      const srcLabel = m === 0 ? `${String(srcYear).slice(2)}.12월분` : `${srcMonthIdx + 1}월분`;
-      const mEntry = srcPack.months[srcMonthIdx];
+      const source = m === 0 ? prevYearPack.months[11] : curYearPack.months[m - 1];
+      paidYearGrossSum += source.res.grossPay;
+      yearNetSum += source.res.netPay + (m === 2 ? marchRefundAmountForYear : 0);
+    }
+
+    // 명세표는 선택 연도의 귀속월만 표시한다. 별도 입금되는 세금 정산액은 합산하지 않는다.
+    const activeWork = getPrevYearMonth(currentYear, currentMonth);
+    let accruedGross = 0, accruedNet = 0, accruedDeduct = 0, accruedOt = 0;
+    for (let m = 0; m < 12; m++) {
+      if (!comparePayMonthAvailable(currentYear, m)) continue;
+      const mEntry = curYearPack.months[m];
       const mRes = mEntry.res;
-      const mMarchRefund = m === 2 ? marchRefundAmountForYear : 0;
-
-      paidYearGrossSum += mRes.grossPay;
-      paidYearDeductSum += mRes.totalDeduct;
-      paidYearOtShifts += mRes.otShifts;
-      yearNetSum += (mRes.netPay + mMarchRefund);
-
-      const activeCls = m === currentMonth ? ' class="active-month-row"' : '';
-      const bonusActiveCls = m === currentMonth ? ' class="bonus-sub-row active-month-row"' : ' class="bonus-sub-row"';
-      const decTag = srcMonthIdx === 11 && mEntry.leavePay > 0 ? ' <span style="font-size:10px; color:#1d4ed8;">(연차정산포함)</span>' : '';
-      const marchTag = (m === 2 && marchAdjForCurrentYear && mMarchRefund !== 0)
-        ? ` <span style="font-size:10px; color:${mMarchRefund >= 0 ? '#15803d' : '#dc2626'};">(${marchAdjForCurrentYear.sourceYear}연말정산 ${mMarchRefund >= 0 ? '+' : ''}${mMarchRefund.toLocaleString()}원)</span>`
-        : '';
-      const rowRegularNet = mRes.regularNetPay + mMarchRefund;
-      const smeCapYearTag = srcYear !== currentYear
-        ? `<br/><span style="font-size:10px; font-weight:500; color:var(--sub);">${srcYear}년 귀속</span>`
-        : '';
+      accruedGross += mRes.grossPay;
+      accruedNet += mRes.netPay;
+      accruedDeduct += mRes.totalDeduct;
+      accruedOt += mRes.otShifts;
+      const selected = activeWork.year === currentYear && m === activeWork.monthIdx;
+      const activeCls = selected ? ' class="active-month-row"' : '';
+      const bonusActiveCls = selected ? ' class="bonus-sub-row active-month-row"' : ' class="bonus-sub-row"';
+      const decTag = m === 11 && mEntry.leavePay > 0 ? ' <span style="font-size:10px; color:#1d4ed8;">(연차수당 포함)</span>' : '';
       const smeCapCellHtml = state.taxReduction90
         ? (mRes.taxRedActive
-            ? `<td style="color:${mRes.remainingSmeCapAfterMonth === 0 ? '#dc2626' : '#15803d'}; font-weight:700;">${mRes.remainingSmeCapAfterMonth.toLocaleString()}원<br/><span style="font-size:10px; font-weight:500; color:var(--sub);">(-${mRes.smeDiscountThisMonth.toLocaleString()})</span>${smeCapYearTag}</td>`
-            : `<td style="color:var(--sub); font-size:11px;">기간 외${smeCapYearTag}</td>`)
+            ? `<td style="color:${mRes.remainingSmeCapAfterMonth === 0 ? '#dc2626' : '#15803d'}; font-weight:700;">${mRes.remainingSmeCapAfterMonth.toLocaleString()}원<br/><span style="font-size:10px; font-weight:500; color:var(--sub);">(-${mRes.smeDiscountThisMonth.toLocaleString()})</span></td>`
+            : `<td style="color:var(--sub); font-size:11px;">기간 외</td>`)
         : `<td style="color:var(--sub); font-size:11px;">미적용</td>`;
 
       tableRowsHtml += `
-        <tr${activeCls} onclick="selectMonthFromTable(${m})" style="cursor:pointer;">
-          <td>${m + 1}월 <span style="font-size:10.5px; color:var(--sub); font-weight:600;">(${srcLabel})</span>${decTag}${marchTag}</td>
+        <tr${activeCls} onclick="openAccruedSalaryDetails(${m})" style="cursor:pointer;">
+          <td>${m + 1}월${decTag}</td>
           <td>${mRes.otShifts}일</td>
           <td>${mRes.regularGrossPay.toLocaleString()}원</td>
           <td style="color:#e11d48;">-${mRes.regularDeduct.toLocaleString()}원</td>
           ${smeCapCellHtml}
-          <td style="color:#1d4ed8; font-weight:700;">${rowRegularNet.toLocaleString()}원</td>
+          <td style="color:#1d4ed8; font-weight:700;">${mRes.regularNetPay.toLocaleString()}원</td>
         </tr>
       `;
       if (mRes.bonusPay > 0) {
-        const rowManualPct = getExtraBonusPercent(srcYear, srcMonthIdx);
+        const rowManualPct = getExtraBonusPercent(currentYear, m);
         const manualTag = mEntry.extraBonusPay > 0
           ? (mEntry.regularBonusPay > 0
               ? ` <span style="font-size:10px; color:#7e22ce;">(직접입력 ${rowManualPct}% 포함)</span>`
               : ` <span style="font-size:10px; color:#7e22ce;">(기본급 ${rowManualPct}%)</span>`)
           : '';
         tableRowsHtml += `
-          <tr${bonusActiveCls} onclick="selectMonthFromTable(${m})" style="cursor:pointer;">
-            <td style="padding-left:14px;">└ ${m + 1}월 상여${manualTag} <span style="font-size:10px; color:#92400e;">(${srcLabel})</span></td>
+          <tr${bonusActiveCls} onclick="openAccruedSalaryDetails(${m})" style="cursor:pointer;">
+            <td style="padding-left:14px;">└ ${m + 1}월 상여${manualTag}</td>
             <td>-</td>
             <td>${mRes.bonusPay.toLocaleString()}원</td>
             <td style="color:#e11d48;">-${mRes.bonusEi.toLocaleString()}원</td>
@@ -6439,14 +6441,14 @@ function renderAnnualCalendar(){
     }
 
     document.getElementById('annualSummaryYearLabel').textContent = `${currentYear}년 (전월급여 지급기준)`;
-    document.getElementById('tableYearLabel').textContent = `${currentYear}년 (전월급여 반영)`;
+    document.getElementById('tableYearLabel').textContent = `${currentYear}년 귀속`;
     document.getElementById('annualNetPayTotal').textContent = `${yearNetSum.toLocaleString()}원`;
     document.getElementById('annualGrossPayTotal').textContent = `연간 지급 세전 합계: ${paidYearGrossSum.toLocaleString()}원`;
 
     document.getElementById('annualSalaryTable').innerHTML = `
       <thead>
         <tr>
-          <th>지급월 (근무월)</th>
+          <th>귀속월 (근무월)</th>
           <th>특근</th>
           <th>세전</th>
           <th>공제</th>
@@ -6457,14 +6459,14 @@ function renderAnnualCalendar(){
       <tbody>
         ${tableRowsHtml}
         <tr class="total-row">
-          <td>1년 지급 합계 (전월분 기준)</td>
-          <td>${paidYearOtShifts}일</td>
-          <td>${paidYearGrossSum.toLocaleString()}원</td>
-          <td style="color:#e11d48;">-${paidYearDeductSum.toLocaleString()}원</td>
+          <td>${currentYear}년 귀속 합계</td>
+          <td>${accruedOt}일</td>
+          <td>${accruedGross.toLocaleString()}원</td>
+          <td style="color:#e11d48;">-${accruedDeduct.toLocaleString()}원</td>
           <td style="color:#15803d;">${state.taxReduction90
             ? `${currentYear}년 귀속 잔여 ${(2000000 - curYearPack.totalSmeUsedInYear).toLocaleString()}원<br/><span style="font-size:10px; font-weight:500; color:var(--sub);">(12월 근무분까지 누적 -${curYearPack.totalSmeUsedInYear.toLocaleString()})</span>`
             : '미적용'}</td>
-          <td style="color:#1d4ed8;">${yearNetSum.toLocaleString()}원</td>
+          <td style="color:#1d4ed8;">${accruedNet.toLocaleString()}원</td>
         </tr>
       </tbody>
     `;
