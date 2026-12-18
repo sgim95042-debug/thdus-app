@@ -3129,6 +3129,15 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 </div>
 <input id="joinDateInput" onchange="saveJoinDateInput()" type="date"/>
 </div>
+<div class="form-row">
+<div class="form-label">첫 근속수당 (월)<span class="form-sub">만 2년이 되는 달의 다음 달부터 · 이후 매년 같은 달에 월 5,000원 인상</span></div>
+<input id="tenureAllowanceStart" onchange="saveLeaveAndTenureSetting('tenure', this)" min="0" step="1" type="number"/>
+</div>
+<div class="form-row">
+<label class="form-label" for="tenureAllowanceOrdinary">근속수당을 통상임금에 포함<span class="form-sub">회사 기준에 맞춰 선택 · 꺼도 세전 급여에는 근속수당이 포함돼요.</span></label>
+<input id="tenureAllowanceOrdinary" onchange="saveLeaveAndTenureSetting('ordinary', this)" type="checkbox"/>
+</div>
+<p class="form-sub" id="tenureAllowancePreview"></p>
 </div>
 <div class="card">
 <div class="card-title">🔄 교대근무 기준일 및 단계 설정</div>
@@ -3195,7 +3204,13 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <span id="leaveInputYearLabel">2026</span>년 총 부여 연차 (일)
           <span class="form-sub">연도별로 따로 저장됨 · 1월 1일 ~ 12월 31일 기준 (0.5일 단위 가능)</span>
 </div>
-<input id="annualLeaveTotal" oninput="saveSettings()" step="0.5" type="number"/>
+<input id="annualLeaveTotal" onchange="saveLeaveAndTenureSetting('override', this)" min="0" step="0.5" type="number"/>
+</div>
+<p id="annualLeaveAutoStatus" class="form-sub" style="margin:5px 0 7px;"></p>
+<button type="button" class="btn btn-sm btn-outline" onclick="resetAnnualLeaveOverride()">올해 자동 계산값 적용</button>
+<div class="form-row">
+<div class="form-label">기본 연차 (가산 전)<span class="form-sub">회사 기준 · 중간 입사자는 만 2년이 된 다음 해에 첫 +1일, 이후 만 4·6·8년이 되는 해마다 +1일</span></div>
+<input id="annualLeaveBaseDays" onchange="saveLeaveAndTenureSetting('base', this)" min="0" step="0.5" type="number"/>
 </div>
 </div>
 <!-- 초간단 텍스트 동기화 코드 (폰 <-> PC) -->
@@ -3898,10 +3913,12 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   "annualLeaveTotal": 16,
   "yearlyAnnualLeave": {
     "2025": 15,
-    "2026": 18.5,
-    "2027": 15,
-    "2028": 16
+    "2026": 18.5
   },
+  "annualLeaveBaseDays": 15,
+  "tenureAllowanceStart": 20000,
+  "tenureAllowanceRuleVersion": 2,
+  "tenureAllowanceOrdinary": false,
   "baseWage": 12100,
   "baseWageH1": 11980,
   "baseWageH2": 12100,
@@ -4449,6 +4466,10 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       yearlyWages: loadedYearlyWages,
       yearlyFixedInsurance: loadedYearlyIns,
       yearlyAnnualLeave: loadedYearlyLeave,
+      // Replace the earlier preset when loading a save from the first version.
+      tenureAllowanceStart: parsed.tenureAllowanceRuleVersion !== 2 && Number(parsed.tenureAllowanceStart) === 5000
+        ? 20000 : (parsed.tenureAllowanceStart ?? state.tenureAllowanceStart ?? 20000),
+      tenureAllowanceRuleVersion: 2,
       ledger: mergedLedger,
       severanceExcludedKeys: mergedSevExcl,
       customHolidays: { ...(state.customHolidays || {}), ...(parsed.customHolidays || {}) }
@@ -4616,17 +4637,81 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     };
   }
 
+  function getHireParts() {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(state.joinDate || '');
+    return match ? match.slice(1).map(Number) : [2025, 5, 19];
+  }
+
+  function getAutomaticAnnualLeave(year) {
+    const [joined, month, day] = getHireParts();
+    const base = Math.max(0, Number(state.annualLeaveBaseDays ?? 15) || 0);
+    const firstYear = joined + (month === 1 && day === 1 ? 2 : 3);
+    const added = year < firstYear ? 0 : Math.floor((year - joined) / 2);
+    return { base: year < joined ? 0 : base, added, firstYear, total: year < joined ? 0 : base + added };
+  }
+
+  function hasAnnualLeaveOverride(year) {
+    const saved = state.yearlyAnnualLeave?.[year];
+    return saved !== null && saved !== undefined && saved !== '' && Number.isFinite(Number(saved));
+  }
+
   function getYearAnnualLeaveTotal(year) {
-    state.yearlyAnnualLeave = state.yearlyAnnualLeave || {};
-    if (state.yearlyAnnualLeave[year] === undefined) {
-      const years = Object.keys(state.yearlyAnnualLeave).map(Number).sort((a, b) => a - b);
-      const prevYears = years.filter(y => y < year);
-      const fallbackYear = prevYears.length > 0 ? prevYears[prevYears.length - 1] : (years.length > 0 ? years[0] : null);
-      state.yearlyAnnualLeave[year] = fallbackYear !== null
-        ? Number(state.yearlyAnnualLeave[fallbackYear])
-        : (Number(state.annualLeaveTotal) || 15);
+    return hasAnnualLeaveOverride(year)
+      ? Math.max(0, Number(state.yearlyAnnualLeave[year]))
+      : getAutomaticAnnualLeave(year).total;
+  }
+
+  function getTenureAllowanceForMonth(year, monthIdx) {
+    const [joined, startMonth] = getHireParts();
+    // Month indexes are zero-based; startMonth (1–12) is the month after the anniversary.
+    const sinceFirstMonth = (year - joined - 2) * 12 + monthIdx - startMonth;
+    const initial = Math.max(0, Math.round(Number(state.tenureAllowanceStart ?? 20000) || 0));
+    return sinceFirstMonth < 0 ? 0 : initial + Math.floor(sinceFirstMonth / 12) * 5000;
+  }
+
+  function getOrdinaryTenureAllowance(year, monthIdx) {
+    return state.tenureAllowanceOrdinary ? getTenureAllowanceForMonth(year, monthIdx) : 0;
+  }
+
+  function syncLeaveAndTenureSettings() {
+    const auto = getAutomaticAnnualLeave(currentYear);
+    document.getElementById('annualLeaveTotal').value = getYearAnnualLeaveTotal(currentYear);
+    document.getElementById('annualLeaveBaseDays').value = Math.max(0, Number(state.annualLeaveBaseDays ?? 15) || 0);
+    document.getElementById('annualLeaveAutoStatus').textContent =
+      (hasAnnualLeaveOverride(currentYear) ? '직접 설정 · ' : '자동 적용 · ') +
+      '기본 ' + auto.base + '일 + 근속 ' + auto.added + '일 = 자동 ' + auto.total + '일 (첫 가산 ' + auto.firstYear + '년)';
+    document.getElementById('tenureAllowanceStart').value = state.tenureAllowanceStart ?? 20000;
+    document.getElementById('tenureAllowanceOrdinary').checked = !!state.tenureAllowanceOrdinary;
+    const [joined, startMonth] = getHireParts();
+    const amount = getTenureAllowanceForMonth(currentYear, currentMonth);
+    document.getElementById('tenureAllowancePreview').textContent =
+      '첫 적용: ' + (joined + (startMonth === 12 ? 3 : 2)) + '년 ' + (startMonth % 12 + 1) + '월 근무분 · 달력 선택 월: ' + amount.toLocaleString('ko-KR') + '원';
+  }
+
+  function saveLeaveAndTenureSetting(kind, input) {
+    if (kind === 'ordinary') {
+      state.tenureAllowanceOrdinary = input.checked;
+    } else if (kind === 'override' && input.value === '') {
+      resetAnnualLeaveOverride();
+      return;
+    } else {
+      if (!input.validity.valid || input.value === '' || !Number.isFinite(input.valueAsNumber)) {
+        syncLeaveAndTenureSettings();
+        return;
+      }
+      const val = Math.max(0, input.valueAsNumber);
+      if (kind === 'override') (state.yearlyAnnualLeave ||= {})[currentYear] = val;
+      if (kind === 'base') state.annualLeaveBaseDays = val;
+      if (kind === 'tenure') state.tenureAllowanceStart = Math.round(val);
     }
-    return Number(state.yearlyAnnualLeave[year]) || 0;
+    persistState();
+    renderAll();
+  }
+
+  function resetAnnualLeaveOverride() {
+    (state.yearlyAnnualLeave ||= {})[currentYear] = null;
+    persistState();
+    renderAll();
   }
 
   function getYearFixedInsuranceSpec(year) {
@@ -5267,7 +5352,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     if (state.autoOrdWage) {
       const mBase209 = Math.round(halfBaseWage * 209);
       const mBonus = Math.round((mBase209 * (bonusPct / 100)) / 12);
-      const ordNum = mBase209 + mBonus + fixedOrd + extraOrdSum;
+      const ordNum = mBase209 + mBonus + fixedOrd + extraOrdSum + getOrdinaryTenureAllowance(year, monthIdx);
       return Math.round(ordNum / 209);
     }
     if (halfManual !== undefined && halfManual !== null && halfManual !== '') {
@@ -5486,10 +5571,10 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     const isBonusOn = !!yWageSpec.bonusEnabled;
     const bonusPct = isBonusOn ? (Number(yWageSpec.bonusRate !== undefined ? yWageSpec.bonusRate : state.bonusRate) || 0) : 0;
 
-    function buildHalf(halfBaseWage, fallbackManualOrd) {
+    function buildHalf(halfBaseWage, fallbackManualOrd, tenureOrdinary = 0) {
       const mBase209 = Math.round(halfBaseWage * 209);
       const mBonus = Math.round((mBase209 * (bonusPct / 100)) / 12);
-      const ordNum = mBase209 + mBonus + fixedOrd + extraOrdSum;
+      const ordNum = mBase209 + mBonus + fixedOrd + extraOrdSum + tenureOrdinary;
       const manualVal = (fallbackManualOrd !== undefined && fallbackManualOrd !== null && fallbackManualOrd !== '')
         ? (Number(fallbackManualOrd) || 0)
         : (Number(state.ordWage) || 0);
@@ -5498,7 +5583,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     }
 
     const h1Spec = buildHalf(h1BaseWage, yWageSpec.ordWageH1);
-    const h2Spec = buildHalf(h2BaseWage, yWageSpec.ordWageH2);
+    const h2Spec = buildHalf(h2BaseWage, yWageSpec.ordWageH2, getOrdinaryTenureAllowance(year, 11));
 
     const yrPrefix = `${year}-`;
     let usedLeaveThroughDec = 0;
@@ -5521,7 +5606,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       const monthBase209 = Math.round(monthBaseWage * 209);
       const monthBonusForOrd = Math.round((monthBase209 * (bonusPct / 100)) / 12);
       const monthOrdWage = state.autoOrdWage
-        ? Math.round((monthBase209 + monthBonusForOrd + fixedOrd + extraOrdSum) / 209)
+        ? Math.round((monthBase209 + monthBonusForOrd + fixedOrd + extraOrdSum + getOrdinaryTenureAllowance(year, m)) / 209)
         : ((m < 6 ? yWageSpec.ordWageH1 : yWageSpec.ordWageH2) || state.ordWage || 0);
       const mSpec = { ...fallbackSpec, baseWageNum: monthBaseWage, monthlyBase209: monthBase209, ordWage: monthOrdWage };
       const regularBonusPay = calcBonusForYearMonth(year, m, h1BaseWage, h2BaseWage, bonusPct);
@@ -5582,10 +5667,10 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     const isBonusOn = !!yWageSpec.bonusEnabled;
     const bonusPct = isBonusOn ? (Number(yWageSpec.bonusRate !== undefined ? yWageSpec.bonusRate : state.bonusRate) || 0) : 0;
 
-    function calcHalf(halfBaseWage, fallbackManualOrd) {
+    function calcHalf(halfBaseWage, fallbackManualOrd, tenureOrdinary = 0) {
       const mBase209 = Math.round(halfBaseWage * 209);
       const mBonus = Math.round((mBase209 * (bonusPct / 100)) / 12);
-      const ordNum = mBase209 + mBonus + fixedOrd + extraOrdSum;
+      const ordNum = mBase209 + mBonus + fixedOrd + extraOrdSum + tenureOrdinary;
       const manualVal = (fallbackManualOrd !== undefined && fallbackManualOrd !== null && fallbackManualOrd !== '')
         ? (Number(fallbackManualOrd) || 0)
         : (Number(state.ordWage) || 0);
@@ -5595,7 +5680,9 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 
     const h1Spec = calcHalf(h1BaseWage, yWageSpec.ordWageH1);
     const h2Spec = calcHalf(h2BaseWage, yWageSpec.ordWageH2);
-    const activeSpec = monthIdx < 6 ? h1Spec : h2Spec;
+    const activeSpec = monthIdx < 6
+      ? calcHalf(h1BaseWage, yWageSpec.ordWageH1, getOrdinaryTenureAllowance(year, monthIdx))
+      : calcHalf(h2BaseWage, yWageSpec.ordWageH2, getOrdinaryTenureAllowance(year, monthIdx));
 
     const yrPrefix = `${year}-`;
     let usedLeaveThroughMonth = 0;
@@ -6130,7 +6217,8 @@ function renderAnnualCalendar(){
     const totalSpecialOtHours = Math.max(0, (otShifts * Number(state.shiftHours)) + otExtraHours);
     const specialOtPay = Math.round(totalSpecialOtHours * calcOrdWage * 2.0);
 
-    const grossPay = netBasePay + extPay + nightPay + specialOtPay + bonusPay + leaveAllowancePay + fixedOrd + totalAllowSum;
+    const tenureAllowance = getTenureAllowanceForMonth(year, monthIdx);
+    const grossPay = netBasePay + extPay + nightPay + specialOtPay + bonusPay + leaveAllowancePay + fixedOrd + totalAllowSum + tenureAllowance;
     const taxablePay = Math.max(0, grossPay - taxFreeSum);
     // 상여금은 월급 근로소득세·지방세 간이세액표에 합산하지 않고 고용보험(0.9%)만 공제
     const regularTaxablePay = Math.max(0, taxablePay - bonusPay);
@@ -6244,7 +6332,7 @@ function renderAnnualCalendar(){
       weeklyHolidayDeductPay, lateDeductPay,
       bonusPay, bonusEi, bonusNetPay,
       regularGrossPay, regularEi, regularDeduct, regularNetPay,
-      leaveAllowancePay, grossPay, taxablePay, nps, nhi, ltc, ei, mutualAid, useFixedIns, healthBilled, rawIncomeTax, finalIncomeTax, localTax, totalDeduct, netPay, taxRedActive, smeDiscountThisMonth, remainingSmeCapAfterMonth: Math.max(0, remainingSmeCap - smeDiscountThisMonth)
+      leaveAllowancePay, tenureAllowance, grossPay, taxablePay, nps, nhi, ltc, ei, mutualAid, useFixedIns, healthBilled, rawIncomeTax, finalIncomeTax, localTax, totalDeduct, netPay, taxRedActive, smeDiscountThisMonth, remainingSmeCapAfterMonth: Math.max(0, remainingSmeCap - smeDiscountThisMonth)
     };
   }
 
@@ -6285,10 +6373,10 @@ function renderAnnualCalendar(){
     const bonusPct = isBonusOn ? (Number(yWageSpec.bonusRate !== undefined ? yWageSpec.bonusRate : state.bonusRate) || 0) : 0;
     const ordInput = document.getElementById('ordWageInput');
 
-    function buildHalfYearSpec(halfBaseWage, fallbackManualOrd) {
+    function buildHalfYearSpec(halfBaseWage, fallbackManualOrd, tenureOrdinary = 0) {
       const mBase209 = Math.round(halfBaseWage * 209);
       const mBonus = Math.round((mBase209 * (bonusPct / 100)) / 12);
-      const ordNum = mBase209 + mBonus + fixedOrd + extraOrdSum;
+      const ordNum = mBase209 + mBonus + fixedOrd + extraOrdSum + tenureOrdinary;
       const manualVal = (fallbackManualOrd !== undefined && fallbackManualOrd !== null && fallbackManualOrd !== '')
         ? (Number(fallbackManualOrd) || 0)
         : (Number(state.ordWage) || 0);
@@ -6300,7 +6388,10 @@ function renderAnnualCalendar(){
 
     const h1Spec = buildHalfYearSpec(h1BaseWage, yWageSpec.ordWageH1);
     const h2Spec = buildHalfYearSpec(h2BaseWage, yWageSpec.ordWageH2);
-    const activeSpec = currentMonth < 6 ? h1Spec : h2Spec;
+    const selectedTenureInOrd = getOrdinaryTenureAllowance(currentYear, currentMonth);
+    const activeSpec = currentMonth < 6
+      ? buildHalfYearSpec(h1BaseWage, yWageSpec.ordWageH1, selectedTenureInOrd)
+      : buildHalfYearSpec(h2BaseWage, yWageSpec.ordWageH2, selectedTenureInOrd);
     const activePeriodLabel = currentMonth < 6 ? '1~6월' : '7~12월';
 
     if (state.autoOrdWage) {
@@ -6317,7 +6408,7 @@ function renderAnnualCalendar(){
       <strong>📐 통상시급 산출 내역 (${currentYear}년 ${activePeriodLabel} 기준 · 209시간)</strong><br/>
       • 월 기본급(주휴포함): ${activeSpec.monthlyBase209.toLocaleString()}원 (${activeSpec.baseWageNum.toLocaleString()}원 × 209h)<br/>
       • ${currentYear}년 상여 월환산(${isBonusOn ? `ON · ${bonusPct}% ÷ 12` : 'OFF · 미지급'}): +${activeSpec.monthlyBonus.toLocaleString()}원<br/>
-      • 통상포함 고정/추가수당: +${(fixedOrd + extraOrdSum).toLocaleString()}원<br/>
+      • 통상포함 고정/추가수당: +${(fixedOrd + extraOrdSum + selectedTenureInOrd).toLocaleString()}원<br/>
       • 합계 ${activeSpec.ordNumerator.toLocaleString()}원 ÷ 209h = <strong>${activeSpec.ordWage.toLocaleString()}원</strong><br/>
       <span style="color:#475569;">(1~6월 시급 ${h1Spec.baseWageNum.toLocaleString()}원 / 통상 ${h1Spec.ordWage.toLocaleString()}원 · 7~12월 시급 ${h2Spec.baseWageNum.toLocaleString()}원 / 통상 ${h2Spec.ordWage.toLocaleString()}원)</span>
     `;
@@ -6601,6 +6692,7 @@ function renderAnnualCalendar(){
         <span>${workMonthLeaveAllowance.toLocaleString()}원</span>
       </div>`}
       <div class="pay-line"><span>고정 통상수당 (월 정액)</span><span class="plus">+${fixedOrd.toLocaleString()}원</span></div>
+      ${cur.tenureAllowance > 0 ? `<div class="pay-line"><span>근속수당 (월)</span><span class="plus">+${cur.tenureAllowance.toLocaleString()}원</span></div>` : ''}
       <div class="pay-line"><span>따로 받는 수당 합계</span><span class="plus">+${totalAllowSum.toLocaleString()}원</span></div>
       <div class="pay-line bold"><span>${isPrevDecMonth ? '월급+연차 세전 합계 (소득세 계산기준 · 상여 제외)' : '월급 세전 총액 (상여 제외)'}</span><span>${cur.regularGrossPay.toLocaleString()}원</span></div>
       <div class="pay-line" style="margin-top:8px;"><span>국민연금 ${cur.useFixedIns ? '(고정기준)' : '(4.75%)'}</span><span class="deduct">-${cur.nps.toLocaleString()}원</span></div>
@@ -6699,10 +6791,10 @@ function renderAnnualCalendar(){
     const isBonusOn = !!yWageSpec.bonusEnabled;
     const bonusPct = isBonusOn ? (Number(yWageSpec.bonusRate !== undefined ? yWageSpec.bonusRate : state.bonusRate) || 0) : 0;
 
-    function buildHalf(halfBaseWage, fallbackManualOrd) {
+    function buildHalf(halfBaseWage, fallbackManualOrd, tenureOrdinary = 0) {
       const mBase209 = Math.round(halfBaseWage * 209);
       const mBonus = Math.round((mBase209 * (bonusPct / 100)) / 12);
-      const ordNum = mBase209 + mBonus + fixedOrd + extraOrdSum;
+      const ordNum = mBase209 + mBonus + fixedOrd + extraOrdSum + tenureOrdinary;
       const manualVal = (fallbackManualOrd !== undefined && fallbackManualOrd !== null && fallbackManualOrd !== '')
         ? (Number(fallbackManualOrd) || 0)
         : (Number(state.ordWage) || 0);
@@ -6711,7 +6803,7 @@ function renderAnnualCalendar(){
     }
 
     const h1Spec = buildHalf(h1BaseWage, yWageSpec.ordWageH1);
-    const h2Spec = buildHalf(h2BaseWage, yWageSpec.ordWageH2);
+    const h2Spec = buildHalf(h2BaseWage, yWageSpec.ordWageH2, getOrdinaryTenureAllowance(year, 11));
 
     const yrPrefix = `${year}-`;
     let usedLeave = 0;
@@ -7519,10 +7611,6 @@ function renderAnnualCalendar(){
     state.autoHolidayOt = document.getElementById('autoHolidayOt').checked;
     state.anchorDate = document.getElementById('anchorDate').value || '2026-12-01';
     state.anchorPhase = Number(document.getElementById('anchorPhase').value) || 0;
-    const leaveVal = Number(document.getElementById('annualLeaveTotal').value) || 0;
-    state.yearlyAnnualLeave = state.yearlyAnnualLeave || {};
-    state.yearlyAnnualLeave[currentYear] = leaveVal;
-    state.annualLeaveTotal = leaveVal;
     persistState();
     updateTenureBadge();
     renderCalendar();
@@ -7783,7 +7871,7 @@ function renderAnnualCalendar(){
     if (!joinInp || !joinInp.value) return;
     state.joinDate = joinInp.value;
     persistState();
-    updateTenureBadge();
+    renderAll();
     showToast(`입사일(${state.joinDate}) 저장 · ${currentYear}년 ${currentMonth + 1}월 기준 ${calcTenureYearsMonths(state.joinDate, getCalendarMonthRefDate(currentYear, currentMonth))}`);
   }
 
@@ -9882,7 +9970,7 @@ function renderAnnualCalendar(){
     if (leaveSetLbl) leaveSetLbl.textContent = currentYear;
     const leaveInpLbl = document.getElementById('leaveInputYearLabel');
     if (leaveInpLbl) leaveInpLbl.textContent = currentYear;
-    document.getElementById('annualLeaveTotal').value = getYearAnnualLeaveTotal(currentYear);
+    syncLeaveAndTenureSettings();
     document.getElementById('autoHolidayOt').checked = state.autoHolidayOt !== false;
     syncSalaryInputs();
     renderCalendar();
