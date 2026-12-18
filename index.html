@@ -2904,9 +2904,9 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 </div>
 <div class="formula-box" id="yearendBreakdownDetail" style="margin-top:10px;"></div>
 <details id="yearendHealthDetails" style="margin-top:8px; color:var(--text);">
-  <summary style="font-weight:700; cursor:pointer;">건강보험·장기요양 월별 차액 / 신고 기준금액 입력</summary>
+  <summary style="font-weight:700; cursor:pointer;">건강보험·장기요양 월별 차액 · 급여계산 연동</summary>
   <div class="salary-table-wrap" style="margin-top:8px; overflow-x:auto;">
-    <table class="salary-table" id="yearendHealthTable" style="min-width:570px;"></table>
+    <table class="salary-table" id="yearendHealthTable" style="min-width:430px;"></table>
   </div>
   <div id="yearendHealthNote" class="form-sub" style="margin-top:6px;"></div>
 </details>
@@ -4649,11 +4649,10 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     return state.yearlyFixedInsurance[year];
   }
 
-  function calcFixedInsFromBase(npsBase, nhiBase) {
+  function calcFixedInsFromBase(npsBase, nhiBase, year) {
     const nps = Math.floor((Math.max(0, Number(npsBase) || 0) * 0.0475) / 10) * 10;
-    const nhi = Math.floor((Math.max(0, Number(nhiBase) || 0) * 0.03545) / 10) * 10;
-    const ltc = Math.floor((nhi * 0.1314) / 10) * 10;
-    return { nps, nhi, ltc };
+    const premium = calcHealthSettlementPremium(nhiBase, getHealthSettlementRates(year));
+    return { nps, nhi: premium.health, ltc: premium.care };
   }
 
   function getBaseWageForYearMonth(year, monthIdx) {
@@ -5943,8 +5942,8 @@ function renderAnnualCalendar(){
     document.getElementById('nhiBaseH2').value = yInsSync.nhiBaseH2 ?? 0;
     document.getElementById('fixedMutualAid').value = yInsSync.mutualAid ?? 0;
 
-    const h1Preview = calcFixedInsFromBase(yInsSync.npsBaseH1, yInsSync.nhiBaseH1);
-    const h2Preview = calcFixedInsFromBase(yInsSync.npsBaseH2, yInsSync.nhiBaseH2);
+    const h1Preview = calcFixedInsFromBase(yInsSync.npsBaseH1, yInsSync.nhiBaseH1, currentYear);
+    const h2Preview = calcFixedInsFromBase(yInsSync.npsBaseH2, yInsSync.nhiBaseH2, currentYear);
     document.getElementById('previewNpsH1').textContent = `예상 국민연금: ${h1Preview.nps.toLocaleString()}원 (4.75%)`;
     document.getElementById('previewNhiH1').textContent = `예상 건보: ${h1Preview.nhi.toLocaleString()}원 · 장기요양: ${h1Preview.ltc.toLocaleString()}원`;
     document.getElementById('previewNpsH2').textContent = `예상 국민연금: ${h2Preview.nps.toLocaleString()}원 (4.75%)`;
@@ -6131,10 +6130,13 @@ function renderAnnualCalendar(){
     const useFixedIns = !!yInsSpec.enabled && !(year === 2025 && monthIdx === 3);
     const activeNpsBase = monthIdx < 6 ? yInsSpec.npsBaseH1 : yInsSpec.npsBaseH2;
     const activeNhiBase = monthIdx < 6 ? yInsSpec.nhiBaseH1 : yInsSpec.nhiBaseH2;
-    const fixedCalc = calcFixedInsFromBase(activeNpsBase, activeNhiBase);
+    const fixedCalc = calcFixedInsFromBase(activeNpsBase, activeNhiBase, year);
     const nps = useFixedIns ? fixedCalc.nps : Math.floor((regularTaxablePay * 0.0475) / 10) * 10;
-    const nhi = useFixedIns ? fixedCalc.nhi : Math.floor((regularTaxablePay * 0.03545) / 10) * 10;
-    const ltc = useFixedIns ? fixedCalc.ltc : Math.floor((nhi * 0.1314) / 10) * 10;
+    const healthBilled = isHealthBilledForWorkMonth(year, monthIdx);
+    const variableHealth = !useFixedIns && healthBilled
+      ? calcHealthSettlementPremium(regularTaxablePay, getHealthSettlementRates(year)) : null;
+    const nhi = !healthBilled ? 0 : (useFixedIns ? fixedCalc.nhi : variableHealth.health);
+    const ltc = !healthBilled ? 0 : (useFixedIns ? fixedCalc.ltc : variableHealth.care);
     const ei = Math.floor((taxablePay * 0.009) / 10) * 10;
     const mutualAid = useFixedIns ? (Number(yInsSpec.mutualAid) || 0) : 0;
 
@@ -6233,7 +6235,7 @@ function renderAnnualCalendar(){
       weeklyHolidayDeductPay, lateDeductPay,
       bonusPay, bonusEi, bonusNetPay,
       regularGrossPay, regularEi, regularDeduct, regularNetPay,
-      leaveAllowancePay, grossPay, taxablePay, nps, nhi, ltc, ei, mutualAid, useFixedIns, rawIncomeTax, finalIncomeTax, localTax, totalDeduct, netPay, taxRedActive, smeDiscountThisMonth, remainingSmeCapAfterMonth: Math.max(0, remainingSmeCap - smeDiscountThisMonth)
+      leaveAllowancePay, grossPay, taxablePay, nps, nhi, ltc, ei, mutualAid, useFixedIns, healthBilled, rawIncomeTax, finalIncomeTax, localTax, totalDeduct, netPay, taxRedActive, smeDiscountThisMonth, remainingSmeCapAfterMonth: Math.max(0, remainingSmeCap - smeDiscountThisMonth)
     };
   }
 
@@ -6600,7 +6602,7 @@ function renderAnnualCalendar(){
       <div class="pay-line"><span>따로 받는 수당 합계</span><span class="plus">+${totalAllowSum.toLocaleString()}원</span></div>
       <div class="pay-line bold"><span>${isPrevDecMonth ? '월급+연차 세전 합계 (소득세 계산기준 · 상여 제외)' : '월급 세전 총액 (상여 제외)'}</span><span>${cur.regularGrossPay.toLocaleString()}원</span></div>
       <div class="pay-line" style="margin-top:8px;"><span>국민연금 ${cur.useFixedIns ? '(고정기준)' : '(4.75%)'}</span><span class="deduct">-${cur.nps.toLocaleString()}원</span></div>
-      <div class="pay-line"><span>건강보험 ${cur.useFixedIns ? '(고정기준)' : '(3.545%)'}</span><span class="deduct">-${cur.nhi.toLocaleString()}원</span></div>
+      <div class="pay-line"><span>건강보험 ${!cur.healthBilled ? '(미부과)' : cur.useFixedIns ? '(고정기준)' : `(${(getHealthSettlementRates(workYear).health * 100).toFixed(3)}%)`}</span><span class="deduct">-${cur.nhi.toLocaleString()}원</span></div>
       <div class="pay-line"><span>노인장기요양보험</span><span class="deduct">-${cur.ltc.toLocaleString()}원</span></div>
       <div class="pay-line"><span>고용보험 (월급분 0.9%)</span><span class="deduct">-${cur.regularEi.toLocaleString()}원</span></div>
       ${cur.mutualAid > 0 ? `<div class="pay-line"><span>상조회 등 고정공제</span><span class="deduct">-${cur.mutualAid.toLocaleString()}원</span></div>` : ''}
@@ -7269,7 +7271,14 @@ function renderAnnualCalendar(){
     return { confirmed: year === 2027, health: 0.03595, care: 0.009994 / 0.0719 };
   }
 
+  function isHealthBilledForWorkMonth(year, monthIdx) {
+    const hire = state.joinDate || '2025-05-19';
+    const monthStart = formatDateStr(year, monthIdx, 1);
+    return monthStart >= hire;
+  }
+
   function calcHealthSettlementPremium(basis, rates) {
+    basis = Math.max(0, Number(basis) || 0);
     const health = Math.floor((basis * rates.health + 1e-8) / 10) * 10;
     const care = Math.floor((health * rates.care + 1e-8) / 10) * 10;
     return { health, care, total: health + care };
@@ -7277,32 +7286,24 @@ function renderAnnualCalendar(){
 
   function computeHealthSettlement(year, yearPack = calculateYearMonthlySalaries(year)) {
     const rates = getHealthSettlementRates(year);
-    const spec = getYearFixedInsuranceSpec(year);
-    const bases = state.yearEndTaxInputs?.[year]?.healthBases || {};
-    const hire = state.joinDate || '2025-05-19';
-    const hireMonth = hire.slice(0, 7);
-    const dayOne = hire.endsWith('-01');
+    const hireMonth = (state.joinDate || '2025-05-19').slice(0, 7);
     const rows = [];
     let totalWages = 0, billedMonths = 0, paidHealth = 0, paidCare = 0, monthlyTotal = 0;
     for (const { monthIdx, res } of yearPack.months) {
       const key = formatDateStr(year, monthIdx, 1).slice(0, 7);
       if (key < hireMonth) continue;
-      const billed = key !== hireMonth || dayOne;
+      const billed = res.healthBilled;
       const wages = Math.max(0, res.taxablePay || 0);
       totalWages += wages;
       if (billed) billedMonths++;
-      const fallback = Math.max(0, spec.enabled
-        ? Number(monthIdx < 6 ? spec.nhiBaseH1 : spec.nhiBaseH2) || 0
-        : wages - (Number(res.bonusPay) || 0));
-      const entered = Number(bases[monthIdx]) > 0 ? Math.trunc(Number(bases[monthIdx])) : null;
-      const basis = entered ?? fallback;
-      const paid = calcHealthSettlementPremium(billed ? basis : 0, rates);
+      // Not a second estimate of the deduction: use the payroll result for the work month.
+      const paid = { health: res.nhi, care: res.ltc, total: res.nhi + res.ltc };
       const wagePremium = calcHealthSettlementPremium(billed ? wages : 0, rates);
       const diff = wagePremium.total - paid.total;
       paidHealth += paid.health;
       paidCare += paid.care;
       monthlyTotal += diff;
-      rows.push({ monthIdx, billed, wages, basis, entered, paid, wagePremium, diff });
+      rows.push({ monthIdx, billed, wages, paid, wagePremium, diff });
     }
     const annualBasis = rows.length ? Math.floor(totalWages / rows.length) : 0;
     const annualPremium = calcHealthSettlementPremium(annualBasis, rates);
@@ -7310,17 +7311,6 @@ function renderAnnualCalendar(){
     const careDiff = annualPremium.care * billedMonths - paidCare;
     return { rows, rates, annualBasis, billedMonths, totalWages, paidHealth, paidCare, monthlyTotal,
       healthDiff, careDiff, balance: healthDiff + careDiff };
-  }
-
-  function saveHealthSettlementBasis(monthIdx, input) {
-    if (!Number.isInteger(monthIdx) || monthIdx < 0 || monthIdx > 11 || !input.validity.valid) return;
-    state.yearEndTaxInputs ||= {};
-    const saved = state.yearEndTaxInputs[currentYear] ||= {};
-    saved.healthBases ||= {};
-    if (input.value === '') delete saved.healthBases[monthIdx];
-    else saved.healthBases[monthIdx] = Math.trunc(Number(input.value));
-    persistState();
-    renderYearEndTax();
   }
 
   function renderHealthSettlement(insurance, taxBalance) {
@@ -7335,24 +7325,23 @@ function renderAnnualCalendar(){
       (건강 ${signed(insurance.healthDiff)} · 장기요양 ${signed(insurance.careDiff)})<br/>
       <span style="color:var(--sub);">합계는 두 정산의 순액이에요. 같은 달에 청구된다는 뜻은 아니에요.</span>
     `;
+    const paidCell = (health, care) => `${won(health + care)}<br/><small style="color:var(--sub)">건보 ${won(health)}<br/>장기요양 ${won(care)}</small>`;
     const rowsHtml = insurance.rows.map(row => {
       const month = row.monthIdx + 1;
-      const label = month + '월 신고 보수월액';
       return `<tr><td>${month}월${row.billed ? '' : '<br/>취득월 미부과'}</td><td>${won(row.wages)}</td>
-        <td>${row.billed ? `<input id="healthBasis${row.monthIdx}" aria-label="${label}" title="${label}" type="number" inputmode="numeric" step="1" min="1" max="1000000000" style="width:105px;" value="${row.entered ?? ''}" placeholder="${row.basis.toLocaleString('ko-KR')}" onchange="saveHealthSettlementBasis(${row.monthIdx}, this)">` : '—'}</td>
-        <td>${won(row.paid.total)}</td><td>${won(row.wagePremium.total)}</td><td style="font-weight:700;">${signed(row.diff)}</td></tr>`;
+        <td>${paidCell(row.paid.health, row.paid.care)}</td><td>${won(row.wagePremium.total)}</td><td style="font-weight:700;">${signed(row.diff)}</td></tr>`;
     }).join('');
     document.getElementById('yearendHealthTable').innerHTML = `
-      <thead><tr><th>근무월</th><th>보수 추정<br/>상여·수당 포함</th><th>신고 기준<br/>보수월액</th><th>기공제<br/>추정</th><th>급여 기준<br/>보험료</th><th>월 차액</th></tr></thead>
-      <tbody>${rowsHtml || '<tr><td colspan="6">입사 전이라 정산할 급여가 없어요.</td></tr>'}
-      ${insurance.rows.length ? `<tr class="total-row"><td colspan="3">월별 비교 합계</td><td>${won(insurance.paidHealth + insurance.paidCare)}</td><td>${won(insurance.paidHealth + insurance.paidCare + insurance.monthlyTotal)}</td><td>${signed(insurance.monthlyTotal)}</td></tr>
-      <tr class="total-row"><td colspan="3">연간 정산 추정<br/>평균 보수 ${won(insurance.annualBasis)} · 부과 ${insurance.billedMonths}개월</td><td>${won(insurance.paidHealth + insurance.paidCare)}</td><td>${won(insurance.paidHealth + insurance.paidCare + insurance.balance)}</td><td>${signed(insurance.balance)}</td></tr>` : ''}</tbody>
+      <thead><tr><th>근무월</th><th>보수 추정<br/>상여·수당 포함</th><th>급여계산 공제<br/>자동 연동</th><th>보수 기준<br/>예상 보험료</th><th>월 차액</th></tr></thead>
+      <tbody>${rowsHtml || '<tr><td colspan="5">입사 전이라 정산할 급여가 없어요.</td></tr>'}
+      ${insurance.rows.length ? `<tr class="total-row"><td colspan="2">월별 비교 합계</td><td>${won(insurance.paidHealth + insurance.paidCare)}</td><td>${won(insurance.paidHealth + insurance.paidCare + insurance.monthlyTotal)}</td><td>${signed(insurance.monthlyTotal)}</td></tr>
+      <tr class="total-row"><td colspan="2">연간 정산 추정<br/>평균 보수 ${won(insurance.annualBasis)} · 부과 ${insurance.billedMonths}개월</td><td>${won(insurance.paidHealth + insurance.paidCare)}</td><td>${won(insurance.paidHealth + insurance.paidCare + insurance.balance)}</td><td>${signed(insurance.balance)}</td></tr>` : ''}</tbody>
     `;
     document.getElementById('yearendHealthNote').textContent =
-      '빈칸이면 고정 보험 설정의 상·하반기 건보 기준을 사용해요(고정 설정이 꺼져 있으면 상여를 뺀 급여 기준). ' +
-      '입력값은 이 정산표에서만 사용해요. 보험료는 근로자 부담분이며, +는 추가납부, −는 환급이에요. ' +
+      '급여계산의 같은 근무월 건보·장기요양 공제액을 자동으로 가져와요. 기준금액을 바꾸려면 기존 고정 보험 설정에서 수정하세요. ' +
+      '근로자 부담분 기준으로 +는 추가납부, −는 환급이에요. ' +
       '연간 정산은 평균 보수와 부과 월수로 다시 계산하므로 월별 차액 합계와 다를 수 있어요. ' +
-      '비과세로 설정한 항목은 제외했으며 실제 고지액은 회사 신고 보수, 자격, 상·하한, 분할납부 등에 따라 달라요.' +
+      '실제 고지액은 회사 신고 보수와 실제 공제액, 자격, 상·하한, 분할납부 등에 따라 달라요.' +
       (insurance.rates.confirmed ? '' : ' 이 연도는 가장 가까운 적용 요율을 가정했어요.');
   }
 
