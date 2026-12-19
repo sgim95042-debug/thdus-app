@@ -2687,6 +2687,14 @@ html[data-theme] body #monthSummary .sum-box:nth-child(3) .sum-val{color:#d70015
 html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3){background:#49232c!important;}
 html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:#ff6961!important;}
 </style>
+<style id="overtime-convenience">
+.ot-single{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ot-quick{font-size:12px!important;min-height:36px;padding:6px 9px!important;white-space:nowrap}
+.ot-single{margin-top:6px}
+.ot-single[hidden]{display:none}
+#otQuickBtn[aria-pressed="true"]{font-weight:750!important}
+.cal-cell .ot-off-mark{font-weight:800;white-space:nowrap}
+</style>
 </head>
 <body>
 <dialog id="planner">
@@ -3101,24 +3109,6 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <!-- TAB 3: 설정 및 백업 -->
 <div class="tab-view" id="tab-settings">
 <div id="jumpPrefs"><button type="button" onclick="document.getElementById('anchorDate').closest('.card').scrollIntoView()">교대 설정</button><button type="button" onclick="document.getElementById('ocName').closest('.card').scrollIntoView()">일정</button><button type="button" onclick="document.getElementById('syncCodeInput').closest('.card').scrollIntoView()">동기화</button><button type="button" onclick="document.getElementById('importFile').closest('.card').scrollIntoView()">백업</button></div>
-<div class="card" id="ledgerFeatureSettingCard">
-<div class="card-title">📒 가계부 기능 설정</div>
-<div class="form-row" style="border-bottom:none; padding-bottom:2px;">
-<div class="form-label">가계부 탭 사용
-          <span class="form-sub">끄면 하단 메뉴와 가계부 화면이 숨겨집니다. 다시 켜면 기존 기록 그대로 표시됩니다.</span>
-</div>
-<input checked="" id="ledgerEnabledToggle" onchange="setLedgerEnabled(this.checked)" type="checkbox"/>
-</div>
-</div>
-<div class="card" id="simpleModeSettingCard">
-<div class="card-title">✨ 간편모드 설정</div>
-<div class="form-row" style="border-bottom:none; padding-bottom:2px;">
-<div class="form-label">급여계산 · 근무달력 간편모드
-          <span class="form-sub">켜면 급여와 근무 확인에 덜 필요한 부가 카드가 숨겨집니다. 입력 데이터와 계산값은 유지됩니다.</span>
-</div>
-<input id="simpleModeEnabledToggle" onchange="setSimpleModeEnabled(this.checked)" type="checkbox"/>
-</div>
-</div>
 <div class="card" id="joinDateCard">
 <div class="card-title">🏢 입사일자 설정</div>
 <div class="form-row">
@@ -3183,18 +3173,43 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 </div>
 <input id="autoHolidayOt" onchange="saveSettings()" type="checkbox"/>
 </div>
-<div style="margin-top:10px; background:var(--bg); padding:10px; border-radius:12px;">
-<div style="font-size:12px; font-weight:700; margin-bottom:6px;">임시공휴일 · 대체공휴일 직접 추가</div>
-<div style="display:flex; gap:6px; flex-wrap:wrap;">
-<input id="customHolDate" style="flex:1; min-width:130px; background:#fff;" type="date"/>
-<input id="customHolName" placeholder="명칭 (예: 대체공휴일)" style="flex:1.2; min-width:120px; background:#fff;" type="text"/>
-<button class="btn btn-sm" onclick="addCustomHoliday()">추가</button>
+<style id="custom-holiday-style">
+.hol-custom-panel{margin-top:10px;background:var(--bg);padding:10px;border-radius:12px}
+.hol-section-label{font-size:12px;font-weight:750;margin:0 0 6px;color:var(--text)}
+.hol-custom-hint{font-size:12px;color:var(--sub);line-height:1.45;margin:0 0 8px}
+#customHolidayForm{display:flex;gap:6px;flex-wrap:wrap;align-items:end}
+#customHolidayForm label{flex:1;min-width:64px;display:grid;gap:4px;font-size:11px;color:var(--sub)}
+#customHolidayForm :is(input, select){box-sizing:border-box;width:100%;min-height:40px;background:var(--card);color:var(--text)}
+#customHolidayForm button{min-height:40px}
+.hol-custom-list{display:flex;flex-wrap:wrap;gap:5px}
+.hol-custom-list .hol-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;margin:0;white-space:normal;overflow-wrap:anywhere}
+.hol-custom-list .hol-chip button{padding:4px;white-space:nowrap}
+.hol-auto-list{margin-top:12px}
+.hol-auto-list summary{font-size:12px;font-weight:750;color:var(--text);cursor:pointer;margin-bottom:6px}
+</style>
+<div class="hol-custom-panel">
+<h3 class="hol-section-label">매년 반복하는 공휴일 추가</h3>
+<p class="hol-custom-hint">연도 없이 월·일만 골라요. 예를 들어 2월 9일을 추가하면 매년 2월 9일에 적용돼요.</p>
+<form id="customHolidayForm" onsubmit="event.preventDefault(); addCustomHoliday()">
+<label for="customHolMonth">월<select id="customHolMonth" onchange="updateRecurringHolidayDays()"><option value="1">1월</option><option value="2">2월</option><option value="3">3월</option><option value="4">4월</option><option value="5">5월</option><option value="6">6월</option><option value="7">7월</option><option value="8">8월</option><option value="9">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option></select></label>
+<label for="customHolDay">일<select id="customHolDay" onchange="updateCustomHolidayAction()"></select></label>
+<label for="customHolName" style="flex:2;min-width:130px;">이름<input id="customHolName" placeholder="예: 회사 창립기념일" type="text" maxlength="50"/></label>
+<button class="btn btn-sm" id="customHolSubmit" type="submit">추가</button>
+</form>
 </div>
+<div style="margin-top:12px;">
+<h3 class="hol-section-label">매년 반복하는 공휴일</h3>
+<div class="hol-custom-list" id="customHolidayListBox"></div>
+<details class="hol-auto-list" id="legacyHolidayDates" hidden>
+<summary>이전에 등록한 1회 공휴일</summary>
+<div class="hol-custom-list" id="legacyHolidayListBox"></div>
+</details>
 </div>
-<div style="margin-top:10px;">
-<div style="font-size:12px; font-weight:700; color:var(--sub); margin-bottom:6px;">등록된 공휴일 / 대체공휴일 목록</div>
-<div id="holidayListBox"></div>
-</div>
+<details class="hol-auto-list">
+<summary id="autoHolidayListTitle">자동 공휴일 · 대체공휴일</summary>
+<p class="form-sub" style="margin:7px 0;">설날·추석·부처님오신날은 2050년까지 반영돼요. 미래 공휴일은 현재 기준의 예상이에요.</p>
+<div class="hol-custom-list" id="holidayListBox"></div>
+</details>
 </div>
 <div class="card">
 <div class="card-title">🌿 <span id="leaveSettingsYearLabel">2026</span>년 회계연도 발생 연차 설정</div>
@@ -3237,6 +3252,33 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <button class="btn btn-outline" onclick="document.getElementById('importFile').click()" style="flex:1;">백업 불러오기</button>
 <input accept=".json" id="importFile" onchange="importData(event)" style="display:none;" type="file"/>
 </div>
+<button id="payBackupUndo" class="btn btn-outline" type="button" onclick="openPayBackupUndo()" hidden style="width:100%;margin-top:8px;">마지막 불러오기 되돌리기</button>
+<dialog id="payBackupReview" aria-labelledby="payBackupReviewTitle">
+  <section class="pay-backup-body">
+    <h2 id="payBackupReviewTitle"></h2>
+    <p id="payBackupFileLabel"></p>
+    <dl id="payBackupFacts"></dl>
+    <p id="payBackupWarning" role="status"></p>
+    <div class="pay-backup-actions">
+      <button type="button" class="btn btn-outline" autofocus onclick="this.closest('dialog').close()">취소</button>
+      <button type="button" class="btn" id="payBackupConfirm" onclick="confirmPayBackup()"></button>
+    </div>
+  </section>
+</dialog>
+<style>
+#payBackupUndo[hidden]{display:none}
+#payBackupReview{margin:auto;padding:0;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--border,#d5dbe5);border-radius:20px;background:var(--card,#fff);color:var(--text,#151922);box-shadow:0 14px 50px #10192f40}
+#payBackupReview::backdrop{background:#131a306b}
+#payBackupReview .pay-backup-body{padding:18px}
+#payBackupReview h2{margin:0 0 8px;font-size:19px}
+#payBackupReview p{margin:0 0 10px;font-size:12px;color:var(--sub);overflow-wrap:anywhere;line-height:1.55}
+#payBackupFacts{margin:0 0 12px;padding:10px;border-radius:12px;background:var(--bg);font-size:13px}
+#payBackupFacts div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:3px 0}
+#payBackupFacts dt{color:var(--sub);flex:none}
+#payBackupFacts dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:700}
+.pay-backup-actions{display:flex;gap:8px}
+.pay-backup-actions button{flex:1;min-height:42px}
+</style>
 </div>
 </div>
 <!-- TAB 4: 가계부 -->
@@ -3665,20 +3707,21 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 </div>
 <div style="display:flex; align-items:center; gap:6px;">
 <button class="btn btn-outline btn-sm" onclick="toggleExtraOtSign()" style="padding:8px 10px; font-weight:800; min-width:44px;" type="button">+ / -</button>
-<input id="modalExtraOt" oninput="renderShiftPayPreview()" inputmode="decimal" style="width:92px; text-align:right;" type="text" value="0"/>
+<input id="modalExtraOt" aria-label="연장근무 조정 시간" oninput="manualOvertimeChange()" inputmode="decimal" style="width:92px; text-align:right;" type="text" value="0"/>
 </div>
 </div>
 <div class="form-row">
 <div class="form-label">메모</div>
 <input id="modalMemo" placeholder="특이사항 입력" style="width:180px;" type="text"/>
 </div>
+<div class="ot-single" id="otQuickRow" hidden><button class="btn btn-outline ot-quick" type="button" id="otQuickBtn" aria-pressed="false" onclick="toggleDraftOvertime()">잔업 빼기</button><span id="otQuickInfo" class="pay-compare-note"></span></div>
 <p class="pay-compare-note" id="shiftPreviewHint">주간특근 또는 야간특근을 눌러 저장 전에 예상 입금액을 비교할 수 있어.</p>
 <section class="pay-compare-panel" id="shiftPayPreview" aria-labelledby="shiftPreviewTitle" hidden>
   <h3 class="pay-compare-title" id="shiftPreviewTitle">특근 미리보기</h3>
   <p class="pay-compare-note" id="shiftPreviewPeriod"></p>
   <div class="pay-compare-totals">
     <div><span>현재 예상</span><strong id="shiftPayBefore"></strong></div>
-    <div><span>특근 적용 시</span><strong id="shiftPayAfter"></strong></div>
+    <div><span id="shiftPayAfterLabel">특근 적용 시</span><strong id="shiftPayAfter"></strong></div>
   </div>
   <div class="pay-compare-delta"><span>예상 입금 차이</span><strong id="shiftPayDelta" aria-live="polite"></strong></div>
   <p class="pay-compare-note">저장하기를 누르기 전까지 근무 기록은 바뀌지 않아.</p>
@@ -3766,6 +3809,13 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <div class="toast" id="toastBox"></div>
 <script>
   const STORAGE_KEY = 'shift_work_app_data_v17';
+  const PAY_BACKUP_UNDO_KEY = STORAGE_KEY + '_pre_file_import_v1';
+  const PAY_BACKUP_EXACT_KEY = '_backupExactLocalV1';
+  let payBackupExactLoad = false;
+  let payBackupDialogJob = null;
+  let payBackupReadSequence = 0;
+  let payBackupDefaults;
+
   const PATTERN = ['DAY','DAY','DAY','DAY','OFF','OFF','NIGHT','NIGHT','NIGHT','NIGHT','OFF','OFF'];
   const PHASE_NAMES = [
     '주간 1일차','주간 2일차','주간 3일차','주간 4일차',
@@ -3787,19 +3837,36 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     ABSENT: { label: '결근', cls: 'b-off' }
   };
 
-  // 음력 주요 공휴일 (설날·부처님오신날·추석: 2026~2036년)
+  // 한국 음력(윤달 제외): KoreanLunarCalendar 0.4.0의 한국천문연구원 기준으로 생성.
+  // https://github.com/usingsky/korean_lunar_calendar_py
+  // Regular lunar month dates only: New Year (1/1), Buddha's Birthday (4/8), Chuseok (8/15).
   const LUNAR_HOLIDAY_SEEDS = {
-    2026: { seollal: '2026-02-17', buddha: '2026-05-24', chuseok: '2026-09-25' },
-    2027: { seollal: '2027-02-07', buddha: '2027-05-13', chuseok: '2027-09-15' },
-    2028: { seollal: '2028-01-27', buddha: '2028-05-02', chuseok: '2028-10-03' },
-    2029: { seollal: '2029-02-13', buddha: '2029-05-20', chuseok: '2029-09-22' },
-    2030: { seollal: '2030-02-03', buddha: '2030-05-09', chuseok: '2030-09-12' },
-    2031: { seollal: '2031-01-23', buddha: '2031-05-28', chuseok: '2031-10-01' },
-    2032: { seollal: '2032-02-11', buddha: '2032-05-16', chuseok: '2032-09-19' },
-    2033: { seollal: '2033-01-31', buddha: '2033-05-06', chuseok: '2033-09-08' },
-    2034: { seollal: '2034-02-19', buddha: '2034-05-25', chuseok: '2034-09-27' },
-    2035: { seollal: '2035-02-08', buddha: '2035-05-15', chuseok: '2035-09-16' },
-    2036: { seollal: '2036-01-28', buddha: '2036-05-03', chuseok: '2036-10-04' }
+    2025: {seollal:'2025-01-29', buddha:'2025-05-05', chuseok:'2025-10-06'},
+    2026: {seollal:'2026-02-17', buddha:'2026-05-24', chuseok:'2026-09-25'},
+    2027: {seollal:'2027-02-07', buddha:'2027-05-13', chuseok:'2027-09-15'},
+    2028: {seollal:'2028-01-27', buddha:'2028-05-02', chuseok:'2028-10-03'},
+    2029: {seollal:'2029-02-13', buddha:'2029-05-20', chuseok:'2029-09-22'},
+    2030: {seollal:'2030-02-03', buddha:'2030-05-09', chuseok:'2030-09-12'},
+    2031: {seollal:'2031-01-23', buddha:'2031-05-28', chuseok:'2031-10-01'},
+    2032: {seollal:'2032-02-11', buddha:'2032-05-16', chuseok:'2032-09-19'},
+    2033: {seollal:'2033-01-31', buddha:'2033-05-06', chuseok:'2033-09-08'},
+    2034: {seollal:'2034-02-19', buddha:'2034-05-25', chuseok:'2034-09-27'},
+    2035: {seollal:'2035-02-08', buddha:'2035-05-15', chuseok:'2035-09-16'},
+    2036: {seollal:'2036-01-28', buddha:'2036-05-03', chuseok:'2036-10-04'},
+    2037: {seollal:'2037-02-15', buddha:'2037-05-22', chuseok:'2037-09-24'},
+    2038: {seollal:'2038-02-04', buddha:'2038-05-11', chuseok:'2038-09-13'},
+    2039: {seollal:'2039-01-24', buddha:'2039-04-30', chuseok:'2039-10-02'},
+    2040: {seollal:'2040-02-12', buddha:'2040-05-18', chuseok:'2040-09-21'},
+    2041: {seollal:'2041-02-01', buddha:'2041-05-07', chuseok:'2041-09-10'},
+    2042: {seollal:'2042-01-22', buddha:'2042-05-26', chuseok:'2042-09-28'},
+    2043: {seollal:'2043-02-10', buddha:'2043-05-16', chuseok:'2043-09-17'},
+    2044: {seollal:'2044-01-30', buddha:'2044-05-05', chuseok:'2044-10-05'},
+    2045: {seollal:'2045-02-17', buddha:'2045-05-24', chuseok:'2045-09-25'},
+    2046: {seollal:'2046-02-06', buddha:'2046-05-13', chuseok:'2046-09-15'},
+    2047: {seollal:'2047-01-26', buddha:'2047-05-02', chuseok:'2047-10-04'},
+    2048: {seollal:'2048-02-14', buddha:'2048-05-20', chuseok:'2048-09-22'},
+    2049: {seollal:'2049-02-02', buddha:'2049-05-09', chuseok:'2049-09-11'},
+    2050: {seollal:'2050-01-23', buddha:'2050-05-28', chuseok:'2050-09-30'}
   };
 
   const _yearHolidayCache = {};
@@ -3812,90 +3879,74 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 
   function getYearAutoHolidays(year) {
     if (_yearHolidayCache[year]) return _yearHolidayCache[year];
-    const map = {};
-    function addHol(dStr, label) {
-      if (map[dStr]) {
-        if (!map[dStr].includes(label)) map[dStr] += '·' + label;
-      } else {
-        map[dStr] = label;
-      }
+    const map = Object.create(null);
+    const events = [];
+    const statutory = Object.create(null);
+    const dayOfWeek = date => new Date(date + 'T00:00:00Z').getUTCDay();
+    function add(date, label) {
+      map[date] = map[date] ? map[date] + '·' + label : label;
     }
-    function nextAvailableWeekday(startStr) {
-      let cur = startStr;
-      while (true) {
-        const dow = new Date(cur + 'T00:00:00').getDay();
-        if (dow !== 0 && dow !== 6 && !map[cur]) return cur;
-        cur = addDaysToStr(cur, 1);
+    function event(date, label, substitute = 'none', festival = false) {
+      const dates = festival ? [addDaysToStr(date, -1), date, addDaysToStr(date, 1)] : [date];
+      const item = {label, dates, substitute, festival, last:dates[dates.length - 1]};
+      events.push(item);
+      for (const dateHere of dates) {
+        (statutory[dateHere] ||= []).push(item);
+        add(dateHere, dateHere === date ? label : label + '연휴');
       }
     }
 
-    // 1. 매년 고정 양력 공휴일
-    addHol(`${year}-01-01`, '신정');
-    addHol(`${year}-02-09`, '노조창립');
-    addHol(`${year}-03-01`, '삼일절');
-    addHol(`${year}-05-05`, '어린이날');
-    addHol(`${year}-06-06`, '현충일');
-    addHol(`${year}-07-01`, '테테창립');
-    addHol(`${year}-08-15`, '광복절');
-    addHol(`${year}-10-03`, '개천절');
-    addHol(`${year}-10-09`, '한글날');
-    addHol(`${year}-12-25`, '성탄절');
-
-    // 2. 음력 공휴일 (설날 3일, 부처님오신날, 추석 3일)
+    // 관공서의 공휴일에 관한 규정 제2·3조. 자동 생성은 정례 공휴일을 기준으로 함.
+    // https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1027161473
+    event(year + '-01-01', '신정');
+    event(year + '-03-01', '삼일절', 'weekend');
+    if (year >= 2026) {
+      event(year + '-05-01', '노동절', 'weekend');
+      event(year + '-07-17', '제헌절', 'weekend');
+    }
+    event(year + '-05-05', '어린이날', 'weekend');
+    event(year + '-06-06', '현충일');
+    event(year + '-08-15', '광복절', 'weekend');
+    event(year + '-10-03', '개천절', 'weekend');
+    event(year + '-10-09', '한글날', 'weekend');
+    event(year + '-12-25', '성탄절', 'weekend');
     const seed = LUNAR_HOLIDAY_SEEDS[year];
     if (seed) {
-      addHol(addDaysToStr(seed.seollal, -1), '설날연휴');
-      addHol(seed.seollal, '설날');
-      addHol(addDaysToStr(seed.seollal, 1), '설날연휴');
-
-      addHol(seed.buddha, '부처님오신날');
-
-      addHol(addDaysToStr(seed.chuseok, -1), '추석연휴');
-      addHol(seed.chuseok, '추석');
-      addHol(addDaysToStr(seed.chuseok, 1), '추석연휴');
+      event(seed.seollal, '설날', 'sunday', true);
+      event(seed.buddha, '부처님오신날', 'weekend');
+      event(seed.chuseok, '추석', 'sunday', true);
     }
 
-    // 3. 대체공휴일 자동 산출
-    const subTargets = [
-      { key: `${year}-02-09`, name: ' 노조창립' },
-      { key: `${year}-03-01`, name: '삼일절' },
-      { key: `${year}-05-05`, name: '어린이날' },
-      { key: `${year}-07-01`, name: '테테창립' },
-      { key: `${year}-08-15`, name: '광복절' },
-      { key: `${year}-10-03`, name: '개천절' },
-      { key: `${year}-10-09`, name: '한글날' },
-      { key: `${year}-12-25`, name: '성탄절' }
-    ];
-    if (seed) {
-      subTargets.push({ key: seed.buddha, name: '부처님오신날' });
+    // 이미 지정됐거나 공개 달력자료에 실린 비정례 날짜만 포함. 자체적으로 선거일을 예측하지 않음.
+    if (year === 2025) {
+      add('2025-01-27', '임시공휴일');
+      add('2025-06-03', '대통령선거(임시공휴일)');
     }
-    subTargets.forEach(item => {
-      const dow = new Date(item.key + 'T00:00:00').getDay();
-      const overlapped = map[item.key] && map[item.key].includes('·');
-      if (dow === 0 || dow === 6 || overlapped) {
-        const subDate = nextAvailableWeekday(addDaysToStr(item.key, 1));
-        addHol(subDate, `대체공휴일(${item.name})`);
+    if (year === 2026) add('2026-06-03', '전국동시지방선거');
+    if (year === 2028) add('2028-04-12', '국회의원선거');
+
+    const replacements = new Map();
+    // 독립된 주말 공휴일의 대체일이 같은 날이면 뒤로 순차 배정.
+    // 설날·추석은 토요일만 겹치면 대체하지 않으며, 평일 같은 날짜의 중복은 한 번만 센다.
+    for (const e of events) {
+      if (e.substitute === 'none') continue;
+      if (e.dates.some(d => dayOfWeek(d) === 0 || (e.substitute === 'weekend' && dayOfWeek(d) === 6))) {
+        replacements.set(e, {last:e.last,label:e.label});
       }
-    });
-
-    if (seed) {
-      [
-        { center: seed.seollal, name: '설날' },
-        { center: seed.chuseok, name: '추석' }
-      ].forEach(grp => {
-        const days = [addDaysToStr(grp.center, -1), grp.center, addDaysToStr(grp.center, 1)];
-        const needsSub = days.some(d => {
-          const dow = new Date(d + 'T00:00:00').getDay();
-          const overlapped = map[d] && map[d].includes('·');
-          return dow === 0 || overlapped;
-        });
-        if (needsSub) {
-          const subDate = nextAvailableWeekday(addDaysToStr(grp.center, 2));
-          addHol(subDate, `대체공휴일(${grp.name})`);
-        }
-      });
     }
-
+    for (const [date, sameDay] of Object.entries(statutory)) {
+      if (sameDay.length < 2 || [0,6].includes(dayOfWeek(date))) continue;
+      const eligible = sameDay.filter(e => e.substitute !== 'none');
+      if (!eligible.length) continue;
+      const lunarGroup = eligible.find(e => e.festival);
+      const preferred = lunarGroup || eligible.find(e => e.label === '부처님오신날') || eligible[0];
+      replacements.set(lunarGroup || date, { last:preferred.last, label:preferred.label });
+    }
+    for (const e of [...replacements.values()].sort((a,b) => a.last.localeCompare(b.last))) {
+      let date = addDaysToStr(e.last, 1);
+      while ([0,6].includes(dayOfWeek(date)) || map[date]) date = addDaysToStr(date, 1);
+      add(date, '대체공휴일(' + e.label + ')');
+    }
     _yearHolidayCache[year] = map;
     return map;
   }
@@ -3903,6 +3954,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   let currentYear = 2026;
   let currentMonth = 11; // 2026년 12월
   let editingDateStr = '';
+  let overtimeBeforeQuickRemoval;
   let selectedStatus = 'AUTO';
 
   let state = {
@@ -3982,6 +4034,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   },
   "autoHolidayOt": true,
   "customHolidays": {},
+  "recurringCustomHolidays": {},
   "allowances": [],
   "extraBonuses": {},
   "fixedInsurance": {
@@ -4471,7 +4524,8 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       tenureAllowanceRuleVersion: 2,
       ledger: mergedLedger,
       severanceExcludedKeys: mergedSevExcl,
-      customHolidays: { ...(state.customHolidays || {}), ...(parsed.customHolidays || {}) }
+      customHolidays: { ...(state.customHolidays || {}), ...(parsed.customHolidays || {}) },
+      recurringCustomHolidays: { ...(state.recurringCustomHolidays || {}), ...(parsed.recurringCustomHolidays || {}) }
     };
   }
 
@@ -4485,7 +4539,13 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        applyImportedStateObj(parsed);
+        if (parsed && parsed[PAY_BACKUP_EXACT_KEY] === true && isPayBackupMap(parsed.records)) {
+          delete parsed[PAY_BACKUP_EXACT_KEY];
+          state = parsed;
+          payBackupExactLoad = true;
+        } else {
+          applyImportedStateObj(parsed);
+        }
         ensureExtraBonusState();
       }
     } catch (e) {}
@@ -4494,7 +4554,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   function persistState() {
     ensureExtraBonusState();
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, serializePayBackupState(state, payBackupExactLoad));
     } catch (e) {}
   }
 
@@ -4579,12 +4639,11 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   }
 
   function getHolidayName(dateStr) {
-    if (state.customHolidays && state.customHolidays[dateStr]) {
-      return state.customHolidays[dateStr];
-    }
-    const y = Number(dateStr.slice(0, 4));
-    const autoMap = getYearAutoHolidays(y);
-    return autoMap[dateStr] || '';
+    const md = dateStr.slice(5);
+    const explicit = state.customHolidays?.[dateStr];
+    const recurring = validRecurringHolidayKey(md) && validPayBackupDate(dateStr) ? state.recurringCustomHolidays?.[md] : '';
+    const automatic = getYearAutoHolidays(Number(dateStr.slice(0, 4)))[dateStr];
+    return [...new Set([explicit, recurring, automatic].filter(label => typeof label === 'string' && label.trim()))].join(' · ');
   }
 
   function getPatternInfo(dateStr) {
@@ -4595,9 +4654,8 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     return { status: PATTERN[phaseIdx], phaseName: PHASE_NAMES[phaseIdx] };
   }
 
-  function getEffectiveDay(dateStr) {
+  function getEffectiveDay(dateStr, rec = state.records[dateStr]) {
     const pInfo = getPatternInfo(dateStr);
-    const rec = state.records[dateStr];
     const holName = getHolidayName(dateStr);
     const isAuto = !rec || rec.status === 'AUTO';
     let baseStatus = isAuto ? pInfo.status : rec.status;
@@ -4948,7 +5006,6 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     const enabled = state.ledgerEnabled && !state.simpleModeEnabled;
     const nav = document.getElementById('ledgerNavBtn');
     const tab = document.getElementById('tab-ledger');
-    const toggle = document.getElementById('ledgerEnabledToggle');
     if (nav) nav.style.display = enabled ? '' : 'none';
     if (tab && !enabled && tab.classList.contains('active')) {
       tab.classList.remove('active');
@@ -4956,7 +5013,6 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('onclick')?.includes("'calendar'")));
       window.scrollTo(0,0);
     }
-    if (toggle) { toggle.checked = state.ledgerEnabled; toggle.disabled = !!state.simpleModeEnabled; }
   }
 
   function setSimpleModeEnabled(enabled) {
@@ -4970,8 +5026,6 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     if (typeof state.simpleModeEnabled !== 'boolean') state.simpleModeEnabled = false;
     document.body.classList.toggle('simple-mode', state.simpleModeEnabled);
     applyLedgerVisibility();
-    const toggle = document.getElementById('simpleModeEnabledToggle');
-    if (toggle) toggle.checked = state.simpleModeEnabled;
     const headerToggle = document.getElementById('headerSimpleMode');
     if (headerToggle) headerToggle.setAttribute('aria-pressed', String(state.simpleModeEnabled));
     const headerState = document.getElementById('headerSimpleModeState');
@@ -5149,50 +5203,149 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     if(!first)return showToast('해당 연도에 없는 날짜입니다. 날짜와 윤달 여부를 확인해 주세요.');
     (state.occasions??=[]).push(e);ocEl('Name').value='';persistState();renderAll();showToast('양력 '+first+'에 등록했습니다.');
   }
-  function addCustomHoliday() {
-    const d = document.getElementById('customHolDate').value;
-    const name = document.getElementById('customHolName').value.trim() || '공휴일';
-    if (!d) {
-      showToast('날짜를 선택해 주세요.');
-      return;
-    }
-    state.customHolidays = state.customHolidays || {};
-    state.customHolidays[d] = name;
-    document.getElementById('customHolName').value = '';
-    persistState();
-    renderAll();
-    showToast(`${d} (${name}) 등록되었습니다.`);
+  function validRecurringHolidayKey(md) {
+    return /^\d{2}-\d{2}$/.test(md) && validPayBackupDate('2000-' + md);
   }
 
-  function deleteCustomHoliday(dateStr) {
-    if (state.customHolidays && state.customHolidays[dateStr]) {
-      delete state.customHolidays[dateStr];
-      persistState();
-      renderAll();
-      showToast('삭제되었습니다.');
+  function recurringHolidaySelection() {
+    const m = document.getElementById('customHolMonth').value.padStart(2,'0');
+    const d = document.getElementById('customHolDay').value.padStart(2,'0');
+    return m + '-' + d;
+  }
+
+  function updateRecurringHolidayDays(day) {
+    const month = document.getElementById('customHolMonth');
+    const dayEl = document.getElementById('customHolDay');
+    const last = new Date(2000, Number(month.value), 0).getDate();
+    const requested = Number(day ?? dayEl.value) || 1;
+    if (dayEl.options.length !== last) {
+      dayEl.replaceChildren();
+      for (let d = 1; d <= last; d++) {
+        const option = document.createElement('option');
+        option.value = String(d);
+        option.textContent = d + '일';
+        dayEl.append(option);
+      }
     }
+    dayEl.value = String(Math.min(requested, last));
+    updateCustomHolidayAction();
+  }
+
+  function updateCustomHolidayAction() {
+    document.getElementById('customHolSubmit').textContent =
+      Object.hasOwn(state.recurringCustomHolidays || {}, recurringHolidaySelection()) ? '이름 수정' : '추가';
+  }
+
+  function editCustomHoliday(md) {
+    const [month, day] = md.split('-').map(Number);
+    document.getElementById('customHolMonth').value = String(month);
+    updateRecurringHolidayDays(day);
+    const name = document.getElementById('customHolName');
+    name.value = state.recurringCustomHolidays[md];
+    name.focus();
+  }
+
+  function saveCustomHolidayMap(next, key = 'recurringCustomHolidays') {
+    const updated = { ...state, [key]: next };
+    try {
+      localStorage.setItem(STORAGE_KEY, serializePayBackupState(updated, payBackupExactLoad));
+    } catch (_) {
+      showToast('기기에 저장하지 못했어요. 공휴일을 변경하지 않았어요.');
+      return false;
+    }
+    state = updated;
+    renderAll();
+    return true;
+  }
+
+  function addCustomHoliday() {
+    const md = recurringHolidaySelection();
+    if (!validRecurringHolidayKey(md)) {
+      showToast('공휴일의 월·일을 확인해 주세요.');
+      return;
+    }
+    const input = document.getElementById('customHolName');
+    const custom = state.recurringCustomHolidays || {};
+    const editing = Object.hasOwn(custom, md);
+    const name = input.value.trim().slice(0,50) || (editing ? custom[md] : '직접 등록 공휴일');
+    if (/[<>]/.test(name)) {
+      showToast('공휴일 이름에는 꺾쇠(<, >)를 넣을 수 없어요.');
+      return;
+    }
+    if (!saveCustomHolidayMap({ ...custom, [md]: name })) return;
+    input.value = '';
+    showToast('매년 ' + formatRecurringHoliday(md) + (editing ? ' 공휴일 이름을 수정했어요.' : ' 공휴일로 추가했어요.'));
+  }
+
+  function formatRecurringHoliday(md) {
+    const [month,day] = md.split('-').map(Number);
+    return month + '월 ' + day + '일';
+  }
+
+  function deleteCustomHoliday(date, legacy = false) {
+    const key = legacy ? 'customHolidays' : 'recurringCustomHolidays';
+    if (!Object.hasOwn(state[key] || {}, date)) return;
+    const next = { ...state[key] };
+    delete next[date];
+    if (saveCustomHolidayMap(next,key)) showToast((legacy ? date : '매년 ' + formatRecurringHoliday(date)) + ' 공휴일을 지웠어요.');
   }
 
   function renderHolidaysBox() {
     ocRender();
-    const box = document.getElementById('holidayListBox');
-    const custom = state.customHolidays || {};
-    const customKeys = Object.keys(custom).sort();
+    updateRecurringHolidayDays();
+    const ownBox = document.getElementById('customHolidayListBox');
+    const autoBox = document.getElementById('holidayListBox');
+    const legacyBox = document.getElementById('legacyHolidayListBox');
+    const custom = state.recurringCustomHolidays || {};
+    const customKeys = Object.keys(custom).filter(validRecurringHolidayKey).sort();
+    const legacy = state.customHolidays || {};
+    const legacyKeys = Object.keys(legacy).filter(validPayBackupDate).sort();
+    const auto = getYearAutoHolidays(currentYear);
 
-    const autoYearMap = getYearAutoHolidays(currentYear);
-    const defaultKeys = Object.keys(autoYearMap).filter(k => !custom[k]).sort();
-
-    let html = '';
-    if (customKeys.length > 0) {
-      html += customKeys.map(k =>
-        `<span class="hol-chip">${k.slice(5)} ${custom[k]} <button onclick="deleteCustomHoliday('${k}')">✕</button></span>`
-      ).join('');
+    function renderChip(box, label, actions = []) {
+      const chip = document.createElement('span');
+      chip.className = 'hol-chip';
+      const text = document.createElement('span');
+      text.textContent = label;
+      chip.append(text);
+      for (const [caption, ariaLabel, action] of actions) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = caption;
+        button.setAttribute('aria-label', ariaLabel);
+        button.onclick = action;
+        chip.append(button);
+      }
+      box.append(chip);
     }
-    html += defaultKeys.map(k =>
-      `<span class="hol-chip" style="background:#f8fafc; color:#475569;">${k.slice(5)} ${autoYearMap[k]}</span>`
-    ).join('');
 
-    box.innerHTML = html || '<span style="font-size:12px; color:var(--sub);">등록된 공휴일이 없습니다.</span>';
+    ownBox.replaceChildren();
+    autoBox.replaceChildren();
+    legacyBox.replaceChildren();
+    document.getElementById('legacyHolidayDates').hidden = !legacyKeys.length;
+    for (const date of legacyKeys) {
+      renderChip(legacyBox, date + ' · ' + legacy[date], [
+        ['삭제', date + ' 1회 공휴일 삭제', () => deleteCustomHoliday(date, true)]
+      ]);
+    }
+    if (!customKeys.length) {
+      const empty = document.createElement('span');
+      empty.className = 'hol-custom-hint';
+      empty.textContent = '직접 등록한 날짜가 없어요.';
+      ownBox.append(empty);
+    }
+    for (const md of customKeys) {
+      const caption = '매년 ' + formatRecurringHoliday(md);
+      renderChip(ownBox, caption + ' · ' + custom[md], [
+        ['수정', caption + ' 공휴일 이름 수정', () => editCustomHoliday(md)],
+        ['삭제', caption + ' 공휴일 삭제', () => deleteCustomHoliday(md)]
+      ]);
+    }
+    document.getElementById('autoHolidayListTitle').textContent = currentYear + '년 자동 공휴일 · 대체공휴일';
+    for (const date of Object.keys(auto).sort()) {
+      renderChip(autoBox, date.slice(5) + ' · ' + auto[date]);
+    }
+    updateCustomHolidayAction();
   }
 
   function renderAnnualLeave() {
@@ -5451,16 +5604,59 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     const pay = getNextPayMonth(workYear, workMonth);
     const liveState = state;
     try {
-      // The payroll engine lazily initializes yearly defaults. Isolate those writes too.
-      state = JSON.parse(JSON.stringify(liveState));
-      const before = getPrevMonthPaidSalarySnapshot(pay.year, pay.monthIdx);
-      state.records[dateStr] = draft;
-      const after = getPrevMonthPaidSalarySnapshot(pay.year, pay.monthIdx);
-      const total = snap => snap.regularNetPay + snap.bonusNetPay + snap.marchRefundPay;
-      return { period: formatWorkPayPeriod(workYear, workMonth, pay.year, pay.monthIdx), before: total(before), after: total(after) };
+      const total = applyDraft => {
+        state = JSON.parse(JSON.stringify(liveState));
+        if (applyDraft) {
+          if (draft === null) delete state.records[dateStr];
+          else state.records[dateStr] = draft;
+        }
+        const snap = getPrevMonthPaidSalarySnapshot(pay.year, pay.monthIdx);
+        return snap.regularNetPay + snap.bonusNetPay + snap.marchRefundPay;
+      };
+      const before = total(false);
+      const after = total(true);
+      return { period: formatWorkPayPeriod(workYear, workMonth, pay.year, pay.monthIdx), before, after };
     } finally {
       state = liveState;
     }
+  }
+
+  function getOvertimeRemoval(dateStr, eff) {
+    if (!dateStr || dateStr.startsWith('2025-05-') ||
+      !['DAY','NIGHT','OT_DAY','OT_NIGHT'].includes(eff.status)) return null;
+    const configured = Number(state.shiftHours) || 10.5;
+    const base = Math.max(0, configured - 8);
+    // This is an absolute adjustment from the scheduled shift, not an incremental deduction.
+    const target = base ? -base : 0;
+    const current = Number(eff.extraOt) || 0;
+    return { target, current, done: current <= target + 1e-9, isNight: ['NIGHT','OT_NIGHT'].includes(eff.status) };
+  }
+
+  function canRestoreDraftOvertime(removal) {
+    return !!removal && removal.done && (removal.current < 0 ||
+      Number.isFinite(overtimeBeforeQuickRemoval));
+  }
+
+  function toggleDraftOvertime() {
+    if (!editingDateStr) return;
+    const draft = buildDayRecordDraft().record;
+    const removal = getOvertimeRemoval(editingDateStr, getEffectiveDay(editingDateStr, draft));
+    if (!removal) return;
+    const input = document.getElementById('modalExtraOt');
+    if (removal.done) {
+      if (!canRestoreDraftOvertime(removal)) return;
+      input.value = String(Number.isFinite(overtimeBeforeQuickRemoval) ? overtimeBeforeQuickRemoval : 0);
+      overtimeBeforeQuickRemoval = undefined;
+    } else {
+      overtimeBeforeQuickRemoval = removal.current;
+      input.value = String(removal.target);
+    }
+    renderShiftPayPreview();
+  }
+
+  function manualOvertimeChange() {
+    overtimeBeforeQuickRemoval = undefined;
+    renderShiftPayPreview();
   }
 
   function renderShiftPayPreview() {
@@ -5468,11 +5664,28 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     const hint = document.getElementById('shiftPreviewHint');
     const eligible = editingDateStr && editingDateStr >= (state.joinDate || '2025-05-19') &&
       !(editingDateStr >= '2025-04-01' && editingDateStr < '2025-05-01');
-    const show = !!eligible && (selectedStatus === 'OT_DAY' || selectedStatus === 'OT_NIGHT');
+    const draft = eligible ? buildDayRecordDraft() : null;
+    const removal = draft && getOvertimeRemoval(editingDateStr, getEffectiveDay(editingDateStr, draft.record));
+    const quickRow = document.getElementById('otQuickRow');
+    quickRow.hidden = !removal;
+    const quickButton = document.getElementById('otQuickBtn');
+    const canRestore = canRestoreDraftOvertime(removal);
+    quickButton.disabled = !removal || (removal.done && !canRestore);
+    quickButton.setAttribute('aria-pressed', String(!!removal?.done));
+    quickButton.textContent = removal?.done ? (canRestore ? '잔업 없음 ↩' : '잔업 없음') : '잔업 빼기';
+    quickButton.title = canRestore ? '한 번 더 눌러 원래 잔업으로' : '';
+    document.getElementById('otQuickInfo').textContent = canRestore ? '한 번 더 누르면 원래대로' :
+      removal?.isNight && removal.target < 0 ? '야간 인정시간도 −1시간' : '';
+    const special = selectedStatus === 'OT_DAY' || selectedStatus === 'OT_NIGHT';
+    const oldAdjustment = Number(state.records[editingDateStr]?.extraOt) || 0;
+    const changedOvertime = removal && draft.record.extraOt !== oldAdjustment;
+    const show = !!eligible && (special || changedOvertime);
     panel.hidden = !show;
     hint.hidden = !eligible || show;
     if (!show) return;
-    const snapshot = compareDraftShiftPay(editingDateStr, buildDayRecordDraft().record);
+    const snapshot = compareDraftShiftPay(editingDateStr, draft.shouldRemove ? null : draft.record);
+    document.getElementById('shiftPreviewTitle').textContent = changedOvertime ? '근무 조정 미리보기' : '특근 미리보기';
+    document.getElementById('shiftPayAfterLabel').textContent = changedOvertime ? '변경 적용 시' : '특근 적용 시';
     document.getElementById('shiftPreviewPeriod').textContent = snapshot.period + ' · 예상 세후 합계';
     document.getElementById('shiftPayBefore').textContent = formatCompareWon(snapshot.before);
     document.getElementById('shiftPayAfter').textContent = formatCompareWon(snapshot.after);
@@ -6020,11 +6233,14 @@ function renderAnnualCalendar(){
         cell.appendChild(allowBox);
       }
 
-      if (eff.extraOt !== 0) {
+      const noOvertime = getOvertimeRemoval(dateStr, eff)?.done &&
+        (eff.extraOt < 0 || Number.isFinite(state.records[dateStr]?.extraOtBeforeQuickRemoval));
+      if (eff.extraOt !== 0 || noOvertime) {
         const sub = document.createElement('div');
         sub.className = 'sub-tag';
         sub.style.color = eff.extraOt < 0 ? '#2563eb' : 'var(--ot-text)';
-        sub.textContent = `${eff.extraOt > 0 ? '+' : ''}${eff.extraOt}h`;
+        if (noOvertime) sub.classList.add('ot-off-mark');
+        sub.textContent = noOvertime ? '잔업X' : `${eff.extraOt > 0 ? '+' : ''}${eff.extraOt}h`;
         cell.appendChild(sub);
       }
 
@@ -7789,6 +8005,7 @@ function renderAnnualCalendar(){
       rec.lateShiftType || (pInfo.status === 'NIGHT' ? 'NIGHT' : 'DAY');
     document.getElementById('modalWorkedHours').value =
       (rec.workedHours !== undefined && rec.workedHours !== '') ? rec.workedHours : (Number(state.shiftHours) || 10.5);
+    overtimeBeforeQuickRemoval = Number.isFinite(rec.extraOtBeforeQuickRemoval) ? rec.extraOtBeforeQuickRemoval : undefined;
     document.getElementById('modalExtraOt').value = rec.extraOt || 0;
     const isMay2025Entry = dateStr >= '2025-05-19' && dateStr <= '2025-05-31';
     const mayFields = document.getElementById('may2025PayFields');
@@ -7846,6 +8063,7 @@ function renderAnnualCalendar(){
   }
 
   function toggleExtraOtSign() {
+    overtimeBeforeQuickRemoval = undefined;
     const inp = document.getElementById('modalExtraOt');
     const raw = String(inp.value || '').trim();
     if (!raw || raw === '0') {
@@ -7878,17 +8096,24 @@ function renderAnnualCalendar(){
     const mayHourlyWage = isMay2025Entry ? Math.max(0, Number(document.getElementById('modalMayHourlyWage').value) || 0) : undefined;
     const mayWorkedHours = isMay2025Entry ? Math.max(0, Number(document.getElementById('modalMayWorkedHours').value) || 0) : undefined;
     const hasMayPayInput = isMay2025Entry && (mayHourlyWage > 0 || mayWorkedHours > 0);
+    const record = {
+      ...(state.records[editingDateStr] || {}),
+      status: selectedStatus,
+      lateShiftType,
+      workedHours: isNaN(workedHours) ? (Number(state.shiftHours) || 10.5) : workedHours,
+      extraOt,
+      memo,
+      ...(isMay2025Entry ? { mayHourlyWage, mayWorkedHours } : {})
+    };
+    const removal = getOvertimeRemoval(editingDateStr, getEffectiveDay(editingDateStr, record));
+    delete record.extraOtBeforeQuickRemoval;
+    if (removal?.done && Number.isFinite(overtimeBeforeQuickRemoval)) {
+      record.extraOtBeforeQuickRemoval = overtimeBeforeQuickRemoval;
+    }
     return {
-      shouldRemove: selectedStatus === 'AUTO' && extraOt === 0 && !memo && !hasMayPayInput,
-      record: {
-        ...(state.records[editingDateStr] || {}),
-        status: selectedStatus,
-        lateShiftType,
-        workedHours: isNaN(workedHours) ? (Number(state.shiftHours) || 10.5) : workedHours,
-        extraOt,
-        memo,
-        ...(isMay2025Entry ? { mayHourlyWage, mayWorkedHours } : {})
-      }
+      shouldRemove: selectedStatus === 'AUTO' && extraOt === 0 && !memo && !hasMayPayInput &&
+        record.extraOtBeforeQuickRemoval === undefined,
+      record
     };
   }
 
@@ -7902,9 +8127,16 @@ function renderAnnualCalendar(){
       }
     }
     const { shouldRemove, record } = buildDayRecordDraft();
-    if (shouldRemove) delete state.records[editingDateStr];
-    else state.records[editingDateStr] = record;
-    persistState();
+    const updated = { ...state, records: { ...state.records } };
+    if (shouldRemove) delete updated.records[editingDateStr];
+    else updated.records[editingDateStr] = record;
+    try {
+      localStorage.setItem(STORAGE_KEY, serializePayBackupState(updated, payBackupExactLoad));
+    } catch (_) {
+      showToast('기기에 저장하지 못했어요. 기록을 변경하지 않았어요.');
+      return;
+    }
+    state = updated;
     closeModal();
     renderCalendar();
     renderSalary();
@@ -7921,32 +8153,215 @@ function renderAnnualCalendar(){
     showToast('기본 패턴으로 초기화되었습니다.');
   }
 
+  function isPayBackupMap(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function serializePayBackupState(value, exactMode) {
+    return JSON.stringify(exactMode ? {...value, [PAY_BACKUP_EXACT_KEY]: true} : value);
+  }
+
+  function validPayBackupDate(day) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+    const date = new Date(day + 'T00:00:00Z');
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
+  }
+
+  function validatePayBackupPayload(payload) {
+    if (!isPayBackupMap(payload) || !isPayBackupMap(payload.records) ||
+        (payload.anchorDate !== undefined && (typeof payload.anchorDate !== 'string' || !validPayBackupDate(payload.anchorDate)))) {
+      throw new Error('not payroll backup');
+    }
+    // Review uses textContent. Existing ledger markup also puts group labels into inline JS
+    // and some names into quoted attributes, so validate those contexts before restoring.
+    const unsafeGroup = /[<>"'\\\r\n\u2028\u2029]|&(?:#(?:\d|x[\da-f])|quot|apos|bsol|newline|tab)/i;
+    const queue = [[payload, []]];
+    while (queue.length) {
+      const [obj, path] = queue.pop();
+      if (path.length > 24) throw new Error('nested backup');
+      const groupValues = path.includes('yearlyExpenseGroups') || path.includes('yearlyGroups');
+      const groupKeys = path[0] === 'ledger' && path[1] === 'yearlyGroupCategories' && path.length === 3;
+      for (const [key, value] of Object.entries(obj)) {
+        if (['__proto__','constructor','prototype'].includes(key) || /[<>]/.test(key) ||
+            (groupKeys && unsafeGroup.test(key)) ||
+            (path[0] === 'customHolidays' && path.length === 1 && !validPayBackupDate(key)) ||
+            (path[0] === 'recurringCustomHolidays' && path.length === 1 && !validRecurringHolidayKey(key))) {
+          throw new Error('unsupported key');
+        }
+        if (value && typeof value === 'object') queue.push([value, [...path, key]]);
+        if (typeof value === 'string' &&
+            (/[<>]/.test(value) ||
+             ((key === 'id' || key === 'loanId') && !/^\d+$/.test(value)) ||
+             ((groupValues || key === 'group' || key === 'groupName') && unsafeGroup.test(value)) ||
+             (key === 'name' && (path.includes('yearlyGroupCategories') || path.includes('loans')) && /"/.test(value)))) {
+          throw new Error('unsupported text');
+        }
+      }
+    }
+    for (const key of ['yearlyWages','yearlyFixedInsurance','yearlyAnnualLeave','customHolidays','recurringCustomHolidays','ledger']) {
+      if (payload[key] !== undefined && !isPayBackupMap(payload[key])) throw new Error('invalid section');
+    }
+    if (payload.yearlyWages && Object.values(payload.yearlyWages).some(x => !isPayBackupMap(x))) throw new Error('invalid wage settings');
+    if (payload.ledger && payload.ledger.fixedExpenses !== undefined && !Array.isArray(payload.ledger.fixedExpenses)) throw new Error('invalid ledger');
+    for (const [date, record] of Object.entries(payload.records)) {
+      if (!validPayBackupDate(date) || !isPayBackupMap(record) ||
+          (record.status !== undefined && record.status !== 'AUTO' && !Object.hasOwn(STATUS_META, record.status)) ||
+          (record.extraOt !== undefined && !Number.isFinite(Number(record.extraOt)))) throw new Error('invalid work record');
+    }
+  }
+
+  function describePayBackup(payload) {
+    const dates = Object.keys(payload.records || {}).filter(validPayBackupDate).sort();
+    return { count: dates.length, range: dates.length
+      ? dates[0] + (dates.length > 1 ? ' ~ ' + dates.at(-1) : '') : '기록 없음' };
+  }
+
+  function backupDateDisplay(value) {
+    const when = value ? new Date(value) : null;
+    return when && Number.isFinite(when.getTime()) ? when.toLocaleString('ko-KR', {dateStyle:'medium', timeStyle:'short'}) : '';
+  }
+
   function exportData() {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({...state, _shiftBackup: {version: 1, savedAt: new Date().toISOString()}}, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `근무급여백업_${formatDateStr(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())}.json`;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function importData(event) {
-    const file = event.target.files[0];
+  function refreshPayBackupUndo() {
+    const btn = document.getElementById('payBackupUndo');
+    if (!btn) return;
+    try { btn.hidden = !localStorage.getItem(PAY_BACKUP_UNDO_KEY); }
+    catch (_) { btn.hidden = true; }
+  }
+
+  function showPayBackupDialog(job, details) {
+    const dialog = document.getElementById('payBackupReview');
+    if (dialog.open) dialog.close();
+    payBackupDialogJob = job;
+    const undo = job.kind === 'undo';
+    document.getElementById('payBackupReviewTitle').textContent = undo ? '불러오기 되돌리기' : '백업 미리보기';
+    document.getElementById('payBackupFileLabel').textContent = undo ? '이 브라우저에 저장된 복원 직전 상태' : job.fileName;
+    const facts = document.getElementById('payBackupFacts');
+    facts.replaceChildren();
+    for (const [label, value] of details) {
+      const row = document.createElement('div');
+      const dt = document.createElement('dt');
+      const dd = document.createElement('dd');
+      dt.textContent = label;
+      dd.textContent = value;
+      row.append(dt, dd);
+      facts.append(row);
+    }
+    document.getElementById('payBackupWarning').textContent = undo
+      ? '마지막 불러오기 이후 수정한 내용은 사라져요. 필요한 경우 먼저 백업 파일을 저장하세요.'
+      : '현재 근무기록·급여 설정·가계부가 백업 내용으로 바뀌어요. 불러오기 직전 상태를 이 브라우저에 한 번만 보관해요.';
+    document.getElementById('payBackupConfirm').textContent = undo ? '되돌리기' : '불러오기';
+    dialog.showModal();
+  }
+
+  async function importData(event) {
+    const input = event.target;
+    const file = input.files && input.files[0];
+    input.value = '';
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      try {
-        const imported = JSON.parse(e.target.result);
-        applyImportedStateObj(imported);
-        persistState();
-        renderAll();
-        showToast('백업 데이터를 불러왔습니다!');
-      } catch (err) {
-        showToast('올바른 백업 JSON 파일이 아닙니다.');
+    const sequence = ++payBackupReadSequence;
+    try {
+      if (file.size > 8 * 1024 * 1024) throw new Error('oversized backup');
+      const payload = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+      if (sequence !== payBackupReadSequence) return;
+      validatePayBackupPayload(payload);
+      const saved = isPayBackupMap(payload._shiftBackup) ? backupDateDisplay(payload._shiftBackup.savedAt) : '';
+      const filenameDate = /(?:^|_)(\d{4}-\d{2}-\d{2})(?:\s*\(\d+\))?\.json$/i.exec(file.name);
+      const fileDate = filenameDate && validPayBackupDate(filenameDate[1]) ? filenameDate[1] : '';
+      const { count, range } = describePayBackup(payload);
+      delete payload._shiftBackup;
+      delete payload[PAY_BACKUP_EXACT_KEY];
+      showPayBackupDialog(
+        {kind:'import', payload, fileName:file.name, storage:localStorage.getItem(STORAGE_KEY), token:JSON.stringify(state)},
+        [[saved ? '백업 저장일' : fileDate ? '백업일 (파일명)' : '백업 저장일', saved || fileDate || '기록 없음'],
+        ['기록 날짜', range], ['저장된 근무기록', count.toLocaleString('ko-KR') + '일']]
+      );
+    } catch (_) {
+      if (sequence === payBackupReadSequence) showToast('읽을 수 있는 근무급여 백업 JSON인지 확인해 주세요.');
+    }
+  }
+
+  function openPayBackupUndo() {
+    ++payBackupReadSequence;
+    try {
+      const undoRaw = localStorage.getItem(PAY_BACKUP_UNDO_KEY);
+      if (!undoRaw) { refreshPayBackupUndo(); return; }
+      const snapshot = JSON.parse(undoRaw);
+      if (!snapshot || !isPayBackupMap(snapshot.data) || !isPayBackupMap(snapshot.data.records)) throw new Error('missing undo');
+      const {count, range} = describePayBackup(snapshot.data);
+      showPayBackupDialog(
+        {kind:'undo', payload:snapshot.data, undoRaw, storage:localStorage.getItem(STORAGE_KEY), token:JSON.stringify(state)},
+        [['복원 직전 시각', backupDateDisplay(snapshot.at) || '기록 없음'], ['기록 날짜', range],
+        ['저장된 근무기록', count.toLocaleString('ko-KR') + '일']]
+      );
+    } catch (_) { showToast('되돌릴 기록을 읽을 수 없어요.'); }
+  }
+
+  function confirmPayBackup() {
+    const job = payBackupDialogJob;
+    const dialog = document.getElementById('payBackupReview');
+    if (!job || !dialog.open) return;
+    dialog.close();
+    payBackupDialogJob = null;
+    const previous = state;
+    const wasExact = payBackupExactLoad;
+    let oldUndo;
+    let wroteUndo = false;
+    let wroteData = false;
+    try {
+      if (localStorage.getItem(STORAGE_KEY) !== job.storage || JSON.stringify(state) !== job.token) {
+        showToast('미리보기 이후 데이터가 바뀌었어요. 다시 열어 확인해 주세요.');
+        return;
       }
-    };
-    reader.readAsText(file);
+      oldUndo = localStorage.getItem(PAY_BACKUP_UNDO_KEY);
+      if (job.kind === 'undo' && oldUndo !== job.undoRaw) {
+        refreshPayBackupUndo();
+        showToast('되돌릴 기록이 바뀌었어요. 다시 확인해 주세요.');
+        return;
+      }
+      if (job.kind === 'import') {
+        // Normalize older files with built-in defaults, not with the current user's editable data.
+        state = JSON.parse(payBackupDefaults);
+        applyImportedStateObj(job.payload);
+        ensureExtraBonusState();
+        localStorage.setItem(PAY_BACKUP_UNDO_KEY, JSON.stringify({at:new Date().toISOString(), data:previous}));
+        wroteUndo = true;
+      } else {
+        state = job.payload;
+      }
+      payBackupExactLoad = true;
+      localStorage.setItem(STORAGE_KEY, serializePayBackupState(state, true));
+      wroteData = true;
+      renderAll();
+      if (job.kind === 'undo') localStorage.removeItem(PAY_BACKUP_UNDO_KEY);
+      refreshPayBackupUndo();
+      showToast(job.kind === 'undo' ? '불러오기 전 상태로 되돌렸어요.' : '백업을 불러왔어요. 설정에서 되돌릴 수 있어요.');
+    } catch (_) {
+      state = previous;
+      payBackupExactLoad = wasExact;
+      try {
+        if (wroteData) {
+          if (job.storage === null) localStorage.removeItem(STORAGE_KEY);
+          else localStorage.setItem(STORAGE_KEY, job.storage);
+        }
+        if (wroteUndo) {
+          if (oldUndo === null) localStorage.removeItem(PAY_BACKUP_UNDO_KEY);
+          else localStorage.setItem(PAY_BACKUP_UNDO_KEY, oldUndo);
+        }
+      } catch (_) {}
+      if (wroteData) { try { renderAll(); } catch (_) {} }
+      refreshPayBackupUndo();
+      showToast('백업을 적용할 수 없어요. 파일과 브라우저 저장 공간을 확인해 주세요.');
+    }
   }
 
   function getCalendarMonthRefDate(year, monthIdx) {
@@ -10128,8 +10543,10 @@ function renderAnnualCalendar(){
     applyTheme(saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   })();
 
+  payBackupDefaults = JSON.stringify(state);
   loadState();
   ensureExtraBonusState();
+  refreshPayBackupUndo();
   applyLedgerVisibility();
   applySimpleModeVisibility();
   renderAll();
@@ -10368,7 +10785,7 @@ window.iosAsk=message=>new Promise(resolve=>{
  panel.returnValue='';panel.addEventListener('close',()=>resolve(panel.returnValue==='yes'),{once:true});panel.showModal();
 });
 panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}});
-const titles={loanThemeInput:'대출 카드 색상',agTime:'일정 시간',ocYear:'시작 연도',ocMonth:'월 선택',ocDay:'일 선택',joinDateInput:'입사일',anchorDate:'교대근무 기준일',customHolDate:'공휴일 날짜',taxReductionStartDate:'감면 시작일',loanStartDateInput:'대출 시작일',loanEndDateInput:'대출 만기일',newFixedExpType:'지출 유형',newFixedExpGroup:'그룹 선택',newFixedExpScope:'적용 기간',ledgerSaveMode:'저축 방식',anchorPhase:'기준일 근무',modalLateShiftType:'지각 근무 유형'};
+const titles={loanThemeInput:'대출 카드 색상',agTime:'일정 시간',ocYear:'시작 연도',ocMonth:'월 선택',ocDay:'일 선택',joinDateInput:'입사일',anchorDate:'교대근무 기준일',customHolMonth:'공휴일 월 선택',customHolDay:'공휴일 일 선택',taxReductionStartDate:'감면 시작일',loanStartDateInput:'대출 시작일',loanEndDateInput:'대출 만기일',newFixedExpType:'지출 유형',newFixedExpGroup:'그룹 선택',newFixedExpScope:'적용 기간',ledgerSaveMode:'저축 방식',anchorPhase:'기준일 근무',modalLateShiftType:'지각 근무 유형'};
 function commit(n,val){
  const before=n.value;
  if(n.tagName==='SELECT')n.selectedIndex=val;else n.value=val;
@@ -11292,5 +11709,122 @@ html[data-theme] #leaveQuantityCard {
     <div id="leaveQuantityResult"></div>
   </div>
 </dialog>
+<style id="night-palette-refined">
+/* Night palette. Light mode and all layout / calculation rules are unchanged. */
+html[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#111319; --card:#1c2029; --paper:#1c2029; --soft:#272d39;
+  --text:#f1f3f8; --sub:#b1bacb; --border:#394151;
+  --primary:#8bc3ff; --ink:#8bc3ff; --primary-light:#243852;
+  --bar:rgba(24,28,37,.96); --glass-edge:#424a5a;
+  --premium-surface:var(--card); --premium-inset:var(--soft);
+  --premium-edge:var(--border); --premium-accent:var(--primary);
+  --lav-glass:#312e47; --blue-glass:#243852;
+  --read-line:var(--border); --read-soft:var(--soft); --read-muted:var(--sub);
+  --day-bg:#433326; --day-text:#ffd39a;
+  --night-bg:#322e4d; --night-text:#ded0ff;
+  --off-bg:#2b303c; --off-text:#c9d0df;
+  --ot-bg:#482e3a; --ot-text:#ffb0c0;
+  --leave-bg:#243952; --leave-text:#a9d4ff;
+  --health-bg:#3c2e49; --health-text:#f1c7ff;
+  background:#111319!important;
+}
+html[data-theme="dark"] body {
+  background:var(--bg)!important;color:var(--text)!important;
+}
+html[data-theme="dark"] body header,
+html[data-theme="dark"] body .bottom-nav {
+  background:var(--bar)!important;
+  border-color:var(--border)!important;
+}
+html[data-theme="dark"] body .bottom-nav .nav-btn {color:var(--sub)!important}
+html[data-theme="dark"] body .bottom-nav .nav-btn.active {
+  background:var(--primary-light)!important;color:var(--primary)!important;
+  box-shadow:inset 0 0 0 1px #435d7b!important;
+}
+html[data-theme="dark"] body :is(.btn-outline,.agBtn,.hubTile,.hubResult,.calendar-picker-option,.hol-custom-panel) {
+  background:var(--soft)!important;color:var(--text)!important;border-color:var(--border)!important;
+}
+html[data-theme="dark"] body .btn:not(.btn-outline) {
+  background:#31547d!important;color:#f5f8ff!important;box-shadow:none!important;
+}
+html[data-theme="dark"] body :is(.hubTile,.calendar-picker-option)[aria-pressed="true"],
+html[data-theme="dark"] body .status-opt.selected {
+  color:var(--primary)!important;background:var(--primary-light)!important;border-color:#5679a3!important;
+}
+html[data-theme="dark"] body :is(input,textarea)::placeholder {color:#a5aec0!important;opacity:1}
+html[data-theme="dark"] body #calendarGrid .cal-cell.occasion,
+html[data-theme="dark"] body #calendarGrid .cal-cell.occasion.mint {background:#2b2637!important}
+html[data-theme="dark"] body #calendarGrid .cal-cell.occasion.today,
+html[data-theme="dark"] body #calendarGrid .cal-cell.occasion.mint.today {background:#332d43!important}
+html[data-theme="dark"] body #calendarGrid .today .cal-date {
+  color:#142132!important;background:var(--primary)!important;
+}
+html[data-theme="dark"] body #calendarGrid :is(.cal-date.sun,.cal-date.hol-date):not(.today .cal-date) {color:#ff9eaf!important}
+html[data-theme="dark"] body #calendarGrid .cal-date.sat:not(.today .cal-date) {color:var(--primary)!important}
+html[data-theme="dark"] body #calendarGrid .badge.b-night {background:var(--night-bg)!important;color:var(--night-text)!important}
+html[data-theme="dark"] body #calendarGrid .badge.b-health {background:var(--health-bg)!important;color:var(--health-text)!important}
+html[data-theme="dark"] body #calendarGrid .cal-allow-night {color:var(--night-text)!important}
+html[data-theme="dark"] body #calendarGrid .ot-off-mark {color:#a6cdff!important}
+html[data-theme="dark"] body #annualCalendar .annual-day.DAY:not(.is-today) {background:var(--day-bg)!important;color:var(--day-text)!important}
+html[data-theme="dark"] body #annualCalendar .annual-day.NIGHT:not(.is-today) {background:var(--night-bg)!important;color:var(--night-text)!important}
+html[data-theme="dark"] body #annualCalendar .annual-day.OFF:not(.is-today) {background:var(--off-bg)!important;color:var(--off-text)!important}
+html[data-theme="dark"] body #annualCalendar .annual-day:is(.OT_DAY,.OT_NIGHT,.ABSENT):not(.is-today) {background:var(--ot-bg)!important;color:var(--ot-text)!important}
+html[data-theme="dark"] body #annualCalendar .annual-day:is(.LEAVE,.HALF,.VACATION):not(.is-today) {background:var(--leave-bg)!important;color:var(--leave-text)!important}
+html[data-theme="dark"] body #annualCalendar .annual-day.HEALTH:not(.is-today) {background:var(--health-bg)!important;color:var(--health-text)!important}
+html[data-theme="dark"] body #annualCalendar .annual-day.is-today {color:#142132!important}
+html[data-theme="dark"] body :is(.hol-pill,.hol-chip) {
+  background:#412c37!important;color:#ffb5c4!important;border-color:#593b4a!important;
+}
+html[data-theme="dark"] body :is(.hol-custom-list .hol-chip,.hol-custom-list .hol-chip button) {
+  background:var(--soft)!important;color:var(--text)!important;border-color:var(--border)!important;
+}
+html[data-theme="dark"] body :is(#tab-salary,#tab-ledger) {
+  --read-surface:var(--card);--read-soft:var(--soft);--read-line:var(--border);--read-muted:var(--sub);
+  --read-blue:#8bc3ff;--read-red:#ff97aa;--read-green:#a1cbff;--read-purple:#ddc4ff;
+}
+html[data-theme="dark"] body #tab-salary .net-pay-box {
+  background:linear-gradient(115deg,#213049,#263b57)!important;
+  box-shadow:inset 0 0 0 1px #3b516f!important;
+}
+html[data-theme="dark"] body #tab-ledger .ledger-hero {
+  background:linear-gradient(115deg,#272839,#35324b)!important;
+  box-shadow:inset 0 0 0 1px #48465f!important;
+}
+html[data-theme="dark"] body #tab-salary .net-pay-box #netPayDisplay {color:#b6daff!important}
+html[data-theme="dark"] body #tab-ledger .ledger-hero #ledgerGrandTotalDisplay {color:#e7d8ff!important}
+html[data-theme="dark"] body #tab-ledger .ledger-hero #ledgerTotalInvestAccDisplay {color:#ffda9e!important}
+html[data-theme="dark"] body .ledger-table tr.active-month-row td {background:#302d45!important}
+html[data-theme="dark"] body .ledger-year-card.current-yr {background:#2c2b40!important;border-color:#484761!important}
+html[data-theme="dark"] body #annualLeaveFoldBody :is(.leave-val,.leave-stat-val) {color:var(--primary)}
+html[data-theme="dark"] #leaveQuantityCard {
+  --leave-salary-card:var(--card);--leave-salary-soft:var(--soft);--leave-salary-line:var(--border);
+  --leave-salary-muted:var(--sub);--leave-salary-blue:#8bc3ff;--leave-salary-red:#ff97aa;
+  box-shadow:0 18px 58px #0007;
+}
+html[data-theme="dark"] :is(#leaveQuantityCard,#payBackupReview,#planner,#iosPanel)::backdrop {background:#090b11b8}
+html[data-theme="dark"] body #calendarGrid .badge.b-day{background:var(--day-bg)!important;color:var(--day-text)!important}
+html[data-theme="dark"] body #calendarGrid .badge.b-off{background:var(--off-bg)!important;color:var(--off-text)!important}
+html[data-theme="dark"] body #calendarGrid .badge.b-ot{background:var(--ot-bg)!important;color:var(--ot-text)!important}
+html[data-theme="dark"] body #calendarGrid .badge.b-leave{background:var(--leave-bg)!important;color:var(--leave-text)!important}
+html[data-theme="dark"] body #tab-calendar #annualLeaveFoldCard{background:var(--card)!important}
+html[data-theme="dark"] body #monthSummary .sum-box:nth-child(1){background:var(--day-bg)!important;color:var(--day-text)!important}
+html[data-theme="dark"] body #monthSummary .sum-box:nth-child(2){background:var(--night-bg)!important;color:var(--night-text)!important}
+html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3){background:var(--ot-bg)!important;color:var(--ot-text)!important}
+html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:var(--ot-text)!important}
+html[data-theme="dark"] body #monthSummary .sum-box:nth-child(4){background:var(--leave-bg)!important;color:var(--leave-text)!important}
+html[data-theme="dark"] body #tab-calendar .cal-mini-pay{background:#202e43!important}
+html[data-theme="dark"] body #tab-calendar .cal-mini-leave{background:#302b42!important}
+html[data-theme="dark"] body #tab-calendar :is(.cal-mini-leave-left,.cal-mini-leave-val){color:var(--night-text)!important}
+html[data-theme="dark"] body #tab-calendar .cal-mini-net{color:#a8ceff!important}
+html[data-theme="dark"] body #tab-ledger .loan-add-square{
+  background:#282c3b!important;color:#d8c8ff!important;border-color:#8676a9!important;
+}
+html[data-theme="dark"] body #tab-ledger .loan-add-square :not(.loan-add-plus){color:#d8c8ff!important}
+html[data-theme="dark"] body #tab-ledger .loan-add-plus{background:#4a4166!important;color:#f2e8ff!important}
+html[data-theme="dark"] body #tab-salary .year-banner button{
+  background:#29476a!important;color:#e0efff!important;box-shadow:inset 0 0 0 1px #526e92!important;
+}
+</style>
 </body>
 </html>
