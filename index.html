@@ -3330,12 +3330,12 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <div class="mc-value mc-red" id="mcFixedTotal">0원</div>
     <div id="mcFixedCompare" class="mc-muted"></div>
     <div class="mc-simple-action-row"><button type="button" class="mc-btn mc-primary" onclick="mcOpenItem('fixed')">＋ 지출 추가</button><button type="button" class="mc-btn" onclick="mcOpenBatch('fixed')">금액 일괄 수정</button></div></div>
-    <details class="mc-more-tools" ontoggle="mcCloseTools(this,'fixed')"><summary>그룹·기타 관리</summary>
-      <div class="mc-actions mc-tools mc-tools-three"><button type="button" class="mc-btn" onclick="mcOpenGroup('fixed')">＋ 그룹 추가</button><button type="button" class="mc-btn" onclick="mcOpenCopy('fixed')">전월 항목 복사</button><button type="button" class="mc-btn" onclick="mcOpenCopy('fixed',true)">전년도 항목 가져오기</button><button type="button" class="mc-btn" onclick="mcToggleAll('fixed')">그룹 접기/펼치기</button></div>
+    <details class="mc-more-tools" ontoggle="mcCloseTools(this,'fixed')"><summary>기타 관리</summary>
+      <div class="mc-actions mc-tools mc-tools-three"><button type="button" class="mc-btn" onclick="mcOpenCopy('fixed')">전월 항목 복사</button><button type="button" class="mc-btn" onclick="mcOpenCopy('fixed',true)">전년도 항목 가져오기</button><button type="button" class="mc-btn" onclick="mcToggleAll('fixed')">그룹 접기/펼치기</button></div>
       <input id="mcFixedSearch" type="search" placeholder="고정지출 이름 검색" aria-label="고정지출 검색" oninput="mcRenderLists()">
     </details>
   </div>
-  <div class="mc-list-caption"><b>등록된 지출</b><span>금액을 누르면 바로 수정</span></div>
+  <div class="mc-list-caption mc-group-list-caption"><b>등록된 지출</b><button type="button" class="mc-btn mc-group-create" onclick="mcOpenGroup('fixed')">＋ 그룹 추가</button></div>
   <div id="mcFixedList"></div><div id="mcFixedSkipped"></div>
 </section>
 <section class="mc-page" data-mc-page="invest" hidden>
@@ -3344,12 +3344,12 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <div class="mc-value" id="mcInvestTotal">0원</div>
     <div class="mc-simple-action-row"><button type="button" class="mc-btn mc-primary" onclick="mcOpenItem('invest')">＋ 투자 추가</button><button type="button" class="mc-btn" onclick="mcForecastOpen()">수익률 설정</button></div></div>
     <div class="mc-invest-grid"><div><small>올해 예상 납입</small><b id="mcInvestYear">0원</b></div><div><small>선택 월까지 누적 원금</small><b id="mcInvestAcc">0원</b></div></div>
-    <details class="mc-more-tools" ontoggle="mcCloseTools(this,'invest')"><summary>그룹·기타 관리</summary>
-      <div class="mc-actions mc-tools mc-tools-three"><button type="button" class="mc-btn" onclick="mcOpenGroup('invest')">＋ 그룹 추가</button><button type="button" class="mc-btn" onclick="mcOpenAllocate()">비중 배분</button><button type="button" class="mc-btn" onclick="mcOpenBatch('invest')">금액 일괄 수정</button><button type="button" class="mc-btn" onclick="mcOpenCopy('invest')">전월 항목 복사</button><button type="button" class="mc-btn" onclick="mcOpenCopy('invest',true)">전년도 항목 가져오기</button><button type="button" class="mc-btn" onclick="mcToggleAll('invest')">그룹 접기/펼치기</button></div>
+    <details class="mc-more-tools" ontoggle="mcCloseTools(this,'invest')"><summary>기타 관리</summary>
+      <div class="mc-actions mc-tools mc-tools-three"><button type="button" class="mc-btn" onclick="mcOpenAllocate()">비중 배분</button><button type="button" class="mc-btn" onclick="mcOpenBatch('invest')">금액 일괄 수정</button><button type="button" class="mc-btn" onclick="mcOpenCopy('invest')">전월 항목 복사</button><button type="button" class="mc-btn" onclick="mcOpenCopy('invest',true)">전년도 항목 가져오기</button><button type="button" class="mc-btn" onclick="mcToggleAll('invest')">그룹 접기/펼치기</button></div>
       <input id="mcInvestSearch" type="search" placeholder="투자 종목 이름 검색" aria-label="투자 종목 검색" oninput="mcRenderLists()">
     </details>
   </div>
-  <div class="mc-list-caption"><b>등록된 투자 종목</b><span>금액을 누르면 바로 수정</span></div>
+  <div class="mc-list-caption mc-group-list-caption"><b>등록된 투자 종목</b><button type="button" class="mc-btn mc-group-create" onclick="mcOpenGroup('invest')">＋ 그룹 추가</button></div>
   <div id="mcInvestList"></div><div id="mcInvestSkipped"></div>
   <div class="mc-panel"><details class="mc-inline-details" data-mc-assetfold="composition" open><summary class="mc-fold mc-fold-title">월 납입 비중 <span>연금 제외</span></summary><div class="mc-ring-layout"><div class="mc-ring-column"><div class="mc-ring" id="mcInvestBar" role="img" aria-label="투자 비중"></div></div><div class="mc-ring-legend" id="mcInvestComposition"></div></div></details></div>
   <div class="mc-panel mc-forecast-panel" id="mcForecastCard">
@@ -3449,8 +3449,9 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <label>그룹 이름<input id="mcGroupName" type="text" maxlength="30" required placeholder="예: 주거비"></label>
     <label hidden>그룹 구분<select id="mcGroupSection"><option value="fixed">고정지출</option><option value="invest">투자</option></select></label>
     <label>그룹 색상</label><div id="mcColors" class="mc-colors"></div>
-    <p class="mc-muted">이 탭의 그룹만 변경되며 다른 탭이나 다른 연도의 그룹에는 영향이 없어요.</p>
-    <div class="mc-actions"><button type="button" class="mc-btn" onclick="mcClose('mcGroupDialog')">취소</button><button type="submit" class="mc-btn mc-primary">저장</button></div>
+    <p class="mc-muted" id="mcGroupScopeNote">이 연도의 그룹만 변경됩니다.</p>
+    <div class="mc-actions"><button type="button" class="mc-btn" onclick="mcClose('mcGroupDialog')">취소</button><button type="submit" class="mc-btn mc-primary" id="mcGroupSaveButton">저장</button></div>
+    <div id="mcGroupDeleteArea" class="mc-group-delete-area" hidden><button type="button" class="mc-btn mc-group-delete-button" id="mcGroupDeleteButton" onclick="mcDeleteOpenedGroup()">그룹 삭제</button><small>그룹만 삭제하고 등록된 항목과 금액은 미분류로 유지합니다.</small></div>
   </form>
 </dialog>
 <dialog id="mcCopyDialog" class="mc-dialog">
@@ -10989,6 +10990,10 @@ function renderAnnualCalendar(){
     const list=mcSectionLists()[section],meta=group?mcGroupMeta(group,currentYear,section):{color:mcPalette[list.length%mcPalette.length]};
     mcGroupColor=meta.color;mc$('mcGroupName').value=group||'';mc$('mcGroupSection').value=section;
     mc$('mcGroupTitle').textContent=(section==='invest'?'투자':'고정지출')+' 그룹 '+(group?'수정':'추가');
+    mc$('mcGroupName').placeholder=section==='invest'?'예: 미국 ETF, 개인계좌':'예: 주거비, 보험료';
+    mc$('mcGroupScopeNote').textContent=currentYear+'년 '+(section==='invest'?'투자':'고정지출')+' 그룹에만 적용됩니다.';
+    mc$('mcGroupSaveButton').textContent=group?'변경 저장':'그룹 만들기';
+    mc$('mcGroupDeleteArea').hidden=!group;
     mcRenderColorChoices();mc$('mcGroupDialog').showModal();mc$('mcGroupName').focus();
   }
   function mcRenderColorChoices(){
@@ -11017,11 +11022,16 @@ function renderAnnualCalendar(){
   }
   function mcDeleteGroup(g,section=mcGroupMeta(g).section){
     const list=mcSectionLists()[section],index=list.findIndex(x=>x.name===g);
-    if(index<0||!confirm('선택한 탭의 그룹만 삭제할까요? 해당 항목은 미분류로 이동하고 금액은 유지됩니다.'))return;
+    if(index<0||!confirm('「'+g+'」 그룹을 삭제할까요?\n'+currentYear+'년 '+(section==='invest'?'투자':'고정지출')+' 그룹만 삭제합니다.\n등록된 항목과 금액은 미분류로 이동하며, 그룹에 저장한 양식은 삭제됩니다.'))return false;
     const before=mcBegin(),l=ensureLedgerState(),y=String(currentYear),affected=l.fixedExpenses.filter(e=>mcSection(e)===section&&getExpenseGroupForYear(e,currentYear)===g);
     list.splice(index,1);affected.forEach(e=>{e.yearlyGroups={...(e.yearlyGroups||{}),[y]:'미분류'}});
     mcMovePresets(g,null,section);delete mcYear().fold[section+'|'+g];mcPruneGroupUnion(g);
     mcCommit(before,'선택한 그룹만 삭제했어요. 항목 금액은 그대로예요.');
+    return true;
+  }
+  function mcDeleteOpenedGroup(){
+    if(!mcGroupOld||mcGroupYear!==currentYear)return;
+    if(mcDeleteGroup(mcGroupOld,mcGroupEditSection)){mcClose('mcGroupDialog');mcGroupOld=null;}
   }
   function mcCopyYearGroups(section='fixed'){
     section=section==='invest'?'invest':'fixed';const prev=currentYear-1,old=mcSectionLists(prev)[section];
@@ -11116,7 +11126,7 @@ function renderAnnualCalendar(){
         const matched=groupItems.filter(e=>!q||[e.name,g,e.amount].some(v=>String(v??'').toLowerCase().includes(q)));
         if(q&&!matched.length)return '';
         const meta=mcGroupMeta(g,currentYear,section),sum=groupItems.reduce((v,e)=>v+(Number(e.amount)||0),0),folded=!!mcYear().fold[section+'|'+g]&&!q;
-        return '<div class="mc-group mc-'+meta.color+'"><div class="mc-group-head"><button type="button" class="mc-group-toggle" data-mc-fold="'+mcEsc(g)+'" data-mc-section="'+section+'" aria-expanded="'+String(!folded)+'"><span class="mc-group-icon">'+(folded?'▸':'▾')+'</span><span class="mc-group-head-label"><b>'+mcEsc(g)+'</b><small>'+groupItems.length+'개</small></span></button><strong>'+mcWon(sum)+'</strong><button type="button" class="mc-group-add" data-mc-addgroupitem="'+mcEsc(g)+'" data-mc-section="'+section+'" aria-label="그룹에 항목 추가">＋</button></div>'+(folded?'':'<div class="mc-group-body">'+(matched.length?matched.map(e=>mcItemRow(e,section,total)).join(''):'<button type="button" class="mc-empty-add" data-mc-addgroupitem="'+mcEsc(g)+'" data-mc-section="'+section+'">＋ 이 그룹에 항목 등록</button>')+'</div>')+'</div>';
+        return '<div class="mc-group mc-'+meta.color+'"><div class="mc-group-head"><button type="button" class="mc-group-toggle" data-mc-fold="'+mcEsc(g)+'" data-mc-section="'+section+'" aria-expanded="'+String(!folded)+'"><span class="mc-group-icon">'+(folded?'▸':'▾')+'</span><span class="mc-group-head-label"><b>'+mcEsc(g)+'</b><small>'+groupItems.length+'개</small></span></button><strong>'+mcWon(sum)+'</strong><button type="button" class="mc-group-add" data-mc-addgroupitem="'+mcEsc(g)+'" data-mc-section="'+section+'" aria-label="그룹에 항목 추가">＋ '+(section==='invest'?'종목':'항목')+'</button>'+(g==='미분류'?'':'<button type="button" class="mc-group-manage" data-mc-section="'+section+'" data-mc-group-edit="'+mcEsc(g)+'" aria-label="'+mcEsc(g)+' 그룹 관리">관리</button>')+'</div>'+(folded?'':'<div class="mc-group-body">'+(matched.length?matched.map(e=>mcItemRow(e,section,total)).join(''):'<button type="button" class="mc-empty-add" data-mc-addgroupitem="'+mcEsc(g)+'" data-mc-section="'+section+'">＋ 이 그룹에 항목 등록</button>')+'</div>')+'</div>';
       }).join('');
       mc$('mc'+key+'List').innerHTML=cards||'<div class="mc-panel mc-empty">'+(q?'검색 결과가 없어요.':'그룹 또는 항목을 추가해 보세요.')+'</div>';
       const skipped=ensureLedgerState().fixedExpenses.filter(e=>mcSection(e)===section&&e.scope!=='ONLY_THIS_MONTH'&&(!e.startYm||e.startYm<=ym)&&(!e.endYm||e.endYm>=ym)&&(e.scope!=='ONLY_THIS_YEAR'||e.startYm?.slice(0,4)===ym.slice(0,4))&&e.excludedMonths?.includes(ym));
@@ -13520,15 +13530,15 @@ html[data-theme] body #tab-ledger[data-mc-skin="calendar"] {
   --mc-accent:var(--mc-blue);--mc-primary:var(--mc-blue);--mc-primary-ink:#fff;
   --mc-selected:var(--primary-light);--mc-shadow:none;
   --read-purple:var(--mc-text);
-  /* Restrained group/graph colors: these are not text colors. */
-  --mc-chart-blue:#85a8d8;--mc-chart-lavender:#aeb8cf;--mc-chart-rose:#df9ca9;
-  --mc-chart-yellow:#d4c7a2;--mc-chart-indigo:#7087a3;--mc-chart-gray:#c5cad2;
+  /* Vivid chart and legend colors; text and card colors remain unchanged. */
+  --mc-chart-blue:#2563eb;--mc-chart-lavender:#a855f7;--mc-chart-rose:#e11d48;
+  --mc-chart-yellow:#eab308;--mc-chart-indigo:#4338ca;--mc-chart-gray:#71717a;
 }
 html[data-theme="dark"] body #tab-ledger[data-mc-skin="calendar"] {
   --mc-line:color-mix(in srgb,var(--border) 68%,var(--card));
   --mc-primary:var(--mc-blue);--mc-primary-ink:#142132;
-  --mc-chart-blue:#82acd9;--mc-chart-lavender:#8796b3;--mc-chart-rose:#c58395;
-  --mc-chart-yellow:#b7aa86;--mc-chart-indigo:#526b87;--mc-chart-gray:#687487;
+  --mc-chart-blue:#60a5fa;--mc-chart-lavender:#c084fc;--mc-chart-rose:#ff5575;
+  --mc-chart-yellow:#facc15;--mc-chart-indigo:#818cf8;--mc-chart-gray:#a1a1aa;
 }
 /* Consistent white/charcoal cards. Thin separators replace colored fills. */
 html[data-theme] body #tab-ledger[data-mc-skin] :is(.mc-wallet,.mc-panel,.mc-asset-link,.mc-group,.mc-tabs,.mc-wallet-balance,.mc-fixed-balance,.mc-invest-balance) {
@@ -13684,5 +13694,19 @@ html[data-theme] body #tab-ledger[data-mc-skin] .mc-simple-action-row .mc-primar
 #tab-ledger .card:has(>#mcLegacy){display:none!important}
 </style>
 
+
+<style id="mc-easy-group-controls">
+#tab-ledger .mc-group-list-caption{min-height:37px;padding:2px 2px 2px 5px;gap:8px}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-group-create{min-height:34px;min-width:90px;padding:5px 10px;font-size:12px;font-weight:700;color:var(--mc-blue)!important;background:var(--mc-card)!important;border:1px solid var(--mc-line);border-radius:8px;white-space:nowrap}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-group-head .mc-group-add,
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-group-head .mc-group-manage{display:inline-flex;justify-content:center;align-items:center;flex:none;min-width:38px;width:auto;height:32px;padding:0 6px;border-radius:7px;background:var(--mc-soft)!important;border:0;font-size:11px;font-weight:650;color:var(--mc-blue)!important;white-space:nowrap;cursor:pointer}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-group-head .mc-group-manage{color:var(--mc-muted)!important}
+#tab-ledger .mc-group-head>strong{min-width:0}
+#tab-ledger .mc-group-delete-area[hidden]{display:none!important}
+#tab-ledger .mc-group-delete-area{margin-top:9px;padding-top:9px;border-top:1px solid var(--mc-line);display:flex;flex-direction:column;gap:5px}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-group-delete-button{background:var(--mc-card)!important;color:var(--mc-red)!important;border:1px solid var(--mc-line);font-size:12px;font-weight:650;min-height:38px;border-radius:8px}
+#tab-ledger .mc-group-delete-area small{color:var(--mc-muted);font-size:10.5px;line-height:1.45;text-align:center}
+@media(max-width:360px){#tab-ledger .mc-group-head{gap:4px}html[data-theme] body #tab-ledger[data-mc-skin] .mc-group-head :is(.mc-group-add,.mc-group-manage){padding:0 5px;font-size:10px}}
+</style>
 </body>
 </html>
