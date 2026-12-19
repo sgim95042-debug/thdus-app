@@ -2744,7 +2744,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <button type="button" id="todayCard" onclick="jumpToDate(agToday())"><span>오늘 <small id="todayStamp"></small><b id="todayShift"></b></span><span>내일<b id="nextDay"></b></span></button>
 <div class="summary-grid" id="monthSummary"></div>
 <div class="cal-mini-pay" id="calMiniPayBox" onclick="jumpToSalaryTab()" title="급여계산 탭으로 이동"></div>
-<div class="cal-mini-leave" id="calMiniLeaveBox" onclick="jumpToSalaryTab()" title="급여계산 탭으로 이동"></div>
+
 </div>
 <!-- 회계연도 연차 현황 -->
 <div class="card" id="annualLeaveFoldCard">
@@ -6084,7 +6084,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 
   function renderCalendarMiniPay() {
     const box = document.getElementById('calMiniPayBox');
-    const leaveBox = document.getElementById('calMiniLeaveBox');
+
     if (!box) return;
     const paidSnap = getPrevMonthPaidSalarySnapshot(currentYear, currentMonth);
     const prevLabel = formatPrevMonthLabel(currentYear, currentMonth);
@@ -6114,16 +6114,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
         ${marchRefundBadge}
       </span>
     `;
-    const curSnap = getMonthSalarySnapshot(currentYear, currentMonth);
-    if (leaveBox) {
-      leaveBox.style.display = 'flex';
-      leaveBox.innerHTML = `
-        <span class="cal-mini-leave-left">${currentMonth + 1}월 기준 잔여 연차수당 (${curSnap.remainingLeaveMonth}일)</span>
-        <span class="cal-mini-leave-right">
-          <span class="cal-mini-leave-val">${curSnap.monthLeaveAllowance.toLocaleString()}원</span>
-        </span>
-      `;
-    }
+
   }
 
 
