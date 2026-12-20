@@ -3359,7 +3359,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       <input id="mcInvestSearch" type="search" placeholder="투자 종목 이름 검색" aria-label="투자 종목 검색" oninput="mcRenderLists()">
     </details>
   </div>
-  <div class="mc-list-caption mc-group-list-caption"><b>등록된 투자 종목</b><button type="button" class="mc-btn mc-group-create" onclick="mcOpenSimpleGroups('invest')">투자 그룹 관리</button></div>
+  <div class="mc-list-caption mc-group-list-caption mc-invest-list-caption"><b>등록된 투자 종목</b><div class="mc-invest-caption-actions"><button type="button" class="mc-btn mc-group-create" onclick="mcCopyYearGroups('invest')">작년 불러오기</button><button type="button" class="mc-btn mc-group-create" onclick="mcOpenSimpleGroups('invest')">투자 그룹 관리</button></div></div>
   <div id="mcInvestList"></div><div id="mcInvestSkipped"></div>
   <div class="mc-panel"><details class="mc-inline-details" data-mc-assetfold="composition" open><summary class="mc-fold mc-fold-title">월 납입 비중 <span>연금 제외</span></summary><div class="mc-ring-layout"><div class="mc-ring-column"><div class="mc-ring" id="mcInvestBar" role="img" aria-label="투자 비중"></div></div><div class="mc-ring-legend" id="mcInvestComposition"></div></div></details></div>
   <div class="mc-panel mc-forecast-panel" id="mcForecastCard">
@@ -3409,6 +3409,23 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <div class="mc-actions"><button type="button" class="mc-btn" onclick="mcClose('mcLivingDialog')">취소</button><button type="submit" class="mc-btn mc-primary">저장</button></div>
   </form>
 </dialog>
+<dialog id="mcInvestGroupDialog" class="mc-dialog">
+  <div class="mc-section-title"><h3 id="mcInvestGroupTitle"></h3><button type="button" class="mc-close" onclick="mcClose('mcInvestGroupDialog')" aria-label="닫기">×</button></div>
+  <p class="mc-muted" id="mcInvestGroupMeta"></p>
+  <div class="mc-actions"><button type="button" class="mc-btn" onclick="mcInvestGroupImport()">작년 종목 불러오기</button><button type="button" class="mc-btn mc-primary" onclick="mcInvestGroupAdd()">＋ 새 종목</button></div>
+  <div id="mcInvestGroupRows" class="mc-invest-catalog-rows"></div>
+  <button type="button" class="mc-btn mc-wide" onclick="mcInvestGroupSettings()">이 그룹 설정</button>
+</dialog>
+<dialog id="mcInvestDeleteDialog" class="mc-dialog">
+  <div class="mc-section-title"><h3 id="mcInvestDeleteTitle">투자 기록 삭제</h3><button type="button" class="mc-close" onclick="mcClose('mcInvestDeleteDialog')" aria-label="닫기">×</button></div>
+  <p class="mc-muted" id="mcInvestDeleteMeta"></p>
+  <div class="mc-menu-list">
+    <button type="button" class="mc-red" onclick="mcConfirmInvestmentDelete('month')"><span><b id="mcInvestDeleteMonth"></b><small>이달 투자금만 삭제 · 종목은 유지</small></span><span>›</span></button>
+    <button type="button" class="mc-red" onclick="mcConfirmInvestmentDelete('year')"><span><b id="mcInvestDeleteYear"></b><small>올해 기록과 종목 등록만 삭제</small></span><span>›</span></button>
+    <button type="button" class="mc-red" onclick="mcConfirmInvestmentDelete('all')"><span><b>모든 연도 완전 삭제</b><small>같은 그룹의 이 종목만 삭제</small></span><span>›</span></button>
+  </div>
+  <button type="button" class="mc-btn mc-wide" onclick="mcClose('mcInvestDeleteDialog')">취소</button>
+</dialog>
 <dialog id="mcInvestStackDialog" class="mc-dialog">
   <form onsubmit="mcSaveInvestStack(event)">
     <div class="mc-section-title"><h3 id="mcStackTitle">투자 종목</h3><button type="button" class="mc-close" onclick="mcClose('mcInvestStackDialog')" aria-label="닫기">×</button></div>
@@ -3419,9 +3436,9 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   </form>
   <details id="mcStackDetails"><summary>납입 일정별 관리</summary><div id="mcStackParts"></div></details>
   <div class="mc-menu-list">
-    <button type="button" class="mc-red" onclick="mcStackRemove('month')"><span>이번 달만 빼기</span><span>−</span></button>
+    <button type="button" class="mc-red" onclick="mcStackDeleteScope()"><span>투자 기록 삭제<small>이달 · 올해 · 모든 연도</small></span><span>›</span></button>
     <button type="button" class="mc-red" onclick="mcStackRemove('end')"><span>이번 달부터 중단</span><span>×</span></button>
-    <button type="button" class="mc-red" onclick="mcStackRemove('delete')"><span>완전 삭제 <small>전체 연결 내역</small></span><span>×</span></button>
+
   </div>
 </dialog>
 <dialog id="mcQuickDialog" class="mc-dialog">
@@ -3447,6 +3464,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <button type="button" onclick="mcMoreAction('duplicate')"><span id="mcMoreDuplicateText">같은 항목 다시 추가</span><span>›</span></button>
     <button id="mcMoreMonth" type="button" class="mc-red" onclick="mcMoreAction('month')"><span>이번 달만 빼기</span><span>−</span></button>
     <button id="mcMoreEnd" type="button" class="mc-red" onclick="mcMoreAction('end')"><span>이번 달부터 중단</span><span>×</span></button>
+    <button id="mcMoreInvestmentDelete" type="button" class="mc-red" onclick="mcMoreAction('investment-delete')" hidden><span>투자 기록 삭제<small>이달 · 올해 · 모든 연도</small></span><span>›</span></button>
     <button id="mcMoreDelete" type="button" class="mc-red mc-delete-permanent" onclick="mcMoreAction('delete')"><span>완전 삭제 <small>전체 등록 내역</small></span><span aria-hidden="true">×</span></button>
   </div>
 </dialog>
@@ -3510,8 +3528,8 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <div class="mc-section-title"><h3 id="mcYearGroupCopyTitle">작년 그룹·항목 불러오기</h3><button type="button" class="mc-close" onclick="mcClose('mcYearGroupCopyDialog')" aria-label="닫기">×</button></div>
     <p class="mc-muted" id="mcYearGroupCopyHint"></p>
     <div id="mcYearGroupCopyRows"></div>
-    <label>새로 등록하는 반복 항목<select id="mcYearGroupCopyScope"><option value="ONLY_THIS_YEAR">이번 달부터 올해 말까지 매달</option><option value="FROM_THIS_MONTH">이번 달부터 계속 매달</option><option value="ONLY_THIS_MONTH">이번 달만</option></select></label>
-    <p class="mc-muted">지난해 한 달만 등록한 항목은 이번 달에만 추가돼요. 기존 항목은 금액과 일정을 유지해요.</p>
+    <label id="mcYearGroupCopyScopeLabel"><span id="mcYearGroupCopyScopeTitle">새로 등록하는 반복 항목</span><select id="mcYearGroupCopyScope"><option value="CATALOG" id="mcYearGroupCopyCatalogOption" hidden>종목만 등록 (금액은 나중에 추가)</option><option value="ONLY_THIS_YEAR">이번 달부터 올해 말까지 매달</option><option value="FROM_THIS_MONTH">이번 달부터 계속 매달</option><option value="ONLY_THIS_MONTH">이번 달만</option></select></label>
+    <p class="mc-muted" id="mcYearGroupCopyNote">지난해 한 달만 등록한 항목은 이번 달에만 추가돼요. 기존 항목은 금액과 일정을 유지해요.</p>
     <div class="mc-actions"><button type="button" class="mc-btn" onclick="mcClose('mcYearGroupCopyDialog')">취소</button><button type="submit" class="mc-btn mc-primary">그룹·항목 불러오기</button></div>
   </form>
 </dialog>
@@ -10994,13 +11012,32 @@ function renderAnnualCalendar(){
   function mcCurrentInvestBucket(id){
     return mcInvestBuckets(getActiveFixedExpensesForMonth(currentYear,currentMonth).filter(mcIsInvest)).find(row=>row._mcMembers.includes(String(id)));
   }
+  function mcRememberInvestSymbol(group,name,amount=0,year=currentYear){
+    name=String(name||'').trim();if(group==='미분류'||!mcValidName(name))return false;
+    const cats=getGroupCategoriesForYear(year,group),existing=cats.find(c=>c.type==='INVEST'&&String(c.name||'').trim()===name);
+    const value=Math.max(0,Number(amount)||0);
+    if(existing){if(value>0&&Number(existing.amount)!==value){existing.amount=value;return true}return false}
+    cats.push({id:mcNewId(),name,amount:value,type:'INVEST'});return true;
+  }
+  function mcInvestCatalog(group,year=currentYear){
+    const found=new Map(),add=(name,amount)=>{name=String(name||'').trim();if(name&&!found.has(name))found.set(name,{name,amount:Math.max(0,Number(amount)||0)})};
+    // Use the most recent year's actual monthly total, keeping registered zero-pay symbols.
+    for(let m=11;m>=0;m--){
+      const matches=getActiveFixedExpensesForMonth(year,m).filter(e=>mcIsInvest(e)&&getExpenseGroupForYear(e,year)===group);
+      for(const row of mcInvestBuckets(matches,year))add(row.name,row.amount);
+    }
+    for(const c of getGroupCategoriesForYear(year,group))if(c.type==='INVEST')add(c.name,c.amount);
+    return [...found.values()];
+  }
   // Same start, end and recurrence can be combined in storage. Other schedules must remain independent to preserve historical/future totals.
   function mcAddInvestContribution(values){
     const ym=mcYM(),year=String(currentYear),ledger=ensureLedgerState();
     const previous=ledger.fixedExpenses.find(e=>mcIsInvest(e)&&String(e.name||'').trim()===values.name&&getExpenseGroupForYear(e,currentYear)===values.group&&isExpenseActiveInMonth(e,ym)&&e.startYm===ym&&e.scope===values.scope&&(e.endYm||null)===(values.endYm||null)&&!e.seriesId&&!(e.excludedMonths||[]).length&&(values.scope==='ONLY_THIS_MONTH'||(e.group===values.group&&Object.entries(e.yearlyGroups||{}).every(([y,g])=>y<year||g===values.group)))&&Number.isSafeInteger(Number(e.amount)+values.amount)&&Number(e.amount)>=0&&Number(e.amount)+values.amount<=999999999999);
-    if(previous){previous.amount=Number(previous.amount)+values.amount;return true;}
-    ledger.fixedExpenses.push({...values,id:mcNewId(),startYm:ym,yearlyGroups:{[year]:values.group},excludedMonths:[]});
-    return false;
+    if(previous)previous.amount=Number(previous.amount)+values.amount;
+    else ledger.fixedExpenses.push({...values,id:mcNewId(),startYm:ym,yearlyGroups:{[year]:values.group},excludedMonths:[]});
+    const total=getActiveFixedExpensesForMonth(currentYear,currentMonth).filter(e=>mcIsInvest(e)&&String(e.name||'').trim()===values.name&&getExpenseGroupForYear(e,currentYear)===values.group).reduce((sum,e)=>sum+Number(e.amount),0);
+    mcRememberInvestSymbol(values.group,values.name,total);
+    return !!previous;
   }
   function mcItemType(e){return mcIsInvest(e)?'INVEST':Number(e.amount)<0?'CREDIT':'EXPENSE'}
   function mcSection(e){return mcIsInvest(e)?'invest':'fixed'}
@@ -11143,7 +11180,7 @@ function renderAnnualCalendar(){
     mcDefaultGroup(group,section);
     const values={name,type,group,amount:mcSigned(type,amount),...spec};
     const addingToExisting=!edit&&type==='INVEST'&&getActiveFixedExpensesForMonth(currentYear,currentMonth).some(e=>mcIsInvest(e)&&String(e.name||'').trim()===name&&getExpenseGroupForYear(e,currentYear)===group);
-    if(edit)mcReplaceSchedule(edit,values,apply);
+    if(edit){mcReplaceSchedule(edit,values,apply);if(type==='INVEST')mcRememberInvestSymbol(group,name,amount)}
     else if(type==='INVEST')mcAddInvestContribution(values);
     else ensureLedgerState().fixedExpenses.push({...values,id:mcNewId(),startYm:mcYM(),yearlyGroups:{[String(currentYear)]:group},excludedMonths:[]});
     if(mc$('mcSavePreset').checked&&group!=='미분류'){
@@ -11340,7 +11377,7 @@ function renderAnnualCalendar(){
     for(const e of ensureLedgerState().fixedExpenses){
       if(mcSection(e)!==s.section||String(e.seriesId||e.id)!==series||getExpenseGroupForYear(e,s.year)!==s.group)continue;
       if(e!==item&&!Array.from({length:12},(_,m)=>mcOffset(s.year,m,0)).some(ym=>isExpenseActiveInMonth({...e,excludedMonths:[]},ym)))continue;
-      e.yearlyGroups={...(e.yearlyGroups||{}),[year]:group};
+      e.yearlyGroups={...(e.yearlyGroups||{}),[year]:group};if(e.mcDeferredImportGroups)delete e.mcDeferredImportGroups[year];
     }
     mcClose('mcMoveItemGroupDialog');mcMoveItemGroupState=null;mcCommit(before,'그룹을 옮겼어요. 금액은 그대로예요.');
   }
@@ -11413,7 +11450,7 @@ function renderAnnualCalendar(){
         if(group==='미분류')continue;
         if(!names.has(group)){names.add(group);groups.push({name:group,color:mcGroupMeta(group,sourceYear,section).color})}
         const type=mcItemType(item),key=mcGroupCopyKey(type,item.name,group),series=mcGroupCopyIdentity(item);
-        if(seenKeys.has(key)||seenSeries.has(series))continue;
+        if(seenKeys.has(key)||(section!=='invest'&&seenSeries.has(series)))continue;
         if(section==='invest'){
           const matches=e=>mcIsInvest(e)&&String(e.name||'').trim()===String(item.name||'').trim()&&getExpenseGroupForYear(e,sourceYear)===group;
           const monthly=getActiveFixedExpensesForMonth(sourceYear,m).filter(matches);
@@ -11438,7 +11475,7 @@ function renderAnnualCalendar(){
         const type=c.type==='INVEST'?'INVEST':c.type==='CREDIT'||Number(c.amount)<0?'CREDIT':'EXPENSE';
         if((type==='INVEST'?'invest':'fixed')!==section)continue;
         const key=mcGroupCopyKey(type,c.name,group.name),amount=mcSigned(type,Math.abs(Number(c.amount)||0));
-        if(seenKeys.has(key)||!amount)continue;seenKeys.add(key);
+        if(seenKeys.has(key)||(!amount&&section!=='invest'))continue;seenKeys.add(key);
         rows.push({group:group.name,name:c.name,amount,type,series:null,sourceMonth:null,once:false,ended:false,preset:true});
       }
     }
@@ -11462,33 +11499,75 @@ function renderAnnualCalendar(){
       (getExpenseGroupForYear(e,currentYear)===row.group||(e.yearlyGroups?.[year]??e.group)===row.group));
     return {mode:duplicate?'existing':'new',items:[]};
   }
-  function mcCopyYearGroups(section='fixed'){
-    section=section==='invest'?'invest':'fixed';const prev=currentYear-1,{groups,rows}=mcYearGroupCopyRows(section,prev);
+  function mcCopyYearGroups(section='fixed',onlyGroup=null){
+    section=section==='invest'?'invest':'fixed';const prev=currentYear-1,data=mcYearGroupCopyRows(section,prev),groups=onlyGroup?data.groups.filter(g=>g.name===onlyGroup):data.groups,rows=onlyGroup?data.rows.filter(r=>r.group===onlyGroup):data.rows;
     if(!groups.length){showToast('작년에 저장한 그룹이 없어요.');return false;}
     mcYearGroupCopyState={section,sourceYear:prev,ym:mcYM(),groups,rows};
     mc$('mcYearGroupCopyTitle').textContent=(section==='invest'?'투자':'고정지출')+' 그룹 불러오기';
-    mc$('mcYearGroupCopyHint').textContent=prev+'년 → '+currentYear+'년 '+(currentMonth+1)+'월 · 그룹 '+groups.length+'개와 최신 등록 금액을 가져와요.';
+    mc$('mcYearGroupCopyHint').textContent=section==='invest'?prev+'년 → '+currentYear+'년 '+(currentMonth+1)+'월 · 가져올 종목을 선택하세요.':prev+'년 → '+currentYear+'년 '+(currentMonth+1)+'월 · 그룹 '+groups.length+'개와 최신 등록 금액을 가져와요.';
+    mc$('mcYearGroupCopyCatalogOption').hidden=section!=='invest';
+    mc$('mcYearGroupCopyScopeTitle').textContent=section==='invest'?'불러오는 방식':'새로 등록하는 반복 항목';
+    mc$('mcYearGroupCopyNote').textContent=section==='invest'?'종목만 등록하면 투자금은 변하지 않아요. 금액도 가져오려면 적용 범위를 선택하세요. 기존 투자금은 중복 추가하지 않아요.':'지난해 한 달만 등록한 항목은 이번 달에만 추가돼요. 기존 항목은 금액과 일정을 유지해요.';
     mc$('mcYearGroupCopyRows').innerHTML=groups.map(g=>{
       const members=rows.map((row,i)=>({row,i})).filter(({row})=>row.group===g.name);
-      return '<div class="mc-year-copy-group"><div class="mc-year-copy-head"><i class="mc-dot mc-fill-'+g.color+'"></i><b>'+mcEsc(g.name)+'</b></div>'+
+      return '<div class="mc-year-copy-group"><div class="mc-year-copy-head"><i class="mc-dot mc-fill-'+g.color+'"></i><b>'+mcEsc(g.name)+'</b>'+(section==='invest'?'<label class="mc-copy-group-check"><input type="checkbox" data-mc-year-group="'+mcEsc(g.name)+'"> 그룹만 등록</label>':'')+'</div>'+
       (members.length?members.map(({row,i})=>{
         const match=mcYearGroupCopyMatch(row,section),exists=match.mode==='existing',choose=!exists&&(match.mode==='attach'||!row.ended&&!row.preset);
         const info=exists?'이미 등록·예약됨 · 기존 금액 유지':match.mode==='attach'?'기존 항목을 이 그룹에 연결 · 금액 유지':row.preset?'저장 양식 · 선택하면 등록':row.ended?row.sourceMonth+' 종료 · 선택하면 다시 등록':row.once?row.sourceMonth+' · 이번 달만':row.sourceMonth+' 최신 금액';
-        return '<label class="mc-copy-row"><input type="checkbox" data-mc-year-copy-index="'+i+'" '+(exists?'disabled':choose?'checked':'')+'><span><b>'+mcEsc(row.name)+'</b><small>'+mcEsc(info)+'</small></span><strong class="'+(row.type==='CREDIT'?'mc-blue':'')+'">'+(row.type==='CREDIT'?'+':'')+mcWon(Math.abs(row.amount))+'</strong></label>';
+        return '<label class="mc-copy-row"><input type="checkbox" data-mc-year-copy-index="'+i+'" '+(section==='invest'?'':exists?'disabled':choose?'checked':'')+'><span><b>'+mcEsc(row.name)+'</b><small>'+mcEsc(section==='invest'?(exists||match.mode==='attach'?'기존 일정 유지':row.sourceMonth?row.sourceMonth.replace('-','년 ')+'월 등록금액':'등록 종목'):info)+'</small></span><strong class="'+(row.type==='CREDIT'?'mc-blue':'')+'">'+(row.type==='CREDIT'?'+':'')+mcWon(Math.abs(row.amount))+'</strong></label>';
       }).join(''):'<div class="mc-empty">등록한 항목 없음</div>')+'</div>';
     }).join('');
-    mc$('mcYearGroupCopyScope').value='ONLY_THIS_YEAR';mc$('mcYearGroupCopyDialog').showModal();return true;
+    mc$('mcYearGroupCopyScope').value=section==='invest'?'CATALOG':'ONLY_THIS_YEAR';mc$('mcYearGroupCopyDialog').showModal();return true;
   }
   function mcSaveYearGroupCopy(event){
     event.preventDefault();
     const indexes=[...mc$('mcYearGroupCopyRows').querySelectorAll('[data-mc-year-copy-index]:checked:not(:disabled)')].map(e=>Number(e.dataset.mcYearCopyIndex));
-    if(mcApplyYearGroupCopy(indexes,mc$('mcYearGroupCopyScope').value)){
+    const groupNames=[...mc$('mcYearGroupCopyRows').querySelectorAll('[data-mc-year-group]:checked')].map(e=>e.dataset.mcYearGroup);
+    if(mcApplyYearGroupCopy(indexes,mc$('mcYearGroupCopyScope').value,groupNames)){
       mcClose('mcYearGroupCopyDialog');mcYearGroupCopyState=null;
       if(mc$('mcSimpleGroupsDialog').open)mcSimpleGroupsRender();
     }
   }
-  function mcApplyYearGroupCopy(indexes,scope){
+  function mcApplyInvestmentYearCopy(indexes,scope,groupNames){
     const s=mcYearGroupCopyState;
+    if(!s||s.ym!==mcYM()||!['CATALOG','ONLY_THIS_YEAR','FROM_THIS_MONTH','ONLY_THIS_MONTH'].includes(scope)){showToast('선택한 월이 변경됐어요. 다시 열어 주세요.');return false}
+    const chosen=[...new Set(indexes)].map(i=>s.rows[i]).filter(Boolean),wanted=new Set([...groupNames,...chosen.map(r=>r.group)]);
+    if(!wanted.size){showToast('가져올 그룹 또는 종목을 선택해 주세요.');return false}
+    const before=mcBegin(),list=mcSectionLists().invest,year=String(currentYear);let groupCount=0,symbolCount=0,itemCount=0,linked=0;
+    for(const g of s.groups)if(wanted.has(g.name)&&!list.some(x=>x.name===g.name)){
+      const selectedNames=new Set(chosen.filter(r=>r.group===g.name).map(r=>String(r.name||'').trim()));
+      // Creating the year group must not silently pull in unselected recurring stocks through their fallback group.
+      // Preserve their investments as ungrouped this year; later years and prior history remain intact.
+      for(const e of ensureLedgerState().fixedExpenses){
+        if(!mcIsInvest(e)||selectedNames.has(String(e.name||'').trim())||e.group!==g.name||mcOwn(e.yearlyGroups||{},year)||getExpenseGroupForYear(e,currentYear)!=='미분류')continue;
+        if(Array.from({length:12},(_,m)=>getYmKey(currentYear,m)).some(k=>isExpenseActiveInMonth({...e,excludedMonths:[]},k))){e.yearlyGroups={...(e.yearlyGroups||{}),[year]:'미분류'};e.mcDeferredImportGroups={...(e.mcDeferredImportGroups||{}),[year]:g.name}}
+      }
+      mcEnsureSectionGroup(g.name,'invest');list.find(x=>x.name===g.name).color=g.color;groupCount++;
+    }
+    for(const row of chosen){
+      if(!list.some(g=>g.name===row.group))continue;
+      // Catalog registration is independent of the actual investment. Never overwrite a previously registered amount.
+      const cats=getGroupCategoriesForYear(currentYear,row.group);
+      if(!cats.some(c=>c.type==='INVEST'&&c.name===row.name)){mcRememberInvestSymbol(row.group,row.name,row.amount);symbolCount++}
+      // A later explicit choice of a previously deferred symbol reconnects the existing schedule, never duplicates it.
+      for(const e of ensureLedgerState().fixedExpenses){
+        if(mcIsInvest(e)&&String(e.name||'').trim()===String(row.name||'').trim()&&e.yearlyGroups?.[year]==='미분류'&&e.mcDeferredImportGroups?.[year]===row.group){
+          e.yearlyGroups[year]=row.group;delete e.mcDeferredImportGroups[year];linked++;
+        }
+      }
+      const match=mcYearGroupCopyMatch(row,'invest',scope==='CATALOG'?'ONLY_THIS_YEAR':scope);
+      if(match.mode==='attach'){for(const e of match.items){e.yearlyGroups={...(e.yearlyGroups||{}),[year]:row.group};linked++}}
+      else if(scope!=='CATALOG'&&match.mode==='new'&&row.amount>0&&Number.isSafeInteger(row.amount)&&row.amount<=999999999999){
+        mcAddInvestContribution({name:row.name,type:'INVEST',group:row.group,amount:row.amount,scope,endYm:null});itemCount++;
+      }
+    }
+    if(groupCount||symbolCount||itemCount||linked)mcCommit(before,'그룹 '+groupCount+'개 · 종목 '+symbolCount+'개'+(itemCount?' · 투자금 '+itemCount+'건':'')+' 불러왔어요.');
+    else showToast('이미 등록된 종목이에요. 기존 투자금은 그대로 유지했어요.');
+    return true;
+  }
+  function mcApplyYearGroupCopy(indexes,scope,groupNames=[]){
+    const s=mcYearGroupCopyState;
+    if(s?.section==='invest')return mcApplyInvestmentYearCopy(indexes,scope,groupNames);
     if(!s||s.ym!==mcYM()||!['ONLY_THIS_YEAR','FROM_THIS_MONTH','ONLY_THIS_MONTH'].includes(scope)){showToast('선택한 월이 변경됐어요. 다시 열어 주세요.');return false}
     const before=mcBegin(),l=ensureLedgerState(),list=mcSectionLists()[s.section],year=String(currentYear),selected=new Set(indexes);
     let groupCount=0,presetCount=0,itemCount=0,linkedCount=0;
@@ -11629,6 +11708,128 @@ function renderAnnualCalendar(){
   function mcToggleAll(section){
     const items=getActiveFixedExpensesForMonth(currentYear,currentMonth).filter(e=>mcSection(e)===section),groups=mcGroupsFor(section,items).filter(g=>g!=='미분류'),f=mcYear().fold,close=groups.some(g=>!f[section+'|'+g]);groups.forEach(g=>f[section+'|'+g]=close);persistState();mcRenderLists();
   }
+  let mcInvestGroupState=null,mcInvestDeleteState=null;
+  function mcOpenInvestGroup(group){
+    if(!mcSectionGroupNames('invest').includes(group))return;
+    mcInvestGroupState={group,ym:mcYM()};
+    const active=mcInvestBuckets(getActiveFixedExpensesForMonth(currentYear,currentMonth).filter(e=>mcIsInvest(e)&&getExpenseGroupForYear(e,currentYear)===group));
+    const catalog=mcInvestCatalog(group);
+    mc$('mcInvestGroupTitle').textContent=group+' · 종목 관리';
+    mc$('mcInvestGroupMeta').textContent=currentYear+'년 '+(currentMonth+1)+'월 · '+catalog.length+'종목 · '+mcWon(active.reduce((sum,e)=>sum+e.amount,0));
+    mc$('mcInvestGroupRows').innerHTML=catalog.map(c=>{
+      const row=active.find(r=>r.name===c.name),name=mcEsc(c.name);
+      return '<div class="mc-invest-catalog-row"><div class="mc-invest-catalog-info"><b>'+name+'</b><small>'+(row?'이번 달 '+mcWon(row.amount):'이번 달 미등록'+(c.amount>0?' · 최근 '+mcWon(c.amount):''))+'</small></div><button type="button" class="mc-btn mc-invest-add-money" data-mc-catalog-add="'+name+'">＋ 금액</button><button type="button" class="mc-btn" data-mc-catalog-manage="'+name+'">관리</button></div>';
+    }).join('')||'<div class="mc-empty">새 종목을 추가하거나 작년 종목을 가져오세요.</div>';
+    if(!mc$('mcInvestGroupDialog').open)mc$('mcInvestGroupDialog').showModal();
+  }
+  function mcInvestGroupReady(){return mcInvestGroupState&&mcInvestGroupState.ym===mcYM()&&mcSectionGroupNames('invest').includes(mcInvestGroupState.group)}
+  function mcInvestGroupAdd(name=''){
+    if(!mcInvestGroupReady())return;
+    const group=mcInvestGroupState.group;if(mc$('mcInvestGroupDialog').open)mcClose('mcInvestGroupDialog');mcOpenItem('invest',null,group);
+    if(name){mc$('mcItemTitle').textContent='투자금 추가';mc$('mcItemName').value=name;mc$('mcItemAmount').value='';mc$('mcItemAmount').focus()}
+    mcPickItemPeriod('once');
+  }
+  function mcInvestGroupImport(){
+    if(!mcInvestGroupReady())return;
+    const group=mcInvestGroupState.group;mcClose('mcInvestGroupDialog');mcCopyYearGroups('invest',group);
+  }
+  function mcInvestGroupSettings(){
+    if(!mcInvestGroupReady())return;
+    const group=mcInvestGroupState.group;mcClose('mcInvestGroupDialog');mcOpenGroup('invest',group);
+  }
+  function mcInvestGroupManage(name){
+    if(!mcInvestGroupReady())return;
+    const group=mcInvestGroupState.group;
+    const row=mcInvestBuckets(getActiveFixedExpensesForMonth(currentYear,currentMonth).filter(e=>mcIsInvest(e)&&getExpenseGroupForYear(e,currentYear)===group)).find(r=>r.name===name);
+    if(mc$('mcInvestGroupDialog').open)mcClose('mcInvestGroupDialog');
+    if(row){if(row._mcMembers.length>1)mcOpenInvestStack(row.id);else mcOpenMore(row.id)}
+    else mcOpenInvestmentDelete(group,name);
+  }
+  function mcOpenInvestmentDelete(group,name){
+    mcInvestDeleteState={group,name:String(name||'').trim(),ym:mcYM()};
+    mc$('mcInvestDeleteTitle').textContent=mcInvestDeleteState.name+' 삭제';
+    mc$('mcInvestDeleteMeta').textContent=group==='미분류'?'그룹 없음':group;
+    mc$('mcInvestDeleteMonth').textContent=currentYear+'년 '+(currentMonth+1)+'월만 삭제';
+    mc$('mcInvestDeleteYear').textContent=currentYear+'년 전체 삭제';
+    mc$('mcInvestDeleteDialog').showModal();
+  }
+  // Cut the requested period out of an existing schedule, preserving its exact before and after amounts.
+  function mcInvestScheduleBounds(e){
+    const start=e.startYm||'0000-01';
+    let end=e.endYm||'9999-12';
+    if(e.scope==='ONLY_THIS_MONTH')end=start;
+    else if(e.scope==='ONLY_THIS_YEAR'){if(!e.startYm)return null;end=[end,start.slice(0,4)+'-12'].sort()[0]}
+    return {start,end};
+  }
+  function mcShiftYM(key,delta){
+    const [y,m]=key.split('-').map(Number),index=y*12+(m-1)+delta;
+    return String(Math.floor(index/12)).padStart(4,'0')+'-'+String((index%12+12)%12+1).padStart(2,'0');
+  }
+  function mcCutInvestRange(e,from,to,nextId){
+    const bounds=mcInvestScheduleBounds(e);if(!bounds||bounds.end<from||bounds.start>to)return [e];
+    if(e.scope==='ONLY_THIS_MONTH')return [];
+    const pieces=[],seriesId=e.seriesId||String(e.id);
+    if(bounds.start<from){
+      const endYm=mcShiftYM(from,-1);pieces.push({...e,seriesId,endYm,excludedMonths:(e.excludedMonths||[]).filter(k=>k<=endYm)});
+    }
+    if(bounds.end>to){
+      const startYm=mcShiftYM(to,1);
+      pieces.push({...e,id:pieces.length?nextId():e.id,seriesId,startYm,excludedMonths:(e.excludedMonths||[]).filter(k=>k>=startYm)});
+    }
+    return pieces;
+  }
+  function mcDeleteInvestmentPosition(group,name,scope){
+    if(!['month','year','all'].includes(scope))return false;
+    name=String(name||'').trim();
+    const ledger=ensureLedgerState(),same=e=>mcIsInvest(e)&&String(e.name||'').trim()===name,ym=mcYM(),year=String(currentYear);
+    const before=mcBegin(),ids=new Set(ledger.fixedExpenses.map(e=>String(e.id))),nextId=()=>{let id=mcNewId();while(ids.has(String(id)))id++;ids.add(String(id));return id};
+    const active=ledger.fixedExpenses.filter(e=>same(e)&&getExpenseGroupForYear(e,currentYear)===group&&isExpenseActiveInMonth(e,ym));
+    // Keep the registered name after a monthly deletion even if it was imported from an older app version.
+    if(scope==='month'&&active.length)mcRememberInvestSymbol(group,name,active.reduce((sum,e)=>sum+Number(e.amount),0));
+    ledger.fixedExpenses=ledger.fixedExpenses.flatMap(e=>{
+      if(!same(e))return [e];
+      if(scope!=='all'){
+        if(getExpenseGroupForYear(e,currentYear)!==group)return [e];
+        return mcCutInvestRange(e,scope==='month'?ym:year+'-01',scope==='month'?ym:year+'-12',nextId);
+      }
+      // A recurring entry can have different group assignments in different years. Never erase another group's history.
+      const raw=e.group||'미분류',map=e.yearlyGroups||{},entries=Object.entries(map).filter(([y])=>/^\d{4}$/.test(y));
+      if(raw===group){
+        const keep=entries.filter(([,g])=>g!==group).map(([y])=>y).sort();
+        const bounds=mcInvestScheduleBounds(e);if(!bounds)return [e];
+        const parts=[];
+        for(const y of keep){
+          const start=bounds.start>y+'-01'?bounds.start:y+'-01',end=bounds.end<y+'-12'?bounds.end:y+'-12';
+          if(start>end)continue;
+          parts.push({...e,id:parts.length?nextId():e.id,seriesId:e.seriesId||String(e.id),startYm:start,endYm:e.scope==='ONLY_THIS_MONTH'?e.endYm:end,excludedMonths:(e.excludedMonths||[]).filter(k=>k>=start&&k<=end)});
+        }
+        return parts;
+      }
+      const years=new Set(entries.filter(([,g])=>g===group).map(([y])=>y));
+      if(getExpenseGroupForYear(e,currentYear)===group)years.add(year);
+      let parts=[e];for(const y of [...years].sort())parts=parts.flatMap(p=>mcCutInvestRange(p,y+'-01',y+'-12',nextId));
+      return parts;
+    });
+    if(scope!=='month'){
+      const years=scope==='year'?[year]:Object.keys(ledger.yearlyGroupCategories||{});
+      for(const y of years){
+        const cats=ledger.yearlyGroupCategories[y]?.[group];if(!Array.isArray(cats))continue;
+        ledger.yearlyGroupCategories[y][group]=cats.filter(c=>c.type!=='INVEST'||String(c.name||'').trim()!==name);
+      }
+    }
+    mcCommit(before,scope==='month'?'선택한 달의 투자금만 삭제했어요.':scope==='year'?currentYear+'년의 종목과 투자 기록만 삭제했어요.':'이 그룹의 종목을 모든 연도에서 삭제했어요.');
+    return true;
+  }
+  function mcConfirmInvestmentDelete(scope){
+    const s=mcInvestDeleteState;if(!s||s.ym!==mcYM())return;
+    const period=scope==='month'?currentYear+'년 '+(currentMonth+1)+'월':scope==='year'?currentYear+'년 전체':'모든 연도';
+    if(!confirm('「'+s.name+'」의 '+period+' 기록을 삭제할까요?'+(scope==='all'?' 다른 그룹은 유지됩니다.':scope==='year'?' 다른 연도는 유지됩니다.':' 다른 달과 다른 연도는 유지됩니다.')))return;
+    mcClose('mcInvestDeleteDialog');mcInvestDeleteState=null;mcDeleteInvestmentPosition(s.group,s.name,scope);
+  }
+  function mcStackDeleteScope(){
+    const row=mcReadInvestStack();if(!row)return;
+    mcClose('mcInvestStackDialog');mcOpenInvestmentDelete(getExpenseGroupForYear(row,currentYear),row.name);
+  }
   function mcItemPeriodLabel(e){
     if(e.scope==='ONLY_THIS_MONTH')return '이번 달만';
     if(e.endYm)return e.endYm.slice(0,4)+'년 '+Number(e.endYm.slice(5,7))+'월까지 매달';
@@ -11636,6 +11837,10 @@ function renderAnnualCalendar(){
     return '매달';
   }
   function mcItemRow(e,section,total){
+    if(section==='invest'&&e._mcCatalogOnly){
+      const name=mcEsc(e.name),group=mcEsc(e._mcCatalogGroup);
+      return '<div class="mc-item mc-catalog-idle"><div class="mc-item-info"><b>'+name+'</b><small>이번 달 미등록</small></div><button type="button" class="mc-btn mc-invest-add-money" data-mc-position-add="'+name+'" data-mc-position-group="'+group+'">＋ 금액</button><button type="button" class="mc-more" data-mc-position-manage="'+name+'" data-mc-position-group="'+group+'">관리</button></div>';
+    }
     const id=mcEsc(e.id),credit=mcItemType(e)==='CREDIT',amount=Number(e.amount)||0,amtText=credit?'+'+mcWon(Math.abs(amount)):mcWon(Math.abs(amount));
     const percent=section==='invest'&&total>0?' · '+(amount/total*100).toFixed(1)+'%':'';
     if(section==='invest'&&e._mcMembers?.length>1){
@@ -11654,6 +11859,10 @@ function renderAnnualCalendar(){
       const cards=groups.map(g=>{
         const groupItems=items.filter(e=>getExpenseGroupForYear(e,currentYear)===g);
         const displayItems=section==='invest'?mcInvestBuckets(groupItems):groupItems;
+        if(section==='invest'&&g!=='미분류'){
+          const present=new Set(displayItems.map(e=>e.name));
+          for(const c of mcInvestCatalog(g))if(!present.has(c.name))displayItems.push({name:c.name,amount:0,_mcCatalogOnly:true,_mcCatalogGroup:g});
+        }
         const matched=displayItems.filter(e=>!q||[e.name,g,e.amount].some(v=>String(v??'').toLowerCase().includes(q)));
         if(q&&!matched.length)return '';
         if(g==='미분류')return '<div class="mc-group mc-plain-list"><div class="mc-group-body">'+matched.map(e=>mcItemRow(e,section,total)).join('')+'</div></div>';
@@ -11662,7 +11871,7 @@ function renderAnnualCalendar(){
       }).join('');
       mc$('mc'+key+'List').innerHTML=cards||'<div class="mc-panel mc-empty">'+(q?'검색 결과가 없어요.':'아직 등록한 항목이 없어요. 위에서 바로 추가해 보세요.')+'</div>';
       const skipped=ensureLedgerState().fixedExpenses.filter(e=>mcSection(e)===section&&e.scope!=='ONLY_THIS_MONTH'&&(!e.startYm||e.startYm<=ym)&&(!e.endYm||e.endYm>=ym)&&(e.scope!=='ONLY_THIS_YEAR'||e.startYm?.slice(0,4)===ym.slice(0,4))&&e.excludedMonths?.includes(ym));
-      mc$('mc'+key+'Skipped').innerHTML=skipped.length?'<div class="mc-panel"><div class="mc-section-title"><h3>이 달에서 제외한 항목</h3><small>'+skipped.length+'개</small></div>'+skipped.map(e=>'<div class="mc-summary-row"><span>'+mcEsc(e.name)+' · '+mcWon(Math.abs(e.amount))+'</span><button class="mc-link" type="button" data-mc-restore="'+mcEsc(e.id)+'">다시 포함</button><button class="mc-link mc-red" type="button" data-mc-delete-item="'+mcEsc(e.id)+'">완전 삭제</button></div>').join('')+'</div>':'';
+      mc$('mc'+key+'Skipped').innerHTML=skipped.length?'<div class="mc-panel"><div class="mc-section-title"><h3>이 달에서 제외한 항목</h3><small>'+skipped.length+'개</small></div>'+skipped.map(e=>'<div class="mc-summary-row"><span>'+mcEsc(e.name)+' · '+mcWon(Math.abs(e.amount))+'</span><button class="mc-link" type="button" data-mc-restore="'+mcEsc(e.id)+'">다시 포함</button><button class="mc-link mc-red" type="button" '+(section==='invest'?'data-mc-delete-invest':'data-mc-delete-item')+'="'+mcEsc(e.id)+'">'+(section==='invest'?'삭제':'완전 삭제')+'</button></div>').join('')+'</div>':'';
     }
   }
   function mcAllocationDistribution(target,weights){
@@ -11932,8 +12141,13 @@ function renderAnnualCalendar(){
     else if(x.mcRemove!==undefined)mcStopItem(x.mcRemove,false);
     else if(x.mcEnd!==undefined)mcStopItem(x.mcEnd,true);
     else if(x.mcRestore!==undefined)mcRestoreItem(x.mcRestore);
+    else if(x.mcDeleteInvest!==undefined){const e=mcGetItem(x.mcDeleteInvest);if(e)mcOpenInvestmentDelete(getExpenseGroupForYear(e,currentYear),e.name)}
     else if(x.mcDeleteItem!==undefined)mcDeleteItemPermanently(x.mcDeleteItem);
-    else if(x.mcAddgroupitem!==undefined)mcOpenItem(x.mcSection,null,x.mcAddgroupitem);
+    else if(x.mcPositionAdd!==undefined){mcInvestGroupState={group:x.mcPositionGroup,ym:mcYM()};mcInvestGroupAdd(x.mcPositionAdd)}
+    else if(x.mcPositionManage!==undefined){mcInvestGroupState={group:x.mcPositionGroup,ym:mcYM()};mcInvestGroupManage(x.mcPositionManage)}
+    else if(x.mcCatalogAdd!==undefined)mcInvestGroupAdd(x.mcCatalogAdd);
+    else if(x.mcCatalogManage!==undefined)mcInvestGroupManage(x.mcCatalogManage);
+    else if(x.mcAddgroupitem!==undefined){if(x.mcSection==='invest'&&x.mcAddgroupitem!=='미분류')mcOpenInvestGroup(x.mcAddgroupitem);else mcOpenItem(x.mcSection,null,x.mcAddgroupitem)}
     else if(x.mcFold!==undefined)mcFold(x.mcSection,x.mcFold);
     else if(x.mcSimpleRename!==undefined)mcSimpleRename(x.mcSimpleRename);
     else if(x.mcSimpleDelete!==undefined)mcSimpleDelete(x.mcSimpleDelete);
@@ -11941,7 +12155,7 @@ function renderAnnualCalendar(){
     else if(x.mcSimpleColor!==undefined)mcSimpleColor(x.mcSimpleColor);
     else if(x.mcSimpleUp!==undefined)mcSimpleMove(x.mcSimpleUp,-1);
     else if(x.mcSimpleDown!==undefined)mcSimpleMove(x.mcSimpleDown,1);
-    else if(x.mcGroupEdit!==undefined){if(x.mcSimpleManage!==undefined)mcOpenSimpleGroups(x.mcSection);else mcOpenGroup(x.mcSection,x.mcGroupEdit)}
+    else if(x.mcGroupEdit!==undefined){if(x.mcSection==='invest'&&x.mcSimpleManage!==undefined)mcOpenGroup('invest',x.mcGroupEdit);else if(x.mcSimpleManage!==undefined)mcOpenSimpleGroups(x.mcSection);else mcOpenGroup(x.mcSection,x.mcGroupEdit)}
     else if(x.mcGroupUp!==undefined)mcMoveGroup(x.mcGroupUp,-1,x.mcSection);
     else if(x.mcGroupDown!==undefined)mcMoveGroup(x.mcGroupDown,1,x.mcSection);
     else if(x.mcGroupDelete!==undefined)mcDeleteGroup(x.mcGroupDelete,x.mcSection);
@@ -11961,8 +12175,10 @@ function renderAnnualCalendar(){
     mc$('mcMoreDuplicateText').textContent=mcIsInvest(e)?'금액 더 추가':'같은 항목 다시 추가';
     mc$('mcMoreMeta').textContent=mcWon(Math.abs(Number(e.amount)||0))+' · '+mcItemPeriodLabel(e);
     const oneOff=e.scope==='ONLY_THIS_MONTH';
-    mc$('mcMoreMonth').hidden=oneOff;
+    mc$('mcMoreMonth').hidden=oneOff||mcIsInvest(e);
     mc$('mcMoreEnd').hidden=oneOff;
+    mc$('mcMoreDelete').hidden=mcIsInvest(e);
+    mc$('mcMoreInvestmentDelete').hidden=!mcIsInvest(e);
     mc$('mcMoreDialog').showModal();
   }
   function mcCloseTools(details,section){
@@ -12123,6 +12339,7 @@ function renderAnnualCalendar(){
     }
     else if(action==='month')mcStopItem(e.id,false);
     else if(action==='end')mcStopItem(e.id,true);
+    else if(action==='investment-delete'&&mcIsInvest(e))mcOpenInvestmentDelete(getExpenseGroupForYear(e,currentYear),e.name);
     else if(action==='delete')mcDeleteItemPermanently(e.id);
   }
   function mcBatchItems(section){return getActiveFixedExpensesForMonth(currentYear,currentMonth).filter(e=>mcSection(e)===section)}
@@ -14698,6 +14915,23 @@ html[data-theme] body #tab-ledger[data-mc-skin] .mc-item .mc-more{width:36px;min
  #tab-ledger .mc-compact-projection-name small,#tab-ledger .mc-compact-projection-header{font-size:9px}
  #tab-ledger .mc-compact-forecast-overview #mcForecastGoal{font-size:14px}
 }
+
+/* Investment group catalog, compact and aligned with the existing calendar theme. */
+#tab-ledger .mc-invest-caption-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+#tab-ledger .mc-invest-caption-actions .mc-btn{padding:6px 8px;min-height:28px;font-size:11px;white-space:nowrap}
+#tab-ledger .mc-invest-catalog-rows{margin:6px 0 12px}
+#tab-ledger .mc-invest-catalog-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--mc-line);padding:10px 0}
+#tab-ledger .mc-invest-catalog-row:last-child{border-bottom:0}
+#tab-ledger .mc-invest-catalog-info{flex:1;min-width:0;overflow-wrap:anywhere}
+#tab-ledger .mc-invest-catalog-info b{display:block;font-size:13px;font-weight:700}
+#tab-ledger .mc-invest-catalog-info small{display:block;font-size:11px;color:var(--mc-muted);margin-top:3px}
+#tab-ledger .mc-invest-catalog-row .mc-btn{padding:7px 8px;min-height:32px;white-space:nowrap;font-size:11px}
+#tab-ledger .mc-invest-add-money{color:var(--mc-accent,#3478ed)}
+#tab-ledger .mc-catalog-idle .mc-item-info{min-width:0;flex:1}
+#tab-ledger .mc-catalog-idle .mc-invest-add-money{font-size:11px;white-space:nowrap;padding:6px 8px}
+#tab-ledger .mc-year-copy-head .mc-copy-group-check{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:10px;font-weight:500}
+#tab-ledger .mc-copy-group-check input{width:15px;height:15px;margin:0}
+#tab-ledger #mcInvestDeleteDialog .mc-menu-list small{display:block;white-space:normal}
 </style>
 </body>
 </html>
