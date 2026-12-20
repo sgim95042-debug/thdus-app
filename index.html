@@ -3416,6 +3416,15 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   <div id="mcInvestGroupRows" class="mc-invest-catalog-rows"></div>
   <button type="button" class="mc-btn mc-wide" onclick="mcInvestGroupSettings()">이 그룹 설정</button>
 </dialog>
+<dialog id="mcInvestIdleManageDialog" class="mc-dialog mc-more-dialog">
+  <div class="mc-section-title"><h3 id="mcInvestIdleManageTitle"></h3><button type="button" class="mc-close" onclick="mcClose('mcInvestIdleManageDialog')" aria-label="닫기">×</button></div>
+  <p class="mc-muted" id="mcInvestIdleManageMeta"></p>
+  <div class="mc-menu-list">
+    <button type="button" onclick="mcIdleManageAction('add')"><span>금액 더 추가</span><span>›</span></button>
+    <button type="button" onclick="mcIdleManageAction('move')"><span>그룹의 종목으로 옮기기</span><span>›</span></button>
+    <button type="button" class="mc-red" onclick="mcIdleManageAction('delete')"><span>투자 기록 삭제</span><span>›</span></button>
+  </div>
+</dialog>
 <dialog id="mcInvestDeleteDialog" class="mc-dialog">
   <div class="mc-section-title"><h3 id="mcInvestDeleteTitle">투자 기록 삭제</h3><button type="button" class="mc-close" onclick="mcClose('mcInvestDeleteDialog')" aria-label="닫기">×</button></div>
   <p class="mc-muted" id="mcInvestDeleteMeta"></p>
@@ -3436,6 +3445,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   </form>
   <details id="mcStackDetails"><summary>납입 일정별 관리</summary><div id="mcStackParts"></div></details>
   <div class="mc-menu-list">
+    <button type="button" onclick="mcStackMovePosition()"><span>그룹의 종목으로 옮기기</span><span>›</span></button>
     <button type="button" class="mc-red" onclick="mcStackDeleteScope()"><span>투자 기록 삭제<small>이달 · 올해 · 모든 연도</small></span><span>›</span></button>
     <button type="button" class="mc-red" onclick="mcStackRemove('end')"><span>이번 달부터 중단</span><span>×</span></button>
 
@@ -3460,7 +3470,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   <div class="mc-menu-meta" id="mcMoreMeta"></div>
   <div class="mc-menu-list">
     <button type="button" onclick="mcMoreAction('edit')"><span>항목 상세 수정</span><span>›</span></button>
-    <button type="button" onclick="mcMoreAction('group')"><span>그룹 옮기기</span><span>›</span></button>
+    <button type="button" onclick="mcMoreAction('group')"><span id="mcMoreGroupText">그룹 옮기기</span><span>›</span></button>
     <button type="button" onclick="mcMoreAction('duplicate')"><span id="mcMoreDuplicateText">같은 항목 다시 추가</span><span>›</span></button>
     <button id="mcMoreMonth" type="button" class="mc-red" onclick="mcMoreAction('month')"><span>이번 달만 빼기</span><span>−</span></button>
     <button id="mcMoreEnd" type="button" class="mc-red" onclick="mcMoreAction('end')"><span>이번 달부터 중단</span><span>×</span></button>
@@ -3542,6 +3552,20 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <button type="button" class="mc-red" onclick="mcConfirmSimpleDelete('all')"><span>모든 연도에서 완전 삭제<small>같은 이름의 이 탭 그룹만 삭제</small></span><span>›</span></button>
   </div>
   <button type="button" class="mc-btn mc-wide" onclick="mcClose('mcGroupDeleteScopeDialog')">취소</button>
+</dialog>
+<dialog id="mcMoveInvestPositionDialog" class="mc-dialog">
+  <form onsubmit="mcSaveInvestPositionMove(event)">
+    <div class="mc-section-title"><h3>그룹의 종목으로 옮기기</h3><button type="button" class="mc-close" onclick="mcClose('mcMoveInvestPositionDialog')" aria-label="닫기">×</button></div>
+    <div class="mc-position-move-source"><small id="mcMovePositionSourceGroup"></small><strong id="mcMovePositionSourceName"></strong><small id="mcMovePositionSourceAmount"></small></div>
+    <label>옮길 그룹<select id="mcMovePositionGroup" required onchange="mcMovePositionGroupChanged()"></select></label>
+    <label id="mcMovePositionNewGroupRow" hidden>새 그룹 이름<input id="mcMovePositionNewGroup" type="text" maxlength="30" placeholder="예: 개인종목" oninput="mcPreviewPositionMove()"></label>
+    <label>그룹 안의 대상 종목<select id="mcMovePositionTarget" required onchange="mcMovePositionTargetChanged()"></select></label>
+    <label id="mcMovePositionNewNameRow" hidden>새 종목 이름<input id="mcMovePositionNewName" type="text" maxlength="60" oninput="mcPreviewPositionMove()"></label>
+    <label>옮길 기록<select id="mcMovePositionScope" onchange="mcPreviewPositionMove()"><option value="month">선택한 달만</option><option value="year">선택한 연도 전체</option></select></label>
+    <div id="mcMovePositionPreview" class="mc-position-move-preview" role="status"></div>
+    <p id="mcMovePositionStatus" class="mc-inline-error" role="status" hidden></p>
+    <div class="mc-actions"><button type="button" class="mc-btn" onclick="mcClose('mcMoveInvestPositionDialog')">취소</button><button id="mcMovePositionSave" type="submit" class="mc-btn mc-primary">옮기기</button></div>
+  </form>
 </dialog>
 <dialog id="mcMoveItemGroupDialog" class="mc-dialog">
   <form onsubmit="mcSaveMoveItemGroup(event)">
@@ -11743,7 +11767,21 @@ function renderAnnualCalendar(){
     const row=mcInvestBuckets(getActiveFixedExpensesForMonth(currentYear,currentMonth).filter(e=>mcIsInvest(e)&&getExpenseGroupForYear(e,currentYear)===group)).find(r=>r.name===name);
     if(mc$('mcInvestGroupDialog').open)mcClose('mcInvestGroupDialog');
     if(row){if(row._mcMembers.length>1)mcOpenInvestStack(row.id);else mcOpenMore(row.id)}
-    else mcOpenInvestmentDelete(group,name);
+    else mcOpenIdleManage(group,name);
+  }
+  let mcInvestIdleManageState=null;
+  function mcOpenIdleManage(group,name){
+    mcInvestIdleManageState={group,name,ym:mcYM()};
+    mc$('mcInvestIdleManageTitle').textContent=name;
+    mc$('mcInvestIdleManageMeta').textContent=group+' · 이번 달 미등록';
+    mc$('mcInvestIdleManageDialog').showModal();
+  }
+  function mcIdleManageAction(action){
+    const s=mcInvestIdleManageState;mcClose('mcInvestIdleManageDialog');
+    if(!s||s.ym!==mcYM())return;
+    if(action==='move')mcOpenInvestPositionMove(s.group,s.name);
+    else if(action==='delete')mcOpenInvestmentDelete(s.group,s.name);
+    else if(action==='add'){mcInvestGroupState={group:s.group,ym:s.ym};mcInvestGroupAdd(s.name)}
   }
   function mcOpenInvestmentDelete(group,name){
     mcInvestDeleteState={group,name:String(name||'').trim(),ym:mcYM()};
@@ -11825,6 +11863,147 @@ function renderAnnualCalendar(){
     const period=scope==='month'?currentYear+'년 '+(currentMonth+1)+'월':scope==='year'?currentYear+'년 전체':'모든 연도';
     if(!confirm('「'+s.name+'」의 '+period+' 기록을 삭제할까요?'+(scope==='all'?' 다른 그룹은 유지됩니다.':scope==='year'?' 다른 연도는 유지됩니다.':' 다른 달과 다른 연도는 유지됩니다.')))return;
     mcClose('mcInvestDeleteDialog');mcInvestDeleteState=null;mcDeleteInvestmentPosition(s.group,s.name,scope);
+  }
+  let mcInvestPositionMoveState=null;
+  const mcPositionNewTarget='__MC_NEW_SYMBOL__';
+  function mcPositionMatches(e,group,name,year=currentYear){
+    return mcIsInvest(e)&&String(e.name||'').trim()===name&&getExpenseGroupForYear(e,year)===group;
+  }
+  function mcPositionMonthAmount(group,name,year=currentYear,month=currentMonth){
+    return getActiveFixedExpensesForMonth(year,month).filter(e=>mcPositionMatches(e,group,name,year)).reduce((sum,e)=>sum+Math.max(0,Number(e.amount)||0),0);
+  }
+  function mcPositionYearAmount(group,name,year=currentYear){
+    let total=0;
+    for(let m=0;m<12;m++)total+=mcPositionMonthAmount(group,name,year,m);
+    return total;
+  }
+  function mcPositionCatalogNames(group){
+    if(group==='__NEW__'||!group)return [];
+    if(group!=='미분류')return mcInvestCatalog(group).map(r=>r.name);
+    const names=new Set();
+    for(let m=0;m<12;m++){
+      for(const e of getActiveFixedExpensesForMonth(currentYear,m)){
+        if(mcIsInvest(e)&&getExpenseGroupForYear(e,currentYear)==='미분류')names.add(String(e.name||'').trim());
+      }
+    }
+    return [...names].filter(Boolean);
+  }
+  function mcOpenInvestPositionMove(group,name){
+    name=String(name||'').trim();if(!name)return;
+    const currentAmount=mcPositionMonthAmount(group,name),yearAmount=mcPositionYearAmount(group,name);
+    const catalog=group!=='미분류'&&mcPositionCatalogNames(group).includes(name);
+    if(!currentAmount&&!yearAmount&&!catalog){showToast('옮길 종목이 없어요.');return}
+    mcInvestPositionMoveState={group,name,ym:mcYM(),year:currentYear,currentAmount,yearAmount};
+    mc$('mcMovePositionSourceGroup').textContent=group==='미분류'?'그룹 없음':group;
+    mc$('mcMovePositionSourceName').textContent=name;
+    mc$('mcMovePositionSourceAmount').textContent='이번 달 '+mcWon(currentAmount);
+    const names=mcSectionGroupNames('invest'),sel=mc$('mcMovePositionGroup');
+    sel.replaceChildren(new Option('그룹 선택',''),...names.map(g=>new Option(g,g)),new Option('그룹 없음','미분류'),new Option('＋ 새 그룹 만들기','__NEW__'));
+    const matches=names.filter(g=>g!==group&&mcPositionCatalogNames(g).includes(name));
+    sel.value=matches.length===1?matches[0]:'';
+    mc$('mcMovePositionNewGroup').value='';
+    // Month is safest for a one-off entry. Full-year is available for intentional historical reclassification.
+    mc$('mcMovePositionScope').value=currentAmount?'month':'year';
+    mc$('mcMovePositionStatus').hidden=true;
+    mcMovePositionGroupChanged();mc$('mcMoveInvestPositionDialog').showModal();
+  }
+  function mcMovePositionGroupChanged(){
+    const s=mcInvestPositionMoveState;if(!s)return;
+    const group=mc$('mcMovePositionGroup').value,isNew=group==='__NEW__',target=mc$('mcMovePositionTarget');
+    mc$('mcMovePositionNewGroupRow').hidden=!isNew;mc$('mcMovePositionNewGroup').required=isNew;
+    const names=mcPositionCatalogNames(group).filter(name=>group!==s.group||name!==s.name);
+    const opts=names.map(name=>new Option(name+' · '+mcWon(mcPositionMonthAmount(group,name)),name));
+    if(group){opts.push(new Option('＋ 새 종목으로 넣기',mcPositionNewTarget));target.replaceChildren(...opts);target.value=names.includes(s.name)?s.name:mcPositionNewTarget}
+    else {target.replaceChildren(new Option('먼저 그룹을 선택하세요',''));target.value=''}
+    target.disabled=!group;
+    mc$('mcMovePositionNewName').value=s.name;mcMovePositionTargetChanged();
+  }
+  function mcMovePositionTargetChanged(){
+    const newName=mc$('mcMovePositionTarget').value===mcPositionNewTarget;
+    mc$('mcMovePositionNewNameRow').hidden=!newName;mc$('mcMovePositionNewName').required=newName;
+    mcPreviewPositionMove();
+  }
+  function mcReadPositionMove(){
+    const s=mcInvestPositionMoveState;if(!s||s.ym!==mcYM())return null;
+    const chosen=mc$('mcMovePositionGroup').value,target=mc$('mcMovePositionTarget').value,scope=mc$('mcMovePositionScope').value;
+    const group=chosen==='__NEW__'?mc$('mcMovePositionNewGroup').value.trim():chosen;
+    const name=target===mcPositionNewTarget?mc$('mcMovePositionNewName').value.trim():target;
+    if(!chosen||!target||!group||!mcValidName(name)||name===mcPositionNewTarget||!['month','year'].includes(scope))return null;
+    if(chosen==='__NEW__'&&(!mcValidGroupName(group)||mcSectionGroupNames('invest').includes(group)))return null;
+    if(chosen!=='__NEW__'&&group!=='미분류'&&!mcSectionGroupNames('invest').includes(group))return null;
+    if(group===s.group&&name===s.name)return null;
+    if(target!==mcPositionNewTarget&&!mcPositionCatalogNames(group).includes(name))return null;
+    if(target===mcPositionNewTarget&&chosen!=='__NEW__'&&mcPositionCatalogNames(group).includes(name))return null;
+    // A registered but unpaid symbol is a yearly catalog entry, not a zero-won payment.
+    if(scope==='month'&&!s.currentAmount)return null;
+    return {s,group,name,scope,newGroup:chosen==='__NEW__'};
+  }
+  function mcPreviewPositionMove(){
+    const s=mcInvestPositionMoveState;if(!s)return;
+    const preview=mc$('mcMovePositionPreview'),v=mcReadPositionMove(),status=mc$('mcMovePositionStatus');
+    status.hidden=true;mc$('mcMovePositionSave').disabled=!v;
+    const target=mc$('mcMovePositionTarget').value,group=mc$('mcMovePositionGroup').value;
+    if(!v){
+      if(target===mcPositionNewTarget&&group&&group!=='__NEW__'&&mcPositionCatalogNames(group).includes(mc$('mcMovePositionNewName').value.trim()))preview.textContent='이미 등록된 이름이에요. 위에서 기존 종목을 선택해 주세요.';
+      else preview.textContent='옮길 그룹과 종목을 선택해 주세요.';
+      return;
+    }
+    const {name,scope}=v,selected=scope==='month'?s.currentAmount:s.yearAmount;
+    const prev=scope==='month'?mcPositionMonthAmount(v.group,name):mcPositionYearAmount(v.group,name);
+    const where=scope==='month'?currentYear+'년 '+(currentMonth+1)+'월':currentYear+'년 전체';
+    preview.innerHTML='<small>'+mcEsc(where)+' · 이동 후 '+mcEsc(name)+'</small><b>'+mcWon(prev)+' + '+mcWon(selected)+' = '+mcWon(prev+selected)+'</b><small>'+(scope==='month'?'다른 달과 연도는 그대로 유지돼요.':'다른 연도는 그대로 유지돼요.')+(s.name!==name?' 종목명이 바뀌며 대상 종목의 수익률 설정을 따릅니다.':'')+'</small>';
+  }
+  // Create before, selected, and after pieces so renaming a position can never alter past/future unrelated periods.
+  function mcMoveInvestSchedule(e,from,to,group,name,nextId,scope){
+    const bounds=mcInvestScheduleBounds(e);
+    if(!bounds||bounds.end<from||bounds.start>to)return [e];
+    const start=bounds.start>from?bounds.start:from,end=bounds.end<to?bounds.end:to,series=e.seriesId||String(e.id),pieces=[];
+    const exclusions=Array.isArray(e.excludedMonths)?e.excludedMonths:[];
+    const newPiece=(values)=>({...e,id:pieces.length?nextId():e.id,seriesId:series,...values});
+    if(bounds.start<start){
+      const prev=mcShiftYM(start,-1);
+      pieces.push(newPiece({endYm:prev,excludedMonths:exclusions.filter(k=>k<=prev)}));
+    }
+    const moved=newPiece({name,group,yearlyGroups:{...(e.yearlyGroups||{}),[String(currentYear)]:group},startYm:start,endYm:(e.scope==='ONLY_THIS_MONTH'||scope==='month')?null:end,scope:(e.scope==='ONLY_THIS_MONTH'||scope==='month')?'ONLY_THIS_MONTH':e.scope,excludedMonths:scope==='month'?[]:exclusions.filter(k=>k>=start&&k<=end)});
+    // A differently named investment must not be identified as the original schedule by future-year copy or rate logic.
+    if(String(e.name||'').trim()!==name){moved.id=nextId();moved.seriesId=String(moved.id)}
+    if(moved.mcDeferredImportGroups){moved.mcDeferredImportGroups={...moved.mcDeferredImportGroups};delete moved.mcDeferredImportGroups[String(currentYear)]}
+    pieces.push(moved);
+    if(bounds.end>end){
+      const next=mcShiftYM(end,1);
+      pieces.push(newPiece({startYm:next,excludedMonths:exclusions.filter(k=>k>=next)}));
+    }
+    return pieces;
+  }
+  function mcSaveInvestPositionMove(event){
+    event.preventDefault();const v=mcReadPositionMove(),status=mc$('mcMovePositionStatus');
+    if(!v){status.textContent='옮길 그룹, 종목 이름과 적용 범위를 확인해 주세요.';status.hidden=false;return}
+    const {s,group,name,scope,newGroup}=v;
+    if(mcPositionMonthAmount(s.group,s.name)!==s.currentAmount||mcPositionYearAmount(s.group,s.name)!==s.yearAmount){showToast('투자 기록이 바뀌었어요. 다시 열어 주세요.');mcClose('mcMoveInvestPositionDialog');return}
+    if(s.name!==name&&!confirm('「'+s.name+'」의 '+(scope==='month'?'선택한 달':'올해 전체')+' 기록을 「'+name+'」에 합칠까요? 대상 종목의 수익률 설정을 사용하게 됩니다.'))return;
+    const before=mcBegin(),ledger=ensureLedgerState(),year=String(currentYear),ym=mcYM(),ids=new Set(ledger.fixedExpenses.map(e=>String(e.id)));
+    const nextId=()=>{let id=mcNewId();while(ids.has(String(id)))id++;ids.add(String(id));return id};
+    // Capture source membership before group assignment changes; never touch another group or expenditure.
+    const sourceIds=new Set(ledger.fixedExpenses.filter(e=>mcPositionMatches(e,s.group,s.name)&& (scope==='month'?isExpenseActiveInMonth(e,ym):Array.from({length:12},(_,m)=>getYmKey(currentYear,m)).some(k=>isExpenseActiveInMonth({...e,excludedMonths:[]},k)))).map(e=>String(e.id)));
+    if(newGroup){
+      // Restoring a name that did not exist this year must not implicitly regroup unrelated fallback assignments.
+      for(const e of ledger.fixedExpenses)if((e.yearlyGroups?.[year]??e.group)===group&&getExpenseGroupForYear(e,currentYear)==='미분류')e.yearlyGroups={...(e.yearlyGroups||{}),[year]:'미분류'};
+      mcEnsureSectionGroup(group,'invest');
+    }
+    // Named group catalog stays available after a month-only move; whole-year move also moves the registration.
+    if(scope==='month'&&s.group!=='미분류')mcRememberInvestSymbol(s.group,s.name,s.currentAmount);
+    ledger.fixedExpenses=ledger.fixedExpenses.flatMap(e=>sourceIds.has(String(e.id))?mcMoveInvestSchedule(e,scope==='month'?ym:year+'-01',scope==='month'?ym:year+'-12',group,name,nextId,scope):[e]);
+    const oldCats=s.group!=='미분류'?getGroupCategoriesForYear(currentYear,s.group):[],oldRegister=oldCats.find(c=>c.type==='INVEST'&&String(c.name||'').trim()===s.name);
+    mcRememberInvestSymbol(group,name,mcPositionMonthAmount(group,name)||Number(oldRegister?.amount)||0);
+    if(scope==='year'&&s.group!=='미분류'){
+      const cats=getGroupCategoriesForYear(currentYear,s.group);for(let i=cats.length-1;i>=0;i--)if(cats[i].type==='INVEST'&&String(cats[i].name||'').trim()===s.name)cats.splice(i,1);
+    }
+    mcClose('mcMoveInvestPositionDialog');mcInvestPositionMoveState=null;
+    mcCommit(before,(group==='미분류'?'그룹 없음':group)+' · '+name+'(으)로 옮겼어요.');
+  }
+  function mcStackMovePosition(){
+    const row=mcReadInvestStack();if(!row)return;
+    mcClose('mcInvestStackDialog');mcOpenInvestPositionMove(getExpenseGroupForYear(row,currentYear),row.name);
   }
   function mcStackDeleteScope(){
     const row=mcReadInvestStack();if(!row)return;
@@ -12173,6 +12352,7 @@ function renderAnnualCalendar(){
     mcMoreState={id:String(e.id),ym:mcYM()};
     mc$('mcMoreName').textContent=e.name||'항목 관리';
     mc$('mcMoreDuplicateText').textContent=mcIsInvest(e)?'금액 더 추가':'같은 항목 다시 추가';
+    mc$('mcMoreGroupText').textContent=mcIsInvest(e)?'그룹의 종목으로 옮기기':'그룹 옮기기';
     mc$('mcMoreMeta').textContent=mcWon(Math.abs(Number(e.amount)||0))+' · '+mcItemPeriodLabel(e);
     const oneOff=e.scope==='ONLY_THIS_MONTH';
     mc$('mcMoreMonth').hidden=oneOff||mcIsInvest(e);
@@ -12332,7 +12512,7 @@ function renderAnnualCalendar(){
     const e=mcGetItem(selected.id);
     if(!e||!isExpenseActiveInMonth(e,mcYM()))return;
     if(action==='edit')mcOpenItem(mcSection(e),e.id);
-    else if(action==='group')mcOpenMoveItemGroup(e.id);
+    else if(action==='group'){if(mcIsInvest(e))mcOpenInvestPositionMove(getExpenseGroupForYear(e,currentYear),e.name);else mcOpenMoveItemGroup(e.id)}
     else if(action==='duplicate'){
       mcOpenItem(mcSection(e),e.id,null,true);
       if(mcIsInvest(e)){mc$('mcItemTitle').textContent='투자금 더 추가';mc$('mcItemAmount').value='';mc$('mcItemAmount').focus()}
@@ -14932,6 +15112,12 @@ html[data-theme] body #tab-ledger[data-mc-skin] .mc-item .mc-more{width:36px;min
 #tab-ledger .mc-year-copy-head .mc-copy-group-check{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:10px;font-weight:500}
 #tab-ledger .mc-copy-group-check input{width:15px;height:15px;margin:0}
 #tab-ledger #mcInvestDeleteDialog .mc-menu-list small{display:block;white-space:normal}
+
+#tab-ledger .mc-position-move-source,#tab-ledger .mc-position-move-preview{display:grid;gap:3px;background:var(--mc-soft,var(--mc-surface,#f5f6fa));border:1px solid var(--mc-line);border-radius:10px;padding:10px;overflow-wrap:anywhere}
+#tab-ledger .mc-position-move-source small,#tab-ledger .mc-position-move-preview small{font-size:11px;color:var(--mc-muted);line-height:1.45}
+#tab-ledger .mc-position-move-source strong{font-size:14px;color:var(--mc-text)}
+#tab-ledger .mc-position-move-preview{font-size:12px;color:var(--mc-muted);line-height:1.45}
+#tab-ledger .mc-position-move-preview b{font-size:13px;color:var(--mc-accent,#3478ed);font-variant-numeric:tabular-nums}
 </style>
 </body>
 </html>
