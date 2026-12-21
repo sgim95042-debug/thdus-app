@@ -3600,10 +3600,10 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   <form onsubmit="mcSaveAllocation(event)">
     <div class="mc-section-title"><h3>투자금 비중 배분</h3><button type="button" class="mc-close" onclick="mcClose('mcAllocateDialog')" aria-label="닫기">×</button></div>
     <label>월 개인 투자 총액 (원)<input type="number" id="mcAllocationTarget" min="1" max="999999999999" step="1" inputmode="numeric" required oninput="mcPreviewAllocation()"></label>
-    <div id="mcAllocationRows"></div><div id="mcAllocationStatus" class="mc-muted"></div>
+    <div id="mcAllocationRows"></div><div id="mcAllocationStatus" class="mc-muted" aria-live="polite"></div><p class="mc-muted" id="mcAllocationAutoHint">비중을 수정하면 나머지 종목이 자동으로 조정돼요.</p>
     <label>적용 범위<select id="mcAllocationScope"><option value="month">이번 달만 변경</option><option value="future">이번 달부터 변경 (기존 종료월 유지)</option></select></label>
     <p class="mc-muted">개인 투자 종목에만 적용됩니다. 개인연금·IRP는 별도 설정을 유지합니다.</p>
-    <div class="mc-actions"><button type="button" class="mc-btn" onclick="mcClose('mcAllocateDialog')">취소</button><button type="submit" class="mc-btn mc-primary">배분 적용</button></div>
+    <div class="mc-actions"><button type="button" class="mc-btn" onclick="mcClose('mcAllocateDialog')">취소</button><button id="mcAllocationApply" type="submit" class="mc-btn mc-primary">배분 적용</button></div>
   </form>
 </dialog>
 
@@ -12068,20 +12068,80 @@ function renderAnnualCalendar(){
     const remainder=10000-raw.reduce((a,b)=>a+b.n,0),sorted=[...raw].sort((a,b)=>b.rem-a.rem||a.i-b.i);for(let i=0;i<remainder;i++)sorted[i%sorted.length].n++;
     return raw.map(x=>x.n);
   }
+  // Redistribute an exact number of hundredths of one percent, preserving relative weights
+  // of the other positions and reserving at least 0.01% for every included position.
+  function mcApportionWeights(total,bases){
+    const n=bases.length;
+    if(!Number.isSafeInteger(total)||total<n||!n)return null;
+    const out=Array(n).fill(0),weights=bases.map(v=>Number.isFinite(v)&&v>0?v:0);
+    let pending=weights.map((_,i)=>i),left=total;
+    while(pending.length){
+      const denom=pending.reduce((sum,i)=>sum+weights[i],0);
+      if(!denom){
+        const each=Math.floor(left/pending.length),extra=left%pending.length;
+        pending.forEach((i,k)=>out[i]=each+(k<extra?1:0));break;
+      }
+      const tiny=pending.filter(i=>left*weights[i]<denom);
+      if(tiny.length){
+        const removed=new Set(tiny);tiny.forEach(i=>out[i]=1);
+        left-=tiny.length;pending=pending.filter(i=>!removed.has(i));continue;
+      }
+      const parts=pending.map(i=>{const value=left*weights[i]/denom,base=Math.floor(value);return {i,base,rem:value-base}});
+      const extra=left-parts.reduce((sum,p)=>sum+p.base,0);
+      parts.sort((a,b)=>b.rem-a.rem||a.i-b.i);
+      parts.forEach((p,k)=>out[p.i]=p.base+(k<extra?1:0));break;
+    }
+    return out;
+  }
+  function mcAutoAllocationWeights(reference,index,edited){
+    const n=reference.length;
+    if(n===1)return index===0&&edited===10000?[10000]:null;
+    if(!Number.isSafeInteger(index)||index<0||index>=n||!Number.isSafeInteger(edited)||edited<1||edited>10000-(n-1))return null;
+    const rest=mcApportionWeights(10000-edited,reference.filter((_,i)=>i!==index));
+    if(!rest)return null;
+    const out=rest.slice();out.splice(index,0,edited);return out;
+  }
+  function mcAllocationWeightBP(input){
+    if(String(input.value??'').trim()==='')return NaN;
+    const value=Number(input.value),bp=Math.round(value*100);
+    return Number.isFinite(value)&&Math.abs(value*100-bp)<1e-6?bp:NaN;
+  }
+  function mcAllocationWeightChanged(input){
+    const state=mcAllocationState;if(!state||state.ym!==mcYM())return;
+    const fields=[...mc$('mcAllocationRows').querySelectorAll('[data-mc-weight]')],index=Number(input.dataset.mcWeight);
+    if(fields.length!==state.ids.length||fields[index]!==input)return;
+    // Preserve the other positions' ratio for the whole typing sequence, not just
+    // the previous keystroke; avoids rounding drift while typing 7 then 70.
+    if(state.editedIndex!==index){state.editedIndex=index;state.referenceWeights=state.lastWeights.slice()}
+    const adjusted=mcAutoAllocationWeights(state.referenceWeights,index,mcAllocationWeightBP(input));
+    if(adjusted){
+      fields.forEach((field,i)=>{if(i!==index)field.value=String(adjusted[i]/100)});
+      state.lastWeights=adjusted;
+    }
+    mcPreviewAllocation();
+  }
   function mcOpenAllocate(){
     const items=getActiveFixedExpensesForMonth(currentYear,currentMonth).filter(mcIsInvest);
     if(!items.length){showToast('먼저 투자 종목을 등록해 주세요.');return}
-    mcAllocationState={ym:mcYM(),ids:items.map(e=>String(e.id))};
-    const bp=mcBasisPoints(items);
+    const raw=mcBasisPoints(items),bp=raw.every(w=>w>0)?raw:mcApportionWeights(10000,items.map(e=>Math.max(0,Number(e.amount)||0)));
+    if(!bp){showToast('배분할 수 있는 종목 수를 초과했어요.');return}
+    mcAllocationState={ym:mcYM(),ids:items.map(e=>String(e.id)),lastWeights:bp.slice(),referenceWeights:bp.slice(),editedIndex:null};
+    const maxPercent=(10000-(items.length-1))/100;
     mc$('mcAllocationTarget').value=items.reduce((a,e)=>a+Math.max(0,Number(e.amount)||0),0);
-    mc$('mcAllocationRows').innerHTML=items.map((e,i)=>'<div class="mc-allocation-row"><div><b>'+mcEsc(e.name)+'</b><small>'+mcEsc(getExpenseGroupForYear(e,currentYear))+'</small></div><label class="mc-percent"><input type="number" min="0.01" max="100" step="0.01" inputmode="decimal" required value="'+(bp[i]/100).toFixed(2)+'" data-mc-weight="'+i+'" oninput="mcPreviewAllocation()">%</label><strong id="mcAllocVal'+i+'">—</strong></div>').join('');
+    mc$('mcAllocationAutoHint').textContent=items.length===1?'종목이 하나라 비중은 100%로 고정돼요.':items.length===2?'한 종목의 비중을 입력하면 나머지가 자동으로 채워져요.':'비중을 수정하면 나머지 종목의 기존 비율을 유지하여 자동 배분해요.';
+    mc$('mcAllocationRows').innerHTML=items.map((e,i)=>'<div class="mc-allocation-row"><div><b>'+mcEsc(e.name)+'</b><small>'+mcEsc(getExpenseGroupForYear(e,currentYear))+'</small></div><label class="mc-percent"><input type="number" min="'+(items.length===1?100:0.01)+'" max="'+maxPercent+'" step="0.01" inputmode="decimal" required '+(items.length===1?'readonly ':'')+'value="'+(bp[i]/100)+'" aria-label="'+mcEsc(e.name)+' 투자 비중" data-mc-weight="'+i+'" oninput="mcAllocationWeightChanged(this)">%</label><strong id="mcAllocVal'+i+'">—</strong></div>').join('');
     mc$('mcAllocationScope').value='month';mcPreviewAllocation();mc$('mcAllocateDialog').showModal();
   }
-  function mcReadWeights(){return [...mc$('mcAllocationRows').querySelectorAll('[data-mc-weight]')].map(e=>Math.round(Number(e.value)*100))}
+  function mcReadWeights(){return [...mc$('mcAllocationRows').querySelectorAll('[data-mc-weight]')].map(mcAllocationWeightBP)}
   function mcPreviewAllocation(){
-    const weights=mcReadWeights(),sum=weights.reduce((a,b)=>a+b,0),target=Number(mc$('mcAllocationTarget').value),amounts=mcAllocationDistribution(target,weights);
+    const weights=mcReadWeights(),sum=weights.reduce((a,b)=>a+b,0),target=Number(mc$('mcAllocationTarget').value);
+    const complete=!!mcAllocationState&&weights.length===mcAllocationState.ids.length;
+    const amounts=complete?mcAllocationDistribution(target,weights):null;
     weights.forEach((_,i)=>{mc$('mcAllocVal'+i).textContent=amounts?mcWon(amounts[i]):'—'});
-    mc$('mcAllocationStatus').textContent='비중 합계 '+(sum/100).toFixed(2)+'% · '+(amounts?'납입 합계 '+mcWon(target):'비중을 정확히 100%로 맞추고 모든 금액을 1원 이상으로 설정하세요.');
+    const max=(10000-Math.max(0,weights.length-1))/100;
+    const valid=complete&&weights.every(w=>Number.isSafeInteger(w)&&w>=1&&w<=Math.round(max*100));
+    mc$('mcAllocationStatus').textContent=amounts?'비중 합계 100.00% · 납입 합계 '+mcWon(target):!valid?'비중은 '+(weights.length===1?'100%':'0.01~'+max+'%')+' 이내로 입력해 주세요.':sum!==10000?'비중 합계 '+(sum/100).toFixed(2)+'% · 비중을 다시 확인해 주세요.':'월 투자 총액과 종목별 1원 이상 배분 금액을 확인해 주세요.';
+    mc$('mcAllocationApply').disabled=!amounts;
     return amounts;
   }
   function mcSaveAllocation(event){
