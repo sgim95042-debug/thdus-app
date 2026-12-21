@@ -3329,7 +3329,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <div class="mc-panel" data-mc-widget="invest">
       <div class="mc-section-title"><h3>투자 포트폴리오</h3><button type="button" class="mc-link" onclick="mcPage('invest')">관리 ›</button></div>
       <div id="mcHomeInvest"></div>
-      <button type="button" class="mc-forecast-home" onclick="mcForecastShow()"><span>예상 가중평균 <b id="mcForecastHomeAvg">—</b></span><span id="mcForecastHomeGoal">자산 전망 ›</span></button>
+      <button type="button" class="mc-forecast-home" onclick="mcForecastShow()"><span><span id="mcForecastHomeAvgLabel">예상 가중평균</span> <b id="mcForecastHomeAvg">—</b></span><span id="mcForecastHomeGoal">자산 전망 ›</span></button>
     </div>
     <button type="button" data-mc-widget="asset" class="mc-asset-link" onclick="mcPage('assets')"><span class="mc-asset-link-copy"><span>예상 누적 자산</span><strong id="mcAssets">0원</strong></span><span class="mc-nav-chevron" aria-hidden="true">›</span></button>
   </div>
@@ -3376,7 +3376,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <div class="mc-section-title"><h3>개인 투자 전망</h3><button type="button" class="mc-link" onclick="mcForecastOpen()">전망·수익률 설정 ›</button></div>
     <div class="mc-forecast-overview mc-compact-forecast-overview">
       <div class="mc-forecast-main-total"><small id="mcForecastGoalLabel">목표 연도 예상 자산</small><b id="mcForecastGoal">0원</b></div>
-      <div class="mc-forecast-average"><small>월 납입 가중평균</small><b id="mcForecastAvg">—</b></div>
+      <div class="mc-forecast-average"><small id="mcForecastAvgLabel">월 납입 가중평균</small><b id="mcForecastAvg">—</b></div>
     </div>
     <div class="mc-muted mc-forecast-caption" id="mcForecastStatus"></div>
     <div id="mcForecastSymbols" class="mc-symbol-forecast-list"></div>
@@ -3389,7 +3389,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
         <div><small id="mcForecastGainLabel">목표 연도 예상 수익</small><b id="mcForecastGain">0원</b></div>
       </div>
       <div class="mc-forecast-tablewrap"><table class="mc-forecast-table" aria-label="연도별 개인 투자 예상 원금 수익 자산"><thead><tr><th scope="col">연도</th><th scope="col">누적 원금</th><th scope="col">예상 수익</th><th scope="col">예상 자산</th></tr></thead><tbody id="mcForecastYears"></tbody></table></div>
-      <p class="mc-muted">선택한 월 말의 누적 납입 원금을 시작 금액으로 사용합니다. 이후 등록된 납입 일정에 따라 매월 말 납입하고 연수익률을 월복리로 환산합니다. 과거 실제 수익, 세금·수수료·환율 변화 및 연금·IRP는 제외합니다.</p>
+      <p class="mc-muted">각 종목의 처음 등록된 납입월부터 매월 말 납입액에 설정된 연수익률을 월복리로 적용합니다. 추가 납입이 끝나도 보유 중인 예상 잔액에 수익률을 계속 적용합니다. 실제 과거 수익이 아닌 설정한 수익률 기준의 가정값이며 세금·수수료·환율 변화 및 연금·IRP는 제외합니다.</p>
     </details>
   </div>
   <div class="mc-panel mc-forecast-panel" id="mcPensionForecastCard">
@@ -12247,38 +12247,53 @@ function renderAnnualCalendar(){
     return config.targetMode==='fixed' && config.targetYear!==null && Number.isInteger(saved)
       ? Math.min(last,Math.max(y,saved)) : y;
   }
-  function mcForecastCalculate({year,month,targetYear,baseByName,currentItems,rates,monthlyItems}){
-    const accounts=new Map(),names=new Set(),missing=new Set();
+  function mcForecastCalculate({year,month,targetYear,historyStartYear=year,rates,monthlyItems}){
+    const accounts=new Map(),missing=new Set();
     const knownRate=name=>rates.has(name)&&mcForecastValidRate(rates.get(name));
     const rateFor=name=>knownRate(name)?rates.get(name):0;
     const account=name=>{
       if(!accounts.has(name)){
         accounts.set(name,{principal:0,balance:0,base:0,monthly:0,history:new Map(),factor:Math.pow(1+rateFor(name)/100,1/12)});
       }
-      names.add(name);if(!knownRate(name))missing.add(name);
+      if(!knownRate(name))missing.add(name);
       return accounts.get(name);
     };
-    for(const [name,raw] of Object.entries(baseByName||{})){
-      const amount=mcForecastAmount(raw);if(!amount)continue;const a=account(name);a.principal+=amount;a.balance+=amount;a.base+=amount;
-    }
-    let startingPrincipal=0,weightedNumerator=0,monthTotal=0,futureContribution=0;
-    accounts.forEach(a=>startingPrincipal+=a.principal);
-    for(const item of currentItems||[]){const amount=mcForecastAmount(item.amount);if(!amount)continue;const name=mcForecastName(item);account(name).monthly+=amount;monthTotal+=amount;weightedNumerator+=amount*rateFor(name)}
+    let startingPrincipal=0,weightedNumerator=0,monthTotal=0,futureContribution=0,principalWeighted=0;
     const years=[];
     const snapshot=y=>{
-      let principal=0,balance=0;accounts.forEach(a=>{principal+=a.principal;balance+=a.balance;a.history.set(y,{year:y,principal:a.principal,balance:a.balance,gain:a.balance-a.principal})});
+      let principal=0,balance=0;
+      accounts.forEach(a=>{
+        principal+=a.principal;balance+=a.balance;
+        a.history.set(y,{year:y,principal:a.principal,balance:a.balance,gain:a.balance-a.principal});
+      });
       years.push({year:y,principal,balance,gain:balance-principal});
     };
-    if(month===11)snapshot(year);
     const finalYear=Math.max(year,Math.min(Math.max(2050,year),targetYear));
-    for(let y=year;y<=finalYear;y++){
-      for(let m=y===year?month+1:0;m<12;m++){
+    const firstYear=Number.isInteger(historyStartYear)?Math.min(year,historyStartYear):year;
+    // Replay the contribution schedule once, from its earliest month through the
+    // projection end. Treat deposits as month-end, growing existing balances first.
+    // Do not reset an existing balance to its principal when the selected month changes.
+    for(let y=firstYear;y<=finalYear;y++){
+      for(let m=0;m<12;m++){
+        const atOrBeforeBase=y<year||(y===year&&m<=month);
+        const atBase=y===year&&m===month;
         accounts.forEach(a=>{a.balance*=a.factor});
         for(const item of monthlyItems(y,m)||[]){
-          const amount=mcForecastAmount(item.amount);if(!amount)continue;const a=account(mcForecastName(item));
-          a.principal+=amount;a.balance+=amount;futureContribution+=amount;
+          const amount=mcForecastAmount(item.amount);if(!amount)continue;
+          const name=mcForecastName(item),a=account(name);
+          a.principal+=amount;a.balance+=amount;
+          if(atOrBeforeBase){
+            a.base+=amount;startingPrincipal+=amount;principalWeighted+=amount*rateFor(name);
+          }else{
+            futureContribution+=amount;
+          }
+          if(atBase){
+            a.monthly+=amount;monthTotal+=amount;weightedNumerator+=amount*rateFor(name);
+          }
         }
-        if(m===11)snapshot(y);
+        // Keep the displayed rows within the selected-year/optional target-year range.
+        // Earlier years still contribute to the compound calculation above.
+        if(y>=year&&m===11)snapshot(y);
       }
     }
     if(!years.length)snapshot(year);
@@ -12288,12 +12303,17 @@ function renderAnnualCalendar(){
       principal:a.principal,balance:a.balance,gain:a.balance-a.principal,
       years:years.map(row=>a.history.get(row.year)||{year:row.year,principal:0,balance:0,gain:0})
     })).sort((a,b)=>b.monthly-a.monthly||b.balance-a.balance||a.name.localeCompare(b.name,'ko'));
-    return {startingPrincipal,futureContribution,weightedRate:monthTotal>0?weightedNumerator/monthTotal:null,monthTotal,missingCount:missing.size,symbolCount:names.size,years,symbols,principal:end.principal,balance:end.balance,gain:end.gain,targetYear:finalYear};
+    const weightedBasis=monthTotal>0?'monthly':startingPrincipal>0?'principal':'none';
+    const weightedRate=monthTotal>0?weightedNumerator/monthTotal:startingPrincipal>0?principalWeighted/startingPrincipal:null;
+    return {startingPrincipal,futureContribution,weightedRate,weightedBasis,monthTotal,missingCount:missing.size,symbolCount:accounts.size,years,symbols,principal:end.principal,balance:end.balance,gain:end.gain,targetYear:finalYear};
   }
   function mcForecastResult(){
     const config=mcForecastConfig(),rates=mcForecastRates(config),targetYear=mcForecastTarget(currentYear,config);
     const items=ensureLedgerState().fixedExpenses.filter(mcIsInvest);
-    return mcForecastCalculate({year:currentYear,month:currentMonth,targetYear,baseByName:mcLast?.summary?.investByName||{},currentItems:mcLast?.detail?.activeInvestItems||[],rates,
+    // The existing investment principal totals include manual pre-hire contributions
+    // and do not exclude years that are excluded only from cash savings.
+    const earliest=getLedgerEarliestYear(),historyStartYear=Math.min(earliest,getEffectiveLedgerStartYear(earliest));
+    return mcForecastCalculate({year:currentYear,month:currentMonth,targetYear,historyStartYear,rates,
       monthlyItems:(y,m)=>items.filter(item=>isExpenseActiveInMonth(item,getYmKey(y,m)))});
   }
   function mcPensionForecastResult(targetYear){
@@ -12334,6 +12354,8 @@ function renderAnnualCalendar(){
     const r=mcForecastResult(),avg=mcForecastPct(r.weightedRate);
     mc$('mcForecastAvg').textContent=avg;
     mc$('mcForecastHomeAvg').textContent=avg;
+    mc$('mcForecastAvgLabel').textContent=r.weightedBasis==='principal'?'누적 원금 가중평균':'월 납입 가중평균';
+    mc$('mcForecastHomeAvgLabel').textContent=r.weightedBasis==='principal'?'원금 가중평균':'예상 가중평균';
     mc$('mcForecastGoalLabel').textContent=r.targetYear+'년 말 예상 자산';
     mc$('mcForecastYearsLabel').textContent=r.targetYear===currentYear?r.targetYear+'년 전망 상세':'전체 연도별 전망';
     mc$('mcForecastPrincipalLabel').textContent=r.targetYear+'년 누적 원금';
@@ -12344,7 +12366,7 @@ function renderAnnualCalendar(){
     mc$('mcForecastFuture').textContent=mcWon(r.futureContribution);
     mc$('mcForecastPrincipal').textContent=mcWon(r.principal);
     const gain=mc$('mcForecastGain');gain.textContent=(r.gain>0?'+':'')+mcWon(r.gain);gain.classList.toggle('mc-blue',r.gain>0);gain.classList.toggle('mc-red',r.gain<0);
-    mc$('mcForecastStatus').textContent=!r.symbolCount?'투자 종목을 먼저 등록해 주세요.':currentYear+'.'+String(currentMonth+1).padStart(2,'0')+' 납입 원금 기준 · 연금 제외'+(r.missingCount?' · 미설정 '+r.missingCount+'종목 0%':'');
+    mc$('mcForecastStatus').textContent=!r.symbolCount?'투자 종목을 먼저 등록해 주세요.':currentYear+'.'+String(currentMonth+1).padStart(2,'0')+' 기준 · 납입월부터 월복리 · 연금 제외'+(r.missingCount?' · 미설정 '+r.missingCount+'종목 0%':'');
     mcForecastAccountList('mcForecastSymbols',r.symbols,r.targetYear,'invest');
     const pension=mcPensionForecastResult(r.targetYear);
     mc$('mcPensionForecastStatus').textContent=pension.enabled?r.targetYear+'년 말 예상 · '+pension.startYear+'년~'+(pension.endYear>=9999?'계속 납입':pension.endYear+'년 납입'):'연금 플랜이 꺼져 있어요. 납입 설정에서 켜 주세요.';
