@@ -3373,7 +3373,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   <div id="mcInvestList"></div><div id="mcInvestSkipped"></div>
   <div class="mc-panel"><details class="mc-inline-details" data-mc-assetfold="composition" open><summary class="mc-fold mc-fold-title">월 납입 비중 <span>연금 제외</span></summary><div class="mc-ring-layout"><div class="mc-ring-column"><div class="mc-ring" id="mcInvestBar" role="img" aria-label="투자 비중"></div></div><div class="mc-ring-legend" id="mcInvestComposition"></div></div></details></div>
   <div class="mc-panel mc-forecast-panel" id="mcForecastCard">
-    <div class="mc-section-title"><h3>개인 투자 전망</h3><button type="button" class="mc-link" onclick="mcForecastOpen()">수익률 설정 ›</button></div>
+    <div class="mc-section-title"><h3>개인 투자 전망</h3><button type="button" class="mc-link" onclick="mcForecastOpen()">전망·수익률 설정 ›</button></div>
     <div class="mc-forecast-overview mc-compact-forecast-overview">
       <div class="mc-forecast-main-total"><small id="mcForecastGoalLabel">목표 연도 예상 자산</small><b id="mcForecastGoal">0원</b></div>
       <div class="mc-forecast-average"><small>월 납입 가중평균</small><b id="mcForecastAvg">—</b></div>
@@ -3381,19 +3381,19 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <div class="mc-muted mc-forecast-caption" id="mcForecastStatus"></div>
     <div id="mcForecastSymbols" class="mc-symbol-forecast-list"></div>
     <details class="mc-inline-details mc-forecast-details" data-mc-assetfold="forecast">
-      <summary class="mc-fold mc-fold-title">전체 연도별 전망 <span>합계</span></summary>
+      <summary class="mc-fold mc-fold-title"><span id="mcForecastYearsLabel" class="mc-forecast-years-label">전체 연도별 전망</span><span>합계</span></summary>
       <div class="mc-forecast-totals">
         <div><small>기준 월까지 납입 원금</small><b id="mcForecastBase">0원</b></div>
         <div><small>이후 예상 납입</small><b id="mcForecastFuture">0원</b></div>
-        <div><small>목표 연도 누적 원금</small><b id="mcForecastPrincipal">0원</b></div>
-        <div><small>목표 연도 예상 수익</small><b id="mcForecastGain">0원</b></div>
+        <div><small id="mcForecastPrincipalLabel">목표 연도 누적 원금</small><b id="mcForecastPrincipal">0원</b></div>
+        <div><small id="mcForecastGainLabel">목표 연도 예상 수익</small><b id="mcForecastGain">0원</b></div>
       </div>
       <div class="mc-forecast-tablewrap"><table class="mc-forecast-table" aria-label="연도별 개인 투자 예상 원금 수익 자산"><thead><tr><th scope="col">연도</th><th scope="col">누적 원금</th><th scope="col">예상 수익</th><th scope="col">예상 자산</th></tr></thead><tbody id="mcForecastYears"></tbody></table></div>
       <p class="mc-muted">선택한 월 말의 누적 납입 원금을 시작 금액으로 사용합니다. 이후 등록된 납입 일정에 따라 매월 말 납입하고 연수익률을 월복리로 환산합니다. 과거 실제 수익, 세금·수수료·환율 변화 및 연금·IRP는 제외합니다.</p>
     </details>
   </div>
   <div class="mc-panel mc-forecast-panel" id="mcPensionForecastCard">
-    <div class="mc-section-title"><h3>개인연금 · IRP 전망</h3><button class="mc-link" type="button" onclick="mcForecastOpen()">수익률 설정 ›</button></div>
+    <div class="mc-section-title"><h3>개인연금 · IRP 전망</h3><button class="mc-link" type="button" onclick="mcForecastOpen()">전망·수익률 설정 ›</button></div>
     <div class="mc-pension-forecast-meta"><p class="mc-muted" id="mcPensionForecastStatus"></p><button class="mc-link" type="button" onclick="mcPage('assets');mc$('mcPensionFold').open=true">납입 설정 ›</button></div>
     <div class="mc-pension-monthly mc-compact-pension-monthly"><span>개인연금 월 <b id="mcPensionMonthly">0원</b></span><span>IRP 월 <b id="mcIrpMonthly">0원</b></span></div>
     <div id="mcPensionForecastSymbols" class="mc-symbol-forecast-list"></div>
@@ -3620,7 +3620,8 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <dialog id="mcForecastDialog" class="mc-dialog">
   <form onsubmit="mcForecastSave(event)">
     <div class="mc-section-title"><h3>투자 · 연금 수익률 설정</h3><button type="button" class="mc-close" onclick="mcClose('mcForecastDialog')" aria-label="닫기">×</button></div>
-    <label>전망 목표 연도 (12월 말)<select id="mcForecastYear"></select></label>
+    <label>전망 종료 연도<select id="mcForecastYear"></select></label>
+    <p class="mc-muted">자동 연동은 상단에서 선택한 연도의 12월까지만 보여줍니다. 장기 전망을 보려면 고정 연도를 선택하세요.</p>
     <p class="mc-muted">종목별 연평균 수익률(%)을 직접 입력하세요. 미입력 항목은 0%로 계산하고, 음수 수익률도 입력할 수 있어요.</p>
     <div id="mcForecastRateRows"></div>
     <div class="mc-forecast-pension-rates">
@@ -12240,8 +12241,11 @@ function renderAnnualCalendar(){
     return rates;
   }
   function mcForecastTarget(y,config=mcForecastConfig()){
+    // Older saves used a fixed year or an implicit +15-year horizon.
+    // Default to the selected year unless a new, explicit fixed-year choice is saved.
     const last=Math.max(2050,y),saved=Number(config.targetYear);
-    return Number.isInteger(saved)?Math.min(last,Math.max(y,saved)):Math.min(last,y+15);
+    return config.targetMode==='fixed' && config.targetYear!==null && Number.isInteger(saved)
+      ? Math.min(last,Math.max(y,saved)) : y;
   }
   function mcForecastCalculate({year,month,targetYear,baseByName,currentItems,rates,monthlyItems}){
     const accounts=new Map(),names=new Set(),missing=new Set();
@@ -12331,13 +12335,16 @@ function renderAnnualCalendar(){
     mc$('mcForecastAvg').textContent=avg;
     mc$('mcForecastHomeAvg').textContent=avg;
     mc$('mcForecastGoalLabel').textContent=r.targetYear+'년 말 예상 자산';
+    mc$('mcForecastYearsLabel').textContent=r.targetYear===currentYear?r.targetYear+'년 전망 상세':'전체 연도별 전망';
+    mc$('mcForecastPrincipalLabel').textContent=r.targetYear+'년 누적 원금';
+    mc$('mcForecastGainLabel').textContent=r.targetYear+'년 예상 수익';
     mc$('mcForecastGoal').textContent=mcWon(r.balance);
     mc$('mcForecastHomeGoal').textContent=r.targetYear+'년 말 '+mcWon(r.balance);
     mc$('mcForecastBase').textContent=mcWon(r.startingPrincipal);
     mc$('mcForecastFuture').textContent=mcWon(r.futureContribution);
     mc$('mcForecastPrincipal').textContent=mcWon(r.principal);
     const gain=mc$('mcForecastGain');gain.textContent=(r.gain>0?'+':'')+mcWon(r.gain);gain.classList.toggle('mc-blue',r.gain>0);gain.classList.toggle('mc-red',r.gain<0);
-    mc$('mcForecastStatus').textContent=!r.symbolCount?'투자 종목을 먼저 등록해 주세요.':currentYear+'.'+String(currentMonth+1).padStart(2,'0')+' 기준 · 연금 제외'+(r.missingCount?' · 미설정 '+r.missingCount+'종목 0%':'');
+    mc$('mcForecastStatus').textContent=!r.symbolCount?'투자 종목을 먼저 등록해 주세요.':currentYear+'.'+String(currentMonth+1).padStart(2,'0')+' 납입 원금 기준 · 연금 제외'+(r.missingCount?' · 미설정 '+r.missingCount+'종목 0%':'');
     mcForecastAccountList('mcForecastSymbols',r.symbols,r.targetYear,'invest');
     const pension=mcPensionForecastResult(r.targetYear);
     mc$('mcPensionForecastStatus').textContent=pension.enabled?r.targetYear+'년 말 예상 · '+pension.startYear+'년~'+(pension.endYear>=9999?'계속 납입':pension.endYear+'년 납입'):'연금 플랜이 꺼져 있어요. 납입 설정에서 켜 주세요.';
@@ -12353,8 +12360,10 @@ function renderAnnualCalendar(){
     for(const item of mcLast.detail.activeInvestItems||[]){const name=mcForecastName(item),amount=mcForecastAmount(item.amount);if(amount){names.add(name);current.set(name,(current.get(name)||0)+amount)}}
     const sorted=[...names].sort((a,b)=>(current.get(b)||0)-(current.get(a)||0)||a.localeCompare(b,'ko'));
     mcForecastEdit={ym:mcYM(),names:sorted};
-    const opts=[];for(let y=currentYear;y<=Math.max(2050,currentYear);y++)opts.push(new Option(y+'년 말',String(y)));
-    mc$('mcForecastYear').replaceChildren(...opts);mc$('mcForecastYear').value=String(target);
+    const opts=[new Option('선택한 연도 말 (자동 · '+currentYear+'년)','AUTO')];
+    for(let y=currentYear;y<=Math.max(2050,currentYear);y++)opts.push(new Option(y+'년 말 (고정)',String(y)));
+    mc$('mcForecastYear').replaceChildren(...opts);
+    mc$('mcForecastYear').value=config.targetMode==='fixed'?String(target):'AUTO';
     const monthTotal=[...current.values()].reduce((a,b)=>a+b,0);
     mc$('mcForecastRateRows').innerHTML=sorted.length?sorted.map((name,i)=>{
       const amount=current.get(name)||0,wt=monthTotal>0&&amount>0?' · '+(amount/monthTotal*100).toFixed(1)+'%':'';
@@ -12366,8 +12375,9 @@ function renderAnnualCalendar(){
   function mcForecastSave(event){
     event.preventDefault();
     if(!mcForecastEdit||mcForecastEdit.ym!==mcYM()){mcClose('mcForecastDialog');return;}
-    const year=Number(mc$('mcForecastYear').value);
-    if(!Number.isInteger(year)||year<currentYear||year>Math.max(2050,currentYear)){showToast('목표 연도를 확인하세요.');return;}
+    const selection=mc$('mcForecastYear').value,automatic=selection==='AUTO';
+    const year=automatic?currentYear:Number(selection);
+    if(!automatic&&(!selection||!Number.isInteger(year)||year<currentYear||year>Math.max(2050,currentYear))){showToast('전망 종료 연도를 확인하세요.');return;}
     const rates=mcForecastRates(mcForecastConfig()),inputs=[...mc$('mcForecastRateRows').querySelectorAll('[data-mf-rateindex]')];
     if(inputs.length!==mcForecastEdit.names.length){showToast('수익률 입력을 다시 열어주세요.');return;}
     for(const input of inputs){
@@ -12383,7 +12393,7 @@ function renderAnnualCalendar(){
     if(savRate===null||irpRate===null){showToast('개인연금과 IRP 수익률을 확인해 주세요.');return;}
     const before=mcBegin(),p=ensureLedgerState().pensionPlan;
     p.annualSavingsReturnRate=savRate;p.annualIrpReturnRate=irpRate;
-    mcConfig().forecast={targetYear:year,rates:[...rates].map(([name,rate])=>({name,rate}))};
+    mcConfig().forecast={...mcForecastConfig(),targetMode:automatic?'selected':'fixed',targetYear:automatic?null:year,rates:[...rates].map(([name,rate])=>({name,rate}))};
     mcClose('mcForecastDialog');mcForecastEdit=null;mcCommit(before,'예상수익률과 목표 연도를 저장했어요.');
   }
   function mcForecastShow(){
@@ -15276,6 +15286,9 @@ html[data-theme] body #tab-ledger[data-mc-skin] .mc-wallet-balance #mcCashGrandT
 html[data-theme] body #tab-ledger[data-mc-skin] .mc-wallet-caption{color:var(--ml-caption,var(--mc-muted));font-size:10px;line-height:1.4;min-height:14px;margin-top:auto}
 html[data-theme] body #tab-ledger[data-mc-skin] .mc-wallet-caption .mc-pill{display:inline-block;max-width:100%;box-sizing:border-box;text-align:left}
 html[data-theme] body #tab-ledger[data-mc-skin] .mc-wallet-totals+.mc-hero-note{margin-top:6px}
+</style>
+<style id="mc-forecast-selected-year">
+#tab-ledger .mc-forecast-details .mc-fold-title>.mc-forecast-years-label{color:inherit!important;font:inherit!important;float:none!important;margin:0!important;flex:1;min-width:0;text-align:left}
 </style>
 </body>
 </html>
