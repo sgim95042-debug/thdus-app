@@ -5019,6 +5019,8 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     return { status: PATTERN[phaseIdx], phaseName: PHASE_NAMES[phaseIdx] };
   }
 
+  function savedQuitDate(){return state.ledger?.pensionLife?.dcQuitDate || pensionLifeConfig().dcQuitDate || '';}
+  function afterQuitMonth(y,m){const q=savedQuitDate();return !!q && formatDateStr(y,m,1)>q;}
   function getEffectiveDay(dateStr, rec = state.records[dateStr]) {
     const pInfo = getPatternInfo(dateStr);
     const holName = getHolidayName(dateStr);
@@ -5027,6 +5029,8 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     const hireDate = state.joinDate || '2025-05-19';
     const isPreHire = dateStr < hireDate;
     if (isPreHire) baseStatus = 'PREHIRE';
+    const isPostQuit = !!savedQuitDate() && dateStr > savedQuitDate();
+    if(isPostQuit) baseStatus='OFF';
     let holidayConverted = false;
 
     if (isAuto && state.autoHolidayOt && holName) {
@@ -5047,7 +5051,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 
     return {
       status: baseStatus,
-      isPreHire,
+      isPreHire, isPostQuit,
       patternStatus: pInfo.status,
       lateShiftType,
       phaseName: pInfo.phaseName,
@@ -6417,10 +6421,10 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
         ? Math.round((monthBase209 + monthBonusForOrd + fixedOrd + extraOrdSum + getOrdinaryTenureAllowance(year, m)) / 209)
         : ((m < 6 ? yWageSpec.ordWageH1 : yWageSpec.ordWageH2) || state.ordWage || 0);
       const mSpec = { ...fallbackSpec, baseWageNum: monthBaseWage, monthlyBase209: monthBase209, ordWage: monthOrdWage };
-      const regularBonusPay = calcBonusForYearMonth(year, m, h1BaseWage, h2BaseWage, bonusPct);
-      const extraBonusPay = getExtraBonusAmount(year, m);
+      const regularBonusPay = afterQuitMonth(year,m)?0:calcBonusForYearMonth(year, m, h1BaseWage, h2BaseWage, bonusPct);
+      const extraBonusPay = afterQuitMonth(year,m)?0:getExtraBonusAmount(year, m);
       const mBonus = regularBonusPay + extraBonusPay;
-      const mLeave = m === 11 ? decLeaveAllowance : 0;
+      const mLeave = m === 11 && !afterQuitMonth(year,m) ? decLeaveAllowance : 0;
       const hireDate = state.joinDate || '2025-05-19';
       const monthEndStr = `${year}-${String(m + 1).padStart(2, '0')}-${String(new Date(year, m + 1, 0).getDate()).padStart(2, '0')}`;
       const preHireMonth = monthEndStr < hireDate;
@@ -6726,7 +6730,7 @@ function renderAnnualCalendar(){
       const badge = document.createElement('div');
       badge.className = `badge ${meta.cls}`;
       badge.dataset.shift = eff.isPreHire ? 'PREHIRE' : eff.status;
-      const fullShiftLabel = eff.isPreHire ? '입사 전' : (eff.status === 'LATE' ? `지각(${eff.workedHours}h)` : meta.label);
+      const fullShiftLabel = eff.isPostQuit ? '퇴사 후' : eff.isPreHire ? '입사 전' : (eff.status === 'LATE' ? `지각(${eff.workedHours}h)` : meta.label);
       const compactShiftLabel = eff.status === 'HEALTH' ? '보건휴무' : eff.status === 'VACATION' ? '유급휴가' : eff.status === 'LATE' ? '지각' : fullShiftLabel;
       badge.title = fullShiftLabel;
       badge.setAttribute('aria-label', fullShiftLabel);
@@ -6971,6 +6975,7 @@ function renderAnnualCalendar(){
   }
 
   function calculateMonthSalary(year, monthIdx, baseWageNum, monthlyBase209, fixedOrd, totalAllowSum, taxFreeSum, calcOrdWage, bonusPay = 0, leaveAllowancePay = 0, priorSmeUsedInYear = 0) {
+    if(afterQuitMonth(year,monthIdx)) return {regularShifts:0,nightShifts:0,otShifts:0,absentDays:0,absentDeduct:0,extHoursTotal:0,extPay:0,nightPay:0,totalNightCalcHours:0,totalSpecialOtHours:0,specialOtPay:0,weeklyHolidayDeductPay:0,lateDeductPay:0,bonusPay:0,bonusEi:0,bonusNetPay:0,regularGrossPay:0,regularEi:0,regularDeduct:0,regularNetPay:0,leaveAllowancePay:0,tenureAllowance:0,grossPay:0,taxablePay:0,nps:0,nhi:0,ltc:0,ei:0,mutualAid:0,useFixedIns:false,healthBilled:false,rawIncomeTax:0,finalIncomeTax:0,localTax:0,totalDeduct:0,netPay:0,taxRedActive:false,smeDiscountThisMonth:0,remainingSmeCapAfterMonth:0};
     const isPreHireApril2025 = year === 2025 && monthIdx === 3;
     const isMay2025ManualPay = year === 2025 && monthIdx === 4;
     if (isPreHireApril2025) {
@@ -6993,6 +6998,8 @@ function renderAnnualCalendar(){
       bonusPay = 0;
     }
     const lastDate = new Date(year, monthIdx + 1, 0).getDate();
+    const quit=savedQuitDate(), partial=quit && quit.slice(0,7)===formatDateStr(year,monthIdx,1).slice(0,7)?Math.min(1,Number(quit.slice(8))/lastDate):1;
+    monthlyBase209=Math.round(monthlyBase209*partial); fixedOrd=Math.round(fixedOrd*partial); totalAllowSum=Math.round(totalAllowSum*partial); taxFreeSum=Math.round(taxFreeSum*partial);
     const shiftH = Number(state.shiftHours) || 10.5;
     let regularShifts = 0;
     let nightShifts = 0;
@@ -7079,7 +7086,7 @@ function renderAnnualCalendar(){
     const totalSpecialOtHours = Math.max(0, (otShifts * Number(state.shiftHours)) + otExtraHours);
     const specialOtPay = Math.round(totalSpecialOtHours * calcOrdWage * 2.0);
 
-    const tenureAllowance = getTenureAllowanceForMonth(year, monthIdx);
+    const tenureAllowance = Math.round(getTenureAllowanceForMonth(year, monthIdx)*partial);
     const grossPay = netBasePay + extPay + nightPay + specialOtPay + bonusPay + leaveAllowancePay + fixedOrd + totalAllowSum + tenureAllowance;
     const taxablePay = Math.max(0, grossPay - taxFreeSum);
     // 상여금은 월급 근로소득세·지방세 간이세액표에 합산하지 않고 고용보험(0.9%)만 공제
@@ -7688,7 +7695,7 @@ function renderAnnualCalendar(){
       const monthOrdWage = getActiveOrdWageForYearMonth(year, m);
       const mSpec = { ...fallbackSpec, baseWageNum: monthBaseWage, monthlyBase209: monthBase209, ordWage: monthOrdWage };
       const mBonus = calcBonusForYearMonth(year, m, h1BaseWage, h2BaseWage, bonusPct) + getExtraBonusAmount(year, m);
-      const mLeave = m === 11 ? decLeaveAllowance : 0;
+      const mLeave = m === 11 && !afterQuitMonth(year,m) ? decLeaveAllowance : 0;
       const hireDate = state.joinDate || '2025-05-19';
       const monthEndStr = `${year}-${String(m + 1).padStart(2, '0')}-${String(new Date(year, m + 1, 0).getDate()).padStart(2, '0')}`;
       const res = monthEndStr < hireDate
@@ -7823,7 +7830,7 @@ function renderAnnualCalendar(){
             const overlapDays = Math.floor((overlapEnd - overlapStart) / (1000 * 60 * 60 * 24)) + 1;
             const yData = yearGrossCache[y] || computeFullYearGrossWithBonusAndLeave(y);
             const mGross = yData.monthlyGrossArr[m] || 0;
-            const slicedGross = (y === 2025 && m === 4) ? Math.round(mGross * (quitDt && quitDt.getFullYear()===y && quitDt.getMonth()===m ? overlapDays / Math.max(1,daysInMonth-joinDt.getDate()+1) : 1)) : Math.round(mGross * (overlapDays / daysInMonth));
+            const slicedGross = (y === 2025 && m === 4) ? Math.round(mGross * (quitDt && quitDt.getFullYear()===y && quitDt.getMonth()===m ? overlapDays / Math.max(1,daysInMonth-joinDt.getDate()+1) : 1)) : Math.round(mGross * (overlapDays / (quitDt && quitDt.getFullYear()===y && quitDt.getMonth()===m ? quitDt.getDate() : daysInMonth)));
             const slicedDep = Math.floor(slicedGross / 12);
             periodGrossSum += slicedGross;
             periodDeposit += slicedDep;
@@ -7894,7 +7901,7 @@ function renderAnnualCalendar(){
             const workedDays = Math.max(0, daysInMonth - joinDt.getDate() + 1);
             mGross = Math.round(mGross * (workedDays / daysInMonth));
           }
-          if (quitDt && y === quitDt.getFullYear() && m === quitDt.getMonth()) { const first = y === joinYear && m === joinDt.getMonth() ? joinDt.getDate() : 1; const days = new Date(y,m+1,0).getDate(); mGross = Math.round(mGross * Math.max(0,quitDt.getDate()-first+1)/(days-first+1)); }
+          /* 퇴사월 급여는 급여계산에서 이미 일할 반영 */
           yGrossSum += mGross;
           monthDeps.push(Math.floor(mGross / 12));
         }
@@ -11084,7 +11091,7 @@ function plifeRender(){
  const field=(key,label,value,min,max,step=1)=>`<label>${label}<input data-pl="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${Number(value)}"></label>`;
  let html=`<details ${old===false?'':'open'}><summary>연금 계획 · 간편 설정</summary><div class="pl-grid">${field('age','현재 만 나이',now.getFullYear()-by-(now.getMonth()+1<bm?1:0),18,100)}</div><p>나이는 모든 연금에 공통 적용됩니다. ${id==='dc'?'퇴사 예정일부터 연금 수령일까지 자동 거치합니다.':'수령 나이를 먼저 정하고 거치 기간을 입력하면 투자 종료 나이가 자동으로 계산됩니다.'}</p>${id==='personal'?`<label><input data-pl="enabled" type="checkbox" ${c.enabled?'checked':''}> 가계부 납입 일정에도 적용</label>`:''}`;
  for(const k of kinds){const name={sav:'개인연금',irp:'IRP',dc:'퇴직연금 DC'}[k],stop=Number(c[k+'Stop']??55),receive=Number(c[k+'Receive']??55),yieldPct=Number(c[k+'Yield']??0.6),years=Number(c[k+'Years']??20),rate=k==='dc'?Number(state.severanceReturnRate)||0:mcPensionReturnRate(p,k),monthly=k==='dc'?Number(c.dcMonthly??300000):Number(k==='sav'?p.monthlySavings:p.monthlyIrp)||0;
- if(k==='dc')html+=`<div class="pl-grid"><label>퇴사 예정일 (선택)<input data-pl="dcQuitDate" type="date" min="${state.joinDate||'2025-05-19'}" value="${/^\d{4}-\d{2}-\d{2}$/.test(c.dcQuitDate||'')?c.dcQuitDate:''}"></label></div><p>퇴사일 이후 회사 적립 중단 · 퇴사월은 재직일 비율로 추정 · 기존 자산은 계속 운용. 날짜를 지우고 저장하면 해제됩니다.</p>`;
+ if(k==='dc')html+=`<div class="pl-grid"><label>퇴사 예정일 (선택)<input data-pl="dcQuitDate" type="date" min="${state.joinDate||'2025-05-19'}" value="${/^\d{4}-\d{2}-\d{2}$/.test(c.dcQuitDate||'')?c.dcQuitDate:''}"></label></div><p>퇴사일 이후 급여 및 회사 적립 중단 · 마지막 급여는 다음 달 지급 · 퇴사월 기본급과 고정수당은 재직일 비율로 추정 · 기존 자산은 계속 운용. 날짜를 지우고 저장하면 해제됩니다.</p>`;
  html+=`<h4>${name}</h4><div class="pl-grid">${field(k+'Receive','연금 수령 시작 나이',receive,55,100)}${k==='dc'?'':`${field(k+'Hold','거치 기간 (년)',Math.max(0,receive-stop),0,100)}<label>투자 종료 / 거치 시작 (자동)<input data-pl="${k}Stop" type="number" min="0" max="100" value="${stop}" readonly></label>`}</div><details class="pl-advanced"><summary>상세 설정 (분배율 · 수령 기간)</summary><div class="pl-grid">${field(k+'Yield','연 분배율 (%)',yieldPct,0,100,.01)}${field(k+'Years','수령 기간 (년)',years,1,50)}</div></details><div class="pl-grid">${k==='dc'?'<div class="dc-linked">급여 기반 적립금 자동 연동 · 별도 입력 불필요</div>':''}</div>`;
  const end=(by+receive)*12+bm-1,plannedCut=(by+Math.min(stop,receive))*12+bm-1,quitDate=k==='dc'&&c.dcQuitDate?new Date(c.dcQuitDate+'T00:00:00'):null,quitMonth=quitDate?quitDate.getFullYear()*12+quitDate.getMonth():Infinity,cut=k==='dc'?Math.min(end,quitMonth+1,window.dcAutoPlan?.end??end):Math.min(plannedCut,quitMonth+1),begin=k==='dc'?(window.dcAutoPlan?.begin??now.getFullYear()*12+now.getMonth()):Number(p.startYear)*12;
  const holdMonths=Math.max(0,end-cut),holdLabel=`${Math.floor(holdMonths/12)}년 ${holdMonths%12}개월`,receiptLabel=`${by+receive}년 ${bm}월`;
