@@ -3955,7 +3955,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <!-- 해당 연도 1~12월 월별 가계부 누적 추이표 -->
 <div class="card" data-simple-hide="true" data-mc-page="assets" hidden>
 <details class="mc-inline-details" data-mc-assetfold="monthly"><summary class="card-title mc-fold mc-fold-title"><span id="ledgerTableYearLabel">2026</span>년 월별 잔액 · 누적 저축표</summary>
-<p class="mc-muted">행을 누르면 해당 월로 이동합니다.</p><div class="salary-table-wrap">
+<p class="mc-muted">실수령 합계는 급여·기타 수입·세후 예상 연금을 포함합니다. 연금 수령월에는 연금 합계를 별도로 표시합니다. 행을 누르면 해당 월로 이동합니다.</p><div class="salary-table-wrap">
 <table class="ledger-table" id="ledgerMonthlyTable"></table>
 </div></details>
 </div>
@@ -9047,7 +9047,8 @@ function renderAnnualCalendar(){
   }
 
   function pensionLifeConfig(){return ensureLedgerState().pensionLife||{};}
-  function pensionLifeMonths(p,y,kind){const c=pensionLifeConfig(); if(!p.enabled||y<Number(p.startYear)||y>Number(p.endYear))return 0; if(!c.enabled)return 12; const stop=Math.min(Number(c[kind+'Stop']??55),Number(c[kind+'Receive']??55)); return Math.max(0,Math.min(12,(Number(c.birthYear)+stop-y)*12+Number(c.birthMonth)-1));}
+  function personalPensionCut(p,c,kind){const q=/^\d{4}-\d{2}-\d{2}$/.test(c.dcQuitDate||'')?Number(c.dcQuitDate.slice(0,4))*12+Number(c.dcQuitDate.slice(5,7)):Infinity;const ageCut=c.enabled?(Number(c.birthYear)+Math.min(Number(c[kind+'Stop']??55),Number(c[kind+'Receive']??55)))*12+Number(c.birthMonth)-1:Infinity;return Math.min(q,ageCut,(Number(p.endYear)+1)*12);}
+  function pensionLifeMonths(p,y,kind){const c=pensionLifeConfig();if(!p.enabled||y<Number(p.startYear)||y>Number(p.endYear))return 0;return Math.max(0,Math.min(12,personalPensionCut(p,c,kind)-y*12));}
   function pensionLifeActive(p,y,m,kind){return m<pensionLifeMonths(p,y,kind);}
   function computeLedgerPensionStatus(targetYear, targetMonthIdx) {
     const ledger = ensureLedgerState();
@@ -9096,8 +9097,9 @@ function renderAnnualCalendar(){
       }
     }
 
-    const savBalance = Math.round(savBal);
-    const irpBalance = Math.round(irpBal);
+    const receiptBalances=ledgerPensionReceipt(targetYear,targetMonthIdx).balances;
+    const savBalance = receiptBalances.sav ?? Math.round(savBal);
+    const irpBalance = receiptBalances.irp ?? Math.round(irpBal);
     const totalPrincipal = savPrin + irpPrin;
     const totalBalance = savBalance + irpBalance;
     const contributingInTarget = pensionLifeActive(p,targetYear,targetMonthIdx,"sav")||pensionLifeActive(p,targetYear,targetMonthIdx,"irp");
@@ -9199,18 +9201,20 @@ function renderAnnualCalendar(){
 
 function ledgerPensionReceipt(year,monthIdx){
  const c=pensionLifeConfig(),p=ensureLedgerState().pensionPlan,now=new Date(),by=Number(c.birthYear)||now.getFullYear()-29,bm=Number(c.birthMonth)||1,t=year*12+monthIdx;
- const result={sav:0,irp:0,dc:0,total:0};
+ const result={sav:0,irp:0,dc:0,total:0,balances:{}};
  for(const k of ['sav','irp','dc']){
  const dc=k==='dc',end=(by+Number(c[k+'Receive']??55))*12+bm-1,n=Number(c[k+'Years']??20)*12;
- if(t<end||t>=end+n||(!dc&&(!p.enabled||!c.enabled))||(dc&&(!c.dcQuitDate||!window.dcAutoPlan)))continue;
- const cut=dc?Math.min(end,window.dcAutoPlan.end):Math.min(end,(by+Number(c[k+'Stop']??55))*12+bm-1),begin=dc?window.dcAutoPlan.begin:Number(p.startYear)*12;
+ if(t<end||(!dc&&(!p.enabled||!c.enabled))||(dc&&(!c.dcQuitDate||!window.dcAutoPlan)))continue;
+ const cut=dc?Math.min(end,window.dcAutoPlan.end):Math.min(end,personalPensionCut(p,c,k)),begin=dc?window.dcAutoPlan.begin:Number(p.startYear)*12;
  const yieldPct=Number(c[k+'Yield']??0.6),rate=dc?Number(state.severanceReturnRate)||0:mcPensionReturnRate(p,k),priceRate=Math.max(-99.99,Number(c[k+'Price']??(rate-yieldPct))),reinvest=c[k+'Reinvest']!==false;
  const monthly=dc?0:Number(k==='sav'?p.monthlySavings:p.monthlyIrp)||0;
  const sim=plDividendSim({begin,end,cut,initial:0,monthly,priceRate,yieldPct,reinvest,bm,by,deposits:dc?window.dcAutoPlan.deposits:null});
  const rr=Math.pow(1+Number(c[k+'ReceiptRate']??3.5)/100,1/12)-1,gross=Math.abs(rr)<1e-10?sim.bal/n:sim.bal*rr/(1-Math.pow(1+rr,-n));
  // Editable effective withholding assumption, not a statutory tax calculation.
  const tax=Math.max(0,Math.min(100,Number(c[k+'ReceiptTax']??5.5)));
- result[k]=Math.max(0,Math.round(gross*(1-tax/100)));
+ const elapsed=Math.min(n,t-end+1);
+ result.balances[k]=elapsed>=n?0:Math.max(0,Math.round(Math.abs(rr)<1e-10?sim.bal-gross*elapsed:sim.bal*Math.pow(1+rr,elapsed)-gross*Math.expm1(elapsed*Math.log1p(rr))/rr));
+ result[k]=t<end+n?Math.max(0,Math.round(gross*(1-tax/100))):0;
  } result.total=result.sav+result.irp+result.dc;return result;
 }
 
@@ -10339,6 +10343,7 @@ function ledgerPensionReceipt(year,monthIdx){
   }
 
   function renderLedger() {
+    if(pensionLifeConfig().dcQuitDate) renderSeverancePension();
     const ledger = ensureLedgerState();
     const curDetail = computeLedgerMonthDetail(currentYear, currentMonth);
     const joinStr = state.joinDate || '2025-05-19';
@@ -10853,6 +10858,7 @@ function ledgerPensionReceipt(year,monthIdx){
     let runningYearCum = carryOverBeforeYear;
     let runningYearCustomInvestCum = customInvestBeforeYear;
     let monthRowsHtml = '';
+    let yearPensionReceipt=0;
 
     for (let m = 0; m < 12; m++) {
       const ym = getYmKey(currentYear, m);
@@ -10868,6 +10874,7 @@ function ledgerPensionReceipt(year,monthIdx){
         runningYearCum += mSav;
       }
       runningYearCustomInvestCum += mCustomInv;
+      yearPensionReceipt += d.pensionReceipt.total;
       const mPensionStatus = computeLedgerPensionStatus(currentYear, m);
 
       const mSavBal = mPensionStatus.enabled ? mPensionStatus.savBalance : 0;
@@ -10877,7 +10884,7 @@ function ledgerPensionReceipt(year,monthIdx){
       monthRowsHtml += `
         <tr${rowCls} onclick="selectMonthFromTable(${m})" style="cursor:pointer;">
           <td>${m + 1}월</td>
-          <td>${mInc.toLocaleString()}</td>
+          <td>${mInc.toLocaleString()}${d.pensionReceipt.total?`<div style="font-size:10px;color:var(--read-blue,#066af0);white-space:nowrap">연금 ${d.pensionReceipt.total.toLocaleString()}</div>`:''}</td>
           <td style="color:var(--read-red,#dd1532);">-${mExp.toLocaleString()}</td>
           <td style="color:#7c3aed; font-weight:700;">${runningYearCustomInvestCum.toLocaleString()}</td>
           <td style="color:var(--read-blue,#066af0);">${mSavBal.toLocaleString()}</td>
@@ -10896,7 +10903,7 @@ function ledgerPensionReceipt(year,monthIdx){
       <thead>
         <tr>
           <th>월</th>
-          <th>실수령</th>
+          <th>실수령 합계</th>
           <th>고정지출</th>
           <th>누적투자</th>
           <th>개인연금</th>
@@ -10909,7 +10916,7 @@ function ledgerPensionReceipt(year,monthIdx){
         ${monthRowsHtml}
         <tr class="total-row">
           <td>${currentYear}년 계</td>
-          <td>${yearIncomeFull.toLocaleString()}</td>
+          <td>${yearIncomeFull.toLocaleString()}${yearPensionReceipt?`<div style="font-size:10px;color:var(--read-blue,#066af0)">연금 ${yearPensionReceipt.toLocaleString()}</div>`:''}</td>
           <td style="color:var(--read-red,#dd1532);">-${yearFixedExpenseFull.toLocaleString()}</td>
           <td style="color:#7c3aed;">${runningYearCustomInvestCum.toLocaleString()}</td>
           <td style="color:var(--read-blue,#066af0);">${decSavBal.toLocaleString()}</td>
@@ -11024,7 +11031,7 @@ function ledgerPensionReceipt(year,monthIdx){
       } else if (currentYear > endYear) {
         refText = `${currentYear}년 ${currentMonth + 1}월 말 평가액 (${endYear}년 말 납입종료·운용중)`;
       } else {
-        refText = `${currentYear}년 ${currentMonth + 1}월 말 기준 누적 평가액 (납입중)`;
+        refText = `${currentYear}년 ${currentMonth + 1}월 말 기준 누적 평가액 (${pStat.contributingInTarget?"납입중":"추가 납입 종료 · 운용중"})`;
       }
     }
     document.getElementById('ledgerPensionRefLabel').textContent = refText;
@@ -11080,7 +11087,7 @@ function ledgerPensionReceipt(year,monthIdx){
     }
 
     document.getElementById('ledgerPensionDetailBox').innerHTML = `
-      <strong>📐 개인연금 · IRP 회계연도(${periodLabel}) 요약</strong><br/>
+      <strong>📐 개인연금 · IRP 회계연도(${periodLabel}) 요약</strong><br/>${pensionLifeConfig().dcQuitDate?`• 퇴사 예정일 ${pensionLifeConfig().dcQuitDate} 연동 · 퇴사월까지 납입, 이후 추가 납입 0원<br/>`:""}
       • 납입 연도(${periodLabel}) 연간 납입액: 개인연금 ${annualSav.toLocaleString()}원 + IRP ${annualIrp.toLocaleString()}원 = <strong>${(annualSav + annualIrp).toLocaleString()}원</strong> (세액공제 인정 ${eligibleAmt.toLocaleString()}원)<br/>
       • ${evalYear}년 귀속 연말정산 → <strong>${evalYear + 1}년 3월 월급 실수령액</strong>에 환급액(총 <strong>${taxResForEvalYear.diffRefund >= 0 ? '+' + taxResForEvalYear.diffRefund.toLocaleString() : taxResForEvalYear.diffRefund.toLocaleString()}원</strong>, 연금 절세 <strong>+${taxResForEvalYear.actualPensionTaxSaved.toLocaleString()}원</strong> 포함) 자동 합산<br/>
       • ${currentYear >= startYear ? `누적 원금 ${pStat.totalPrincipal.toLocaleString()}원 + 복리 운용수익 ${pStat.totalGain>=0?'+':''}${pStat.totalGain.toLocaleString()}원 = <strong>${pStat.totalBalance.toLocaleString()}원</strong>${currentYear > endYear ? ` (${endYear}년 12월 말 납입 종료 후 추가 납입 0원)` : ''}` : `${startYear}년 탭으로 이동하면 회계연도 기준 적립액이 표시됩니다.`}
@@ -11112,7 +11119,7 @@ function plifeRender(){
  for(const k of kinds){const name={sav:'개인연금',irp:'IRP',dc:'퇴직연금 DC'}[k],stop=Number(c[k+'Stop']??55),receive=Number(c[k+'Receive']??55),yieldPct=Number(c[k+'Yield']??0.6),years=Number(c[k+'Years']??20),rate=k==='dc'?Number(state.severanceReturnRate)||0:mcPensionReturnRate(p,k),monthly=k==='dc'?Number(c.dcMonthly??300000):Number(k==='sav'?p.monthlySavings:p.monthlyIrp)||0;
  if(k==='dc')html+=`<div class="pl-grid"><label>퇴사 예정일 (선택)<input data-pl="dcQuitDate" type="date" min="${state.joinDate||'2025-05-19'}" value="${/^\d{4}-\d{2}-\d{2}$/.test(c.dcQuitDate||'')?c.dcQuitDate:''}"></label></div><p>퇴사일 이후 급여 및 회사 적립 중단 · 마지막 급여는 다음 달 지급 · 퇴사월 기본급과 고정수당은 재직일 비율로 추정 · 기존 자산은 계속 운용. 날짜를 지우고 저장하면 해제됩니다.</p>`;
  html+=`<h4>${name}</h4><div class="pl-grid">${field(k+'Receive','연금 수령 시작 나이',receive,55,100)}${k==='dc'?'':`${field(k+'Hold','거치 기간 (년)',Math.max(0,receive-stop),0,100)}<label>투자 종료 / 거치 시작 (자동)<input data-pl="${k}Stop" type="number" min="0" max="100" value="${stop}" readonly></label>`}</div><details class="pl-advanced"><summary>상세 설정 (분배율 · 수령 기간)</summary><div class="pl-grid">${field(k+'Yield','연 분배율 (%)',yieldPct,0,100,.01)}${field(k+'Years','수령 기간 (년)',years,1,50)}${field(k+'ReceiptRate','수령 중 연 수익률 (%)',c[k+'ReceiptRate']??3.5,0,20,.1)}${field(k+'ReceiptTax','예상 실효 공제율 (%)',c[k+'ReceiptTax']??5.5,0,100,.1)}</div></details><div class="pl-grid">${k==='dc'?'<div class="dc-linked">급여 기반 적립금 자동 연동 · 별도 입력 불필요</div>':''}</div>`;
- const end=(by+receive)*12+bm-1,plannedCut=(by+Math.min(stop,receive))*12+bm-1,quitDate=k==='dc'&&c.dcQuitDate?new Date(c.dcQuitDate+'T00:00:00'):null,quitMonth=quitDate?quitDate.getFullYear()*12+quitDate.getMonth():Infinity,cut=k==='dc'?Math.min(end,quitMonth+1,window.dcAutoPlan?.end??end):Math.min(plannedCut,quitMonth+1),begin=k==='dc'?(window.dcAutoPlan?.begin??now.getFullYear()*12+now.getMonth()):Number(p.startYear)*12;
+ const end=(by+receive)*12+bm-1,plannedCut=(by+Math.min(stop,receive))*12+bm-1,quitDate=k==='dc'&&c.dcQuitDate?new Date(c.dcQuitDate+'T00:00:00'):null,quitMonth=quitDate?quitDate.getFullYear()*12+quitDate.getMonth():Infinity,cut=k==='dc'?Math.min(end,quitMonth+1,window.dcAutoPlan?.end??end):Math.min(end,personalPensionCut(p,c,k)),begin=k==='dc'?(window.dcAutoPlan?.begin??now.getFullYear()*12+now.getMonth()):Number(p.startYear)*12;
  const holdMonths=Math.max(0,end-cut),holdLabel=`${Math.floor(holdMonths/12)}년 ${holdMonths%12}개월`,receiptLabel=`${by+receive}년 ${bm}월`;
  const reinvest=c[k+'Reinvest']!==false, priceRate=Math.max(-99.99,Number(c[k+'Price']??(rate-yieldPct))), initial=0;
  html+=`<details><summary>배당 재투자 설정</summary><div class="pl-grid">${field(k+'Price','연 주가 상승률 (%)',priceRate,-99.99,100,.01)}</div><label><input data-pl="${k}Reinvest" type="checkbox" ${reinvest?'checked':''}> 배당금 재투자 (거치기 포함)</label><p>주가 상승률과 분배율을 별도로 적용하는 전망입니다.</p></details>`;
