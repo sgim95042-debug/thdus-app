@@ -2866,6 +2866,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <div class="salary-table-wrap" style="margin-top:8px;">
 <table class="salary-table" id="severanceYearTable"></table>
 </div>
+<div class="plife" id="plife-dc"></div>
 <div class="formula-box" id="severanceFormulaDetail" style="margin-top:8px;"></div>
 </div>
 <!-- 연말정산 예상 환급액 계산기 -->
@@ -3788,6 +3789,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 </div>
 </div>
 </div>
+<div class="plife" id="plife-personal"></div>
 <details id="mcPensionFold" class="mc-inline-details" data-mc-assetfold="pension"><summary class="mc-fold mc-fold-title">납입·수익률 및 세액공제 설정</summary><div id="ledgerPensionFields">
 <div class="form-row" style="padding:7px 0;">
 <div class="form-label">
@@ -7579,6 +7581,7 @@ function renderAnnualCalendar(){
     `;
 
     renderSeverancePension();
+    plifeRender();
 
     renderYearEndTax({
       yearGrossSum,
@@ -8120,8 +8123,8 @@ function renderAnnualCalendar(){
     let pensionPaid = 0;
     let pensionEligible = 0;
     if (useLedgerPension) {
-      pensionSavingsAnnual = Math.max(0, Number(pPlan.monthlySavings) || 0) * 12;
-      irpAnnual = Math.max(0, Number(pPlan.monthlyIrp) || 0) * 12;
+      pensionSavingsAnnual = Math.max(0, Number(pPlan.monthlySavings) || 0) * pensionLifeMonths(pPlan,targetYear,"sav");
+      irpAnnual = Math.max(0, Number(pPlan.monthlyIrp) || 0) * pensionLifeMonths(pPlan,targetYear,"irp");
       pensionPaid = pensionSavingsAnnual + irpAnnual;
       const eligibleSavings = Math.min(pensionSavingsAnnual, 6000000);
       pensionEligible = Math.min(eligibleSavings + irpAnnual, 9000000);
@@ -9030,6 +9033,10 @@ function renderAnnualCalendar(){
     const before=mcBegin(),p=ensureLedgerState().pensionPlan;p.annualSavingsReturnRate=saving;p.annualIrpReturnRate=irp;
     mcCommit(before,'개인연금·IRP 수익률을 저장했어요.');
   }
+
+  function pensionLifeConfig(){return ensureLedgerState().pensionLife||{};}
+  function pensionLifeMonths(p,y,kind){const c=pensionLifeConfig(); if(!p.enabled||y<Number(p.startYear)||y>Number(p.endYear))return 0; if(!c.enabled)return 12; const stop=Math.min(Number(c[kind+'Stop']??55),Number(c[kind+'Receive']??55)); return Math.max(0,Math.min(12,(Number(c.birthYear)+stop-y)*12+Number(c.birthMonth)-1));}
+  function pensionLifeActive(p,y,m,kind){return m<pensionLifeMonths(p,y,kind);}
   function computeLedgerPensionStatus(targetYear, targetMonthIdx) {
     const ledger = ensureLedgerState();
     const p = ledger.pensionPlan;
@@ -9068,9 +9075,8 @@ function renderAnnualCalendar(){
     for (let y = startYear; y <= targetYear; y++) {
       const endM = (y === targetYear) ? targetMonthIdx : 11;
       const isContribYear = y >= startYear && y <= endYear;
-      const addSav = isContribYear ? mSav : 0;
-      const addIrp = isContribYear ? mIrp : 0;
       for (let m = 0; m <= endM; m++) {
+        const addSav=pensionLifeActive(p,y,m,"sav")?mSav:0; const addIrp=pensionLifeActive(p,y,m,"irp")?mIrp:0;
         savBal = (savBal + addSav) * (1 + savMonthlyRate);
         irpBal = (irpBal + addIrp) * (1 + irpMonthlyRate);
         savPrin += addSav;
@@ -9082,7 +9088,7 @@ function renderAnnualCalendar(){
     const irpBalance = Math.round(irpBal);
     const totalPrincipal = savPrin + irpPrin;
     const totalBalance = savBalance + irpBalance;
-    const contributingInTarget = targetYear >= startYear && targetYear <= endYear;
+    const contributingInTarget = pensionLifeActive(p,targetYear,targetMonthIdx,"sav")||pensionLifeActive(p,targetYear,targetMonthIdx,"irp");
 
     return {
       enabled: true,
@@ -9092,7 +9098,7 @@ function renderAnnualCalendar(){
       endYear,
       mSav,
       mIrp,
-      monthlyTotal: contributingInTarget ? (mSav + mIrp) : 0,
+      monthlyTotal: (pensionLifeActive(p,targetYear,targetMonthIdx,"sav")?mSav:0)+(pensionLifeActive(p,targetYear,targetMonthIdx,"irp")?mIrp:0),
       savPrincipal: savPrin,
       irpPrincipal: irpPrin,
       savBalance,
@@ -9200,9 +9206,9 @@ function renderAnnualCalendar(){
     const pPlan = ledger.pensionPlan;
     const pStartYr = Number(pPlan.startYear) || 2027;
     const pEndYr = pPlan.endYear !== undefined ? Number(pPlan.endYear) : pStartYr;
-    const isPensionMonth = !!pPlan.enabled && year >= pStartYr && year <= pEndYr;
-    const monthlyPensionSav = isPensionMonth ? Math.max(0, Number(pPlan.monthlySavings) || 0) : 0;
-    const monthlyPensionIrp = isPensionMonth ? Math.max(0, Number(pPlan.monthlyIrp) || 0) : 0;
+    const isPensionMonth = pensionLifeActive(pPlan,year,monthIdx,"sav")||pensionLifeActive(pPlan,year,monthIdx,"irp");
+    const monthlyPensionSav = pensionLifeActive(pPlan,year,monthIdx,"sav") ? Math.max(0, Number(pPlan.monthlySavings) || 0) : 0;
+    const monthlyPensionIrp = pensionLifeActive(pPlan,year,monthIdx,"irp") ? Math.max(0, Number(pPlan.monthlyIrp) || 0) : 0;
     const monthlyPensionContrib = monthlyPensionSav + monthlyPensionIrp;
     const monthlyPensionOutflow = (isPensionMonth && pPlan.deductFromCashSavings !== false)
       ? monthlyPensionContrib
@@ -10928,6 +10934,7 @@ function renderAnnualCalendar(){
 
     renderLoansWidget();
     renderLedgerPensionCard();
+    plifeRender();
     mcRender(curDetail,{investAcc:customInvestGrandTotal,investByName:customInvestByNameMap,investYear:yearlySummaryMap[currentYear]?.customInvest || 0,assets:grandTotalThroughSelected,cashGrandTotal,isCurrentYearIncluded});
   }
 
@@ -10971,8 +10978,8 @@ function renderAnnualCalendar(){
     const effectiveEndYear = isContinuousPension ? Math.max(startYear, currentYear) : endYear;
     const evalYear = Math.min(Math.max(currentYear, startYear), effectiveEndYear);
     const taxResForEvalYear = computeYearEndTaxResult(evalYear);
-    const annualSav = (Number(p.monthlySavings) || 0) * 12;
-    const annualIrp = (Number(p.monthlyIrp) || 0) * 12;
+    const annualSav = (Number(p.monthlySavings) || 0) * pensionLifeMonths(p,evalYear,"sav");
+    const annualIrp = (Number(p.monthlyIrp) || 0) * pensionLifeMonths(p,evalYear,"irp");
     // 연도별 수익표에서도 동일한 월복리 수익률 사용
     const savMonthlyRate = Math.pow(1 + mcPensionReturnRate(p,'sav')/100,1/12)-1;
     const irpMonthlyRate = Math.pow(1 + mcPensionReturnRate(p,'irp')/100,1/12)-1;
@@ -11014,11 +11021,11 @@ function renderAnnualCalendar(){
       for (let y = startYear; y <= currentYear; y++) {
         const monthsInYear = y === currentYear ? currentMonth + 1 : 12;
         const contributes = y >= startYear && y <= endYear;
-        const addSav = contributes ? (Number(p.monthlySavings) || 0) : 0;
-        const addIrp = contributes ? (Number(p.monthlyIrp) || 0) : 0;
+        let yearPrincipal=0;
         const openingBalance = ySavBal + yIrpBal;
-        const yearPrincipal = (addSav + addIrp) * monthsInYear;
+        
         for (let m = 0; m < monthsInYear; m++) {
+          const addSav=pensionLifeActive(p,y,m,"sav")?Number(p.monthlySavings)||0:0,addIrp=pensionLifeActive(p,y,m,"irp")?Number(p.monthlyIrp)||0:0; yearPrincipal+=addSav+addIrp;
           ySavBal = (ySavBal + addSav) * (1 + savMonthlyRate);
           yIrpBal = (yIrpBal + addIrp) * (1 + irpMonthlyRate);
           ySavPrincipal += addSav;
@@ -11054,6 +11061,37 @@ function renderAnnualCalendar(){
       <div style="font-size:10px;color:var(--sub);margin-top:5px;">※ 입력한 예상 수익률을 적용한 시뮬레이션이며 실제 투자수익과 다를 수 있어요. 현재 연도는 ${currentMonth + 1}월까지 반영됩니다.</div>` : ''}
     `;
   }
+
+
+function plDividendSim({begin,end,cut,initial,monthly,priceRate,yieldPct,reinvest,bm,by}){
+ let bal=initial,on=initial,off=initial,atCut=initial,totalDiv=0,holdDiv=0,rows=[],div=0,addSum=0,months=0,holdMonths=0;
+ const r=Math.pow(1+priceRate/100,1/12)-1,d=yieldPct/1200;
+ for(let t=begin;t<end;t++){if(t===cut)atCut=bal;const add=t<cut?monthly:0;const base=bal+add,dist=base*d;bal=base*(1+r)+(reinvest?dist:0);on=(on+add)*(1+r+d);off=(off+add)*(1+r);totalDiv+=dist;div+=dist;addSum+=add;months++;if(t>=cut){holdDiv+=dist;holdMonths++;}if(t%12===11||t===end-1){rows.push({y:Math.floor(t/12),age:Math.floor((t-(bm-1))/12)-by,phase:holdMonths===0?'적립':holdMonths===months?'거치':'전환',add:addSum,div,months,bal});div=0;addSum=0;months=0;holdMonths=0;}}
+ if(cut>=end)atCut=bal;return {bal,on,off,atCut,totalDiv,holdDiv,rows};
+}
+
+function plifeRender(){
+ const p=ensureLedgerState().pensionPlan,c=pensionLifeConfig(),now=new Date(),by=Number(c.birthYear)||now.getFullYear()-29,bm=Number(c.birthMonth)||1;
+ const money=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+ for(const [id,kinds] of [['personal',['sav','irp']],['dc',['dc']]]){
+ const el=document.getElementById('plife-'+id);if(!el||el.contains(document.activeElement))continue;
+ const old=el.querySelector('details')?.open;
+ const field=(key,label,value,min,max,step=1)=>`<label>${label}<input data-pl="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${Number(value)}"></label>`;
+ let html=`<details ${old===false?'':'open'}><summary>연금 계획 · 간편 설정</summary><div class="pl-grid">${field('age','현재 만 나이',now.getFullYear()-by-(now.getMonth()+1<bm?1:0),18,100)}</div><p>나이를 한 번 설정하면 모든 연금에 공통 적용됩니다.</p>${id==='personal'?`<label><input data-pl="enabled" type="checkbox" ${c.enabled?'checked':''}> 가계부 납입 일정에도 적용</label>`:''}`;
+ for(const k of kinds){const name={sav:'개인연금',irp:'IRP',dc:'퇴직연금 DC'}[k],stop=Number(c[k+'Stop']??55),receive=Number(c[k+'Receive']??55),yieldPct=Number(c[k+'Yield']??0.6),years=Number(c[k+'Years']??20),rate=k==='dc'?Number(state.severanceReturnRate)||0:mcPensionReturnRate(p,k),monthly=k==='dc'?Number(c.dcMonthly??300000):Number(k==='sav'?p.monthlySavings:p.monthlyIrp)||0;
+ html+=`<h4>${name}</h4><div class="pl-grid">${field(k+'Stop','투자 종료 나이',stop,0,100)}${field(k+'Receive','연금 받는 나이',receive,55,100)}</div><details class="pl-advanced"><summary>상세 설정 (분배율 · 수령 기간)</summary><div class="pl-grid">${field(k+'Yield','연 분배율 (%)',yieldPct,0,100,.01)}${field(k+'Years','수령 기간 (년)',years,1,50)}</div></details><div class="pl-grid">${k==='dc'?field('dcBalance','현재 DC 평가액',c.dcBalance??0,0,1e12)+field('dcMonthly','향후 월 적립액',monthly,0,1e9):''}</div>`;
+ const end=(by+receive)*12+bm-1,cut=(by+Math.min(stop,receive))*12+bm-1,begin=k==='dc'?now.getFullYear()*12+now.getMonth():Number(p.startYear)*12;
+ const reinvest=c[k+'Reinvest']!==false, priceRate=Math.max(-99.99,Number(c[k+'Price']??(rate-yieldPct))), initial=k==='dc'?Number(c.dcBalance)||0:0;
+ html+=`<details><summary>배당 재투자 설정</summary><div class="pl-grid">${field(k+'Price','연 주가 상승률 (%)',priceRate,-99.99,100,.01)}</div><label><input data-pl="${k}Reinvest" type="checkbox" ${reinvest?'checked':''}> 배당금 재투자 (거치기 포함)</label><p>주가 상승률과 분배율을 별도로 적용하는 전망입니다.</p></details>`;
+ const sim=plDividendSim({begin,end,cut,initial,monthly:(k==='dc'||p.enabled)?monthly:0,priceRate,yieldPct,reinvest,bm,by});
+ const bal=sim.bal, rr=Math.pow(1+priceRate/100,1/12)-1+(reinvest?yieldPct/1200:0),n=years*12,payout=rr===0?bal/n:bal*rr/(1-Math.pow(1+rr,-n));
+ const rows=sim.rows.map(r=>`<tr><td>${r.y}년 / ${r.age}세</td><td>${r.phase}</td><td>${money(r.add)}</td><td>${money(r.div)}</td><td>${money(r.div/r.months)}</td><td>${money(r.bal)}</td></tr>`).join('');
+ html+=`<div class="pl-result"><b>${stop}세 투자 종료 → ${receive}세 수령</b><div class="pl-timeline"><span>투자 종료 ${stop}세</span><span>거치 ${receive-stop}년</span><span>수령 ${receive}세</span></div><div>거치 시작 평가액 <strong>${money(sim.atCut)}</strong></div><div>수령 시작 평가액 <strong>${money(bal)}</strong></div><div>연 예상 분배금 <strong>${money(bal*yieldPct/100)}</strong></div><div>월평균 예상 분배금 ${money(bal*yieldPct/1200)}</div><div>누적 분배금 ${money(sim.totalDiv)}</div><div>거치 중 분배금 ${money(sim.holdDiv)}</div><div>재투자 ON 평가액 ${money(sim.on)}</div><div>재투자 OFF 평가액 ${money(sim.off)}</div><div>재투자에 따른 평가액 증가 ${money(sim.on-sim.off)}</div><div>거치 수익률 ${sim.atCut>0?((bal/sim.atCut-1)*100).toFixed(2):'0.00'}%</div><div>${years}년 예상 월 연금 ${money(payout)}</div></div><details><summary>나이별 연간 배당금 및 평가액</summary><div class="pl-table"><table class="salary-table"><thead><tr><th>연도 / 나이</th><th>구간</th><th>납입</th><th>연 분배금</th><th>월평균</th><th>평가액</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+ }
+ html+=`<p>분배금은 월초 평가액(납입 포함) × 연 분배율 ÷ 12 추정. OFF는 분배금을 계좌 밖 현금으로 별도 수령한다고 가정하며 평가액에 포함하지 않습니다. 기존 적립표와 별도 시뮬레이션입니다. 세전·수수료 제외. 수령액은 일정 수익률 가정의 원리금 인출 예시이며 실제 수령 요건·한도와 다를 수 있음. ${id==='dc'?'DC 전망은 기존 급여 기반 적립표와 별개로 직접 입력한 현재 평가액과 미래 월 적립액을 사용합니다.':''}</p><button type="button" class="btn" onclick="plifeSave('${id}')">저장하고 예상 금액 계산</button></details>`;el.innerHTML=html;
+ }
+}
+function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensionLifeConfig()};for(const x of el.querySelectorAll('[data-pl]')){if(x.type==='checkbox'){c[x.dataset.pl]=x.checked;continue;}if(!x.value||!x.checkValidity()){showToast('입력 범위를 확인해 주세요.');return;}if(x.dataset.pl==='age'){const now=new Date(),bm=Number(c.birthMonth)||1;c.birthMonth=bm;c.birthYear=now.getFullYear()-Number(x.value)-(now.getMonth()+1<bm?1:0);}else c[x.dataset.pl]=Number(x.value);}for(const k of ['sav','irp','dc']){if((c[k+'Stop']??55)>(c[k+'Receive']??55)){showToast('납입 종료는 수령 시작 이전이어야 해요.');return;}}const p=ensureLedgerState().pensionPlan;ensureLedgerState().pensionLife=c;if(c.enabled){p.endYear=9999;}persistState();document.activeElement?.blur();renderAll();plifeRender();showToast('연금 일정 저장 완료');}
 
   function renderAll() {
     applyLedgerVisibility();
@@ -16742,5 +16780,6 @@ html[data-theme] body #tab-ledger[data-mc-skin] #ledgerPensionSummaryBox{backgro
  body.desktop-workspace #tab-ledger[data-mc-skin] .mc-metrics .mc-metric:last-child{border-right:0!important}
 }
 </style>
-</body>
+<style>.plife{margin:12px 0;color:var(--text);font-size:12px}.plife>details{padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--card)}.plife summary{cursor:pointer;font-weight:750;padding:6px 0}.plife h4{margin:14px 0 8px}.pl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pl-grid label{display:flex;flex-direction:column;gap:5px;color:var(--sub)}.pl-grid input{width:100%!important;min-width:0;background:var(--bg)!important;color:var(--text)!important}.pl-result{background:var(--bg);border-radius:10px;padding:10px;margin:10px 0;line-height:1.8}.pl-result strong{color:var(--primary)}.pl-table{overflow:auto}.plife p{color:var(--sub);line-height:1.6}.plife .btn{width:100%}</style></body>
 </html>
+<style>.plife .pl-timeline{display:flex;gap:4px;margin:8px 0;flex-wrap:wrap}.plife .pl-timeline span{flex:1;min-width:75px;text-align:center;padding:8px 4px;border-radius:8px;background:var(--primary-light);color:var(--primary);font-weight:700}.plife .pl-advanced{margin:8px 0;color:var(--sub)}.plife .btn{width:100%;margin-top:8px}.plife .pl-grid:empty{display:none}.plife input[type=number]{max-width:100%}</style>
