@@ -3295,8 +3295,18 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <section class="mc-page" data-mc-page="home">
   <div class="mc-hero mc-wallet">
     <div class="mc-wallet-balance">
-      <div class="mc-hero-top"><span>이번 달 예상 현금저축</span><span class="mc-pill" id="mcSaveModeLabel">급여 자동 연동</span></div>
-      <strong id="mcSavings" class="mc-big">0원</strong>
+      <div class="mc-wallet-totals">
+        <div class="mc-wallet-total">
+          <div class="mc-hero-top">이번 달 예상 현금저축</div>
+          <strong id="mcSavings" class="mc-big">0원</strong>
+          <div class="mc-wallet-caption"><span class="mc-pill" id="mcSaveModeLabel">급여 자동 연동</span></div>
+        </div>
+        <div class="mc-wallet-total mc-wallet-cumulative" title="선택 월까지의 현금저축 합계 (투자·연금 제외)">
+          <div class="mc-hero-top">총 누적 현금저축</div>
+          <strong id="mcCashGrandTotal" class="mc-big">0원</strong>
+          <div class="mc-wallet-caption" id="mcCashGrandRef">선택 월까지</div>
+        </div>
+      </div>
       <div id="mcBalanceWarning" class="mc-hero-note"></div>
     </div>
     <div class="mc-metrics">
@@ -10776,7 +10786,7 @@ function renderAnnualCalendar(){
 
     renderLoansWidget();
     renderLedgerPensionCard();
-    mcRender(curDetail,{investAcc:customInvestGrandTotal,investByName:customInvestByNameMap,investYear:yearlySummaryMap[currentYear]?.customInvest || 0,assets:grandTotalThroughSelected});
+    mcRender(curDetail,{investAcc:customInvestGrandTotal,investByName:customInvestByNameMap,investYear:yearlySummaryMap[currentYear]?.customInvest || 0,assets:grandTotalThroughSelected,cashGrandTotal,isCurrentYearIncluded});
   }
 
   function renderLedgerPensionCard() {
@@ -12387,6 +12397,13 @@ function renderAnnualCalendar(){
     const mode=d.plan.saveMode;
     mc$('mcSaveModeLabel').textContent=mode==='FIXED_TARGET'?'목표저축':mode==='AFTER_LIVING'?'생활비 차감':'남은 돈 전액 저축';
     mc$('mcSavings').textContent=mcWon(d.actualSavings);mc$('mcSavings').classList.toggle('mc-negative',d.actualSavings<0);
+    // Show the same cash-only cumulative amount used by the existing yearly/monthly ledger tables.
+    const cashTotal=Number(summary.cashGrandTotal)||0;
+    mc$('mcCashGrandTotal').textContent=mcWon(cashTotal);
+    mc$('mcCashGrandTotal').classList.toggle('mc-negative',cashTotal<0);
+    mc$('mcCashGrandRef').textContent=summary.isCurrentYearIncluded===false
+      ? currentYear+'년 누적 제외'
+      : currentYear+'년 '+(currentMonth+1)+'월까지';
     mc$('mcIncome').textContent=mcWon(d.totalIncome);mc$('mcExpense').textContent=mcWon(d.fixedExpenseTotal);mc$('mcInvest').textContent=mcWon(d.totalMonthlyInvest);mc$('mcLiving').textContent=mcWon(d.variableSpend);
     const cashInvest=d.customInvestTotal+d.monthlyPensionOutflow;
     const gap=d.totalIncome-d.fixedExpenseTotal-cashInvest-d.variableSpend-d.actualSavings;
@@ -15246,6 +15263,19 @@ html[data-theme] body #calendarGrid .cal-allow-line[hidden]{display:none!importa
 #iosHub .hubCalendarPayRow+.hubCalendarPayRow{border-top:1px solid var(--border)}
 #iosHub .hubCalendarPayRow input[type=checkbox]{appearance:auto!important;-webkit-appearance:checkbox!important;accent-color:var(--primary);width:19px!important;height:19px!important;min-width:19px!important;flex:0 0 auto;margin:0!important;padding:0!important;cursor:pointer}
 #iosHub .hubCalendarPay p{margin:7px 2px 0;font-size:11px;color:var(--sub);line-height:1.45}
+</style>
+<style id="mc-wallet-cumulative-cash">
+/* Compact two-column cash summary; use the calendar palette in both themes. */
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-wallet-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:0}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-wallet-total{display:flex;flex-direction:column;min-width:0;padding-right:9px}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-wallet-cumulative{border-left:1px solid var(--mc-line);padding-left:10px;padding-right:0}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-wallet-total .mc-hero-top{font-size:11px;line-height:1.35;display:block;white-space:normal}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-wallet-total .mc-big{font-size:clamp(17px,4.7vw,23px);font-variant-numeric:tabular-nums;line-height:1.18;letter-spacing:-.55px;overflow-wrap:anywhere;margin:4px 0 3px}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-wallet-balance #mcCashGrandTotal{color:var(--mc-blue)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-wallet-balance #mcCashGrandTotal.mc-negative{color:var(--mc-red)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-wallet-caption{color:var(--ml-caption,var(--mc-muted));font-size:10px;line-height:1.4;min-height:14px;margin-top:auto}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-wallet-caption .mc-pill{display:inline-block;max-width:100%;box-sizing:border-box;text-align:left}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-wallet-totals+.mc-hero-note{margin-top:6px}
 </style>
 </body>
 </html>
