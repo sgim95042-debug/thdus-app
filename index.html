@@ -2966,7 +2966,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <div class="form-row" style="background:#eff6ff;border-radius:10px;padding:9px 10px;margin-bottom:8px;">
 <div class="form-label">
 <span id="monthlyWageLabel">이번 달 기본시급</span> (원)
-          <span class="form-sub">선택한 급여월의 전월 근무분에만 적용됩니다. 입력값은 해당 근무 연도·월에 저장됩니다.</span>
+          <span class="form-sub">상단에서 선택한 근무월에 적용됩니다. 다음 달 수령 급여에도 동일하게 반영되며, 비워두면 상·하반기 기본시급을 적용합니다.</span>
 </div>
 <input id="monthlyBaseWageInput" min="0" onchange="saveMonthlyBaseWage()" step="1" type="number"/>
 </div>
@@ -5177,7 +5177,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 
   function saveMonthlyBaseWage() {
     state.monthlyBaseWages = state.monthlyBaseWages || {};
-    const workMonth = getPrevYearMonth(currentYear, currentMonth);
+    const workMonth = {year: currentYear, monthIdx: currentMonth};
     const key = `${workMonth.year}-${String(workMonth.monthIdx + 1).padStart(2, '0')}`;
     const raw = document.getElementById('monthlyBaseWageInput').value;
     if (raw === '') delete state.monthlyBaseWages[key];
@@ -5922,7 +5922,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     const pct = getExtraBonusPercent(year, monthIdx);
     if (pct <= 0) return 0;
     const ySpec = getYearWageSpec(year);
-    const baseHourly = monthIdx < 6 ? Number(ySpec.baseWageH1 || state.baseWageH1 || state.baseWage) : Number(ySpec.baseWageH2 || state.baseWageH2 || state.baseWage);
+    const baseHourly = getBaseWageForYearMonth(year, monthIdx);
     const workMonthBasicSalary = Math.round(baseHourly * 209);
     return Math.round(workMonthBasicSalary * pct / 100);
   }
@@ -5956,9 +5956,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     const payoutPct = getBonusPercentForWorkMonth(year, monthIdx);
     if (payoutPct <= 0) return 0;
     const workYearSpec = getYearWageSpec(year);
-    const baseWageForWorkMonth = monthIdx < 6
-      ? Number(workYearSpec.baseWageH1 || 0)
-      : Number(workYearSpec.baseWageH2 || 0);
+    const baseWageForWorkMonth = getBaseWageForYearMonth(year, monthIdx);
     const monthBase209 = Math.round(baseWageForWorkMonth * 209);
     return Math.round(monthBase209 * payoutPct / 100);
   }
@@ -6408,7 +6406,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     });
     const remainingLeaveDec = Math.max(0, getYearAnnualLeaveTotal(year) - usedLeaveThroughDec);
     const paidDays = payoutDays === undefined ? remainingLeaveDec : Math.min(remainingLeaveDec, Math.max(0, Number(payoutDays) || 0));
-    const decLeaveAllowance = includeLeavePayout ? Math.round((h2Spec.ordWage * 8) * paidDays) : 0;
+    const decLeaveAllowance = includeLeavePayout ? Math.round((getActiveOrdWageForYearMonth(year, 11) * 8) * paidDays) : 0;
 
     // 급여 감면 한도는 지급월이 아니라 근무 귀속연도(1~12월)별로 누적한다.
     let smeUsedInYear = 0;
@@ -6418,9 +6416,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       const monthBaseWage = getBaseWageForYearMonth(year, m);
       const monthBase209 = Math.round(monthBaseWage * 209);
       const monthBonusForOrd = Math.round((monthBase209 * (bonusPct / 100)) / 12);
-      const monthOrdWage = state.autoOrdWage
-        ? Math.round((monthBase209 + monthBonusForOrd + fixedOrd + extraOrdSum + getOrdinaryTenureAllowance(year, m)) / 209)
-        : ((m < 6 ? yWageSpec.ordWageH1 : yWageSpec.ordWageH2) || state.ordWage || 0);
+      const monthOrdWage = getActiveOrdWageForYearMonth(year, m);
       const mSpec = { ...fallbackSpec, baseWageNum: monthBaseWage, monthlyBase209: monthBase209, ordWage: monthOrdWage };
       const regularBonusPay = afterQuitMonth(year,m)?0:calcBonusForYearMonth(year, m, h1BaseWage, h2BaseWage, bonusPct);
       const extraBonusPay = afterQuitMonth(year,m)?0:getExtraBonusAmount(year, m);
@@ -6509,7 +6505,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       }
     });
     const remainingLeaveMonth = Math.max(0, getYearAnnualLeaveTotal(year) - usedLeaveThroughMonth);
-    const monthLeaveAllowance = Math.round((activeSpec.ordWage * 8) * remainingLeaveMonth);
+    const monthLeaveAllowance = Math.round((getActiveOrdWageForYearMonth(year, monthIdx) * 8) * remainingLeaveMonth);
 
     const yearPack = calculateYearMonthlySalaries(year);
     const mEntry = yearPack.months[monthIdx];
@@ -6810,13 +6806,13 @@ function renderAnnualCalendar(){
     document.getElementById('baseWageH1').value = h1Base;
     document.getElementById('baseWageH2').value = h2Base;
     state.monthlyBaseWages = state.monthlyBaseWages || {};
-    const monthlyWorkMonth = getPrevYearMonth(currentYear, currentMonth);
+    const monthlyWorkMonth = {year: currentYear, monthIdx: currentMonth};
     const monthlyKey = `${monthlyWorkMonth.year}-${String(monthlyWorkMonth.monthIdx + 1).padStart(2, '0')}`;
     const monthlyInput = document.getElementById('monthlyBaseWageInput');
     const monthlyLabel = document.getElementById('monthlyWageLabel');
     if (monthlyInput) monthlyInput.value = state.monthlyBaseWages[monthlyKey] ?? '';
     if (monthlyLabel) monthlyLabel.textContent = `${monthlyWorkMonth.year}년 ${monthlyWorkMonth.monthIdx + 1}월 근무분 기본시급`;
-    document.getElementById('baseWage').value = currentMonth < 6 ? h1Base : h2Base;
+    document.getElementById('baseWage').value = getBaseWageForYearMonth(currentYear, currentMonth);
     document.getElementById('autoOrdWage').checked = state.autoOrdWage;
     document.getElementById('bonusEnabled').checked = yearBonusEnabled;
     const bonusMonthTypeInput = document.getElementById('bonusMonthType');
@@ -6832,9 +6828,7 @@ function renderAnnualCalendar(){
     const extraBonusHelp = document.getElementById('extraBonusHelp');
     const paidWorkMonthForUi = getSelectedReceiptWorkMonth();
     const paidWorkSpecForUi = getYearWageSpec(paidWorkMonthForUi.year);
-    const paidWorkHourlyForUi = paidWorkMonthForUi.monthIdx < 6
-      ? (Number(paidWorkSpecForUi.baseWageH1) || 0)
-      : (Number(paidWorkSpecForUi.baseWageH2) || 0);
+    const paidWorkHourlyForUi = getBaseWageForYearMonth(paidWorkMonthForUi.year, paidWorkMonthForUi.monthIdx);
     const paidWorkBase209ForUi = Math.round(paidWorkHourlyForUi * 209);
     const curManualBonusPct = getExtraBonusPercent(paidWorkMonthForUi.year, paidWorkMonthForUi.monthIdx);
     const curManualBonusAmt = getExtraBonusAmount(paidWorkMonthForUi.year, paidWorkMonthForUi.monthIdx);
@@ -7258,11 +7252,16 @@ function renderAnnualCalendar(){
 
     const h1Spec = buildHalfYearSpec(h1BaseWage, yWageSpec.ordWageH1);
     const h2Spec = buildHalfYearSpec(h2BaseWage, yWageSpec.ordWageH2);
-    const selectedTenureInOrd = getOrdinaryTenureAllowance(currentYear, currentMonth);
-    const activeSpec = currentMonth < 6
-      ? buildHalfYearSpec(h1BaseWage, yWageSpec.ordWageH1, selectedTenureInOrd)
-      : buildHalfYearSpec(h2BaseWage, yWageSpec.ordWageH2, selectedTenureInOrd);
-    const activePeriodLabel = currentMonth < 6 ? '1~6월' : '7~12월';
+    const wageWork = getPrevYearMonth(currentYear, currentMonth);
+    const wageWorkSpec = getYearWageSpec(wageWork.year);
+    const wageWorkBonusOn = !!wageWorkSpec.bonusEnabled;
+    const wageWorkBonusPct = wageWorkBonusOn ? Number(wageWorkSpec.bonusRate || 0) : 0;
+    const selectedTenureInOrd = getOrdinaryTenureAllowance(wageWork.year, wageWork.monthIdx);
+    const activeBase = getBaseWageForYearMonth(wageWork.year, wageWork.monthIdx);
+    const activeBase209 = Math.round(activeBase * 209);
+    const activeBonus = Math.round(activeBase209 * wageWorkBonusPct / 1200);
+    const activeSpec = {baseWageNum:activeBase, monthlyBase209:activeBase209, monthlyBonus:activeBonus, ordNumerator:activeBase209+activeBonus+fixedOrd+extraOrdSum+selectedTenureInOrd, ordWage:getActiveOrdWageForYearMonth(wageWork.year,wageWork.monthIdx)};
+    const activePeriodLabel = `${wageWork.monthIdx + 1}월 근무분`;
 
     if (state.autoOrdWage) {
       ordInput.value = activeSpec.ordWage;
@@ -7275,9 +7274,9 @@ function renderAnnualCalendar(){
     }
 
     document.getElementById('ordFormulaDetail').innerHTML = `
-      <strong>📐 통상시급 산출 내역 (${currentYear}년 ${activePeriodLabel} 기준 · 209시간)</strong><br/>
+      <strong>📐 통상시급 산출 내역 (${wageWork.year}년 ${activePeriodLabel} 기준 · 209시간)</strong><br/>
       • 월 기본급(주휴포함): ${activeSpec.monthlyBase209.toLocaleString()}원 (${activeSpec.baseWageNum.toLocaleString()}원 × 209h)<br/>
-      • ${currentYear}년 상여 월환산(${isBonusOn ? `ON · ${bonusPct}% ÷ 12` : 'OFF · 미지급'}): +${activeSpec.monthlyBonus.toLocaleString()}원<br/>
+      • ${wageWork.year}년 상여 월환산(${wageWorkBonusOn ? `ON · ${wageWorkBonusPct}% ÷ 12` : 'OFF · 미지급'}): +${activeSpec.monthlyBonus.toLocaleString()}원<br/>
       • 통상포함 고정/추가수당: +${(fixedOrd + extraOrdSum + selectedTenureInOrd).toLocaleString()}원<br/>
       • 합계 ${activeSpec.ordNumerator.toLocaleString()}원 ÷ 209h = <strong>${activeSpec.ordWage.toLocaleString()}원</strong><br/>
       <span style="color:#475569;">(1~6월 시급 ${h1Spec.baseWageNum.toLocaleString()}원 / 통상 ${h1Spec.ordWage.toLocaleString()}원 · 7~12월 시급 ${h2Spec.baseWageNum.toLocaleString()}원 / 통상 ${h2Spec.ordWage.toLocaleString()}원)</span>
@@ -7685,7 +7684,7 @@ function renderAnnualCalendar(){
       else if (st === 'HALF') usedLeave += 0.5;
     });
     const remainingLeave = Math.max(0, getYearAnnualLeaveTotal(year) - usedLeave);
-    const decLeaveAllowance = Math.round((h2Spec.ordWage * 8) * remainingLeave);
+    const decLeaveAllowance = Math.round((getActiveOrdWageForYearMonth(year, 11) * 8) * remainingLeave);
 
     let fullYearGross = 0;
     const monthlyGrossArr = [];
@@ -8461,12 +8460,14 @@ function renderAnnualCalendar(){
     if (!state.autoOrdWage) {
       const manualOrd = Number(document.getElementById('ordWageInput').value) || 0;
       state.ordWage = manualOrd;
-      if (currentMonth < 6) {
+      const manualWork = getPrevYearMonth(currentYear,currentMonth);
+      const manualSpec = getYearWageSpec(manualWork.year);
+      if (manualWork.monthIdx < 6) {
         state.ordWageH1 = manualOrd;
-        yWageSpec.ordWageH1 = manualOrd;
+        manualSpec.ordWageH1 = manualOrd;
       } else {
         state.ordWageH2 = manualOrd;
-        yWageSpec.ordWageH2 = manualOrd;
+        manualSpec.ordWageH2 = manualOrd;
       }
     }
     state.shiftHours = Number(document.getElementById('shiftHours').value) || 0;
