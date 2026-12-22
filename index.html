@@ -5009,7 +5009,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     const explicit = state.customHolidays?.[dateStr];
     const recurring = validRecurringHolidayKey(md) && validPayBackupDate(dateStr) ? state.recurringCustomHolidays?.[md] : '';
     const automatic = getYearAutoHolidays(Number(dateStr.slice(0, 4)))[dateStr];
-    return [...new Set([explicit, recurring, automatic].filter(label => typeof label === 'string' && label.trim()))].join(' · ');
+    return [automatic, explicit, recurring].find(label => typeof label === 'string' && label.trim()) || '';
   }
 
   function getPatternInfo(dateStr) {
