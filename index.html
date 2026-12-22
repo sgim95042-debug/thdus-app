@@ -16917,3 +16917,12 @@ html[data-theme] body #tab-calendar #calendarGrid .cal-cell .hol-pill{
   text-align:center!important; align-self:center!important; width:100%!important; max-width:100%!important; box-sizing:border-box!important; white-space:normal!important; overflow-wrap:anywhere!important; margin-inline:auto!important;
 }
 </style>
+
+<style id="uniform-calendar-rows">
+/* Equal tracks, including empty cells; expand all tracks together if needed. */
+html[data-theme] body:not(.desktop-workspace) #tab-calendar #calendarGrid{grid-auto-rows:minmax(76px,1fr)!important;align-items:stretch!important;}
+html[data-theme] body:not(.desktop-workspace) #tab-calendar #calendarGrid .cal-cell,
+html[data-theme] body:not(.desktop-workspace) #tab-calendar #calendarGrid .cal-cell:not(.empty){box-sizing:border-box!important;height:100%!important;min-height:76px!important;min-width:0!important;padding:4px 2px 5px!important;gap:2px!important;align-self:stretch!important;justify-content:flex-start!important;}
+html[data-theme] body:not(.desktop-workspace) #tab-calendar #calendarGrid .cal-cell.empty{padding:0!important;}
+html[data-theme] body:not(.desktop-workspace) #tab-calendar #calendarGrid .cal-cell .hol-pill{flex:0 0 auto!important;text-align:center!important;}
+</style>
