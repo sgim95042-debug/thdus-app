@@ -3375,17 +3375,18 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   <div class="mc-list-caption mc-group-list-caption"><b>등록된 지출</b><button type="button" class="mc-btn mc-group-create" onclick="mcOpenSimpleGroups('fixed')">고정지출 그룹 관리</button></div>
   <div id="mcFixedList"></div><div id="mcFixedSkipped"></div>
 </section>
-<section class="mc-page" data-mc-page="invest" hidden>
+<section class="mc-page mc-invest-premium" data-mc-page="invest" hidden>
+  <div class="mc-panel mc-invest-ring-card"><details class="mc-inline-details" data-mc-assetfold="cumulativeComposition" open><summary class="mc-fold mc-fold-title">전체 투자 비중 <span>연금 제외</span></summary><div class="mc-ring-layout"><div class="mc-ring-column"><div class="mc-ring" id="mcInvestTotalBar" role="img" aria-label="누적 투자 원금 비중"></div></div><div class="mc-ring-legend" id="mcInvestHistory"></div></div><p class="mc-muted mc-ring-note" id="mcInvestTotalBasis"></p></details><div class="mc-invest-color-tools"><button type="button" class="mc-link" onclick="mcOpenSymbolColors()">종목 색상 설정 ›</button></div></div>
   <div class="mc-invest-hero mc-wallet mc-simple-overview">
     <div class="mc-invest-balance"><div class="mc-section-title"><h3>월 개인 투자금</h3></div>
     <div class="mc-value" id="mcInvestTotal">0원</div>
+    <div class="mc-invest-grid"><div><small>올해 예상 납입</small><b id="mcInvestYear">0원</b></div><div><small>선택 월까지 누적 원금</small><b id="mcInvestAcc">0원</b></div></div>
     <form class="mc-fast-entry" id="mcFastInvest" onsubmit="mcFastAdd(event,'invest')">
       <div class="mc-section-title"><h3>투자 바로 추가</h3><button class="mc-link" type="button" onclick="mcOpenItem('invest')">상세 입력 ›</button></div>
       <div class="mc-fast-fields"><label>종목명<input id="mcFastInvestName" maxlength="60" placeholder="예: S&P500" required></label><label>금액 (원)<input id="mcFastInvestAmount" type="number" min="1" max="999999999999" step="1" inputmode="numeric" placeholder="0" required></label></div>
       <div class="mc-fast-footer"><div class="mc-fast-options"><label class="mc-fast-once"><input id="mcFastInvestOnce" type="checkbox">이번 달만</label><label id="mcFastInvestGroupRow" class="mc-fast-group" hidden><select id="mcFastInvestGroup" aria-label="그룹 (선택)"></select></label></div><button type="submit" class="mc-btn mc-primary">＋ 추가</button></div>
       <p class="mc-muted mc-fast-note" id="mcFastInvestNote">이번 달부터 매달 자동 적용</p>
     </form></div>
-    <div class="mc-invest-grid"><div><small>올해 예상 납입</small><b id="mcInvestYear">0원</b></div><div><small>선택 월까지 누적 원금</small><b id="mcInvestAcc">0원</b></div></div>
     <details class="mc-more-tools" ontoggle="mcCloseTools(this,'invest')"><summary>더 많은 기능</summary>
       <div class="mc-actions mc-tools mc-tools-three"><button type="button" class="mc-btn" onclick="mcOpenCompare('invest')">지난달과 비교</button><button type="button" class="mc-btn" onclick="mcForecastOpen()">수익률 설정</button><button type="button" class="mc-btn" onclick="mcOpenAllocate()">비중 배분</button><button type="button" class="mc-btn" onclick="mcOpenBatch('invest')">금액 한꺼번에 수정</button><button type="button" class="mc-btn" onclick="mcOpenCopy('invest')">지난달 항목 가져오기</button><button type="button" class="mc-btn" onclick="mcOpenCopy('invest',true)">지난해 항목 가져오기</button><button type="button" class="mc-btn" onclick="mcToggleAll('invest')">그룹 접기/펼치기</button></div>
       <input id="mcInvestSearch" type="search" placeholder="투자 종목 이름 검색" aria-label="투자 종목 검색" oninput="mcRenderLists()">
@@ -3393,8 +3394,6 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   </div>
   <div class="mc-list-caption mc-group-list-caption mc-invest-list-caption"><b>등록된 투자 종목</b><div class="mc-invest-caption-actions"><button type="button" class="mc-btn mc-group-create" onclick="mcCopyYearGroups('invest')">작년 불러오기</button><button type="button" class="mc-btn mc-group-create" onclick="mcOpenSimpleGroups('invest')">투자 그룹 관리</button></div></div>
   <div id="mcInvestList"></div><div id="mcInvestSkipped"></div>
-  <div class="mc-panel"><details class="mc-inline-details" data-mc-assetfold="composition" open><summary class="mc-fold mc-fold-title">월 납입 비중 <span>연금 제외</span></summary><div class="mc-ring-layout"><div class="mc-ring-column"><div class="mc-ring" id="mcInvestBar" role="img" aria-label="투자 비중"></div></div><div class="mc-ring-legend" id="mcInvestComposition"></div></div></details><div class="mc-invest-color-tools"><button type="button" class="mc-link" onclick="mcOpenSymbolColors()">종목 색상 설정 ›</button></div></div>
-  <div class="mc-panel"><details class="mc-inline-details" data-mc-assetfold="cumulativeComposition" open><summary class="mc-fold mc-fold-title">전체 투자 비중 <span>연금 제외</span></summary><div class="mc-ring-layout"><div class="mc-ring-column"><div class="mc-ring" id="mcInvestTotalBar" role="img" aria-label="누적 투자 원금 비중"></div></div><div class="mc-ring-legend" id="mcInvestHistory"></div></div><p class="mc-muted mc-ring-note" id="mcInvestTotalBasis"></p></details></div>
   <div class="mc-panel mc-forecast-panel" id="mcForecastCard">
     <div class="mc-section-title"><h3>개인 투자 전망</h3><button type="button" class="mc-link" onclick="mcForecastOpen()">전망·수익률 설정 ›</button></div>
     <div class="mc-forecast-overview mc-compact-forecast-overview">
@@ -3667,26 +3666,30 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 </dialog>
 
 <!-- 전체 연도 누적 자산 히어로 카드 -->
-<div class="ledger-hero" data-mc-page="assets" hidden>
+<div class="ledger-hero mc-asset-premium" data-mc-page="assets" hidden>
 <div class="mc-asset-summary-heading">
 <div class="ledger-hero-top">
 <span class="mc-asset-summary-title">예상 누적 자산</span>
-<span id="ledgerAssetModeLabel">연금 제외 · 원금 기준</span>
+<span class="mc-asset-summary-ref"><span id="ledgerHeroRefLabel">2026년 12월</span> 기준</span>
 </div>
 <div class="ledger-hero-main" id="ledgerGrandTotalDisplay">0원</div>
-<div class="mc-asset-summary-ref"><span id="ledgerHeroRefLabel">2026년 12월</span> 기준</div>
+<div class="mc-asset-mode-text" id="ledgerAssetModeLabel">연금 제외 · 원금 기준</div>
 <div class="mc-asset-view-options" role="group" aria-label="누적 자산 포함 항목">
-<label><input id="ledgerAssetIncludePension" type="checkbox" onchange="mcSetAssetView()">연금 포함</label>
-<label><input id="ledgerAssetIncludeGain" type="checkbox" onchange="mcSetAssetView()">개인 투자 수익 포함</label>
+<label class="mc-asset-option"><input id="ledgerAssetIncludePension" type="checkbox" onchange="mcSetAssetView()"><span>연금 포함<small>개인연금 · IRP · DC</small></span></label>
+<label class="mc-asset-option"><input id="ledgerAssetIncludeGain" type="checkbox" onchange="mcSetAssetView()"><span>개인 투자 수익 포함<small>설정한 예상 수익률</small></span></label>
 </div>
 </div>
 <div class="mc-asset-lines">
-<div class="mc-asset-line"><span>누적 현금저축</span><strong id="ledgerCashTotalDisplay">0원</strong></div>
-<div class="mc-asset-line"><span>개인 투자 누적 원금</span><strong id="ledgerTotalInvestAccDisplay">0원</strong></div>
-<div class="mc-asset-line" id="ledgerAssetGainRow" hidden><span>개인 투자 예상 수익</span><strong id="ledgerAssetGainDisplay">0원</strong></div>
+<div class="mc-asset-base-grid">
+<div class="mc-asset-line mc-asset-tile mc-asset-cash-tile"><span>누적 현금저축</span><strong id="ledgerCashTotalDisplay">0원</strong></div>
+<div class="mc-asset-line mc-asset-tile mc-asset-invest-tile"><span>개인 투자 누적 원금</span><strong id="ledgerTotalInvestAccDisplay">0원</strong></div>
+</div>
+<div class="mc-asset-line mc-asset-gain-tile" id="ledgerAssetGainRow" hidden><span>개인 투자 예상 수익</span><strong id="ledgerAssetGainDisplay">0원</strong></div>
+<div class="mc-asset-pension-list">
 <div class="mc-asset-line mc-asset-pension-row" hidden><span>개인연금 예상 평가액</span><strong id="ledgerAssetSavDisplay">0원</strong></div>
 <div class="mc-asset-line mc-asset-pension-row" hidden><span>IRP 예상 평가액</span><strong id="ledgerAssetIrpDisplay">0원</strong></div>
 <div class="mc-asset-line mc-asset-pension-row" hidden><span>퇴직연금(DC) 예상 평가액</span><strong id="ledgerAssetDcDisplay">0원</strong></div>
+</div>
 </div>
 <div class="mc-asset-basis" id="ledgerAssetBasis">현금저축 + 개인 투자 납입 원금</div>
 <details class="mc-asset-cash-details">
@@ -12908,8 +12911,6 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     const flow=[{label:'고정지출 (차감 후)',amount:d.fixedExpenseTotal,color:'rose'},{label:'투자·연금 현금 차감',amount:cashInvest,color:'green'},{label:'생활비',amount:d.variableSpend,color:'yellow'},{label:mode==='FIXED_TARGET'?'목표 현금저축':'예상 현금저축',amount:d.actualSavings,color:'blue'}];
     mcBar(mc$('mcFlowBar'),flow);mc$('mcAllocationSummary').innerHTML=mcSummaryRows(flow);
     mc$('mcHomeFixed').innerHTML=mcSummaryRows(mcHomeEntries('fixed',d.activeExpenseOnly));
-    const investNames=new Map();d.activeInvestItems.forEach(e=>investNames.set(e.name||'기타',(investNames.get(e.name||'기타')||0)+Math.max(0,Number(e.amount)||0)));
-    const investEntries=mcInvestmentEntries([...investNames]);
     mc$('mcHomeInvest').innerHTML=mcSummaryRows(mcHomeEntries('invest',d.activeInvestItems));
     mc$('mcAssets').textContent=mcWon(summary.assets);
     mc$('mcFixedTotal').textContent=mcWon(d.fixedExpenseTotal);
@@ -12917,7 +12918,6 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     mc$('mcFixedCompare').textContent=p.length?'지난달 '+mcWon(prevTotal)+' · '+(d.fixedExpenseTotal-prevTotal>=0?'+':'')+mcWon(d.fixedExpenseTotal-prevTotal):'반복 항목은 다음 달에도 자동 적용됩니다.';
     mc$('mcInvestTotal').textContent=mcWon(d.customInvestTotal);mc$('mcInvestYear').textContent=mcWon(summary.investYear);mc$('mcInvestAcc').textContent=mcWon(summary.investAcc);
     mc$('mcPensionMonthly').textContent=mcWon(d.monthlyPensionSav);mc$('mcIrpMonthly').textContent=mcWon(d.monthlyPensionIrp);
-    mcBar(mc$('mcInvestBar'),investEntries);mc$('mcInvestComposition').innerHTML=mcSummaryRows(investEntries);
     const hist=mcInvestmentEntries(Object.entries(summary.investByName||{}));
     mcBar(mc$('mcInvestTotalBar'),hist);
     mc$('mcInvestHistory').innerHTML=mcSummaryRows(hist,'선택 월까지 적립한 투자 원금이 없어요.');
@@ -15099,7 +15099,7 @@ html[data-theme="dark"] body #tab-ledger[data-mc-skin="calendar"] {
 #tab-ledger[data-mc-skin] .mc-ring-legend .mc-summary-row b{font-size:11px;max-width:50%;font-weight:650}
 #tab-ledger[data-mc-skin] .mc-dot{width:6px;height:6px;border-radius:50%;margin-right:5px}
 #tab-ledger[data-mc-skin] .mc-summary-row small{font-size:9.5px}
-#tab-ledger[data-mc-skin] :is(#mcHomeFixed,#mcHomeInvest,#mcInvestComposition,#mcInvestHistory) .mc-summary-row b {
+#tab-ledger[data-mc-skin] :is(#mcHomeFixed,#mcHomeInvest,#mcInvestHistory) .mc-summary-row b {
   /* Group colors identify the group via a dot rather than color every number. */
   color:var(--mc-text)!important;
 }
@@ -16535,7 +16535,7 @@ html[data-theme] body #tab-ledger[data-mc-skin] #ledgerPensionSummaryBox :is(#le
 html[data-theme] body #tab-ledger[data-mc-skin] .mc-metrics .mc-metric #mcLiving{color:var(--mc-chart-yellow)!important}
 /* Every row exposes its single color via the map used by the actual donut.
    Works identically for zero amounts, custom groups and investment charts. */
-html[data-theme] body #tab-ledger[data-mc-skin] :is(#mcAllocationSummary,#mcHomeFixed,#mcHomeInvest,#mcInvestComposition,#mcInvestHistory) .mc-summary-row[data-mc-tone] b{
+html[data-theme] body #tab-ledger[data-mc-skin] :is(#mcAllocationSummary,#mcHomeFixed,#mcHomeInvest,#mcInvestHistory) .mc-summary-row[data-mc-tone] b{
   color:var(--mc-row-tone)!important;
 }
 html[data-theme] body #tab-ledger[data-mc-skin] .mc-summary-row[data-mc-tone] .mc-dot{
@@ -17315,7 +17315,7 @@ html[data-theme] body #tab-settings #jumpPrefs button[aria-pressed="true"]{backg
 #tab-ledger #mcSymbolColorDialog .mc-symbol-custom-label.mc-custom-selected{border-color:var(--mc-text)}
 #tab-ledger #mcSymbolColorDialog #mcSymbolCustomColor{width:60px;min-height:32px;height:32px;padding:3px;cursor:pointer;border:0;flex:none}
 html[data-theme] body #tab-ledger[data-mc-skin] .mc-summary-row[data-mc-symbol-tone] .mc-dot{background:var(--mc-symbol-fill)!important}
-html[data-theme] body #tab-ledger[data-mc-skin] :is(#mcInvestComposition,#mcInvestHistory) .mc-summary-row[data-mc-symbol-tone] b{color:var(--mc-symbol-text)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] :is(#mcInvestHistory) .mc-summary-row[data-mc-symbol-tone] b{color:var(--mc-symbol-text)!important}
 #tab-ledger{
  --mc-invest-chart-blue:#82AEF5;--mc-invest-chart-lavender:#BDA5ED;--mc-invest-chart-rose:#E995AE;
  --mc-invest-chart-green:#91C98D;--mc-invest-chart-indigo:#9099E8;--mc-invest-chart-yellow:#F1D36E;
@@ -17352,6 +17352,130 @@ html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero .mc-asset-cash-deta
 html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero .mc-asset-detail-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--mc-line);font-size:11px;color:var(--mc-muted)}
 html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero .mc-asset-detail-row strong{font-size:12px;color:var(--mc-blue);font-weight:700;overflow-wrap:anywhere;text-align:right}
 html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero #ledgerYearFixedExpDisplay{color:var(--mc-red)!important}
+</style>
+
+
+
+<style id="mc-finance-clean">
+
+/* Quiet ledger cards: use exactly the same surfaces, dividers and typography
+   as the fixed-expense page.  Symbol-specific colors remain on graph markers. */
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-invest-balance,
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-summary-heading{
+ background:var(--app-card,var(--mc-card))!important;color:var(--mc-text)!important;
+ padding:12px 13px 10px!important;border:0!important;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-invest-balance #mcInvestTotal,
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium #ledgerGrandTotalDisplay,
+html[data-theme] body #tab-ledger[data-mc-skin] .card[data-mc-page="assets"] #ledgerPensionSummaryBox #ledgerPensionTotalDisplay{
+ font-size:25px!important;line-height:1.2!important;font-weight:740!important;
+ letter-spacing:-.5px!important;margin:4px 0 6px!important;font-variant-numeric:tabular-nums;
+ overflow-wrap:anywhere;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-invest-balance #mcInvestTotal,
+html[data-theme] body #tab-ledger[data-mc-skin] .card[data-mc-page="assets"] #ledgerPensionSummaryBox #ledgerPensionTotalDisplay{color:var(--mc-green)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium #ledgerGrandTotalDisplay{color:var(--mc-blue)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium #ledgerGrandTotalDisplay[data-negative="true"]{color:var(--mc-red)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium :is(.mc-section-title h3,.mc-fold-title),
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .ledger-hero-top .mc-asset-summary-title,
+html[data-theme] body #tab-ledger[data-mc-skin] :is(.card[data-mc-page="assets"],.loan-carousel-card[data-mc-page="assets"]) :is(.card-title,.mc-fold-title){
+ font-size:13px!important;line-height:1.35!important;font-weight:680!important;color:var(--mc-text)!important;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-invest-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0!important;
+ background:var(--mc-card)!important;border-top:1px solid var(--mc-line)!important;border-bottom:0!important;
+ margin:9px 0 0!important;padding:0!important;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-invest-grid>div{
+ background:transparent!important;min-width:0;padding:8px 8px 5px!important;
+ border:0!important;border-radius:0!important;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-invest-grid>div:first-child{padding-left:0!important;border-right:1px solid var(--mc-line)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-invest-grid>div:last-child{padding-right:0!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-invest-grid small{font-size:11px!important;font-weight:550!important;color:var(--mc-muted)!important;line-height:1.35;white-space:normal}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-invest-grid :is(#mcInvestYear,#mcInvestAcc){color:var(--mc-text)!important;font-size:13px!important;font-weight:700!important;line-height:1.3;overflow-wrap:anywhere}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium #mcFastInvest{
+ background:transparent!important;border:0!important;border-top:1px solid var(--mc-line)!important;border-radius:0!important;
+ padding:9px 0 0!important;margin-top:7px!important;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium #mcFastInvest .mc-section-title h3{font-size:12px!important;font-weight:700!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-invest-ring-card .mc-link{
+ background:transparent!important;color:var(--mc-blue)!important;border:0!important;padding:3px 0!important;
+ font-weight:650!important;font-size:11px!important;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-invest-ring-card .mc-invest-color-tools{margin-top:4px}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium :is(#mcInvestHistory) .mc-summary-row[data-mc-symbol-tone] b{
+ color:var(--mc-text)!important; font-weight:700!important;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-ring-legend .mc-summary-row small{color:var(--mc-muted)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium #mcInvestList .mc-item-amount{color:var(--mc-text)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-compact-forecast-overview{
+ background:var(--mc-soft)!important;border:0!important;gap:0!important;border-radius:10px!important;overflow:hidden!important;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-compact-forecast-overview>div{
+ background:transparent!important;padding:8px 9px!important;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-compact-forecast-overview small{color:var(--mc-muted)!important;font-size:11px!important;font-weight:550!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-compact-forecast-overview #mcForecastGoal{color:var(--mc-green)!important;font-size:16px!important;font-weight:740!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-compact-forecast-overview #mcForecastAvg{color:var(--mc-text)!important;font-size:14px!important;font-weight:700!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium :is(#mcForecastCard,#mcPensionForecastCard) .mc-compact-projection-row .mc-projection-asset{color:var(--mc-text)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium :is(#mcForecastCard,#mcPensionForecastCard) .mc-projection-amount.mc-blue:not(.mc-projection-asset){color:var(--mc-green)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium :is(#mcForecastCard,#mcPensionForecastCard) .mc-projection-amount.mc-red{color:var(--mc-red)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-compact-pension-monthly{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0!important;background:var(--mc-soft);border-radius:10px;padding:7px 9px;margin:6px 0!important;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-compact-pension-monthly>span{display:flex;flex-direction:column;gap:3px;min-width:0;color:var(--mc-muted);font-size:11px}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-compact-pension-monthly>span+span{border-left:1px solid var(--mc-line);padding-left:9px}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-premium .mc-compact-pension-monthly :is(#mcPensionMonthly,#mcIrpMonthly){color:var(--mc-text)!important;font-size:13px!important;font-weight:700!important;overflow-wrap:anywhere}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .ledger-hero-top{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .ledger-hero-top .mc-asset-summary-ref{font-size:10.5px!important;white-space:nowrap}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-mode-text{font-size:11px;color:var(--mc-muted);line-height:1.35}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-view-options{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;
+ margin-top:9px!important;padding:8px 0 0!important;border-top:1px solid var(--mc-line)!important;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-option{
+ display:flex!important;align-items:flex-start;gap:5px!important;white-space:normal!important;
+ font-size:11.5px!important;font-weight:650!important;color:var(--mc-text)!important;min-width:0;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-option input{flex:0 0 16px;margin-top:1px!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-option small{display:block;margin-top:3px;color:var(--mc-muted);font-size:10px;font-weight:500;line-height:1.35}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-lines{display:block;padding:0 13px!important;border-top:1px solid var(--mc-line)}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-base-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-line.mc-asset-tile{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;padding:8px 8px!important;
+ border:0;border-bottom:1px solid var(--mc-line)!important;border-radius:0;background:transparent;box-sizing:border-box;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-tile:first-child{padding-left:0!important;border-right:1px solid var(--mc-line)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-tile:last-child{padding-right:0!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-line span{font-size:11px!important;color:var(--mc-muted)!important;line-height:1.35}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-line strong{color:var(--mc-text)!important;font-size:13px!important;font-weight:700!important;line-height:1.3;overflow-wrap:anywhere}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium #ledgerCashTotalDisplay{color:var(--mc-text)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium #ledgerAssetGainDisplay{color:var(--mc-green)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium :is(#ledgerCashTotalDisplay,#ledgerAssetGainDisplay)[data-negative="true"]{color:var(--mc-red)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-line[hidden]{display:none!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-pension-list:not(:has(.mc-asset-pension-row:not([hidden]))){display:none!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-basis{font-size:10.5px!important;color:var(--mc-muted)!important;padding:7px 13px!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-cash-details{padding:0 13px 8px!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .card[data-mc-page="assets"] #ledgerPensionSummaryBox{
+ background:var(--mc-card)!important;color:var(--mc-text)!important;border:0!important;box-shadow:none!important;padding:5px 0 0!important;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .card[data-mc-page="assets"] #ledgerPensionSummaryBox>div:first-child{gap:5px;flex-wrap:wrap;opacity:1!important;font-size:10.5px!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .card[data-mc-page="assets"] #ledgerPensionSummaryBox>div:last-child{
+ background:var(--mc-soft)!important;border:0!important;gap:0!important;border-radius:10px!important;padding:7px 0!important;
+}
+html[data-theme] body #tab-ledger[data-mc-skin] .card[data-mc-page="assets"] #ledgerPensionSummaryBox>div:last-child>div{background:transparent!important;min-width:0;padding:0 5px!important;}
+html[data-theme] body #tab-ledger[data-mc-skin] .card[data-mc-page="assets"] #ledgerPensionSummaryBox>div:last-child>div>div:first-child{color:var(--mc-muted)!important;font-size:10.5px!important;opacity:1!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .card[data-mc-page="assets"] #ledgerPensionSummaryBox :is(#ledgerPensionSavAccDisplay,#ledgerPensionIrpAccDisplay){color:var(--mc-text)!important;font-weight:700!important;font-size:12.5px!important;overflow-wrap:anywhere}
+html[data-theme] body #tab-ledger[data-mc-skin] .card[data-mc-page="assets"] #ledgerPensionSummaryBox #ledgerPensionTaxSavedDisplay{color:var(--mc-blue)!important;font-weight:700!important;font-size:12.5px!important;overflow-wrap:anywhere}
+html[data-theme] body #tab-ledger[data-mc-skin] .card[data-mc-page="assets"] #ledgerPensionSummaryBox #ledgerPensionTaxBadge{color:var(--mc-blue)!important;background:var(--mc-soft)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .card[data-mc-page="assets"] .ledger-year-card.current-yr{background:var(--mc-soft)!important;border-color:var(--mc-line)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .loan-carousel-card[data-mc-page="assets"] .loan-summary-strip{background:var(--mc-soft)!important;color:var(--mc-text)!important}
+@media(max-width:350px){
+ html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-option{font-size:10.5px!important}
+ html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero.mc-asset-premium .mc-asset-option small{font-size:9.5px!important}
+ html[data-theme] body #tab-ledger[data-mc-skin] .card[data-mc-page="assets"] #ledgerPensionSummaryBox :is(#ledgerPensionSavAccDisplay,#ledgerPensionIrpAccDisplay,#ledgerPensionTaxSavedDisplay){font-size:11.5px!important}
+}
 </style>
 </body>
 </html>
