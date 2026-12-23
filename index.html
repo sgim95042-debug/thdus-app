@@ -2700,7 +2700,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <dialog id="planner">
 <div class="agLine" style="margin:0"><strong id="agTitle"></strong><button class="agBtn" onclick="ag('planner').close()">닫기</button></div>
 <div class="agLine"><input id="agName" placeholder="일정 이름" aria-label="이름" maxlength="50"></div>
-<div class="agLine"><select id="agKind" aria-label="구분"><option value="auto">자동 구분</option><option value="mint">일반 일정</option><option value="birthday">생일</option></select><select id="agType" aria-label="달력"><option value="solar">양력</option><option value="lunar">음력</option><option value="leap">음력 윤달</option></select></div>
+<div class="agLine"><select id="agKind" aria-label="구분"><option value="auto">자동 구분</option><option value="mint">일반 일정</option><option value="birthday">생일</option><option value="orange">주황색 일정</option></select><select id="agType" aria-label="달력"><option value="solar">양력</option><option value="lunar">음력</option><option value="leap">음력 윤달</option></select></div>
 <div class="agLine"><input type="number" id="agY" aria-label="연도" style="flex:1.6">년<input type="number" id="agM" aria-label="월">월<input type="number" id="agD" aria-label="일">일</div>
 <div class="agLine"><label><input type="checkbox" id="agRepeat">매년 반복</label><input type="time" id="agTime" aria-label="시간"></div>
 <div class="agLine"><input id="agMemo" maxlength="150" placeholder="장소 또는 메모 (선택)" aria-label="메모"></div>
@@ -3168,7 +3168,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 </div>
 <div class="card" id="ocCard">
 <div class="card-title">💜 기념일 · 일정</div>
-<div style="font-size:12px;color:var(--sub)">🟣 생일 · 🟢 일반 일정　자동 구분 시 이름에 생일 또는 생신이 있으면 보라색으로 표시합니다.</div><div class="ocRow"><select id="ocKind" aria-label="일정 구분"><option value="auto">자동 구분</option><option value="mint">일반 일정</option><option value="birthday">생일</option></select><select id="ocType" aria-label="달력 종류" onchange="ocDates()"><option value="solar">양력</option><option value="lunar">음력</option><option value="leap">음력 윤달</option></select>
+<div style="font-size:12px;color:var(--sub)">🟣 생일 · 🟢 일반 일정 · 🟠 주황색 일정　자동 구분 시 이름에 생일 또는 생신이 있으면 보라색으로 표시합니다.</div><div class="ocRow"><select id="ocKind" aria-label="일정 구분"><option value="auto">자동 구분</option><option value="mint">일반 일정</option><option value="birthday">생일</option><option value="orange">주황색 일정</option></select><select id="ocType" aria-label="달력 종류" onchange="ocDates()"><option value="solar">양력</option><option value="lunar">음력</option><option value="leap">음력 윤달</option></select>
 <label><input type="checkbox" id="ocRepeat" checked>매년 반복</label></div>
 <div class="ocRow"><select id="ocYear" aria-label="시작 연도" onchange="ocDates()"></select><select id="ocMonth" aria-label="월" onchange="ocDates()"></select><select id="ocDay" aria-label="일"></select></div>
 <div class="ocRow"><input id="ocName" placeholder="일정 이름 (예: 아빠 생일)" maxlength="50" aria-label="일정 이름"><button class="btn btn-sm" onclick="ocAdd()">추가</button></div>
@@ -5573,7 +5573,9 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     }
     return [y-1,y].filter(a=>a>=e.y&&(e.repeat||a===e.y)).map(a=>ocLunar(y).get(a+'/'+e.m+(e.type==='leap'?'bis':'')+'/'+e.d)).filter(Boolean);
   }
-  function ocBirthday(e){return e.kind==='birthday'||(e.kind!=='mint'&&/생일|생신|birthday/i.test(e.name.replace(/\s/g,'')))}
+  function ocBirthday(e){return e.kind==='birthday'||(!['mint','orange'].includes(e.kind)&&/생일|생신|birthday/i.test(String(e.name||'').replace(/\s/g,'')))}
+  function ocKindClass(e){return ocBirthday(e)?'birthday':e.kind==='orange'?'orange':'mint'}
+  function ocDayKind(events){return events.some(ocBirthday)?'birthday':events.some(e=>e.kind==='orange')?'orange':'mint'}
   function ocItems(date){return (state.occasions||[]).filter(e=>ocWhen(e,+date.slice(0,4)).includes(date))}
   function ocFill(id,start,end,suffix,val){
     const el=ocEl(id);el.replaceChildren();
@@ -5589,9 +5591,9 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   function agCaption(e){return [e.time,e.name,e.memo].filter(Boolean).join(' · ')}
   function agDetail(){
     const events=ocItems(editingDateStr),box=ocEl('Detail');
-    box.replaceChildren();box.classList.toggle('mint',!events.some(ocBirthday));
+    box.replaceChildren();const color=ocDayKind(events);box.classList.toggle('mint',color==='mint');box.classList.toggle('orange',color==='orange');
     events.forEach(e=>{
-      const btn=document.createElement('button');btn.className='agBtn';
+      const btn=document.createElement('button');btn.className='agBtn'+(ocKindClass(e)==='orange'?' orange':'');
       btn.textContent=agCaption(e)+'  ✎';btn.onclick=()=>agOpen(editingDateStr,e);box.append(btn);
     });
   }
@@ -5641,7 +5643,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     for(const {e,date} of rows){
       const diff=(Date.parse(date)-Date.parse(today))/86400000,eff=getEffectiveDay(date);
       const btn=document.createElement('button'),tag=document.createElement('b'),label=document.createElement('span'),detail=document.createElement('small');
-      btn.className='agItem'+(ocBirthday(e)?' birth':'');
+      btn.className='agItem'+(ocBirthday(e)?' birth':ocKindClass(e)==='orange'?' orange':'');
       tag.textContent=diff===0?'오늘':diff>0?'D-'+diff:'D+'+(-diff);
       label.textContent=[e.time,e.name].filter(Boolean).join(' ');
       detail.textContent=date.slice(5).replace('-','/')+' ('+'일월화수목금토'[new Date(date).getUTCDay()]+') · '+(eff.isPreHire?'입사 전':STATUS_META[eff.status]?.label||'휴무')+(e.memo?' · '+e.memo:'');
@@ -5660,8 +5662,8 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       row.className='ocRow';label.textContent=agCaption(e);
       const kind=document.createElement('select');kind.setAttribute('aria-label',e.name+' 구분');
       kind.style.flex='0 0 96px';kind.style.fontSize='12px';
-      kind.add(new Option('일반 일정','mint'));kind.add(new Option('생일','birthday'));
-      kind.value=ocBirthday(e)?'birthday':'mint';kind.style.borderColor=ocBirthday(e)?'var(--tag-purple)':'var(--tag-green)';
+      kind.add(new Option('일반 일정','mint'));kind.add(new Option('생일','birthday'));kind.add(new Option('주황색 일정','orange'));
+      kind.value=ocKindClass(e);kind.style.borderColor=ocBirthday(e)?'var(--tag-purple)':kind.value==='orange'?'var(--tag-orange)':'var(--tag-green)';
       kind.onchange=()=>{e.kind=kind.value;persistState();renderAll()};
       const dates=ocWhen(e,currentYear);
       info.textContent=({solar:'양력',lunar:'음력',leap:'음력 윤달'})[e.type]+' '+e.y+'.'+e.m+'.'+e.d+(e.repeat?'부터 매년':' 한 번')+' → '+(dates.join(', ')||currentYear+'년 해당 없음');
@@ -6708,7 +6710,7 @@ function renderAnnualCalendar(){
       const cell = document.createElement('div');
       cell.className = 'cal-cell' + (dateStr === todayStr ? ' today' : '');
       const occasion=ocItems(dateStr);
-      if(occasion.length){cell.classList.add('occasion');if(!occasion.some(ocBirthday))cell.classList.add('mint');cell.title=occasion.map(e=>e.name).join(' · ');}
+      if(occasion.length){cell.classList.add('occasion');const color=ocDayKind(occasion);if(color!=='birthday')cell.classList.add(color);cell.title=occasion.map(e=>e.name).join(' · ');}
       if (!eff.isPreHire) cell.onclick = () => openModal(dateStr); else cell.style.opacity = '0.62';
 
       const dateEl = document.createElement('div');
@@ -16925,4 +16927,14 @@ html[data-theme] body:not(.desktop-workspace) #tab-calendar #calendarGrid .cal-c
 html[data-theme] body:not(.desktop-workspace) #tab-calendar #calendarGrid .cal-cell:not(.empty){box-sizing:border-box!important;height:100%!important;min-height:76px!important;min-width:0!important;padding:4px 2px 5px!important;gap:2px!important;align-self:stretch!important;justify-content:flex-start!important;}
 html[data-theme] body:not(.desktop-workspace) #tab-calendar #calendarGrid .cal-cell.empty{padding:0!important;}
 html[data-theme] body:not(.desktop-workspace) #tab-calendar #calendarGrid .cal-cell .hol-pill{flex:0 0 auto!important;text-align:center!important;}
+</style>
+
+<style id="calendar-orange-occasion">
+html[data-theme] body #calendarGrid .cal-cell.occasion.orange:not(.today){background:color-mix(in srgb,#ff9500 13%,var(--card))!important;border-color:#ff9500!important}
+html[data-theme] body #calendarGrid .cal-cell.occasion.orange.today{background:color-mix(in srgb,#ff9500 23%,var(--card))!important;border-color:#ff9500!important}
+html[data-theme] body #ocDetail.orange:not(:empty){background:color-mix(in srgb,#ff9500 16%,var(--card))!important;color:var(--tag-orange-ink)!important}
+html[data-theme] body #ocDetail .agBtn.orange,html[data-theme] body .agItem.orange b{background:color-mix(in srgb,#ff9500 17%,var(--card))!important;color:var(--tag-orange-ink)!important}
+html[data-theme] body #tab-calendar #calendarGrid .cal-cell.occasion.orange .cal-date{background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2030%22%3E%3Cpath%20fill%3D%22%23ff9500%22%20fill-opacity%3D%220.27%22%20d%3D%22M16%2028C13%2025%202%2018%202%2010A7.5%207.5%200%200%201%2016%206A7.5%207.5%200%200%201%2030%2010C30%2018%2019%2025%2016%2028Z%22%2F%3E%3C%2Fsvg%3E") center / 25px 25px no-repeat!important;box-shadow:none!important;border:0!important;border-radius:0!important;}
+html[data-theme] body #tab-calendar #calendarGrid .cal-cell.occasion.orange.today .cal-date{background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2030%22%3E%3Cpath%20fill%3D%22%23ff9500%22%20fill-opacity%3D%220.4%22%20d%3D%22M16%2028C13%2025%202%2018%202%2010A7.5%207.5%200%200%201%2016%206A7.5%207.5%200%200%201%2030%2010C30%2018%2019%2025%2016%2028Z%22%2F%3E%3C%2Fsvg%3E") center / 25px 25px no-repeat!important;box-shadow:none!important;border:0!important;border-radius:0!important;}
+html[data-theme] body:not(.desktop-workspace) #tab-calendar #calendarGrid .cal-cell.occasion.orange .cal-date{background-size:24px 24px!important}
 </style>
