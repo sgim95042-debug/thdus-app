@@ -5502,6 +5502,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   function applySimpleModeVisibility() {
     if (typeof state.simpleModeEnabled !== 'boolean') state.simpleModeEnabled = false;
     document.body.classList.toggle('simple-mode', state.simpleModeEnabled);
+    applyCalendarPayDisplay();
     applyLedgerVisibility();
     const headerToggle = document.getElementById('headerSimpleMode');
     if (headerToggle) headerToggle.setAttribute('aria-pressed', String(state.simpleModeEnabled));
@@ -6557,9 +6558,10 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     };
   }
 
-  // Calendar-only display preferences; never change work records or pay calculations.
+  // Calendar-only display follows simple mode; legacy visibility preferences are ignored.
+  // Work records and salary calculations remain unchanged.
   function calendarPayDisplayEnabled(key) {
-    return state.calendarPayVisibility?.[key] !== false;
+    return !state.simpleModeEnabled;
   }
 
   function applyCalendarPayDisplay() {
@@ -6581,18 +6583,6 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       });
       box.hidden = !visible;
     });
-  }
-
-  function setCalendarPayDisplay(key, enabled) {
-    if (!['monthlyPay','nightAllowance','overtimeAllowance'].includes(key)) return;
-    state.calendarPayVisibility = {
-      monthlyPay: calendarPayDisplayEnabled('monthlyPay'),
-      nightAllowance: calendarPayDisplayEnabled('nightAllowance'),
-      overtimeAllowance: calendarPayDisplayEnabled('overtimeAllowance'),
-      [key]: !!enabled
-    };
-    applyCalendarPayDisplay();
-    persistState();
   }
 
   function renderCalendarMiniPay() {
@@ -13840,21 +13830,7 @@ const bar=document.createElement('div');bar.id='iosQuickBar';bar.innerHTML='<but
 const close=()=>hub.close();hub.querySelector('.hubClose').onclick=close;hub.addEventListener('click',e=>{if(e.target===hub){const r=hub.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
 function tab(name){const b=[...document.querySelectorAll('.nav-btn')].find(x=>x.getAttribute('onclick')?.includes("'"+name+"'"));if(b)b.click()}
 function today(){tab('calendar');jumpToMonth(agToday());window.scrollTo(0,0)}
-function addCalendarPayControls(){
-  if(!document.getElementById('tab-calendar')?.classList.contains('active'))return;
-  const section=document.createElement('section');section.className='hubCalendarPay';section.setAttribute('aria-labelledby','hubCalendarPayTitle');
-  const heading=document.createElement('h3');heading.id='hubCalendarPayTitle';heading.textContent='근무달력 표시';section.append(heading);
-  const list=document.createElement('div');list.className='hubCalendarPayList';section.append(list);
-  for(const [key,label] of [['monthlyPay','월급 (월 수령액)'],['nightAllowance','야간수당'],['overtimeAllowance','잔업수당']]){
-    const row=document.createElement('label');row.className='hubCalendarPayRow';
-    const name=document.createElement('span');name.textContent=label;
-    const input=document.createElement('input');input.type='checkbox';input.id='hubCalendarPay-'+key;input.checked=calendarPayDisplayEnabled(key);
-    input.onchange=()=>setCalendarPayDisplay(key,input.checked);
-    row.append(name,input);list.append(row);
-  }
-  const note=document.createElement('p');note.textContent='체크를 풀면 달력에서만 숨겨져요.';section.append(note);content.append(section);
-}
-function showControl(){title.textContent='제어센터';content.replaceChildren();addCalendarPayControls();const grid=document.createElement('div');grid.className='hubGrid';content.append(grid);const tiles=[['◐','다크 모드',document.documentElement.dataset.theme==='dark',()=>toggleTheme()],['≡','간편 모드',!!state.simpleModeEnabled,()=>setSimpleModeEnabled(!state.simpleModeEnabled)],['▣','가계부',state.ledgerEnabled!==false&&!state.simpleModeEnabled,()=>{if(!state.simpleModeEnabled)setLedgerEnabled(state.ledgerEnabled===false);else showToast('전체모드에서 가계부를 사용할 수 있습니다.')}],['▦','오늘',null,()=>{close();today()}],['＋','새 일정',null,()=>{close();agOpen(agToday())}],['▤','연간 캘린더',null,()=>{close();tab('calendar');toggleAnnualView(true)}]];for(const [icon,label,on,action] of tiles){const b=document.createElement('button');b.className='hubTile';if(on!==null)b.setAttribute('aria-pressed',String(on));const i=document.createElement('b');i.textContent=icon;const l=document.createElement('span');l.textContent=label;const s=document.createElement('small');s.textContent=on===null?'열기':on?'켬':'끔';b.append(i,l,s);b.onclick=()=>{action();if(hub.open)showControl()};grid.append(b)}if(!hub.open)hub.showModal()}
+function showControl(){title.textContent='제어센터';content.replaceChildren();const grid=document.createElement('div');grid.className='hubGrid';content.append(grid);const tiles=[['◐','다크 모드',document.documentElement.dataset.theme==='dark',()=>toggleTheme()],['≡','간편 모드',!!state.simpleModeEnabled,()=>setSimpleModeEnabled(!state.simpleModeEnabled)],['▣','가계부',state.ledgerEnabled!==false&&!state.simpleModeEnabled,()=>{if(!state.simpleModeEnabled)setLedgerEnabled(state.ledgerEnabled===false);else showToast('전체모드에서 가계부를 사용할 수 있습니다.')}],['▦','오늘',null,()=>{close();today()}],['＋','새 일정',null,()=>{close();agOpen(agToday())}],['▤','연간 캘린더',null,()=>{close();tab('calendar');toggleAnnualView(true)}]];for(const [icon,label,on,action] of tiles){const b=document.createElement('button');b.className='hubTile';if(on!==null)b.setAttribute('aria-pressed',String(on));const i=document.createElement('b');i.textContent=icon;const l=document.createElement('span');l.textContent=label;const s=document.createElement('small');s.textContent=on===null?'열기':on?'켬':'끔';b.append(i,l,s);b.onclick=()=>{action();if(hub.open)showControl()};grid.append(b)}if(!hub.open)hub.showModal()}
 function showSearch(){title.textContent='검색';content.replaceChildren();const input=document.createElement('input');input.id='hubSearch';input.type='search';input.placeholder='기능, 설정 검색';input.setAttribute('aria-label','기능 검색');const results=document.createElement('div');content.append(input,results);const items=[['근무달력','캘린더 교대 근무',()=>tab('calendar')],['오늘 근무','오늘 날짜',today],['일정 추가','캘린더 메모',()=>agOpen(agToday())],['급여계산','월급 수당 실수령',()=>tab('salary')],['가계부','지출 저축 투자',()=>tab('ledger')],['연간 보기','달력 연도',()=>{tab('calendar');toggleAnnualView(true)}],['설정','환경 설정',()=>tab('settings')]];for(const name of ['settings','salary','ledger','calendar']){if(name==='ledger'&&(state.ledgerEnabled===false||state.simpleModeEnabled))continue;document.querySelectorAll('#tab-'+name+' .card-title').forEach(el=>{const card=el.closest('.card');if(!card)return;const label=el.textContent.trim().replace(/\s+/g,' ');if(label)items.push([label,name,()=>{tab(name);if(name==='ledger'&&card.dataset.mcPage)mcPage(card.dataset.mcPage);requestAnimationFrame(()=>{const details=card.querySelector('details');if(details)details.open=true;card.scrollIntoView({block:'center',behavior:'smooth'})})}])})}function render(){results.replaceChildren();const q=input.value.trim().toLowerCase();const matches=items.filter(x=>(x[0]+' '+x[1]).toLowerCase().includes(q)&&!((state.ledgerEnabled===false||state.simpleModeEnabled)&&x[0]==='가계부')).slice(0,q?25:7);for(const [label,_,action] of matches){const b=document.createElement('button');b.className='hubResult';const s=document.createElement('span');s.textContent=label;const arrow=document.createElement('i');arrow.textContent='›';b.append(s,arrow);b.onclick=()=>{close();action()};results.append(b)}if(!matches.length){const p=document.createElement('p');p.className='hubEmpty';p.textContent='검색 결과 없음';results.append(p)}}input.oninput=render;render();if(!hub.open)hub.showModal();input.focus()}
 bar.querySelector('#iosSearchLaunch').onclick=showSearch;bar.querySelector('#iosControlLaunch').onclick=showControl;
 })();
@@ -15524,13 +15500,6 @@ html[data-theme] body #tab-calendar #calMiniPayBox[hidden],
 html[data-theme] body #calendarPayPinned[hidden],
 html[data-theme] body #calendarGrid .cal-allow-box[hidden],
 html[data-theme] body #calendarGrid .cal-allow-line[hidden]{display:none!important}
-#iosHub .hubCalendarPay{margin:0 0 14px;padding:0}
-#iosHub .hubCalendarPay h3{font-size:13px;letter-spacing:-.2px;color:var(--sub);font-weight:650;margin:0 0 7px 2px}
-#iosHub .hubCalendarPayList{border-radius:15px;background:var(--soft);overflow:hidden}
-#iosHub .hubCalendarPayRow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:8px 12px;color:var(--text);font-size:14px;font-weight:550;cursor:pointer;box-sizing:border-box}
-#iosHub .hubCalendarPayRow+.hubCalendarPayRow{border-top:1px solid var(--border)}
-#iosHub .hubCalendarPayRow input[type=checkbox]{appearance:auto!important;-webkit-appearance:checkbox!important;accent-color:var(--primary);width:19px!important;height:19px!important;min-width:19px!important;flex:0 0 auto;margin:0!important;padding:0!important;cursor:pointer}
-#iosHub .hubCalendarPay p{margin:7px 2px 0;font-size:11px;color:var(--sub);line-height:1.45}
 </style>
 <style id="mc-wallet-cumulative-cash">
 /* Compact two-column cash summary; use the calendar palette in both themes. */
@@ -16972,3 +16941,9 @@ html[data-theme] body #agenda.is-agenda-collapsed{padding-top:7px!important;marg
   apply();
 })();
 </script>
+
+<style id="simple-calendar-pay-hide">
+html[data-theme] body.simple-mode #tab-calendar #calMiniPayBox,
+html[data-theme] body.simple-mode #calendarPayPinned,
+html[data-theme] body.simple-mode #calendarGrid .cal-allow-box{display:none!important}
+</style>
