@@ -3671,29 +3671,36 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <div class="mc-asset-summary-heading">
 <div class="ledger-hero-top">
 <span class="mc-asset-summary-title">예상 누적 자산</span>
-<span>연도 변경 시 자동 이월</span>
+<span id="ledgerAssetModeLabel">연금 제외 · 원금 기준</span>
 </div>
 <div class="ledger-hero-main" id="ledgerGrandTotalDisplay">0원</div>
 <div class="mc-asset-summary-ref"><span id="ledgerHeroRefLabel">2026년 12월</span> 기준</div>
-</div>
-<div class="ledger-hero-grid" style="grid-template-columns: repeat(2, 1fr);">
-<div>
-<div class="ledger-hero-cell-lbl">전년도까지 이월</div>
-<div class="ledger-hero-cell-val" id="ledgerCarryOverDisplay">0원</div>
-</div>
-<div>
-<div class="ledger-hero-cell-lbl"><span id="ledgerHeroYearTag">2026</span>년 누적 현금저축</div>
-<div class="ledger-hero-cell-val" id="ledgerYearSavingsDisplay">0원</div>
-</div>
-<div>
-<div class="ledger-hero-cell-lbl">가계부 투자 누적 (연금 제외)</div>
-<div class="ledger-hero-cell-val" id="ledgerTotalInvestAccDisplay" style="color:#fde047;">0원</div>
-</div>
-<div>
-<div class="ledger-hero-cell-lbl"><span id="ledgerHeroYearExpTag">2026</span>년 고정지출</div>
-<div class="ledger-hero-cell-val" id="ledgerYearFixedExpDisplay">0원</div>
+<div class="mc-asset-view-options" role="group" aria-label="누적 자산 포함 항목">
+<label><input id="ledgerAssetIncludePension" type="checkbox" onchange="mcSetAssetView()">연금 포함</label>
+<label><input id="ledgerAssetIncludeGain" type="checkbox" onchange="mcSetAssetView()">개인 투자 수익 포함</label>
 </div>
 </div>
+<div class="mc-asset-lines">
+<div class="mc-asset-line"><span>누적 현금저축</span><strong id="ledgerCashTotalDisplay">0원</strong></div>
+<div class="mc-asset-line"><span>개인 투자 누적 원금</span><strong id="ledgerTotalInvestAccDisplay">0원</strong></div>
+<div class="mc-asset-line" id="ledgerAssetGainRow" hidden><span>개인 투자 예상 수익</span><strong id="ledgerAssetGainDisplay">0원</strong></div>
+<div class="mc-asset-line mc-asset-pension-row" hidden><span>개인연금 예상 평가액</span><strong id="ledgerAssetSavDisplay">0원</strong></div>
+<div class="mc-asset-line mc-asset-pension-row" hidden><span>IRP 예상 평가액</span><strong id="ledgerAssetIrpDisplay">0원</strong></div>
+<div class="mc-asset-line mc-asset-pension-row" hidden><span>퇴직연금(DC) 예상 평가액</span><strong id="ledgerAssetDcDisplay">0원</strong></div>
+</div>
+<div class="mc-asset-basis" id="ledgerAssetBasis">현금저축 + 개인 투자 납입 원금</div>
+<details class="mc-asset-cash-details">
+<summary>현금저축 · 지출 상세</summary>
+<div class="mc-asset-detail-row">
+<span>전년도까지 현금 이월</span><strong id="ledgerCarryOverDisplay">0원</strong>
+</div>
+<div class="mc-asset-detail-row">
+<span><span id="ledgerHeroYearTag">2026</span>년 누적 현금저축</span><strong id="ledgerYearSavingsDisplay">0원</strong>
+</div>
+<div class="mc-asset-detail-row">
+<span><span id="ledgerHeroYearExpTag">2026</span>년 전체 고정지출</span><strong id="ledgerYearFixedExpDisplay">0원</strong>
+</div>
+</details>
 </div>
 <!-- 대출 현황 스와이프 위젯 캐러셀 -->
 <div class="loan-carousel-card" data-simple-hide="true" data-mc-page="assets" hidden>
@@ -10439,7 +10446,7 @@ function ledgerPensionReceipt(year,monthIdx){
   }
 
   function renderLedger() {
-    if(pensionLifeConfig().dcQuitDate) renderSeverancePension();
+    if(pensionLifeConfig().dcQuitDate||mcAssetViewOptions().pension) renderSeverancePension();
     const ledger = ensureLedgerState();
     const curDetail = computeLedgerMonthDetail(currentYear, currentMonth);
     const joinStr = state.joinDate || '2025-05-19';
@@ -10571,13 +10578,10 @@ function ledgerPensionReceipt(year,monthIdx){
     const pensionBalanceTotal = pensionStat.enabled ? pensionStat.totalBalance : 0;
     const pensionPrincipalTotal = pensionStat.enabled ? pensionStat.totalPrincipal : 0;
     const totalAccumulatedInvestment = customInvestGrandTotal + pensionBalanceTotal;
-    const grandTotalThroughSelected = cashGrandTotal + totalAccumulatedInvestment;
+    // Only the displayed asset sum changes; underlying savings and pension plans are untouched.
+    const grandTotalThroughSelected = mcRenderAssetView(cashGrandTotal,customInvestGrandTotal,pensionStat);
 
     // 1. 히어로 배너 업데이트
-    document.getElementById('ledgerHeroRefLabel').textContent = totalAccumulatedInvestment > 0
-      ? `${currentYear}년 ${currentMonth + 1}월 (현금저축 + 투자누적)`
-      : `${currentYear}년 ${currentMonth + 1}월`;
-    document.getElementById('ledgerGrandTotalDisplay').textContent = `${grandTotalThroughSelected.toLocaleString()}원`;
     document.getElementById('ledgerCarryOverDisplay').textContent = `${carryOverBeforeYear.toLocaleString()}원`;
     document.getElementById('ledgerCarryOverDisplay').dataset.negative=String(document.getElementById('ledgerCarryOverDisplay').textContent.trim().startsWith('-'));
     document.getElementById('ledgerHeroYearTag').textContent = currentYear;
@@ -12647,7 +12651,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     return config.targetMode==='fixed' && config.targetYear!==null && Number.isInteger(saved)
       ? Math.min(last,Math.max(y,saved)) : y;
   }
-  function mcForecastCalculate({year,month,targetYear,historyStartYear=year,rates,monthlyItems}){
+  function mcForecastCalculate({year,month,targetYear,historyStartYear=year,rates,monthlyItems,selectedMonthOnly=false}){
     const accounts=new Map(),missing=new Set();
     const knownRate=name=>rates.has(name)&&mcForecastValidRate(rates.get(name));
     const rateFor=name=>knownRate(name)?rates.get(name):0;
@@ -12668,13 +12672,14 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
       });
       years.push({year:y,principal,balance,gain:balance-principal});
     };
-    const finalYear=Math.max(year,Math.min(Math.max(2050,year),targetYear));
+    const finalYear=selectedMonthOnly?year:Math.max(year,Math.min(Math.max(2050,year),targetYear));
     const firstYear=Number.isInteger(historyStartYear)?Math.min(year,historyStartYear):year;
     // Replay the contribution schedule once, from its earliest month through the
     // projection end. Treat deposits as month-end, growing existing balances first.
     // Do not reset an existing balance to its principal when the selected month changes.
     for(let y=firstYear;y<=finalYear;y++){
-      for(let m=0;m<12;m++){
+      const lastMonth=selectedMonthOnly&&y===year?month:11;
+      for(let m=0;m<=lastMonth;m++){
         const atOrBeforeBase=y<year||(y===year&&m<=month);
         const atBase=y===year&&m===month;
         accounts.forEach(a=>{a.balance*=a.factor});
@@ -12693,7 +12698,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
         }
         // Keep the displayed rows within the selected-year/optional target-year range.
         // Earlier years still contribute to the compound calculation above.
-        if(y>=year&&m===11)snapshot(y);
+        if(y>=year&&m===lastMonth)snapshot(y);
       }
     }
     if(!years.length)snapshot(year);
@@ -12707,14 +12712,70 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     const weightedRate=monthTotal>0?weightedNumerator/monthTotal:startingPrincipal>0?principalWeighted/startingPrincipal:null;
     return {startingPrincipal,futureContribution,weightedRate,weightedBasis,monthTotal,missingCount:missing.size,symbolCount:accounts.size,years,symbols,principal:end.principal,balance:end.balance,gain:end.gain,targetYear:finalYear};
   }
-  function mcForecastResult(){
+  function mcForecastResult(selectedMonthOnly=false){
     const config=mcForecastConfig(),rates=mcForecastRates(config),targetYear=mcForecastTarget(currentYear,config);
     const items=ensureLedgerState().fixedExpenses.filter(mcIsInvest);
     // The existing investment principal totals include manual pre-hire contributions
     // and do not exclude years that are excluded only from cash savings.
     const earliest=getLedgerEarliestYear(),historyStartYear=Math.min(earliest,getEffectiveLedgerStartYear(earliest));
-    return mcForecastCalculate({year:currentYear,month:currentMonth,targetYear,historyStartYear,rates,
+    return mcForecastCalculate({year:currentYear,month:currentMonth,targetYear,historyStartYear,rates,selectedMonthOnly,
       monthlyItems:(y,m)=>items.filter(item=>isExpenseActiveInMonth(item,getYmKey(y,m)))});
+  }
+  function mcAssetViewOptions(){
+    const view=mcConfig().assetView;
+    return {pension:view?.pension===true,gain:view?.gain===true};
+  }
+  function mcSetAssetView(){
+    mcConfig().assetView={pension:mc$('ledgerAssetIncludePension').checked,gain:mc$('ledgerAssetIncludeGain').checked};
+    persistState();renderLedger();
+  }
+  function mcAssetDcBalance(year,month){
+    const plan=window.dcAutoPlan,c=pensionLifeConfig();
+    if(!plan)return 0;
+    // When pension withdrawals have begun, use the post-withdrawal balance.
+    const receipt=ledgerPensionReceipt(year,month).balances;
+    if(Number.isFinite(receipt.dc))return Math.max(0,Math.round(receipt.dc));
+    const end=year*12+month+1;
+    if(end<=plan.begin)return 0;
+    if(c.dcQuitDate){
+      const now=new Date(),by=Number(c.birthYear)||now.getFullYear()-29,bm=Number(c.birthMonth)||1;
+      const receiptStart=(by+Number(c.dcReceive??55))*12+bm-1;
+      const yieldPct=Number(c.dcYield??0.6),rate=Number(state.severanceReturnRate)||0;
+      const priceRate=Math.max(-99.99,Number(c.dcPrice??(rate-yieldPct)));
+      const sim=plDividendSim({begin:plan.begin,end:Math.min(end,receiptStart),cut:Math.min(plan.end,receiptStart),initial:0,monthly:0,priceRate,yieldPct,reinvest:c.dcReinvest!==false,bm,by,deposits:plan.deposits});
+      return Math.max(0,Math.round(sim.bal));
+    }
+    // Otherwise use the existing payroll-based DC return assumption, stopping deposits
+    // at the selected month even when the salary projection covers a future year.
+    const factor=Math.pow(1+Math.max(0,Number(state.severanceReturnRate)||0)/100,1/12);
+    let balance=0;
+    for(let t=plan.begin;t<end;t++)balance=(balance+(t<plan.end?(Number(plan.deposits[t])||0):0))*factor;
+    return Math.max(0,Math.round(balance));
+  }
+  function mcRenderAssetView(cash,principal,pensionStat){
+    const opt=mcAssetViewOptions();
+    mc$('ledgerAssetIncludePension').checked=opt.pension;
+    mc$('ledgerAssetIncludeGain').checked=opt.gain;
+    const projection=opt.gain?mcForecastResult(true):null;
+    const gain=projection?Math.round(projection.gain):0;
+    const sav=opt.pension&&pensionStat.enabled?pensionStat.savBalance:0;
+    const irp=opt.pension&&pensionStat.enabled?pensionStat.irpBalance:0;
+    const dc=opt.pension?mcAssetDcBalance(currentYear,currentMonth):0;
+    const total=cash+principal+gain+sav+irp+dc;
+    const set=(id,amount,signed=false)=>{
+      const el=mc$(id);
+      el.textContent=(signed&&amount>0?'+':'')+mcWon(amount);
+      el.dataset.negative=String(amount<0);
+    };
+    set('ledgerGrandTotalDisplay',total);
+    set('ledgerCashTotalDisplay',cash);set('ledgerTotalInvestAccDisplay',principal);
+    set('ledgerAssetGainDisplay',gain,true);set('ledgerAssetSavDisplay',sav);set('ledgerAssetIrpDisplay',irp);set('ledgerAssetDcDisplay',dc);
+    mc$('ledgerAssetGainRow').hidden=!opt.gain;
+    document.querySelectorAll('.mc-asset-pension-row').forEach(el=>el.hidden=!opt.pension);
+    mc$('ledgerHeroRefLabel').textContent=currentYear+'년 '+(currentMonth+1)+'월';
+    mc$('ledgerAssetModeLabel').textContent=(opt.pension?'연금 포함':'연금 제외')+' · '+(opt.gain?'투자 수익 포함':'투자 원금 기준');
+    mc$('ledgerAssetBasis').textContent='현금저축 + 개인 투자 원금'+(opt.gain?' + 월말까지 예상 수익':'')+(opt.pension?' + 개인연금·IRP·DC 평가액':'')+(projection?.missingCount?' · 미설정 수익률 0%':'')+(opt.gain||opt.pension?' (예상값)':'');
+    return total;
   }
   function mcPensionForecastResult(targetYear){
     const p=ensureLedgerState().pensionPlan,years=[];
@@ -17271,6 +17332,26 @@ html[data-theme="dark"] #tab-ledger{
  --mc-invest-ink-pink:#F4C4E6;--mc-invest-ink-orange:#FFC47D;--mc-invest-ink-sky:#B4DDFE;
  --mc-invest-ink-red:#FFA5AE;--mc-invest-ink-olive:#D3E5A4;--mc-invest-ink-gray:#CBD4E8;
 }
+</style>
+<style>
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero .mc-asset-view-options{display:flex;align-items:center;flex-wrap:wrap;gap:7px 16px;margin-top:9px;padding:6px 0 1px}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero .mc-asset-view-options label{display:flex;align-items:center;gap:5px;color:var(--mc-text)!important;font-size:11.5px;font-weight:650;cursor:pointer;white-space:nowrap}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero .mc-asset-view-options input[type=checkbox]{appearance:auto!important;width:16px!important;height:16px!important;min-height:0!important;margin:0!important;accent-color:var(--mc-blue);cursor:pointer}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero .mc-asset-lines{padding:3px 11px}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero .mc-asset-line{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px;border-bottom:1px solid var(--mc-line);font-size:11.5px;color:var(--mc-muted)}
+#tab-ledger .mc-asset-line[hidden]{display:none!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero .mc-asset-line strong{font-size:13px;font-weight:720;color:var(--mc-chart-green);text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero #ledgerCashTotalDisplay{color:var(--mc-blue)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero :is(#ledgerGrandTotalDisplay,#ledgerCashTotalDisplay,#ledgerAssetGainDisplay,#ledgerCarryOverDisplay,#ledgerYearSavingsDisplay)[data-negative="true"]{color:var(--mc-red)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero .mc-asset-basis{padding:5px 11px 7px;color:var(--app-caption,var(--mc-muted));font-size:10.5px;line-height:1.4}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero .mc-asset-cash-details{padding:0 11px 8px;border-top:1px solid var(--mc-line);color:var(--mc-text)}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero .mc-asset-cash-details summary{cursor:pointer;font-size:11.5px;font-weight:650;padding:9px 0 2px;list-style:none;display:flex;align-items:center;justify-content:space-between}
+#tab-ledger .mc-asset-cash-details summary::-webkit-details-marker{display:none}
+#tab-ledger .mc-asset-cash-details summary::after{content:"⌄";color:var(--mc-muted);font-size:15px}
+#tab-ledger .mc-asset-cash-details[open] summary::after{transform:rotate(180deg)}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero .mc-asset-detail-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--mc-line);font-size:11px;color:var(--mc-muted)}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero .mc-asset-detail-row strong{font-size:12px;color:var(--mc-blue);font-weight:700;overflow-wrap:anywhere;text-align:right}
+html[data-theme] body #tab-ledger[data-mc-skin] .ledger-hero #ledgerYearFixedExpDisplay{color:var(--mc-red)!important}
 </style>
 </body>
 </html>
