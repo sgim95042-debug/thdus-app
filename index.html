@@ -2777,7 +2777,10 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
 </div>
 <div class="cal-grid" id="calendarGrid"></div>
-<section id="agenda"><div class="agLine"><strong>내 일정</strong><select id="agMode" onchange="agRender()" aria-label="일정 기간"><option>앞으로 90일</option><option>선택한 달</option></select><button class="agBtn" onclick="jumpToMonth(agToday())">오늘로</button></div><div id="agRows"></div></section>
+<section id="agenda"><div class="agLine">
+<button type="button" id="agFoldToggle" aria-expanded="true" aria-controls="agFoldControls agRows"><span>내 일정</span><span class="ag-fold-arrow" aria-hidden="true"></span></button>
+<div id="agFoldControls"><select id="agMode" onchange="agRender()" aria-label="일정 기간"><option>앞으로 90일</option><option>선택한 달</option></select><button class="agBtn" onclick="jumpToMonth(agToday())">오늘로</button></div>
+</div><div id="agRows"></div></section>
 <div id="calOrdWageInfo" class="cal-ord-wage-info" style="font-size:11px; color:var(--sub); margin-top:8px; padding:0 4px; line-height:1.45;">
         • 공휴일·대체공휴일에 원래 주간/야간 근무가 걸리면 자동으로 <strong>주간특근 / 야간특근</strong>으로 처리됩니다.
       </div>
@@ -16938,3 +16941,34 @@ html[data-theme] body #tab-calendar #calendarGrid .cal-cell.occasion.orange .cal
 html[data-theme] body #tab-calendar #calendarGrid .cal-cell.occasion.orange.today .cal-date{background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2030%22%3E%3Cpath%20fill%3D%22%23ff9500%22%20fill-opacity%3D%220.4%22%20d%3D%22M16%2028C13%2025%202%2018%202%2010A7.5%207.5%200%200%201%2016%206A7.5%207.5%200%200%201%2030%2010C30%2018%2019%2025%2016%2028Z%22%2F%3E%3C%2Fsvg%3E") center / 25px 25px no-repeat!important;box-shadow:none!important;border:0!important;border-radius:0!important;}
 html[data-theme] body:not(.desktop-workspace) #tab-calendar #calendarGrid .cal-cell.occasion.orange .cal-date{background-size:24px 24px!important}
 </style>
+
+<style id="agenda-fold-style">
+html[data-theme] body #agenda #agFoldToggle{display:flex!important;align-items:center;gap:7px;justify-content:flex-start;flex:1 0 auto;text-align:left;color:var(--text)!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:3px 0!important;margin:0!important;min-height:30px!important;font:inherit;font-size:15px!important;font-weight:750;cursor:pointer}
+html[data-theme] body #agenda #agFoldToggle[aria-expanded="false"]{width:100%;justify-content:space-between}
+#agenda .ag-fold-arrow{display:inline-block;width:8px;height:8px;border:solid var(--sub);border-width:0 1.6px 1.6px 0;transform:rotate(225deg);margin:3px 3px 0;flex:none}
+#agenda #agFoldToggle[aria-expanded="false"] .ag-fold-arrow{transform:rotate(45deg);margin-top:-3px}
+#agenda #agFoldControls{display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0;flex:0 1 auto}
+#agenda #agFoldControls[hidden],#agenda #agRows[hidden]{display:none!important}
+#agenda #agFoldToggle:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:5px}
+html[data-theme] body #agenda.is-agenda-collapsed{padding-top:7px!important;margin-top:9px!important}
+</style>
+<script id="agenda-fold-script">
+(()=>{
+  const section=document.getElementById('agenda'),toggle=document.getElementById('agFoldToggle'),controls=document.getElementById('agFoldControls'),rows=document.getElementById('agRows');
+  if(!section||!toggle||!controls||!rows)return;
+  const key='agendaCollapsed.v1';
+  let collapsed=false;
+  try{collapsed=localStorage.getItem(key)==='1'}catch(e){}
+  function apply(){
+    toggle.setAttribute('aria-expanded',String(!collapsed));
+    toggle.title=collapsed?'내 일정 펼치기':'내 일정 접기';
+    controls.hidden=rows.hidden=collapsed;
+    section.classList.toggle('is-agenda-collapsed',collapsed);
+  }
+  toggle.addEventListener('click',()=>{
+    collapsed=!collapsed;apply();
+    try{localStorage.setItem(key,collapsed?'1':'0')}catch(e){}
+  });
+  apply();
+})();
+</script>
