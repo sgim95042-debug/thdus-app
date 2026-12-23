@@ -16884,8 +16884,7 @@ html[data-theme] body #tab-ledger[data-mc-skin] #ledgerPensionSummaryBox{backgro
  body.desktop-workspace #tab-ledger[data-mc-skin] .mc-metrics .mc-metric:last-child{border-right:0!important}
 }
 </style>
-<style>.plife{margin:12px 0;color:var(--text);font-size:12px}.plife>details{padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--card)}.plife summary{cursor:pointer;font-weight:750;padding:6px 0}.plife h4{margin:14px 0 8px}.pl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pl-grid label{display:flex;flex-direction:column;gap:5px;color:var(--sub)}.pl-grid input{width:100%!important;min-width:0;background:var(--bg)!important;color:var(--text)!important}.pl-result{background:var(--bg);border-radius:10px;padding:10px;margin:10px 0;line-height:1.8}.pl-result strong{color:var(--primary)}.pl-table{overflow:auto}.plife p{color:var(--sub);line-height:1.6}.plife .btn{width:100%}</style></body>
-</html>
+<style>.plife{margin:12px 0;color:var(--text);font-size:12px}.plife>details{padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--card)}.plife summary{cursor:pointer;font-weight:750;padding:6px 0}.plife h4{margin:14px 0 8px}.pl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pl-grid label{display:flex;flex-direction:column;gap:5px;color:var(--sub)}.pl-grid input{width:100%!important;min-width:0;background:var(--bg)!important;color:var(--text)!important}.pl-result{background:var(--bg);border-radius:10px;padding:10px;margin:10px 0;line-height:1.8}.pl-result strong{color:var(--primary)}.pl-table{overflow:auto}.plife p{color:var(--sub);line-height:1.6}.plife .btn{width:100%}</style>
 <style>.plife .pl-timeline{display:flex;gap:4px;margin:8px 0;flex-wrap:wrap}.plife .pl-timeline span{flex:1;min-width:75px;text-align:center;padding:8px 4px;border-radius:8px;background:var(--primary-light);color:var(--primary);font-weight:700}.plife .pl-advanced{margin:8px 0;color:var(--sub)}.plife .btn{width:100%;margin-top:8px}.plife .pl-grid:empty{display:none}.plife input[type=number]{max-width:100%}</style>
 <style>.dc-linked{padding:10px;border-radius:10px;background:var(--bg);color:var(--read-blue,#3478f6);font-weight:700}.dc-history{padding:12px 0}.dc-history summary,.pl-more summary{cursor:pointer;font-weight:700}.plife .pl-key{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)}.plife .pl-key strong{font-size:16px;color:var(--read-blue,#3478f6)}.plife .pl-more{margin:8px 0}.plife .pl-more div{padding:4px 0}.plife button.btn{width:100%;min-height:44px}.plife .pl-grid input{min-width:0;max-width:100%}</style>
 <style id="pension-compact-fold">
@@ -17092,6 +17091,8 @@ html[data-theme] #planner #agFavoriteSave{flex:none;white-space:nowrap;padding:7
 </script>
 
 <style id="agenda-dialog-style">
+#agendaDialog:not([open]){display:none!important}
+#gridTools #agendaOpen{display:inline-flex!important;align-items:center;justify-content:center;visibility:visible!important}
 #gridTools .calendar-view-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none}
 #gridTools #gridTitle{min-width:0}
 #agendaOpen{border:1px solid var(--border);background:var(--lav-glass);color:var(--text);border-radius:12px;padding:8px 12px;font-weight:750;font-size:12px;cursor:pointer;white-space:nowrap}
@@ -17119,8 +17120,8 @@ html[data-theme] body #agendaDialog #agenda{margin:0;padding:0;border:0}
 <script id="agenda-dialog-behavior">
 function openAgendaDialog(){
  const dialog=document.getElementById('agendaDialog');
- agRender();
  if(!dialog.open)dialog.showModal();
+ try{agRender();}catch(error){console.error(error);document.getElementById('agRows').textContent='일정 목록을 다시 확인해 주세요.';}
 }
 function closeAgendaDialog(){
  const dialog=document.getElementById('agendaDialog');
@@ -17140,3 +17141,5 @@ function agendaGoToToday(){
  });
 })();
 </script>
+</body>
+</html>
