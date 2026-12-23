@@ -3446,6 +3446,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <div class="mc-section-title"><h3>종목 색상 설정</h3><button type="button" class="mc-close" onclick="mcClose('mcSymbolColorDialog')" aria-label="닫기">×</button></div>
     <label>투자 종목<select id="mcSymbolColorName" onchange="mcRenderSymbolColors()"></select></label>
     <div id="mcSymbolColorChoices" class="mc-colors" role="group" aria-label="종목 색상 선택"></div>
+    <label class="mc-symbol-custom-label"><span>직접 색상 선택</span><input type="color" id="mcSymbolCustomColor" aria-label="직접 색상 선택" oninput="mcPickSymbolCustom(this.value)"></label>
     <p class="mc-muted">같은 이름의 종목은 모든 월과 두 비중 그래프에서 색상이 동일하게 적용됩니다.</p>
     <div class="mc-actions"><button type="button" class="mc-btn" onclick="mcResetSymbolColor()">자동 색상</button><button type="submit" class="mc-btn mc-primary">저장</button></div>
   </form>
@@ -11293,7 +11294,12 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     return c;
   }
   // Symbol colors belong to the ledger (not a particular month or group).
-  const mcSymbolPalette=['green','blue','orange','yellow','indigo','gray','rose','lavender'];
+  const mcSymbolPalette=['blue','lavender','rose','green','indigo','yellow','pink','orange','sky','red','olive','gray'];
+  const mcSymbolLabels={blue:'소프트 블루',lavender:'라벤더',rose:'로즈핑크',green:'애플그린',indigo:'페리윙클',yellow:'버터옐로',pink:'베리핑크',orange:'골드오렌지',sky:'스카이블루',red:'코랄레드',olive:'올리브',gray:'블루그레이'};
+  const mcSymbolHex={blue:'#82AEF5',lavender:'#BDA5ED',rose:'#E995AE',green:'#91C98D',indigo:'#9099E8',yellow:'#F1D36E',pink:'#EFB5D8',orange:'#F2AC57',sky:'#92C9F1',red:'#EC8590',olive:'#B9CA80',gray:'#AFB9CF'};
+  const mcValidSymbolColor=c=>typeof c==='string'&&(mcSymbolPalette.includes(c)||/^#[0-9a-f]{6}$/i.test(c));
+  const mcSymbolChart=c=>mcSymbolPalette.includes(c)?'var(--mc-invest-chart-'+c+')':mcValidSymbolColor(c)?c:'var(--mc-invest-chart-gray)';
+  const mcSymbolInk=c=>mcSymbolPalette.includes(c)?'var(--mc-invest-ink-'+c+')':'color-mix(in srgb, '+mcSymbolChart(c)+' 52%, var(--mc-text))';
   function mcSymbolNames(){
     const ledger=ensureLedgerState(),names=new Set();
     for(const e of ledger.fixedExpenses)if(mcIsInvest(e))names.add(String(e.name||'기타'));
@@ -11309,17 +11315,18 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
   }
   function mcAutoSymbolColor(name,names=mcSymbolNames()){
     const index=names.indexOf(String(name));
-    if(index>=0)return mcSymbolPalette[index%mcSymbolPalette.length];
+    const auto=['green','blue','orange','yellow','indigo','gray','rose','lavender','pink','sky','red','olive'];
+    if(index>=0)return auto[index%auto.length];
     let hash=0;for(const ch of String(name))hash=(hash*31+ch.codePointAt(0))>>>0;
     return mcSymbolPalette[hash%mcSymbolPalette.length];
   }
   function mcSymbolColor(name,names){
-    const saved=mcSymbolColorPrefs().find(x=>x&&x.name===String(name)&&mcPalette.includes(x.color));
+    const saved=mcSymbolColorPrefs().find(x=>x&&x.name===String(name)&&mcValidSymbolColor(x.color));
     return saved?saved.color:mcAutoSymbolColor(name,names);
   }
   function mcSymbolDot(name){
     const tone=mcSymbolColor(name);
-    return '<i class="mc-symbol-dot" aria-hidden="true" style="--mc-symbol-ink:var(--mc-chart-'+tone+')"></i>';
+    return '<i class="mc-symbol-dot" aria-hidden="true" style="--mc-symbol-ink:'+mcSymbolChart(tone)+'"></i>';
   }
   let mcSelectedSymbolColor='blue';
   function mcOpenSymbolColors(){
@@ -11335,12 +11342,20 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     mcDrawSymbolColors();
   }
   function mcDrawSymbolColors(){
-    mc$('mcSymbolColorChoices').innerHTML=mcPalette.map((color,i)=>'<button type="button" class="mc-swatch mc-'+color+'" data-mc-symbol-color="'+color+'" aria-label="'+['파랑','보라','빨강','노랑','인디고','회색','주황','초록'][i]+'" aria-pressed="'+String(color===mcSelectedSymbolColor)+'">'+(color===mcSelectedSymbolColor?'✓':'')+'</button>').join('');
+    mc$('mcSymbolColorChoices').innerHTML=mcSymbolPalette.map(color=>'<button type="button" class="mc-symbol-swatch" data-mc-symbol-color="'+color+'" aria-label="'+mcSymbolLabels[color]+'" aria-pressed="'+String(color===mcSelectedSymbolColor)+'" style="--mc-swatch-fill:'+mcSymbolChart(color)+'"><i aria-hidden="true">'+(color===mcSelectedSymbolColor?'✓':'')+'</i><span>'+mcSymbolLabels[color]+'</span></button>').join('');
+    const custom=mc$('mcSymbolCustomColor');
+    custom.value=mcSymbolHex[mcSelectedSymbolColor]||mcSelectedSymbolColor;
+    custom.closest('label').classList.toggle('mc-custom-selected',!mcSymbolPalette.includes(mcSelectedSymbolColor));
+  }
+  function mcPickSymbolCustom(color){
+    if(!/^#[0-9a-f]{6}$/i.test(color))return;
+    mcSelectedSymbolColor=color;
+    mcDrawSymbolColors();
   }
   function mcSaveSymbolColor(event){
     event.preventDefault();
     const name=mc$('mcSymbolColorName').value;
-    if(!mcSymbolNames().includes(name)||!mcPalette.includes(mcSelectedSymbolColor))return;
+    if(!mcSymbolNames().includes(name)||!mcValidSymbolColor(mcSelectedSymbolColor))return;
     const prefs=mcSymbolColorPrefs().filter(x=>x&&x.name!==name);
     prefs.push({name,color:mcSelectedSymbolColor});
     mcConfig().symbolColors=prefs;
@@ -11354,7 +11369,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
   function mcInvestmentEntries(pairs){
     const names=mcSymbolNames(),positive=pairs.filter(([,amount])=>Number.isFinite(Number(amount))&&Number(amount)>0);
     const total=positive.reduce((sum,[,amount])=>sum+Number(amount),0);
-    return positive.sort((a,b)=>Number(b[1])-Number(a[1])).map(([label,amount])=>({label,amount:Number(amount),color:mcSymbolColor(label,names),detail:(Number(amount)/total*100).toFixed(1)+'%'}));
+    return positive.sort((a,b)=>Number(b[1])-Number(a[1])).map(([label,amount])=>({label,amount:Number(amount),color:mcSymbolColor(label,names),symbolTone:true,detail:(Number(amount)/total*100).toFixed(1)+'%'}));
   }
   function mcYear(y=currentYear){
     const c=mcConfig(),k=String(y);
@@ -12593,7 +12608,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     const stops=total>0?pos.map((e,i)=>{
       const next=i===pos.length-1?100:at+Number(e.amount)/total*100;
       const color=mcPalette.includes(e.color)?e.color:'gray';
-      const part='var(--mc-chart-'+color+') '+at.toFixed(5)+'% '+next.toFixed(5)+'%';
+      const part=(e.symbolTone?mcSymbolChart(e.color):'var(--mc-chart-'+color+')')+' '+at.toFixed(5)+'% '+next.toFixed(5)+'%';
       at=next;return part;
     }):[];
     el.innerHTML='';
@@ -12605,7 +12620,8 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     return entries.length?entries.map(e=>{
       const tone=Number(e.amount)<0?'rose':mcPalette.includes(e.color)?e.color:'gray';
       const ink=tone==='rose'?'mc-red':tone==='green'?'mc-green-ink':tone==='lavender'?'mc-purple':tone==='blue'?'mc-blue':'';
-      return '<div class="mc-summary-row" data-mc-tone="'+tone+'"><span><i class="mc-dot mc-fill-'+tone+'"></i>'+mcEsc(e.label)+(e.detail?'<small>'+mcEsc(e.detail)+'</small>':'')+'</span><b class="'+ink+'">'+mcWon(e.amount)+'</b></div>';
+      const symbolStyle=e.symbolTone?' data-mc-symbol-tone="1" style="--mc-symbol-fill:'+mcSymbolChart(e.color)+';--mc-symbol-text:'+mcSymbolInk(e.color)+'"':'';
+      return '<div class="mc-summary-row" data-mc-tone="'+tone+'"'+symbolStyle+'><span><i class="mc-dot mc-fill-'+tone+'"></i>'+mcEsc(e.label)+(e.detail?'<small>'+mcEsc(e.detail)+'</small>':'')+'</span><b class="'+ink+'">'+mcWon(e.amount)+'</b></div>';
     }).join(''):'<div class="mc-empty">'+empty+'</div>';
   }
   // Independent hypothetical personal-investment projection.
@@ -12850,7 +12866,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
   }
   mc$('tab-ledger').addEventListener('click',ev=>{
     const b=ev.target.closest('button');if(!b)return;const x=b.dataset;
-    if(x.mcSymbolColor!==undefined){if(mcPalette.includes(x.mcSymbolColor)){mcSelectedSymbolColor=x.mcSymbolColor;mcDrawSymbolColors()}}
+    if(x.mcSymbolColor!==undefined){if(mcSymbolPalette.includes(x.mcSymbolColor)){mcSelectedSymbolColor=x.mcSymbolColor;mcDrawSymbolColors()}}
     else if(x.mcInvestStack!==undefined)mcOpenInvestStack(x.mcInvestStack,x.mcStackAction);
     else if(x.mcStackPart!==undefined){mcClose('mcInvestStackDialog');mcOpenMore(x.mcStackPart)}
     else if(x.mcQuickedit!==undefined)mcOpenQuickAmount(x.mcQuickedit);
@@ -17229,7 +17245,32 @@ html[data-theme] body #tab-settings #jumpPrefs button[aria-pressed="true"]{backg
 #tab-ledger .mc-invest-color-tools .mc-link{padding:5px 0;min-height:28px}
 #tab-ledger .mc-symbol-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mc-symbol-ink);margin-right:5px;vertical-align:1px;flex:none}
 #tab-ledger #mcSymbolColorChoices{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;justify-items:center;padding:6px 2px}
-#tab-ledger #mcSymbolColorChoices .mc-swatch{width:100%;max-width:72px;min-height:36px}
+#tab-ledger #mcSymbolColorChoices{gap:8px;padding:6px 0}
+#tab-ledger #mcSymbolColorChoices .mc-symbol-swatch{display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;border:0;padding:3px 0;color:var(--mc-text);width:100%;min-width:0;cursor:pointer;font-size:10px;font-weight:650;box-shadow:none}
+#tab-ledger #mcSymbolColorChoices .mc-symbol-swatch i{display:grid;place-items:center;background:var(--mc-swatch-fill);color:#29334b;width:min(100%,62px);height:35px;border-radius:10px;font-style:normal;font-size:17px;box-shadow:inset 0 0 0 1px #0000000a}
+#tab-ledger #mcSymbolColorChoices .mc-symbol-swatch[aria-pressed="true"] i{outline:2px solid var(--mc-text);outline-offset:2px}
+#tab-ledger #mcSymbolColorChoices .mc-symbol-swatch span{white-space:nowrap}
+#tab-ledger #mcSymbolColorDialog .mc-symbol-custom-label{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border:1px solid var(--mc-line);border-radius:10px;background:var(--mc-soft)}
+#tab-ledger #mcSymbolColorDialog .mc-symbol-custom-label.mc-custom-selected{border-color:var(--mc-text)}
+#tab-ledger #mcSymbolColorDialog #mcSymbolCustomColor{width:60px;min-height:32px;height:32px;padding:3px;cursor:pointer;border:0;flex:none}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-summary-row[data-mc-symbol-tone] .mc-dot{background:var(--mc-symbol-fill)!important}
+html[data-theme] body #tab-ledger[data-mc-skin] :is(#mcInvestComposition,#mcInvestHistory) .mc-summary-row[data-mc-symbol-tone] b{color:var(--mc-symbol-text)!important}
+#tab-ledger{
+ --mc-invest-chart-blue:#82AEF5;--mc-invest-chart-lavender:#BDA5ED;--mc-invest-chart-rose:#E995AE;
+ --mc-invest-chart-green:#91C98D;--mc-invest-chart-indigo:#9099E8;--mc-invest-chart-yellow:#F1D36E;
+ --mc-invest-chart-pink:#EFB5D8;--mc-invest-chart-orange:#F2AC57;--mc-invest-chart-sky:#92C9F1;
+ --mc-invest-chart-red:#EC8590;--mc-invest-chart-olive:#B9CA80;--mc-invest-chart-gray:#AFB9CF;
+ --mc-invest-ink-blue:#3167BA;--mc-invest-ink-lavender:#7553BA;--mc-invest-ink-rose:#B0446E;
+ --mc-invest-ink-green:#3D773B;--mc-invest-ink-indigo:#535DB5;--mc-invest-ink-yellow:#886600;
+ --mc-invest-ink-pink:#A34B90;--mc-invest-ink-orange:#9E560E;--mc-invest-ink-sky:#266DA5;
+ --mc-invest-ink-red:#B43D50;--mc-invest-ink-olive:#617731;--mc-invest-ink-gray:#52617D;
+}
+html[data-theme="dark"] #tab-ledger{
+ --mc-invest-ink-blue:#9BC0FF;--mc-invest-ink-lavender:#CEB7FF;--mc-invest-ink-rose:#F4ABC2;
+ --mc-invest-ink-green:#ACE0A6;--mc-invest-ink-indigo:#ABB3FF;--mc-invest-ink-yellow:#F9DE88;
+ --mc-invest-ink-pink:#F4C4E6;--mc-invest-ink-orange:#FFC47D;--mc-invest-ink-sky:#B4DDFE;
+ --mc-invest-ink-red:#FFA5AE;--mc-invest-ink-olive:#D3E5A4;--mc-invest-ink-gray:#CBD4E8;
+}
 </style>
 </body>
 </html>
