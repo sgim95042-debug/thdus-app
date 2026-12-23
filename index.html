@@ -3393,7 +3393,8 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   </div>
   <div class="mc-list-caption mc-group-list-caption mc-invest-list-caption"><b>등록된 투자 종목</b><div class="mc-invest-caption-actions"><button type="button" class="mc-btn mc-group-create" onclick="mcCopyYearGroups('invest')">작년 불러오기</button><button type="button" class="mc-btn mc-group-create" onclick="mcOpenSimpleGroups('invest')">투자 그룹 관리</button></div></div>
   <div id="mcInvestList"></div><div id="mcInvestSkipped"></div>
-  <div class="mc-panel"><details class="mc-inline-details" data-mc-assetfold="composition" open><summary class="mc-fold mc-fold-title">월 납입 비중 <span>연금 제외</span></summary><div class="mc-ring-layout"><div class="mc-ring-column"><div class="mc-ring" id="mcInvestBar" role="img" aria-label="투자 비중"></div></div><div class="mc-ring-legend" id="mcInvestComposition"></div></div></details></div>
+  <div class="mc-panel"><details class="mc-inline-details" data-mc-assetfold="composition" open><summary class="mc-fold mc-fold-title">월 납입 비중 <span>연금 제외</span></summary><div class="mc-ring-layout"><div class="mc-ring-column"><div class="mc-ring" id="mcInvestBar" role="img" aria-label="투자 비중"></div></div><div class="mc-ring-legend" id="mcInvestComposition"></div></div></details><div class="mc-invest-color-tools"><button type="button" class="mc-link" onclick="mcOpenSymbolColors()">종목 색상 설정 ›</button></div></div>
+  <div class="mc-panel"><details class="mc-inline-details" data-mc-assetfold="cumulativeComposition" open><summary class="mc-fold mc-fold-title">전체 투자 비중 <span>연금 제외</span></summary><div class="mc-ring-layout"><div class="mc-ring-column"><div class="mc-ring" id="mcInvestTotalBar" role="img" aria-label="누적 투자 원금 비중"></div></div><div class="mc-ring-legend" id="mcInvestHistory"></div></div><p class="mc-muted mc-ring-note" id="mcInvestTotalBasis"></p></details></div>
   <div class="mc-panel mc-forecast-panel" id="mcForecastCard">
     <div class="mc-section-title"><h3>개인 투자 전망</h3><button type="button" class="mc-link" onclick="mcForecastOpen()">전망·수익률 설정 ›</button></div>
     <div class="mc-forecast-overview mc-compact-forecast-overview">
@@ -3421,7 +3422,6 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <div id="mcPensionForecastSymbols" class="mc-symbol-forecast-list"></div>
     <details class="mc-forecast-basis"><summary>계산 기준</summary><p class="mc-muted mc-forecast-caption">연금 플랜의 납입 기간·금액 기준, 월초 납입·월복리. 세액공제·세금 제외.</p></details>
   </div>
-  <div class="mc-panel"><details class="mc-inline-details" data-mc-assetfold="history"><summary class="mc-fold mc-fold-title">종목별 누적 납입 원금</summary><div id="mcInvestHistory"></div><p class="mc-muted">등록된 납입 계획의 합계이며 실제 평가액·수익률은 아닙니다. 같은 이름의 종목은 합산됩니다.</p></details></div>
 </section>
 <section class="mc-page" data-mc-page="custom" hidden>
   <div class="mc-panel mc-theme-panel"><div class="mc-theme-sync"><span>가계부 테마</span><strong>근무달력 자동 연동</strong></div></div>
@@ -3439,6 +3439,15 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <p class="mc-muted" id="mcLivingScopeNote"></p>
     <div class="mc-living-preview"><small>변경 후 예상 현금저축</small><b id="mcLivingPreview" class="mc-blue">—</b></div>
     <div class="mc-actions"><button type="button" class="mc-btn" onclick="mcClose('mcLivingDialog')">취소</button><button type="submit" class="mc-btn mc-primary">저장</button></div>
+  </form>
+</dialog>
+<dialog id="mcSymbolColorDialog" class="mc-dialog">
+  <form onsubmit="mcSaveSymbolColor(event)">
+    <div class="mc-section-title"><h3>종목 색상 설정</h3><button type="button" class="mc-close" onclick="mcClose('mcSymbolColorDialog')" aria-label="닫기">×</button></div>
+    <label>투자 종목<select id="mcSymbolColorName" onchange="mcRenderSymbolColors()"></select></label>
+    <div id="mcSymbolColorChoices" class="mc-colors" role="group" aria-label="종목 색상 선택"></div>
+    <p class="mc-muted">같은 이름의 종목은 모든 월과 두 비중 그래프에서 색상이 동일하게 적용됩니다.</p>
+    <div class="mc-actions"><button type="button" class="mc-btn" onclick="mcResetSymbolColor()">자동 색상</button><button type="submit" class="mc-btn mc-primary">저장</button></div>
   </form>
 </dialog>
 <dialog id="mcInvestGroupDialog" class="mc-dialog">
@@ -11283,6 +11292,70 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     if(!c.years||typeof c.years!=='object'||Array.isArray(c.years))c.years={};
     return c;
   }
+  // Symbol colors belong to the ledger (not a particular month or group).
+  const mcSymbolPalette=['green','blue','orange','yellow','indigo','gray','rose','lavender'];
+  function mcSymbolNames(){
+    const ledger=ensureLedgerState(),names=new Set();
+    for(const e of ledger.fixedExpenses)if(mcIsInvest(e))names.add(String(e.name||'기타'));
+    for(const groups of Object.values(ledger.yearlyGroupCategories||{}))
+      for(const cats of Object.values(groups||{}))
+        if(Array.isArray(cats))for(const c of cats)if(c&&c.type==='INVEST'&&c.name)names.add(String(c.name));
+    return [...names];
+  }
+  function mcSymbolColorPrefs(){
+    const config=mcConfig();
+    if(!Array.isArray(config.symbolColors))config.symbolColors=[];
+    return config.symbolColors;
+  }
+  function mcAutoSymbolColor(name,names=mcSymbolNames()){
+    const index=names.indexOf(String(name));
+    if(index>=0)return mcSymbolPalette[index%mcSymbolPalette.length];
+    let hash=0;for(const ch of String(name))hash=(hash*31+ch.codePointAt(0))>>>0;
+    return mcSymbolPalette[hash%mcSymbolPalette.length];
+  }
+  function mcSymbolColor(name,names){
+    const saved=mcSymbolColorPrefs().find(x=>x&&x.name===String(name)&&mcPalette.includes(x.color));
+    return saved?saved.color:mcAutoSymbolColor(name,names);
+  }
+  function mcSymbolDot(name){
+    const tone=mcSymbolColor(name);
+    return '<i class="mc-symbol-dot" aria-hidden="true" style="--mc-symbol-ink:var(--mc-chart-'+tone+')"></i>';
+  }
+  let mcSelectedSymbolColor='blue';
+  function mcOpenSymbolColors(){
+    const names=mcSymbolNames();
+    if(!names.length){showToast('먼저 투자 종목을 등록해 주세요.');return}
+    const select=mc$('mcSymbolColorName');
+    select.replaceChildren(...names.map(name=>new Option(name,name)));
+    mcRenderSymbolColors();
+    mc$('mcSymbolColorDialog').showModal();
+  }
+  function mcRenderSymbolColors(){
+    mcSelectedSymbolColor=mcSymbolColor(mc$('mcSymbolColorName').value);
+    mcDrawSymbolColors();
+  }
+  function mcDrawSymbolColors(){
+    mc$('mcSymbolColorChoices').innerHTML=mcPalette.map((color,i)=>'<button type="button" class="mc-swatch mc-'+color+'" data-mc-symbol-color="'+color+'" aria-label="'+['파랑','보라','빨강','노랑','인디고','회색','주황','초록'][i]+'" aria-pressed="'+String(color===mcSelectedSymbolColor)+'">'+(color===mcSelectedSymbolColor?'✓':'')+'</button>').join('');
+  }
+  function mcSaveSymbolColor(event){
+    event.preventDefault();
+    const name=mc$('mcSymbolColorName').value;
+    if(!mcSymbolNames().includes(name)||!mcPalette.includes(mcSelectedSymbolColor))return;
+    const prefs=mcSymbolColorPrefs().filter(x=>x&&x.name!==name);
+    prefs.push({name,color:mcSelectedSymbolColor});
+    mcConfig().symbolColors=prefs;
+    persistState();renderLedger();mcDrawSymbolColors();showToast(name+' 색상을 저장했어요.');
+  }
+  function mcResetSymbolColor(){
+    const name=mc$('mcSymbolColorName').value;
+    mcConfig().symbolColors=mcSymbolColorPrefs().filter(x=>x&&x.name!==name);
+    persistState();renderLedger();mcRenderSymbolColors();showToast(name+' 자동 색상으로 변경했어요.');
+  }
+  function mcInvestmentEntries(pairs){
+    const names=mcSymbolNames(),positive=pairs.filter(([,amount])=>Number.isFinite(Number(amount))&&Number(amount)>0);
+    const total=positive.reduce((sum,[,amount])=>sum+Number(amount),0);
+    return positive.sort((a,b)=>Number(b[1])-Number(a[1])).map(([label,amount])=>({label,amount:Number(amount),color:mcSymbolColor(label,names),detail:(Number(amount)/total*100).toFixed(1)+'%'}));
+  }
   function mcYear(y=currentYear){
     const c=mcConfig(),k=String(y);
     if(!c.years[k]||typeof c.years[k]!=='object')c.years[k]={};
@@ -12100,7 +12173,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     mc$('mcInvestGroupMeta').textContent=currentYear+'년 '+(currentMonth+1)+'월 · '+catalog.length+'종목 · '+mcWon(active.reduce((sum,e)=>sum+e.amount,0));
     mc$('mcInvestGroupRows').innerHTML=catalog.map(c=>{
       const row=active.find(r=>r.name===c.name),name=mcEsc(c.name);
-      return '<div class="mc-invest-catalog-row"><div class="mc-invest-catalog-info"><b>'+name+'</b><small>'+(row?'이번 달 '+mcWon(row.amount):'이번 달 미등록'+(c.amount>0?' · 최근 '+mcWon(c.amount):''))+'</small></div><button type="button" class="mc-btn mc-invest-add-money" data-mc-catalog-add="'+name+'">＋ 금액</button><button type="button" class="mc-btn" data-mc-catalog-manage="'+name+'">관리</button></div>';
+      return '<div class="mc-invest-catalog-row"><div class="mc-invest-catalog-info"><b>'+mcSymbolDot(c.name)+name+'</b><small>'+(row?'이번 달 '+mcWon(row.amount):'이번 달 미등록'+(c.amount>0?' · 최근 '+mcWon(c.amount):''))+'</small></div><button type="button" class="mc-btn mc-invest-add-money" data-mc-catalog-add="'+name+'">＋ 금액</button><button type="button" class="mc-btn" data-mc-catalog-manage="'+name+'">관리</button></div>';
     }).join('')||'<div class="mc-empty">새 종목을 추가하거나 작년 종목을 가져오세요.</div>';
     if(!mc$('mcInvestGroupDialog').open)mc$('mcInvestGroupDialog').showModal();
   }
@@ -12376,15 +12449,15 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
   function mcItemRow(e,section,total){
     if(section==='invest'&&e._mcCatalogOnly){
       const name=mcEsc(e.name),group=mcEsc(e._mcCatalogGroup);
-      return '<div class="mc-item mc-catalog-idle"><div class="mc-item-info"><b>'+name+'</b><small>이번 달 미등록</small></div><button type="button" class="mc-btn mc-invest-add-money" data-mc-position-add="'+name+'" data-mc-position-group="'+group+'">＋ 금액</button><button type="button" class="mc-more" data-mc-position-manage="'+name+'" data-mc-position-group="'+group+'">관리</button></div>';
+      return '<div class="mc-item mc-catalog-idle"><div class="mc-item-info"><b>'+mcSymbolDot(e.name)+name+'</b><small>이번 달 미등록</small></div><button type="button" class="mc-btn mc-invest-add-money" data-mc-position-add="'+name+'" data-mc-position-group="'+group+'">＋ 금액</button><button type="button" class="mc-more" data-mc-position-manage="'+name+'" data-mc-position-group="'+group+'">관리</button></div>';
     }
     const id=mcEsc(e.id),credit=mcItemType(e)==='CREDIT',amount=Number(e.amount)||0,amtText=credit?'+'+mcWon(Math.abs(amount)):mcWon(Math.abs(amount));
     const percent=section==='invest'&&total>0?' · '+(amount/total*100).toFixed(1)+'%':'';
     if(section==='invest'&&e._mcMembers?.length>1){
       const label=new Set(e._mcPeriods).size===1?e._mcPeriods[0]:'납입 일정 혼합';
-      return '<div class="mc-item"><button type="button" class="mc-item-info" data-mc-invest-stack="'+id+'" aria-label="'+mcEsc(e.name)+' 관리"><b>'+mcEsc(e.name||'이름 없음')+'</b><small>'+mcEsc(label)+percent+'</small></button><button type="button" class="mc-item-amount mc-purple" data-mc-invest-stack="'+id+'" data-mc-stack-action="amount" aria-label="합계 금액 수정">'+amtText+'<small class="mc-quick-edit-label">수정</small></button><button type="button" class="mc-more" data-mc-invest-stack="'+id+'" aria-label="'+mcEsc(e.name)+' 관리">관리</button></div>';
+      return '<div class="mc-item"><button type="button" class="mc-item-info" data-mc-invest-stack="'+id+'" aria-label="'+mcEsc(e.name)+' 관리"><b>'+mcSymbolDot(e.name)+mcEsc(e.name||'이름 없음')+'</b><small>'+mcEsc(label)+percent+'</small></button><button type="button" class="mc-item-amount mc-purple" data-mc-invest-stack="'+id+'" data-mc-stack-action="amount" aria-label="합계 금액 수정">'+amtText+'<small class="mc-quick-edit-label">수정</small></button><button type="button" class="mc-more" data-mc-invest-stack="'+id+'" aria-label="'+mcEsc(e.name)+' 관리">관리</button></div>';
     }
-    return '<div class="mc-item"><button type="button" class="mc-item-info" data-mc-edit="'+id+'" aria-label="'+mcEsc(e.name||'항목')+' 수정"><b>'+mcEsc(e.name||'이름 없음')+'</b><small>'+mcEsc(mcItemPeriodLabel(e))+percent+'</small></button><button type="button" class="mc-item-amount '+(section==='invest'?'mc-purple':credit?'mc-blue':'mc-red')+'" data-mc-quickedit="'+id+'" aria-label="금액 수정" title="금액 바로 수정">'+amtText+'<small class="mc-quick-edit-label">수정</small></button><button type="button" class="mc-more" data-mc-more="'+id+'" aria-label="'+mcEsc(e.name||'항목')+' 더보기" title="수정하거나 지출·투자를 중단">관리</button></div>';
+    return '<div class="mc-item"><button type="button" class="mc-item-info" data-mc-edit="'+id+'" aria-label="'+mcEsc(e.name||'항목')+' 수정"><b>'+(section==='invest'?mcSymbolDot(e.name):'')+mcEsc(e.name||'이름 없음')+'</b><small>'+mcEsc(mcItemPeriodLabel(e))+percent+'</small></button><button type="button" class="mc-item-amount '+(section==='invest'?'mc-purple':credit?'mc-blue':'mc-red')+'" data-mc-quickedit="'+id+'" aria-label="금액 수정" title="금액 바로 수정">'+amtText+'<small class="mc-quick-edit-label">수정</small></button><button type="button" class="mc-more" data-mc-more="'+id+'" aria-label="'+mcEsc(e.name||'항목')+' 더보기" title="수정하거나 지출·투자를 중단">관리</button></div>';
   }
   function mcRenderLists(){
     if(!mcLast)return;
@@ -12648,7 +12721,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     const rate=a.rateSet?'연 '+mcForecastPct(a.rate):'미설정 · 0%',key=kind+'|'+a.name;
     const name=kind==='pension'&&a.name==='개인연금 (연금저축)'?'개인연금':a.name;
     return '<details class="mc-symbol-forecast mc-symbol-year-details mc-compact-projection-row" data-mc-projection-key="'+mcEsc(key)+'"><summary class="mc-compact-projection-grid" aria-label="'+mcEsc(name)+' '+rate+', 누적 원금 '+mcWon(a.principal)+', 예상 수익 '+mcForecastGainText(a.gain)+', 예상 자산 '+mcWon(a.balance)+'">'+
-      '<span class="mc-compact-projection-name"><b>'+mcEsc(name)+' <span class="mc-projection-chevron" aria-hidden="true"></span></b><small class="'+(a.rate<0?'mc-red':'')+'">'+rate+'</small></span>'+
+      '<span class="mc-compact-projection-name"><b>'+(kind==='pension'?'':mcSymbolDot(a.name))+mcEsc(name)+' <span class="mc-projection-chevron" aria-hidden="true"></span></b><small class="'+(a.rate<0?'mc-red':'')+'">'+rate+'</small></span>'+
       '<span class="mc-projection-amount" aria-label="누적 원금 '+mcWon(a.principal)+'">'+mcWon(a.principal)+'</span>'+
       '<span class="mc-projection-amount '+mcForecastGainClass(a.gain)+'" aria-label="예상 수익 '+mcForecastGainText(a.gain)+'">'+mcForecastGainText(a.gain)+'</span>'+
       '<span class="mc-projection-amount mc-projection-asset mc-blue" aria-label="예상 자산 '+mcWon(a.balance)+'">'+mcWon(a.balance)+'</span></summary>'+
@@ -12759,7 +12832,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     mcBar(mc$('mcFlowBar'),flow);mc$('mcAllocationSummary').innerHTML=mcSummaryRows(flow);
     mc$('mcHomeFixed').innerHTML=mcSummaryRows(mcHomeEntries('fixed',d.activeExpenseOnly));
     const investNames=new Map();d.activeInvestItems.forEach(e=>investNames.set(e.name||'기타',(investNames.get(e.name||'기타')||0)+Math.max(0,Number(e.amount)||0)));
-    const investEntries=[...investNames].sort((a,b)=>b[1]-a[1]).map(([label,amount],i)=>({label,amount,color:mcInvestPalette[i%mcInvestPalette.length],detail:d.customInvestTotal>0?(amount/d.customInvestTotal*100).toFixed(1)+'%':''}));
+    const investEntries=mcInvestmentEntries([...investNames]);
     mc$('mcHomeInvest').innerHTML=mcSummaryRows(mcHomeEntries('invest',d.activeInvestItems));
     mc$('mcAssets').textContent=mcWon(summary.assets);
     mc$('mcFixedTotal').textContent=mcWon(d.fixedExpenseTotal);
@@ -12768,14 +12841,17 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     mc$('mcInvestTotal').textContent=mcWon(d.customInvestTotal);mc$('mcInvestYear').textContent=mcWon(summary.investYear);mc$('mcInvestAcc').textContent=mcWon(summary.investAcc);
     mc$('mcPensionMonthly').textContent=mcWon(d.monthlyPensionSav);mc$('mcIrpMonthly').textContent=mcWon(d.monthlyPensionIrp);
     mcBar(mc$('mcInvestBar'),investEntries);mc$('mcInvestComposition').innerHTML=mcSummaryRows(investEntries);
-    const hist=Object.entries(summary.investByName).sort((a,b)=>b[1]-a[1]).map(([label,amount],i)=>({label,amount,color:mcInvestPalette[i%mcInvestPalette.length]}));
+    const hist=mcInvestmentEntries(Object.entries(summary.investByName||{}));
+    mcBar(mc$('mcInvestTotalBar'),hist);
     mc$('mcInvestHistory').innerHTML=mcSummaryRows(hist,'선택 월까지 적립한 투자 원금이 없어요.');
+    mc$('mcInvestTotalBasis').textContent=currentYear+'년 '+(currentMonth+1)+'월까지 누적 납입 원금 · 실제 평가액 아님';
     mcForecastRender();
     mcRenderWidgets();mcRenderLists();mcRefreshFastEntry();mcApplyAssetFolds();mcApplySkin();
   }
   mc$('tab-ledger').addEventListener('click',ev=>{
     const b=ev.target.closest('button');if(!b)return;const x=b.dataset;
-    if(x.mcInvestStack!==undefined)mcOpenInvestStack(x.mcInvestStack,x.mcStackAction);
+    if(x.mcSymbolColor!==undefined){if(mcPalette.includes(x.mcSymbolColor)){mcSelectedSymbolColor=x.mcSymbolColor;mcDrawSymbolColors()}}
+    else if(x.mcInvestStack!==undefined)mcOpenInvestStack(x.mcInvestStack,x.mcStackAction);
     else if(x.mcStackPart!==undefined){mcClose('mcInvestStackDialog');mcOpenMore(x.mcStackPart)}
     else if(x.mcQuickedit!==undefined)mcOpenQuickAmount(x.mcQuickedit);
     else if(x.mcMore!==undefined)mcOpenMore(x.mcMore);
@@ -13073,7 +13149,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     const config=mcConfig();
     if(!config.assetOpen||typeof config.assetOpen!=='object'||Array.isArray(config.assetOpen))config.assetOpen={};
     document.querySelectorAll('#tab-ledger [data-mc-assetfold]').forEach(detail=>{
-      const key=detail.dataset.mcAssetfold, wanted=mcOwn(config.assetOpen,key)?config.assetOpen[key]===true:key==='composition';
+      const key=detail.dataset.mcAssetfold, wanted=mcOwn(config.assetOpen,key)?config.assetOpen[key]===true:(key==='composition'||key==='cumulativeComposition');
       if(detail.open!==wanted)detail.open=wanted;
     });
   }
@@ -13081,7 +13157,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     detail.addEventListener('toggle',()=>{
       const config=mcConfig();if(!config.assetOpen||typeof config.assetOpen!=='object'||Array.isArray(config.assetOpen))config.assetOpen={};
       const key=detail.dataset.mcAssetfold;
-      if((mcOwn(config.assetOpen,key)?config.assetOpen[key]===true:key==='composition')!==detail.open){config.assetOpen[key]=detail.open;persistState();}
+      if((mcOwn(config.assetOpen,key)?config.assetOpen[key]===true:(key==='composition'||key==='cumulativeComposition'))!==detail.open){config.assetOpen[key]=detail.open;persistState();}
     });
   });
 
@@ -17147,6 +17223,13 @@ html[data-theme] body #agendaDialog #agSearch{min-height:27px!important;padding:
 html[data-theme] body #tab-settings #jumpPrefs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2px!important;padding:3px!important;background:var(--fin-segment,var(--soft))!important;border-radius:12px!important;margin-bottom:9px!important;box-sizing:border-box}
 html[data-theme] body #tab-settings #jumpPrefs button{background:transparent!important;color:var(--sub)!important;border:0!important;border-radius:9px!important;min-height:34px!important;padding:7px 1px!important;font-size:11.5px!important;font-weight:600!important;box-shadow:none!important}
 html[data-theme] body #tab-settings #jumpPrefs button[aria-pressed="true"]{background:var(--sys-selected,var(--paper))!important;color:var(--primary)!important;box-shadow:var(--sys-select-shadow,0 1px 4px #0002)!important;font-weight:730!important}
+</style>
+<style>
+#tab-ledger .mc-invest-color-tools{display:flex;justify-content:flex-end;margin-top:5px}
+#tab-ledger .mc-invest-color-tools .mc-link{padding:5px 0;min-height:28px}
+#tab-ledger .mc-symbol-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mc-symbol-ink);margin-right:5px;vertical-align:1px;flex:none}
+#tab-ledger #mcSymbolColorChoices{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;justify-items:center;padding:6px 2px}
+#tab-ledger #mcSymbolColorChoices .mc-swatch{width:100%;max-width:72px;min-height:36px}
 </style>
 </body>
 </html>
