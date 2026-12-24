@@ -3271,8 +3271,9 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <div style="display:flex; gap:8px; margin-top:8px;">
 <button class="btn btn-outline" onclick="exportData()" style="flex:1;">백업 파일 저장</button>
 <button class="btn btn-outline" onclick="document.getElementById('importFile').click()" style="flex:1;">백업 불러오기</button>
-<input accept=".json" id="importFile" onchange="importData(event)" style="display:none;" type="file"/>
+<input accept=".json,application/json,text/plain" id="importFile" onchange="importData(event)" style="display:none;" type="file"/>
 </div>
+<p id="payBackupStatus" role="status" aria-live="polite" hidden style="margin:10px 2px 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere;color:var(--sub)"></p>
 <button id="payBackupUndo" class="btn btn-outline" type="button" onclick="openPayBackupUndo()" hidden style="width:100%;margin-top:8px;">마지막 불러오기 되돌리기</button>
 <dialog id="payBackupReview" aria-labelledby="payBackupReviewTitle">
   <section class="pay-backup-body">
@@ -3281,7 +3282,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <dl id="payBackupFacts"></dl>
     <p id="payBackupWarning" role="status"></p>
     <div class="pay-backup-actions">
-      <button type="button" class="btn btn-outline" autofocus onclick="this.closest('dialog').close()">취소</button>
+      <button type="button" class="btn btn-outline" autofocus onclick="closePayBackupReview()">취소</button>
       <button type="button" class="btn" id="payBackupConfirm" onclick="confirmPayBackup()"></button>
     </div>
   </section>
@@ -3290,6 +3291,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 #payBackupUndo[hidden]{display:none}
 #payBackupReview{margin:auto;padding:0;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--border,#d5dbe5);border-radius:20px;background:var(--card,#fff);color:var(--text,#151922);box-shadow:0 14px 50px #10192f40}
 #payBackupReview::backdrop{background:#131a306b}
+#payBackupReview[data-fallback][open]{position:fixed;inset:0;z-index:100000;margin:auto;display:block;height:fit-content;box-shadow:0 0 0 100vmax #131a306b,0 14px 50px #10192f40}
 #payBackupReview .pay-backup-body{padding:18px}
 #payBackupReview h2{margin:0 0 8px;font-size:19px}
 #payBackupReview p{margin:0 0 10px;font-size:12px;color:var(--sub);overflow-wrap:anywhere;line-height:1.55}
@@ -8810,10 +8812,38 @@ function renderAnnualCalendar(){
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
   }
 
+  function setPayBackupStatus(message, error = false) {
+    const el = document.getElementById('payBackupStatus');
+    if (el) {
+      el.hidden = !message;
+      el.textContent = message;
+      el.style.color = error ? 'var(--hol-text,#dc2626)' : 'var(--sub)';
+    }
+  }
+
+  function closePayBackupReview() {
+    const dialog = document.getElementById('payBackupReview');
+    if (typeof dialog.close === 'function' && !dialog.hasAttribute('data-fallback')) dialog.close();
+    else dialog.removeAttribute('open');
+    dialog.removeAttribute('data-fallback');
+  }
+
+  async function readPayBackupFile(file) {
+    if (typeof file.text === 'function') {
+      try { return await file.text(); } catch (_) {}
+    }
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = reader.onabort = () => reject(new Error('파일을 읽지 못했어요. 다운로드 폴더에 저장한 파일로 다시 시도해 주세요.'));
+      reader.readAsText(file, 'UTF-8');
+    });
+  }
+
   function validatePayBackupPayload(payload) {
     if (!isPayBackupMap(payload) || !isPayBackupMap(payload.records) ||
         (payload.anchorDate !== undefined && (typeof payload.anchorDate !== 'string' || !validPayBackupDate(payload.anchorDate)))) {
-      throw new Error('not payroll backup');
+      throw new Error('근무급여 백업 데이터 형식이 아니거나 기준 날짜가 올바르지 않아요.');
     }
     // Review uses textContent. Existing ledger markup also puts group labels into inline JS
     // and some names into quoted attributes, so validate those contexts before restoring.
@@ -8829,27 +8859,29 @@ function renderAnnualCalendar(){
             (groupKeys && unsafeGroup.test(key)) ||
             (path[0] === 'customHolidays' && path.length === 1 && !validPayBackupDate(key)) ||
             (path[0] === 'recurringCustomHolidays' && path.length === 1 && !validRecurringHolidayKey(key))) {
-          throw new Error('unsupported key');
+          throw new Error('지원하지 않는 항목: ' + [...path,key].join('.'));
         }
         if (value && typeof value === 'object') queue.push([value, [...path, key]]);
+        const safeText = (path[0] === 'records' && path.length === 2 && key === 'memo') ||
+          (['occasions','agendaFavorites'].includes(path[0]) && path.length === 2 && ['memo','name'].includes(key));
         if (typeof value === 'string' &&
-            (/[<>]/.test(value) ||
+            ((!safeText && /[<>]/.test(value)) ||
              ((key === 'id' || key === 'loanId') && !/^\d+$/.test(value)) ||
              ((groupValues || key === 'group' || key === 'groupName') && unsafeGroup.test(value)) ||
              (key === 'name' && (path.includes('yearlyGroupCategories') || path.includes('loans')) && /"/.test(value)))) {
-          throw new Error('unsupported text');
+          throw new Error('지원하지 않는 문자 또는 식별자: ' + [...path,key].join('.'));
         }
       }
     }
     for (const key of ['yearlyWages','yearlyFixedInsurance','yearlyAnnualLeave','customHolidays','recurringCustomHolidays','ledger']) {
-      if (payload[key] !== undefined && !isPayBackupMap(payload[key])) throw new Error('invalid section');
+      if (payload[key] !== undefined && !isPayBackupMap(payload[key])) throw new Error('백업 항목 형식이 올바르지 않아요: ' + key);
     }
-    if (payload.yearlyWages && Object.values(payload.yearlyWages).some(x => !isPayBackupMap(x))) throw new Error('invalid wage settings');
-    if (payload.ledger && payload.ledger.fixedExpenses !== undefined && !Array.isArray(payload.ledger.fixedExpenses)) throw new Error('invalid ledger');
+    if (payload.yearlyWages && Object.values(payload.yearlyWages).some(x => !isPayBackupMap(x))) throw new Error('연도별 시급 설정 형식이 올바르지 않아요.');
+    if (payload.ledger && payload.ledger.fixedExpenses !== undefined && !Array.isArray(payload.ledger.fixedExpenses)) throw new Error('가계부 고정지출 형식이 올바르지 않아요.');
     for (const [date, record] of Object.entries(payload.records)) {
       if (!validPayBackupDate(date) || !isPayBackupMap(record) ||
-          (record.status !== undefined && record.status !== 'AUTO' && !Object.hasOwn(STATUS_META, record.status)) ||
-          (record.extraOt !== undefined && !Number.isFinite(Number(record.extraOt)))) throw new Error('invalid work record');
+          (record.status !== undefined && record.status !== 'AUTO' && !Object.prototype.hasOwnProperty.call(STATUS_META, record.status)) ||
+          (record.extraOt !== undefined && !Number.isFinite(Number(record.extraOt)))) throw new Error('근무기록 형식이 올바르지 않아요: ' + date);
     }
   }
 
@@ -8883,7 +8915,7 @@ function renderAnnualCalendar(){
 
   function showPayBackupDialog(job, details) {
     const dialog = document.getElementById('payBackupReview');
-    if (dialog.open) dialog.close();
+    if (dialog.open || dialog.hasAttribute('open')) closePayBackupReview();
     payBackupDialogJob = job;
     const undo = job.kind === 'undo';
     document.getElementById('payBackupReviewTitle').textContent = undo ? '불러오기 되돌리기' : '백업 미리보기';
@@ -8903,18 +8935,38 @@ function renderAnnualCalendar(){
       ? '마지막 불러오기 이후 수정한 내용은 사라져요. 필요한 경우 먼저 백업 파일을 저장하세요.'
       : '현재 근무기록·급여 설정·가계부가 백업 내용으로 바뀌어요. 불러오기 직전 상태를 이 브라우저에 한 번만 보관해요.';
     document.getElementById('payBackupConfirm').textContent = undo ? '되돌리기' : '불러오기';
-    dialog.showModal();
+    try {
+      if (typeof dialog.showModal !== 'function') throw new Error('dialog unavailable');
+      dialog.showModal();
+    } catch (_) {
+      dialog.setAttribute('data-fallback','');
+      dialog.setAttribute('open','');
+    }
   }
 
   async function importData(event) {
     const input = event.target;
     const file = input.files && input.files[0];
-    input.value = '';
     if (!file) return;
     const sequence = ++payBackupReadSequence;
+    setPayBackupStatus('백업 파일을 읽는 중이에요…');
     try {
-      if (file.size > 8 * 1024 * 1024) throw new Error('oversized backup');
-      const payload = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+      if (file.size > 16 * 1024 * 1024) throw new Error('백업 파일이 16MB를 초과해요.');
+      const raw = await readPayBackupFile(file);
+      let payload;
+      try { payload = JSON.parse(raw.replace(/^\uFEFF/, '').trim()); }
+      catch (_) { throw new Error('JSON 파일을 해석할 수 없어요. 원본 백업 파일인지 확인해 주세요.'); }
+      // Older exports may be wrapped or saved as a JSON string.
+      if (typeof payload === 'string') {
+        try { payload = JSON.parse(payload); } catch (_) {}
+      }
+      if (isPayBackupMap(payload) && !isPayBackupMap(payload.records)) {
+        for (const key of ['state','data']) {
+          if (isPayBackupMap(payload[key]) && isPayBackupMap(payload[key].records)) {
+            payload = payload[key]; break;
+          }
+        }
+      }
       if (sequence !== payBackupReadSequence) return;
       validatePayBackupPayload(payload);
       const saved = isPayBackupMap(payload._shiftBackup) ? backupDateDisplay(payload._shiftBackup.savedAt) : '';
@@ -8928,8 +8980,14 @@ function renderAnnualCalendar(){
         [[saved ? '백업 저장일' : fileDate ? '백업일 (파일명)' : '백업 저장일', saved || fileDate || '기록 없음'],
         ['기록 날짜', range], ['저장된 근무기록', count.toLocaleString('ko-KR') + '일']]
       );
-    } catch (_) {
-      if (sequence === payBackupReadSequence) showToast('읽을 수 있는 근무급여 백업 JSON인지 확인해 주세요.');
+      setPayBackupStatus('파일 확인 완료. 미리보기에서 불러오기를 눌러 주세요.');
+    } catch (error) {
+      if (sequence === payBackupReadSequence) {
+        setPayBackupStatus('불러오기 실패: ' + (error?.message || '파일을 확인해 주세요.'), true);
+        showToast('백업을 읽지 못했어요. 설정의 오류 내용을 확인해 주세요.');
+      }
+    } finally {
+      if (sequence === payBackupReadSequence) input.value = '';
     }
   }
 
@@ -8952,8 +9010,8 @@ function renderAnnualCalendar(){
   function confirmPayBackup() {
     const job = payBackupDialogJob;
     const dialog = document.getElementById('payBackupReview');
-    if (!job || !dialog.open) return;
-    dialog.close();
+    if (!job || !(dialog.open || dialog.hasAttribute('open'))) return;
+    closePayBackupReview();
     payBackupDialogJob = null;
     const previous = state;
     const wasExact = payBackupExactLoad;
@@ -8962,6 +9020,7 @@ function renderAnnualCalendar(){
     let wroteData = false;
     try {
       if (localStorage.getItem(STORAGE_KEY) !== job.storage || JSON.stringify(state) !== job.token) {
+        setPayBackupStatus('미리보기 이후 데이터가 바뀌었어요. 파일을 다시 선택해 주세요.', true);
         showToast('미리보기 이후 데이터가 바뀌었어요. 다시 열어 확인해 주세요.');
         return;
       }
@@ -8987,6 +9046,7 @@ function renderAnnualCalendar(){
       renderAll();
       if (job.kind === 'undo') localStorage.removeItem(PAY_BACKUP_UNDO_KEY);
       refreshPayBackupUndo();
+      setPayBackupStatus(job.kind === 'undo' ? '불러오기 전 상태로 되돌렸어요.' : '백업 복원 완료. 근무기록과 가계부 설정이 적용되었어요.');
       showToast(job.kind === 'undo' ? '불러오기 전 상태로 되돌렸어요.' : '백업을 불러왔어요. 설정에서 되돌릴 수 있어요.');
     } catch (_) {
       state = previous;
@@ -9003,6 +9063,7 @@ function renderAnnualCalendar(){
       } catch (_) {}
       if (wroteData) { try { renderAll(); } catch (_) {} }
       refreshPayBackupUndo();
+      setPayBackupStatus('복원 실패. 기존 데이터는 유지했어요. 브라우저 저장 공간과 파일을 확인해 주세요.', true);
       showToast('백업을 적용할 수 없어요. 파일과 브라우저 저장 공간을 확인해 주세요.');
     }
   }
