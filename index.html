@@ -6734,27 +6734,33 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 
 
   // Independent planning annotations. Legacy true means an unspecified availability.
-  const OT_AVAILABILITY_CHOICES = ['A_DAY','B_DAY','C_DAY','A_NIGHT','B_NIGHT','C_NIGHT'];
+  const OT_AVAILABILITY_CHOICES = ['DAY','NIGHT'];
+  const OT_AVAILABILITY_LEGACY_CHOICES = ['A_DAY','B_DAY','C_DAY','A_NIGHT','B_NIGHT','C_NIGHT'];
+  function otAvailabilityType(key) {
+    if (OT_AVAILABILITY_CHOICES.includes(key)) return key;
+    if (OT_AVAILABILITY_LEGACY_CHOICES.includes(key)) return key.endsWith('_DAY')?'DAY':'NIGHT';
+    return null;
+  }
   function isConfirmedOtStatus(status) { return status === 'OT_DAY' || status === 'OT_NIGHT'; }
   function hasConfirmedOt(date) { return isConfirmedOtStatus(state.records?.[date]?.status); }
   function getStoredOtAvailability(date) {
     const map = state.otAvailableDates;
     const value = map && Object.prototype.hasOwnProperty.call(map,date) ? map[date] : undefined;
     if (value === true) return ['LEGACY'];
-    return Array.isArray(value) ? OT_AVAILABILITY_CHOICES.filter(key => value.includes(key)) : [];
+    return Array.isArray(value) ? OT_AVAILABILITY_CHOICES.filter(type => value.some(key => otAvailabilityType(key)===type)) : [];
   }
   function isOtAvailabilityCovered(date,key) {
     const status=state.records?.[date]?.status;
     if (!isConfirmedOtStatus(status)) return false;
-    return key==='LEGACY' || (status==='OT_DAY' && key.endsWith('_DAY')) ||
-      (status==='OT_NIGHT' && key.endsWith('_NIGHT'));
+    return key==='LEGACY' || (status==='OT_DAY' && otAvailabilityType(key)==='DAY') ||
+      (status==='OT_NIGHT' && otAvailabilityType(key)==='NIGHT');
   }
   function getOtAvailability(date) {
     return getStoredOtAvailability(date).filter(key=>!isOtAvailabilityCovered(date,key));
   }
   function otAvailabilityLabel(key) {
     if (key === 'LEGACY') return '특근가능';
-    return key[0]+'조 '+(key.endsWith('_DAY')?'주특가능':'야특가능');
+    return otAvailabilityType(key)==='DAY'?'주특가능':'야특가능';
   }
   function isOtAvailable(date) { return getOtAvailability(date).length > 0; }
 
@@ -6762,9 +6768,10 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     cell.querySelectorAll('.ot-available-label').forEach(flag=>flag.remove());
     for (const key of getOtAvailability(date)) {
       const flag=document.createElement('span');
-      flag.className='ot-available-label'+(key.endsWith('_NIGHT')?' ot-available-night':'');
+      flag.className='ot-available-label';
       flag.textContent=otAvailabilityLabel(key);
       flag.title=otAvailabilityLabel(key)+' (근태·급여 미반영)';
+      flag.setAttribute('aria-label',flag.title);
       cell.appendChild(flag);
     }
   }
@@ -8969,7 +8976,7 @@ function renderAnnualCalendar(){
     }
     if (payload.yearlyWages && Object.values(payload.yearlyWages).some(x => !isPayBackupMap(x))) throw new Error('연도별 시급 설정 형식이 올바르지 않아요.');
     if (payload.otAvailableDates !== undefined &&
-        (!isPayBackupMap(payload.otAvailableDates) || Object.entries(payload.otAvailableDates).some(([day,value]) => !validPayBackupDate(day) || !(value === true || (Array.isArray(value) && value.length > 0 && value.length <= 6 && new Set(value).size === value.length && value.every(key => OT_AVAILABILITY_CHOICES.includes(key))))))) {
+        (!isPayBackupMap(payload.otAvailableDates) || Object.entries(payload.otAvailableDates).some(([day,value]) => !validPayBackupDate(day) || !(value === true || (Array.isArray(value) && value.length > 0 && value.length <= 8 && new Set(value).size === value.length && value.every(key => otAvailabilityType(key)!==null)))))) {
       throw new Error('특근가능 표시 형식이 올바르지 않아요.');
     }
     if (payload.ledger && payload.ledger.fixedExpenses !== undefined && !Array.isArray(payload.ledger.fixedExpenses)) throw new Error('가계부 고정지출 형식이 올바르지 않아요.');
@@ -17305,8 +17312,7 @@ html[data-theme] body.simple-mode #calendarGrid .cal-allow-box{display:none!impo
 <div class="cal-quick-top"><strong id="calQuickTitle"></strong><button type="button" id="calQuickClose" aria-label="닫기">×</button></div>
 <section id="calQuickOtPlan" aria-label="특근가능 등록" hidden>
   <div class="quick-ot-title">특근가능 <small>근태·급여 미반영</small></div>
-  <div class="quick-ot-row"><span>주특가능</span><button type="button" data-ot-choice="A_DAY" aria-pressed="false">A조</button><button type="button" data-ot-choice="B_DAY" aria-pressed="false">B조</button><button type="button" data-ot-choice="C_DAY" aria-pressed="false">C조</button></div>
-  <div class="quick-ot-row"><span>야특가능</span><button type="button" data-ot-choice="A_NIGHT" aria-pressed="false">A조</button><button type="button" data-ot-choice="B_NIGHT" aria-pressed="false">B조</button><button type="button" data-ot-choice="C_NIGHT" aria-pressed="false">C조</button></div>
+  <div class="quick-ot-row"><button type="button" data-ot-choice="DAY" aria-pressed="false">주특가능</button><button type="button" data-ot-choice="NIGHT" aria-pressed="false">야특가능</button></div>
   <div class="quick-ot-footer" id="calQuickOtFooter" hidden><span id="calQuickOtLegacy" hidden>기존 미지정 표시</span><button type="button" id="calQuickOtClear">전체 해제</button></div>
 </section>
 <div id="calQuickActions"></div>
@@ -17663,16 +17669,24 @@ html[data-theme] body #tab-ledger[data-mc-skin] .loan-carousel-card[data-mc-page
 #calQuickOtPlan{box-sizing:border-box;display:grid;gap:6px;width:100%;padding:10px;margin:0 0 10px;border:1px solid var(--border);border-radius:12px;background:var(--soft,var(--bg))}
 #calQuickOtPlan .quick-ot-title{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:750}
 #calQuickOtPlan .quick-ot-title small{font-size:10px;color:var(--sub);font-weight:500}
-#calQuickOtPlan .quick-ot-row{display:grid;grid-template-columns:minmax(54px,1.2fr) repeat(3,minmax(0,1fr));align-items:center;gap:5px}
-#calQuickOtPlan .quick-ot-row>span{font-size:11px;font-weight:650;color:var(--sub);white-space:nowrap}
+#calQuickOtPlan .quick-ot-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:6px}
 html body #calQuickOtPlan button[data-ot-choice]{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;min-height:37px;padding:5px 2px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font:inherit;font-size:12px;font-weight:650;white-space:nowrap;cursor:pointer}
 html body #calQuickOtPlan button[data-ot-choice][aria-pressed="true"]{border-color:var(--finance-blue,#2563eb);background:color-mix(in srgb,var(--finance-blue,#2563eb) 12%,var(--card));color:var(--finance-blue,#2563eb)}
 html body #calQuickOtPlan button[data-ot-choice]:disabled{opacity:.38;cursor:default}
 #calQuickOtPlan .quick-ot-footer{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:10px;color:var(--sub)}
 #calQuickOtClear{border:0;padding:4px 6px;background:transparent;color:var(--finance-blue,#2563eb);font:inherit;font-weight:650;cursor:pointer}
-/* Bright yellow highlighter behind the availability text only. */
-html body #tab-calendar #calendarGrid .cal-cell .ot-available-label{display:block;order:4;box-sizing:border-box;flex:0 0 auto;max-width:100%;padding:1px 2px!important;border:0!important;border-radius:2px!important;box-shadow:none!important;background:#ffff00!important;color:#161616!important;font-size:clamp(8px,2.35vw,10px);font-weight:800;line-height:1.2;letter-spacing:-.35px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:center;margin:0}
-html body #tab-calendar #calendarGrid .cal-cell .ot-available-label.ot-available-night{color:#161616!important;background:#ffff00!important;border:0!important}
+/* Plain black availability text; no background, team badge, or colored dot. */
+html body #tab-calendar #calendarGrid .cal-cell .ot-available-label{
+  display:block!important;order:4;box-sizing:border-box;flex:0 0 auto;max-width:100%;
+  padding:1px 0!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;background:transparent!important;color:#161616!important;
+  font-size:clamp(8px,2.35vw,10.5px);font-weight:650;line-height:1.2;
+  letter-spacing:-.25px;white-space:nowrap;text-align:center;margin:0
+}
+html[data-theme="dark"] body #tab-calendar #calendarGrid .cal-cell .ot-available-label{color:var(--text,#f8f8fa)!important}
+@media(max-width:360px){
+  html body #tab-calendar #calendarGrid .cal-cell .ot-available-label{font-size:8px;letter-spacing:-.35px}
+}
 html[data-theme] body #tab-calendar #annualCalendar .annual-day.ot-available{outline:1px dashed var(--finance-blue,#2563eb)!important;outline-offset:-1px}
 #annualCalendar .annual-legend .ot-available-legend{box-sizing:border-box;display:inline-block;width:10px;height:10px;border:1px dashed var(--finance-blue,#2563eb);border-radius:3px;background:transparent}
 </style>
