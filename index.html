@@ -6737,12 +6737,20 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   const OT_AVAILABILITY_CHOICES = ['A_DAY','B_DAY','C_DAY','A_NIGHT','B_NIGHT','C_NIGHT'];
   function isConfirmedOtStatus(status) { return status === 'OT_DAY' || status === 'OT_NIGHT'; }
   function hasConfirmedOt(date) { return isConfirmedOtStatus(state.records?.[date]?.status); }
-  function getOtAvailability(date) {
-    if (hasConfirmedOt(date)) return [];
+  function getStoredOtAvailability(date) {
     const map = state.otAvailableDates;
     const value = map && Object.prototype.hasOwnProperty.call(map,date) ? map[date] : undefined;
     if (value === true) return ['LEGACY'];
     return Array.isArray(value) ? OT_AVAILABILITY_CHOICES.filter(key => value.includes(key)) : [];
+  }
+  function isOtAvailabilityCovered(date,key) {
+    const status=state.records?.[date]?.status;
+    if (!isConfirmedOtStatus(status)) return false;
+    return key==='LEGACY' || (status==='OT_DAY' && key.endsWith('_DAY')) ||
+      (status==='OT_NIGHT' && key.endsWith('_NIGHT'));
+  }
+  function getOtAvailability(date) {
+    return getStoredOtAvailability(date).filter(key=>!isOtAvailabilityCovered(date,key));
   }
   function otAvailabilityLabel(key) {
     if (key === 'LEGACY') return '특근가능';
@@ -6768,16 +6776,21 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   }
   function toggleOtAvailability(date,key) {
     if (typeof date!=='string'||!validPayBackupDate(date)||!(key==='CLEAR'||OT_AVAILABILITY_CHOICES.includes(key))) return false;
-    if (key !== 'CLEAR' && hasConfirmedOt(date)) {
-      showToast('이미 실제 특근이 등록된 날짜예요.');
+    if (key !== 'CLEAR' && isOtAvailabilityCovered(date,key)) {
+      showToast('같은 종류의 실제 특근이 이미 등록되어 있어요.');
       return false;
     }
-    let choices=getOtAvailability(date).filter(x=>x!=='LEGACY');
-    if (key==='CLEAR') choices=[];
-    else if (choices.includes(key)) choices=choices.filter(x=>x!==key);
-    else choices.push(key);
+    // Edits to the other type must retain the hidden registrations.
+    let choices=getStoredOtAvailability(date);
+    if (key==='CLEAR') choices=choices.filter(x=>isOtAvailabilityCovered(date,x));
+    else {
+      choices=choices.filter(x=>x!=='LEGACY');
+      if (choices.includes(key)) choices=choices.filter(x=>x!==key);
+      else choices.push(key);
+    }
     const next={...(isPayBackupMap(state.otAvailableDates)?state.otAvailableDates:{})};
-    if(choices.length) next[date]=OT_AVAILABILITY_CHOICES.filter(x=>choices.includes(x));
+    if (choices.includes('LEGACY')) next[date]=true;
+    else if(choices.length) next[date]=OT_AVAILABILITY_CHOICES.filter(x=>choices.includes(x));
     else delete next[date];
     const updated={...state,otAvailableDates:next};
     try {
@@ -6789,7 +6802,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     state=updated;
     document.querySelectorAll('#calendarGrid .cal-cell[data-date="'+date+'"]').forEach(cell=>paintOtAvailability(cell,date));
     document.querySelectorAll('#annualCalendar .annual-day[data-ot-date="'+date+'"]').forEach(el=>paintAnnualOtAvailability(el,date));
-    showToast(choices.length?'특근가능 표시를 저장했어요. 근태는 그대로예요.':'특근가능 표시를 해제했어요.');
+    showToast(getOtAvailability(date).length?'특근가능 표시를 저장했어요. 근태는 그대로예요.':'표시 중인 특근가능을 해제했어요.');
     return true;
   }
 
@@ -8837,13 +8850,11 @@ function renderAnnualCalendar(){
     const updated = { ...state, records: { ...state.records } };
     if (shouldRemove) delete updated.records[editingDateStr];
     else updated.records[editingDateStr] = record;
-    // Commit the real OT and clear only this date's planning marks in the same write.
-    const removedOtPlan = !shouldRemove && isConfirmedOtStatus(record.status) &&
-      isPayBackupMap(state.otAvailableDates) && Object.prototype.hasOwnProperty.call(state.otAvailableDates,editingDateStr);
-    if (removedOtPlan) {
-      updated.otAvailableDates = {...state.otAvailableDates};
-      delete updated.otAvailableDates[editingDateStr];
-    }
+    // Retain the full plan while hiding only the confirmed overtime type.
+    const hadOtPlan = isPayBackupMap(state.otAvailableDates) &&
+      Object.prototype.hasOwnProperty.call(state.otAvailableDates,editingDateStr);
+    const wasConfirmedOt = hasConfirmedOt(editingDateStr);
+    const isNowConfirmedOt = !shouldRemove && isConfirmedOtStatus(record.status);
     try {
       localStorage.setItem(STORAGE_KEY, serializePayBackupState(updated, payBackupExactLoad));
     } catch (_) {
@@ -8855,16 +8866,27 @@ function renderAnnualCalendar(){
     renderCalendar();
     renderSalary();
     renderLedger();
-    showToast(removedOtPlan?'실제 특근으로 저장하고 특근가능 표시를 해제했어요.':'저장되었습니다.');
+    showToast(hadOtPlan && isNowConfirmedOt ? '실제 특근으로 저장했어요. 같은 종류의 특근가능 표시만 숨겼어요.' :
+      hadOtPlan && wasConfirmedOt && !isNowConfirmedOt ? '특근가능 표시를 복구했어요.' : '저장되었습니다.');
   }
 
   function resetDayRecord() {
-    delete state.records[editingDateStr];
-    persistState();
+    const wasConfirmedOt = hasConfirmedOt(editingDateStr);
+    const hadOtPlan = isPayBackupMap(state.otAvailableDates) &&
+      Object.prototype.hasOwnProperty.call(state.otAvailableDates,editingDateStr);
+    const updated = {...state, records:{...state.records}};
+    delete updated.records[editingDateStr];
+    try {
+      localStorage.setItem(STORAGE_KEY, serializePayBackupState(updated, payBackupExactLoad));
+    } catch (_) {
+      showToast('기기에 저장하지 못했어요. 기록을 변경하지 않았어요.');
+      return;
+    }
+    state = updated;
     closeModal();
     renderCalendar();
     renderSalary();
-    showToast('기본 패턴으로 초기화되었습니다.');
+    showToast(wasConfirmedOt && hadOtPlan?'기본 패턴으로 초기화하고 특근가능 표시를 복구했어요.':'기본 패턴으로 초기화되었습니다.');
   }
 
   function isPayBackupMap(value) {
@@ -17334,15 +17356,21 @@ html[data-theme] #planner #agFavoriteSave{flex:none;white-space:nowrap;padding:7
    actions.replaceChildren();
    const plan=document.getElementById('calQuickOtPlan');
    const choices=getOtAvailability(date);
-   plan.hidden=eff.isPreHire||eff.isPostQuit||hasConfirmedOt(date);
+   plan.hidden=eff.isPreHire||eff.isPostQuit;
    if(!plan.hidden){
+     const stored=getStoredOtAvailability(date);
      plan.querySelectorAll('[data-ot-choice]').forEach(btn=>{
-       btn.setAttribute('aria-pressed',String(choices.includes(btn.dataset.otChoice)));
-       btn.onclick=()=>{if(toggleOtAvailability(date,btn.dataset.otChoice))quick.close();};
+       const key=btn.dataset.otChoice, covered=isOtAvailabilityCovered(date,key);
+       btn.disabled=covered;
+       btn.title=covered?'실제 특근으로 확정되어 표시를 숨겼어요.':'';
+       btn.setAttribute('aria-pressed',String(stored.includes(key)));
+       btn.onclick=()=>{if(toggleOtAvailability(date,key))quick.close();};
      });
      document.getElementById('calQuickOtFooter').hidden=!choices.length;
      document.getElementById('calQuickOtLegacy').hidden=!choices.includes('LEGACY');
-     document.getElementById('calQuickOtClear').onclick=()=>{if(toggleOtAvailability(date,'CLEAR'))quick.close();};
+     const clear=document.getElementById('calQuickOtClear');
+     clear.textContent=hasConfirmedOt(date)?'표시 항목 해제':'전체 해제';
+     clear.onclick=()=>{if(toggleOtAvailability(date,'CLEAR'))quick.close();};
    }
    const add=(label,callback)=>{const b=document.createElement('button');b.type='button';b.textContent=label;const arrow=document.createElement('span');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');b.append(arrow);b.onclick=()=>{quick.close();callback()};actions.append(b)};
    const navigate=()=>{if(date.slice(0,7)!==formatDateStr(currentYear,currentMonth,1).slice(0,7))jumpToMonth(date)};
@@ -17639,6 +17667,7 @@ html[data-theme] body #tab-ledger[data-mc-skin] .loan-carousel-card[data-mc-page
 #calQuickOtPlan .quick-ot-row>span{font-size:11px;font-weight:650;color:var(--sub);white-space:nowrap}
 html body #calQuickOtPlan button[data-ot-choice]{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;min-height:37px;padding:5px 2px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font:inherit;font-size:12px;font-weight:650;white-space:nowrap;cursor:pointer}
 html body #calQuickOtPlan button[data-ot-choice][aria-pressed="true"]{border-color:var(--finance-blue,#2563eb);background:color-mix(in srgb,var(--finance-blue,#2563eb) 12%,var(--card));color:var(--finance-blue,#2563eb)}
+html body #calQuickOtPlan button[data-ot-choice]:disabled{opacity:.38;cursor:default}
 #calQuickOtPlan .quick-ot-footer{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:10px;color:var(--sub)}
 #calQuickOtClear{border:0;padding:4px 6px;background:transparent;color:var(--finance-blue,#2563eb);font:inherit;font-weight:650;cursor:pointer}
 /* Bright yellow highlighter behind the availability text only. */
