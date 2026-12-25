@@ -6283,10 +6283,11 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   }
 
   function packLeaveScenario(year, includePayout, payoutDays) {
-    const pack = calculateYearMonthlySalaries(year, includePayout, payoutDays);
-    const tax = computeYearEndTaxResult(year, pack);
-    const health = computeHealthSettlement(year, pack);
-    const payoutGross = pack.months[11].res.leaveAllowancePay;
+    const payrollYear = year + 1;
+    const pack = calculateYearMonthlySalaries(payrollYear, includePayout, payoutDays);
+    const tax = computeYearEndTaxResult(payrollYear, pack);
+    const health = computeHealthSettlement(payrollYear, pack);
+    const payoutGross = pack.months[0].res.leaveAllowancePay;
     const totalGross = pack.months.reduce((n, { res }) => n + res.grossPay, 0);
     const payrollNet = pack.months.reduce((n, { res }) => n + res.netPay, 0);
     const monthlyHealth = pack.months.reduce((n, { res }) => n + res.nhi + res.ltc, 0);
@@ -6295,7 +6296,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     // annual model's final premium (rather than subtracting a balance tied to another monthly basis).
     const finalNet = payrollNet + tax.diffRefund + monthlyHealth - finalHealth;
     return {
-      remaining: pack.remainingLeaveDec, payoutGross, totalGross, payrollNet,
+      remaining: pack.priorLeave.remaining, payoutGross, totalGross, payrollNet,
       withholdingCorrection: tax.diffRefund, finalTax: tax.totalDeterminedTax, finalHealth, finalNet,
       taxableSalary: tax.totalSalary, smeReduction: tax.smeReduction,
       pensionEligible: tax.pensionEligible, pensionCreditRate: tax.pensionTotalRatePct,
@@ -6304,7 +6305,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     };
   }
 
-  function compareDecemberLeaveDeductions(current, baseline) {
+  function compareJanuaryLeaveDeductions(current, baseline) {
     const difference = key => current[key] - baseline[key];
     const nps = difference('nps');
     const nhi = difference('nhi');
@@ -6324,8 +6325,8 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       const remaining = baseline.remaining;
       const rowFor = (days, result) => ({
         days, gross: result.payoutGross, taxableSalary: result.taxableSalary,
-        decemberNet: result.months[11].res.netPay,
-        december: compareDecemberLeaveDeductions(result.months[11].res, baseline.months[11].res),
+        januaryNet: result.months[0].res.netPay,
+        january: compareJanuaryLeaveDeductions(result.months[0].res, baseline.months[0].res),
         finalTax: result.finalTax, extraTax: result.finalTax - baseline.finalTax,
         extraInsurance: (result.finalHealth + result.otherContrib) - (baseline.finalHealth + baseline.otherContrib),
         net: result.finalNet - baseline.finalNet, smeReduction: result.smeReduction,
@@ -6340,7 +6341,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       }
       const best = rows.reduce((winner, row) => row.net > winner.net ? row : winner);
       const noAddedTax = rows.reduce((last, row) => row.extraTax <= 0 ? row : last, rows[0]);
-      return { rows, best, noAddedTax, remaining, baseline: rows[0], decemberUsesFixedInsurance: baseline.months[11].res.useFixedIns };
+      return { rows, best, noAddedTax, remaining, baseline: rows[0], januaryUsesFixedInsurance: baseline.months[0].res.useFixedIns };
     } finally {
       state = original;
     }
@@ -6364,20 +6365,20 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
   }
 
   function buildLeaveDepositSummary(row, base, won) {
-    const d = row.december, other = d.insurance - d.ei;
+    const d = row.january, other = d.insurance - d.ei;
     const charge = d.insurance + d.incomeTax + d.localTax;
     return `<dl class="leave-deposit-lines">
-      <div><dt>연차 제외 실수령액</dt><dd>${won(base.decemberNet)}</dd></div>
-      <div><dt>연차로 더 들어오는 돈</dt><dd>${won(row.decemberNet - base.decemberNet,true)}</dd></div>
+      <div><dt>연차 제외 실수령액</dt><dd>${won(base.januaryNet)}</dd></div>
+      <div><dt>연차로 더 들어오는 돈</dt><dd>${won(row.januaryNet - base.januaryNet,true)}</dd></div>
     </dl>
-    <div class="leave-deposit-total" aria-live="polite"><span>1월 예상 입금액</span><strong>${won(row.decemberNet)}</strong></div>
+    <div class="leave-deposit-total" aria-live="polite"><span>2월 예상 입금액</span><strong>${won(row.januaryNet)}</strong></div>
     <details class="leave-deposit-detail"><summary>추가 공제 상세 <b>${won(charge,true)}</b></summary>
       <div class="leave-deposit-breakdown">
         <span>세전 연차수당 <b>${won(row.gross)}</b></span><span>고용보험 <b>${won(d.ei,true)}</b></span>
         <span>소득세 <b>${won(d.incomeTax,true)}</b></span><span>지방소득세 <b>${won(d.localTax,true)}</b></span>
         ${other ? `<span>기타 보험료 <b>${won(other,true)}</b></span>` : ''}
       </div></details>
-    <div class="leave-deposit-annual"><span>정산 후 연차수당 <small>(1월 입금액과 별개)</small></span><b>${won(row.net,true)}</b></div>`;
+    <div class="leave-deposit-annual"><span>정산 후 연차수당 <small>(2월 입금액과 별개)</small></span><b>${won(row.net,true)}</b></div>`;
   }
 
   function renderLeaveQuantities(year) {
@@ -6387,12 +6388,12 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     const paidRows = rows.filter(row => row.days > 0);
     const daysLabel = row => row.days.toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '일';
     const payrollRows = paidRows.map(row => {
-      const dec = row.december;
+      const jan = row.january;
       return `<div class="leave-matrix-row" role="row">
         <div role="rowheader">${daysLabel(row)}</div>
         <div role="cell">${won(row.gross,true)}</div>
-        <div role="cell">${won(dec.ei,true)}</div>
-        <div role="cell" class="leave-matrix-pair"><div><small>소득세</small>${won(dec.incomeTax,true)}</div><div><small>지방세</small>${won(dec.localTax,true)}</div></div>
+        <div role="cell">${won(jan.ei,true)}</div>
+        <div role="cell" class="leave-matrix-pair"><div><small>소득세</small>${won(jan.incomeTax,true)}</div><div><small>지방세</small>${won(jan.localTax,true)}</div></div>
       </div>`;
     }).join('');
     const annualRows = paidRows.map((row, i) => {
@@ -6420,7 +6421,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     const selectedIndex = index >= 0 ? index : Math.max(0, paidRows.length - 1);
     const currentView = box.dataset.view || 'payroll';
     box.innerHTML = `
-      <p class="leave-matrix-period"><strong>${year}년 12월 근무분 → ${year + 1}년 1월 입금</strong><small>연차수당을 받지 않을 때와 비교</small></p>
+      <p class="leave-matrix-period"><strong>${year}년 잔여 연차 → ${year + 1}년 1월 급여 · 2월 입금</strong><small>연차수당을 받지 않을 때와 비교</small></p>
       <div class="leave-deposit-card">
         <div class="leave-deposit-top"><span id="leaveDepositPrompt">수당으로 받을 연차</span>
           <button type="button" id="leaveDepositDays" aria-haspopup="dialog" aria-expanded="false" aria-controls="leaveDaysDialog" aria-labelledby="leaveDepositPrompt leaveDepositValue"${paidRows.length ? "" : " disabled"}>
@@ -6430,7 +6431,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
         </div>
         <dialog id="leaveDaysDialog" aria-labelledby="leaveDaysHeading">
           <div class="leave-days-frame">
-            <div class="leave-days-heading"><div><h3 id="leaveDaysHeading">연차 일수 선택</h3><p>선택한 일수로 1월 입금액을 계산해요.</p></div>
+            <div class="leave-days-heading"><div><h3 id="leaveDaysHeading">연차 일수 선택</h3><p>선택한 일수로 2월 입금액을 계산해요.</p></div>
               <button type="button" class="leave-days-close" aria-label="일수 선택창 닫기">닫기</button>
             </div>
             <div class="leave-days-grid" role="group" aria-label="수당으로 받을 일수">
@@ -6441,13 +6442,13 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
         <div id="leaveDepositSummary"></div>
       </div>
       <div class="leave-matrix-switch" role="group" aria-label="비교 항목 선택">
-        <button type="button" data-leave-view="payroll" aria-controls="leave-panel-payroll" aria-pressed="true" onclick="showLeaveQuantityView('payroll')">12월 급여 공제</button>
+        <button type="button" data-leave-view="payroll" aria-controls="leave-panel-payroll" aria-pressed="true" onclick="showLeaveQuantityView('payroll')">1월 급여 공제</button>
         <button type="button" data-leave-view="annual" aria-controls="leave-panel-annual" aria-pressed="false" onclick="showLeaveQuantityView('annual')">연간 정산</button>
       </div>
-      ${matrix('payroll','12월 급여 공제',['남길<br>일수','세전<br>연차수당','추가<br>고용보험','추가<br>원천징수'],payrollRows,
-        '급여에서 추가로 공제되는 예상 금액이에요. 연간 정산은 위에서 따로 볼 수 있어요.')}
+      ${matrix('payroll','1월 급여 공제',['남길<br>일수','세전<br>연차수당','추가<br>고용보험','추가<br>원천징수'],payrollRows,
+        '급여에서 추가로 공제되는 예상 금액이에요. 다음 해 연간 정산은 위에서 따로 볼 수 있어요.')}
       ${matrix('annual','연간 정산',['남길<br>일수','연간 추가<br>세금·보험','정산 후<br>세후 수당','직전 일수 대비<br>세후 차이'],annualRows,
-        '첫 행은 수당이 없을 때와 비교해요. 연간 보험료에는 건강보험·장기요양 정산 추정이 포함돼요.')}`;
+        '${year + 1}년 정산 기준으로, 첫 행은 수당이 없을 때와 비교해요. 연간 보험료에는 건강보험·장기요양 정산 추정이 포함돼요.')}`;
     const trigger = box.querySelector('#leaveDepositDays');
     const value = box.querySelector('#leaveDepositValue');
     const picker = box.querySelector('#leaveDaysDialog');
@@ -6483,6 +6484,26 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     showLeaveQuantityView(currentView);
   }
 
+  // The annual balance closes in December; payment is with the following January's wages (February deposit).
+  function getPriorYearLeavePayout(payrollYear, payoutDays) {
+    const sourceYear = payrollYear - 1;
+    const hireDate = state.joinDate || '2025-05-19';
+    if (`${sourceYear}-12-31` < hireDate || afterQuitMonth(sourceYear, 11)) {
+      return { sourceYear, remaining: 0, paidDays: 0, ordWage: 0, amount: 0 };
+    }
+    let used = 0;
+    Object.keys(state.records).forEach(dateStr => {
+      if (!dateStr.startsWith(`${sourceYear}-`) || dateStr < hireDate) return;
+      const st = state.records[dateStr].status;
+      if (st === 'LEAVE') used += 1;
+      else if (st === 'HALF') used += 0.5;
+    });
+    const remaining = Math.max(0, getYearAnnualLeaveTotal(sourceYear) - used);
+    const paidDays = payoutDays === undefined ? remaining : Math.min(remaining, Math.max(0, Number(payoutDays) || 0));
+    const ordWage = getActiveOrdWageForYearMonth(sourceYear, 11);
+    return { sourceYear, remaining, paidDays, ordWage, amount: Math.round(ordWage * 8 * paidDays) };
+  }
+
   function calculateYearMonthlySalaries(year, includeLeavePayout = true, payoutDays) {
     let extraOrdSum = 0;
     let totalAllowSum = 0;
@@ -6514,17 +6535,8 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     const h1Spec = buildHalf(h1BaseWage, yWageSpec.ordWageH1);
     const h2Spec = buildHalf(h2BaseWage, yWageSpec.ordWageH2, getOrdinaryTenureAllowance(year, 11));
 
-    const yrPrefix = `${year}-`;
-    let usedLeaveThroughDec = 0;
-    Object.keys(state.records).forEach(dateStr => {
-      if (!dateStr.startsWith(yrPrefix) || dateStr < (state.joinDate || '2025-05-19')) return;
-      const st = state.records[dateStr].status;
-      if (st === 'LEAVE') usedLeaveThroughDec += 1;
-      else if (st === 'HALF') usedLeaveThroughDec += 0.5;
-    });
-    const remainingLeaveDec = Math.max(0, getYearAnnualLeaveTotal(year) - usedLeaveThroughDec);
-    const paidDays = payoutDays === undefined ? remainingLeaveDec : Math.min(remainingLeaveDec, Math.max(0, Number(payoutDays) || 0));
-    const decLeaveAllowance = includeLeavePayout ? Math.round((getActiveOrdWageForYearMonth(year, 11) * 8) * paidDays) : 0;
+    const priorLeave = getPriorYearLeavePayout(year, payoutDays);
+    const janLeaveAllowance = includeLeavePayout ? priorLeave.amount : 0;
 
     // 급여 감면 한도는 지급월이 아니라 근무 귀속연도(1~12월)별로 누적한다.
     let smeUsedInYear = 0;
@@ -6539,7 +6551,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       const regularBonusPay = afterQuitMonth(year,m)?0:calcBonusForYearMonth(year, m, h1BaseWage, h2BaseWage, bonusPct);
       const extraBonusPay = afterQuitMonth(year,m)?0:getExtraBonusAmount(year, m);
       const mBonus = regularBonusPay + extraBonusPay;
-      const mLeave = m === 11 && !afterQuitMonth(year,m) ? decLeaveAllowance : 0;
+      const mLeave = m === 0 && !afterQuitMonth(year,m) ? janLeaveAllowance : 0;
       const hireDate = state.joinDate || '2025-05-19';
       const monthEndStr = `${year}-${String(m + 1).padStart(2, '0')}-${String(new Date(year, m + 1, 0).getDate()).padStart(2, '0')}`;
       const preHireMonth = monthEndStr < hireDate;
@@ -6570,8 +6582,8 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       fixedOrd,
       isBonusOn,
       bonusPct,
-      remainingLeaveDec,
-      decLeaveAllowance,
+      priorLeave,
+      janLeaveAllowance,
       totalSmeUsedInYear: smeUsedInYear,
       months
     };
@@ -6703,7 +6715,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     if (!box) return;
     const paidSnap = getPrevMonthPaidSalarySnapshot(currentYear, currentMonth);
     const prevLabel = formatPrevMonthLabel(currentYear, currentMonth);
-    const isPrevDec = paidSnap.workMonthIdx === 11; // 1월 수령 시 전년도 12월 연차정산(세전 합산·소득세 반영) 포함
+    const hasLeavePayout = paidSnap.workMonthIdx === 0 && paidSnap.leaveAllowancePay > 0;
     const marchAdj = paidSnap.marchRefundAdj;
     const marchRefundVal = marchAdj ? marchAdj.refundAmount : 0;
     const combinedNet = paidSnap.regularNetPay + marchRefundVal;
@@ -6712,13 +6724,13 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       ? `<span class="cal-mini-bonus">+상여${paidSnap.regularBonusPay === 0 && calManualPct > 0 ? `(${calManualPct}%)` : ''} ${paidSnap.bonusNetPay.toLocaleString()}원</span>`
       : '';
     const extraBonusBadge = '';
-    const decLeaveBadge = isPrevDec && paidSnap.leaveAllowancePay > 0
-      ? `<span class="cal-mini-bonus" style="background:#dcfce7; color:#15803d;">${prevLabel} 연차 ${paidSnap.leaveAllowancePay.toLocaleString()}원 합산과세</span>`
+    const decLeaveBadge = hasLeavePayout
+      ? `<span class="cal-mini-bonus" style="background:#dcfce7; color:#15803d;">전년도 연차 ${paidSnap.leaveAllowancePay.toLocaleString()}원 합산과세</span>`
       : '';
     const marchRefundBadge = marchAdj && marchRefundVal !== 0
       ? `<span class="cal-mini-bonus" style="background:${marchRefundVal >= 0 ? '#dbeafe' : '#fee2e2'}; color:${marchRefundVal >= 0 ? '#1d4ed8' : '#dc2626'};">${marchRefundVal >= 0 ? '+' : ''}연말정산 ${marchRefundVal.toLocaleString()}원</span>`
       : '';
-    const extraLabel = isPrevDec ? ` (${prevLabel}분·연차합산)` : (marchAdj && marchRefundVal !== 0 ? ` (${prevLabel}분·연말정산)` : ` (${prevLabel} 근무분)`);
+    const extraLabel = hasLeavePayout ? ` (${prevLabel}분·연차합산)` : (marchAdj && marchRefundVal !== 0 ? ` (${prevLabel}분·연말정산)` : ` (${prevLabel} 근무분)`);
     box.innerHTML = `
       <span class="cal-mini-pay-left">${currentMonth + 1}월 수령액${extraLabel}</span>
       <span class="cal-mini-pay-right">
@@ -7551,7 +7563,7 @@ function renderAnnualCalendar(){
       const selected = activeWork.year === currentYear && m === activeWork.monthIdx;
       const activeCls = selected ? ' class="active-month-row"' : '';
       const bonusActiveCls = selected ? ' class="bonus-sub-row active-month-row"' : ' class="bonus-sub-row"';
-      const decTag = m === 11 && mEntry.leavePay > 0 ? ' <span style="font-size:10px; color:var(--read-blue,#066af0);">(연차수당 포함)</span>' : '';
+      const decTag = m === 0 && mEntry.leavePay > 0 ? ' <span style="font-size:10px; color:var(--read-blue,#066af0);">(연차수당 포함)</span>' : '';
       const smeCapCellHtml = state.taxReduction90
         ? (mRes.taxRedActive
             ? `<td style="color:${mRes.remainingSmeCapAfterMonth === 0 ? 'var(--read-red,#dd1532)' : '#15803d'}; font-weight:700;">${mRes.remainingSmeCapAfterMonth.toLocaleString()}원<br/><span style="font-size:10px; font-weight:500; color:var(--sub);">(-${mRes.smeDiscountThisMonth.toLocaleString()})</span></td>`
@@ -7659,7 +7671,8 @@ function renderAnnualCalendar(){
     const curMonthEntry = workYearPack.months[workMonthIdx];
     const cur = curMonthEntry.res;
 
-    const isPrevDecMonth = workMonthIdx === 11; // 1월 지급 시 전년도 12월 연차정산(세전 합산 후 소득세·고용보험 공제) 포함
+    const isLeavePayoutMonth = workMonthIdx === 0 && cur.leaveAllowancePay > 0;
+    const priorLeave = workYearPack.priorLeave;
     // 2025년 5월은 4월 근무분이 존재하지 않으므로 해당 지급월은 빈 급여로 표시
     const isPreHireAprilPay = currentYear === 2025 && currentMonth === 4;
     const curMarchAdj = getMarchYearEndRefundAdjustment(currentYear, currentMonth);
@@ -7670,8 +7683,8 @@ function renderAnnualCalendar(){
 
     document.getElementById('salarySelectedMonthLabel').textContent = isPreHireAprilPay
       ? '2025년 5월 수령액 (입사 전 · 급여 없음)'
-      : (isPrevDecMonth
-          ? `${currentYear}년 1월 수령액 (${workMonthLabel} 급여+연차 합산과세 · 세후)`
+      : (isLeavePayoutMonth
+          ? `${currentYear}년 2월 수령액 (${workMonthLabel} 급여+연차 합산과세 · 세후)`
           : (curMarchAdj && curMarchRefund !== 0
               ? `${currentYear}년 3월 수령액 (2월 급여 + ${curMarchAdj.sourceYear}년 연말정산)`
               : `${currentYear}년 ${currentMonth + 1}월 수령액 (${workMonthLabel} 급여 · 상여 제외)`));
@@ -7681,7 +7694,7 @@ function renderAnnualCalendar(){
     document.getElementById('netPayDisplay').textContent = `${(isPreHireAprilPay ? 0 : displayNetTotal).toLocaleString()}원`;
     document.getElementById('grossPaySub').textContent = isPreHireAprilPay
       ? '입사일 2025년 5월 19일 · 4월 급여 없음'
-      : (isPrevDecMonth
+      : (isLeavePayoutMonth
       ? `${workMonthLabel} 급여 ${regularGrossExclLeave.toLocaleString()}원 + 연차 ${cur.leaveAllowancePay.toLocaleString()}원 = 세전 ${cur.regularGrossPay.toLocaleString()}원`
       : (curMarchAdj && curMarchRefund !== 0
           ? `2월분 세후: ${cur.regularNetPay.toLocaleString()}원 ${curMarchRefund >= 0 ? `+ 환급 ${curMarchRefund.toLocaleString()}원` : `- 추납 ${Math.abs(curMarchRefund).toLocaleString()}원`}`
@@ -7741,17 +7754,17 @@ function renderAnnualCalendar(){
       <div class="pay-line"><span>연장근무수당 (통상시급 × ${cur.extHoursTotal.toFixed(1)}h × 1.5)</span><span class="plus">+${cur.extPay.toLocaleString()}원</span></div>
       <div class="pay-line"><span>야간근무수당 (통상시급 × ${cur.totalNightCalcHours.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}h × 0.5)</span><span class="plus">+${cur.nightPay.toLocaleString()}원</span></div>
       <div class="pay-line"><span>특근수당 (통상시급 × ${cur.totalSpecialOtHours.toFixed(1)}h × 2.0)</span><span class="plus">+${cur.specialOtPay.toLocaleString()}원</span></div>
-      ${isPrevDecMonth ? `<div class="pay-line" style="background:#f0fdf4; border-radius:8px; padding:7px 8px; margin:4px 0;">
-        <span>${workMonthLabel} 연차수당 합산 (잔여 ${workMonthRemainingLeave}일 × 8h × ${workActiveSpec.ordWage.toLocaleString()}원 · 과세합산)</span>
+      ${isLeavePayoutMonth ? `<div class="pay-line" style="background:#f0fdf4; border-radius:8px; padding:7px 8px; margin:4px 0;">
+        <span>${priorLeave.sourceYear}년 연차수당 합산 (잔여 ${priorLeave.remaining}일 × 8h × ${priorLeave.ordWage.toLocaleString()}원 · 과세합산)</span>
         <span class="plus">+${cur.leaveAllowancePay.toLocaleString()}원</span>
       </div>` : `<div class="pay-line" style="background:#f8fafc; border-radius:8px; padding:7px 8px; margin:4px 0; color:var(--sub);">
-        <span>${workMonthLabel} 기준 잔여 연차수당 참고 (잔여 ${workMonthRemainingLeave}일 · 12월분 합산지급)</span>
+        <span>${workMonthLabel} 기준 잔여 연차수당 참고 (잔여 ${workMonthRemainingLeave}일 · 다음 해 2월 지급)</span>
         <span>${workMonthLeaveAllowance.toLocaleString()}원</span>
       </div>`}
       <div class="pay-line"><span>고정 통상수당 (월 정액)</span><span class="plus">+${fixedOrd.toLocaleString()}원</span></div>
       ${cur.tenureAllowance > 0 ? `<div class="pay-line"><span>근속수당 (월)</span><span class="plus">+${cur.tenureAllowance.toLocaleString()}원</span></div>` : ''}
       <div class="pay-line"><span>따로 받는 수당 합계</span><span class="plus">+${totalAllowSum.toLocaleString()}원</span></div>
-      <div class="pay-line bold"><span>${isPrevDecMonth ? '월급+연차 세전 합계 (소득세 계산기준 · 상여 제외)' : '월급 세전 총액 (상여 제외)'}</span><span>${cur.regularGrossPay.toLocaleString()}원</span></div>
+      <div class="pay-line bold"><span>${isLeavePayoutMonth ? '월급+연차 세전 합계 (소득세 계산기준 · 상여 제외)' : '월급 세전 총액 (상여 제외)'}</span><span>${cur.regularGrossPay.toLocaleString()}원</span></div>
       <div class="pay-line" style="margin-top:8px;"><span>국민연금 ${cur.useFixedIns ? '(고정기준)' : '(4.75%)'}</span><span class="deduct">-${cur.nps.toLocaleString()}원</span></div>
       <div class="pay-line"><span>건강보험 ${!cur.healthBilled ? '(미부과)' : cur.useFixedIns ? '(고정기준)' : `(${(getHealthSettlementRates(workYear).health * 100).toFixed(3)}%)`}</span><span class="deduct">-${cur.nhi.toLocaleString()}원</span></div>
       <div class="pay-line"><span>노인장기요양보험</span><span class="deduct">-${cur.ltc.toLocaleString()}원</span></div>
@@ -7769,7 +7782,7 @@ function renderAnnualCalendar(){
         <span>🧾 ${curMarchAdj.sourceYear}년 연말정산 ${curMarchRefund >= 0 ? '환급액' : '추가납부액'}${curMarchAdj.pensionPaid > 0 ? ` (연금·IRP 절세 +${curMarchAdj.actualPensionTaxSaved.toLocaleString()}원 포함)` : ''}</span>
         <span>${curMarchRefund >= 0 ? '+' : ''}${curMarchRefund.toLocaleString()}원</span>
       </div>` : ''}
-      <div class="pay-line bold" style="color:var(--read-blue,#066af0);"><span>${isPrevDecMonth ? '1월 총 수령액 (12월급여+연차 합산과세 세후)' : (curMarchAdj && curMarchRefund !== 0 ? '3월 총 수령액 (2월급여+연말정산)' : `${currentMonth + 1}월 총 수령액 (${workMonthLabel} 급여)`)}</span><span>${displayNetTotal.toLocaleString()}원</span></div>
+      <div class="pay-line bold" style="color:var(--read-blue,#066af0);"><span>${isLeavePayoutMonth ? '2월 총 수령액 (1월급여+연차 합산과세 세후)' : (curMarchAdj && curMarchRefund !== 0 ? '3월 총 수령액 (2월급여+연말정산)' : `${currentMonth + 1}월 총 수령액 (${workMonthLabel} 급여)`)}</span><span>${displayNetTotal.toLocaleString()}원</span></div>
       ${bonusSectionHtml}
     `;
 
@@ -7863,16 +7876,7 @@ function renderAnnualCalendar(){
     const h1Spec = buildHalf(h1BaseWage, yWageSpec.ordWageH1);
     const h2Spec = buildHalf(h2BaseWage, yWageSpec.ordWageH2, getOrdinaryTenureAllowance(year, 11));
 
-    const yrPrefix = `${year}-`;
-    let usedLeave = 0;
-    Object.keys(state.records).forEach(dateStr => {
-      if (!dateStr.startsWith(yrPrefix) || dateStr < (state.joinDate || '2025-05-19')) return;
-      const st = state.records[dateStr].status;
-      if (st === 'LEAVE') usedLeave += 1;
-      else if (st === 'HALF') usedLeave += 0.5;
-    });
-    const remainingLeave = Math.max(0, getYearAnnualLeaveTotal(year) - usedLeave);
-    const decLeaveAllowance = Math.round((getActiveOrdWageForYearMonth(year, 11) * 8) * remainingLeave);
+    const janLeaveAllowance = getPriorYearLeavePayout(year).amount;
 
     let fullYearGross = 0;
     const monthlyGrossArr = [];
@@ -7883,7 +7887,7 @@ function renderAnnualCalendar(){
       const monthOrdWage = getActiveOrdWageForYearMonth(year, m);
       const mSpec = { ...fallbackSpec, baseWageNum: monthBaseWage, monthlyBase209: monthBase209, ordWage: monthOrdWage };
       const mBonus = calcBonusForYearMonth(year, m, h1BaseWage, h2BaseWage, bonusPct) + getExtraBonusAmount(year, m);
-      const mLeave = m === 11 && !afterQuitMonth(year,m) ? decLeaveAllowance : 0;
+      const mLeave = m === 0 && !afterQuitMonth(year,m) ? janLeaveAllowance : 0;
       const hireDate = state.joinDate || '2025-05-19';
       const monthEndStr = `${year}-${String(m + 1).padStart(2, '0')}-${String(new Date(year, m + 1, 0).getDate()).padStart(2, '0')}`;
       const res = monthEndStr < hireDate
@@ -7893,7 +7897,7 @@ function renderAnnualCalendar(){
       fullYearGross += res.grossPay;
       monthlyGrossArr.push(res.grossPay);
     }
-    return { fullYearGross, monthlyGrossArr, decLeaveAllowance };
+    return { fullYearGross, monthlyGrossArr, janLeaveAllowance };
   }
 
   function renderSeverancePension() {
@@ -9489,7 +9493,7 @@ function ledgerPensionReceipt(year,monthIdx){
 
   function computeLedgerMonthDetail(year, monthIdx) {
     const snap = getPrevMonthPaidSalarySnapshot(year, monthIdx);
-    // 전월 급여 지급 기준: 1월에는 전년도 12월 연차정산이 세전에 합산·과세된 regularNetPay 반영, 상여 실수령, 3월 연말정산 환급/추납 포함
+    // 전월 급여 지급 기준: 2월에는 전년도 잔여 연차정산이 세전에 합산·과세된 regularNetPay 반영, 상여 실수령, 3월 연말정산 환급/추납 포함
     const marchRefundNet = snap.marchRefundPay || 0;
     const salaryIncome = snap.regularNetPay + snap.bonusNetPay + marchRefundNet;
 
