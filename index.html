@@ -3323,7 +3323,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
         <div class="mc-wallet-total">
           <div class="mc-hero-top">이번 달 예상 현금저축</div>
           <strong id="mcSavings" class="mc-big">0원</strong>
-          <div class="mc-wallet-caption"><span class="mc-pill" id="mcSaveModeLabel">급여 자동 연동</span></div>
+          <div class="mc-wallet-caption"><button type="button" class="mc-pill mc-saving-shortcut" onclick="mcJumpSavingPlan()" aria-label="저축 설정 바로가기"><span id="mcSaveModeLabel">급여 자동 연동</span> ›</button></div>
         </div>
         <div class="mc-wallet-total mc-wallet-cumulative" title="선택 월까지의 현금저축 합계 (투자·연금 제외)">
           <div class="mc-hero-top">총 누적 현금저축</div>
@@ -3433,6 +3433,9 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <div class="mc-section-title"><h3>생활비 설정</h3><button type="button" class="mc-close" onclick="mcClose('mcLivingDialog')" aria-label="닫기">×</button></div>
     <p id="mcLivingMonth" class="mc-muted"></p>
     <label>월 생활비 (원)<input id="mcLivingAmount" type="number" min="0" max="999999999999" step="1" inputmode="numeric" required oninput="mcPreviewLiving()" placeholder="0"></label>
+    <div class="mc-saving-quick" aria-label="생활비 빠른 입력">
+      <button type="button" onclick="mcSavingQuick('mcLivingAmount',0)">초기화</button><button type="button" onclick="mcSavingQuick('mcLivingAmount',50000)">+5만</button><button type="button" onclick="mcSavingQuick('mcLivingAmount',100000)">+10만</button><button type="button" onclick="mcSavingQuick('mcLivingAmount',500000)">+50만</button>
+    </div>
     <div class="mc-simple-choice" role="group" aria-label="생활비 적용 범위">
       <button type="button" id="mcLivingMonthOnly" aria-pressed="true" onclick="mcLivingScope('month')">이번 달만</button>
       <button type="button" id="mcLivingFuture" aria-pressed="false" onclick="mcLivingScope('future')">이번 달부터 계속</button>
@@ -3440,6 +3443,23 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
     <p class="mc-muted" id="mcLivingScopeNote"></p>
     <div class="mc-living-preview"><small>변경 후 예상 현금저축</small><b id="mcLivingPreview" class="mc-blue">—</b></div>
     <div class="mc-actions"><button type="button" class="mc-btn" onclick="mcClose('mcLivingDialog')">취소</button><button type="submit" class="mc-btn mc-primary">저장</button></div>
+  </form>
+</dialog>
+<dialog id="mcSavingAmountDialog" class="mc-dialog">
+  <form onsubmit="mcSaveSavingAmount(event)">
+    <div class="mc-section-title"><h3 id="mcSavingAmountTitle">금액 설정</h3><button type="button" class="mc-close" onclick="mcClose('mcSavingAmountDialog')" aria-label="닫기">×</button></div>
+    <p id="mcSavingAmountMonth" class="mc-muted"></p>
+    <label>금액 (원)<input id="mcSavingAmountInput" type="number" min="0" max="999999999999" step="1" inputmode="numeric" required placeholder="0" oninput="mcPreviewSavingAmount()"></label>
+    <div class="mc-saving-quick" aria-label="금액 빠른 입력">
+      <button type="button" onclick="mcSavingQuick('mcSavingAmountInput',0)">초기화</button><button type="button" onclick="mcSavingQuick('mcSavingAmountInput',50000)">+5만</button><button type="button" onclick="mcSavingQuick('mcSavingAmountInput',100000)">+10만</button><button type="button" onclick="mcSavingQuick('mcSavingAmountInput',500000)">+50만</button>
+    </div>
+    <div class="mc-simple-choice" id="mcSavingAmountScopes" role="group" aria-label="목표 저축 적용 범위">
+      <button type="button" id="mcSavingAmountMonthOnly" aria-pressed="true" onclick="mcSavingAmountScope('month')">이번 달만</button>
+      <button type="button" id="mcSavingAmountFuture" aria-pressed="false" onclick="mcSavingAmountScope('future')">이번 달부터 계속</button>
+    </div>
+    <div class="mc-living-preview"><small>변경 후 예상 현금저축</small><b id="mcSavingAmountPreview" class="mc-blue">—</b></div>
+    <p class="mc-muted" id="mcSavingAmountNote" aria-live="polite"></p>
+    <div class="mc-actions"><button type="button" class="mc-btn" onclick="mcClose('mcSavingAmountDialog')">취소</button><button type="submit" class="mc-btn mc-primary">저장</button></div>
   </form>
 </dialog>
 <dialog id="mcSymbolColorDialog" class="mc-dialog">
@@ -3724,7 +3744,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 </div>
 </div>
 <!-- 선택 월 수입 · 고정지출 · 잔여 · 저축 요약 -->
-<div class="card" data-mc-page="home"><details id="mcPlan"><summary class="mc-fold">저축 방식 · 추가 수입</summary>
+<div class="card" data-mc-page="home"><details id="mcPlan"><summary class="mc-fold">저축 설정</summary>
 <div class="card-title">
 <span>💳 <span id="ledgerMonthTitle">2026년 12월</span> 가계부 현금흐름</span>
 <span style="font-size:11px; color:#0f766e; font-weight:700;">급여계산기 자동연동</span>
@@ -3755,40 +3775,29 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <div class="ledger-stat-val" id="ledgerMonthActualSaveVal" style="color:var(--read-blue,#066af0);">0원</div>
 </div>
 </div>
-<!-- 이번달 저축액 및 생활비(용돈) 설정 -->
-<div class="form-row" style="padding:8px 0;">
-<div class="form-label">
-          이번달 저축 방식
-          <span class="form-sub">남은 돈 전액 저축 또는 생활비 제외 후 저축·목표저축 선택</span>
+<!-- Quick savings controls: existing month fields retained for compatibility. -->
+<div class="mc-saving-settings">
+  <div class="mc-saving-heading">저축 방식</div>
+  <div class="mc-saving-modes" role="group" aria-label="저축 방식">
+    <button type="button" data-saving-mode="REMAIN_ALL" aria-pressed="false" onclick="mcSetSavingMode('REMAIN_ALL')">전액 저축</button>
+    <button type="button" data-saving-mode="AFTER_LIVING" aria-pressed="false" onclick="mcSetSavingMode('AFTER_LIVING')">생활비 제외</button>
+    <button type="button" data-saving-mode="FIXED_TARGET" aria-pressed="false" onclick="mcSetSavingMode('FIXED_TARGET')">목표 저축</button>
+  </div>
+  <select id="ledgerSaveMode" hidden aria-hidden="true" tabindex="-1"><option value="REMAIN_ALL">전액 저축</option><option value="AFTER_LIVING">생활비 제외</option><option value="FIXED_TARGET">목표 저축</option></select>
+  <div id="ledgerLivingCostRow" style="display:none">
+    <input id="ledgerLivingCostInput" type="number" hidden/>
+    <button type="button" class="mc-saving-field" onclick="mcOpenLiving()"><span>생활비</span><b id="mcSavingLivingVal">0원</b><span class="mc-saving-chevron">›</span></button>
+  </div>
+  <div id="ledgerTargetSaveRow" style="display:none">
+    <input id="ledgerTargetSaveInput" type="number" hidden/>
+    <button type="button" class="mc-saving-field" onclick="mcOpenSavingAmount('target')"><span>목표 저축액</span><b id="mcSavingTargetVal">0원</b><span class="mc-saving-chevron">›</span></button>
+  </div>
+  <input id="ledgerExtraIncomeInput" type="number" hidden/>
+  <button type="button" class="mc-saving-field" onclick="mcOpenSavingAmount('extra')"><span>추가 수입</span><b id="mcSavingExtraVal">0원</b><span class="mc-saving-chevron">›</span></button>
+  <div class="mc-saving-result"><span>예상 현금저축</span><b id="mcSavingActualVal">0원</b></div>
+  <div class="mc-saving-balance" id="mcSavingBalance" hidden></div>
 </div>
-<select id="ledgerSaveMode" onchange="saveLedgerMonthPlan()" style="width:155px;">
-<option value="REMAIN_ALL">남은 돈 전액 저축</option>
-<option value="AFTER_LIVING">남은 돈 − 생활비</option>
-<option value="FIXED_TARGET">매월 목표액 저축</option>
-</select>
-</div>
-<div class="form-row" id="ledgerLivingCostRow" style="display:none; padding:8px 0;">
-<div class="form-label">
-          월 변동 생활비·용돈 차감액 (원)
-          <span class="form-sub">고정지출 외 이번달 쓸 생활비를 빼고 나머지를 저축</span>
-</div>
-<input id="ledgerLivingCostInput" oninput="saveLedgerMonthPlan()" placeholder="0" type="number" hidden/><button type="button" class="mc-btn" onclick="mcOpenLiving()">생활비 설정 ›</button>
-</div>
-<div class="form-row" id="ledgerTargetSaveRow" style="display:none; padding:8px 0;">
-<div class="form-label">
-          이번달 목표 저축액 (원)
-          <span class="form-sub">적금·투자 등 이번달 저축할 금액 직접 지정</span>
-</div>
-<input id="ledgerTargetSaveInput" oninput="saveLedgerMonthPlan()" placeholder="0" type="number"/>
-</div>
-<div class="form-row" style="padding:8px 0;">
-<div class="form-label">
-          추가 수입 · 보너스 · 환급금 (원, 선택)
-          <span class="form-sub">연말정산 환급, 부수입 등 이번달 추가 입금액</span>
-</div>
-<input id="ledgerExtraIncomeInput" oninput="saveLedgerMonthPlan()" placeholder="0" type="number"/>
-</div>
-<div class="ledger-flow-bar" id="ledgerMonthSummaryBar" style="margin-top:8px;"></div></details>
+<details class="mc-saving-calculation"><summary>계산 내역 보기</summary><div class="ledger-flow-bar" id="ledgerMonthSummaryBar" style="margin-top:6px;"></div></details></details>
 </div>
 <!-- 개인연금(연금저축) & IRP 누적 적립액 계산기 -->
 <div class="card" data-simple-hide="true" data-mc-page="assets" hidden>
@@ -9460,14 +9469,21 @@ function renderAnnualCalendar(){
     }
     return latest;
   }
+  function mcTargetRuleFor(ledger,ym){
+    let latest=null;
+    for(const rule of Array.isArray(ledger.targetBudgetRules)?ledger.targetBudgetRules:[]){
+      if(mcLivingRuleValid(rule)&&rule.startYm<=ym&&(!latest||rule.startYm>=latest.startYm))latest=rule;
+    }
+    return latest;
+  }
   function getMonthLedgerPlan(year, monthIdx) {
     const ledger = ensureLedgerState();
     const ymKey = getYmKey(year, monthIdx);
-    const saved = ledger.monthlyPlans[ymKey] || {},rule=mcLivingRuleFor(ledger,ymKey);
+    const saved = ledger.monthlyPlans[ymKey] || {},rule=mcLivingRuleFor(ledger,ymKey),targetRule=mcTargetRuleFor(ledger,ymKey);
     return {
-      saveMode: saved.saveMode || (rule?(rule.amount?'AFTER_LIVING':'REMAIN_ALL'):ledger.defaultSaveMode) || 'REMAIN_ALL',
+      saveMode: saved.saveMode || (ledger.defaultSaveMode === 'FIXED_TARGET' ? 'FIXED_TARGET' : (rule?(rule.amount?'AFTER_LIVING':'REMAIN_ALL'):ledger.defaultSaveMode)) || 'REMAIN_ALL',
       livingCost: saved.livingCost !== undefined ? Number(saved.livingCost) : (rule?rule.amount:(Number(ledger.defaultLivingCost) || 0)),
-      targetSave: saved.targetSave !== undefined ? Number(saved.targetSave) : (Number(ledger.defaultTargetSave) || 0),
+      targetSave: saved.targetSave !== undefined ? Number(saved.targetSave) : (targetRule?targetRule.amount:(Number(ledger.defaultTargetSave) || 0)),
       extraIncome: Number(saved.extraIncome) || 0
     };
   }
@@ -9490,6 +9506,22 @@ function ledgerPensionReceipt(year,monthIdx){
  result[k]=t<end+n?Math.max(0,Math.round(gross*(1-tax/100))):0;
  } result.total=result.sav+result.irp+result.dc;return result;
 }
+
+  // Living expenses and the savings target are separate. A target is a ceiling, not fictitious income.
+  function calculateLedgerCashPlan(availableBeforeLiving, plan) {
+    const fixedTarget = plan.saveMode === 'FIXED_TARGET';
+    const variableSpend = plan.saveMode === 'REMAIN_ALL' ? 0 : Math.max(0, Number(plan.livingCost) || 0);
+    const availableAfterLiving = availableBeforeLiving - variableSpend;
+    const target = Math.max(0, Number(plan.targetSave) || 0);
+    const actualSavings = fixedTarget ? Math.min(target, availableAfterLiving) : availableAfterLiving;
+    return {
+      variableSpend,
+      actualSavings,
+      availableAfterLiving,
+      targetShortfall: fixedTarget ? Math.max(0, target - actualSavings) : 0,
+      unallocatedCash: fixedTarget ? Math.max(0, availableAfterLiving - actualSavings) : 0
+    };
+  }
 
   function computeLedgerMonthDetail(year, monthIdx) {
     const snap = getPrevMonthPaidSalarySnapshot(year, monthIdx);
@@ -9526,18 +9558,7 @@ function ledgerPensionReceipt(year,monthIdx){
     // 현금 저축에서 차감되는 투자 유출액 (투자항목 + 연금분리체크 시 연금납입액)
     const totalCashInvestOutflow = customInvestTotal + monthlyPensionOutflow;
 
-    let actualSavings = 0;
-    let variableSpend = 0;
-    if (plan.saveMode === 'REMAIN_ALL') {
-      actualSavings = afterFixedRemain - totalCashInvestOutflow;
-      variableSpend = 0;
-    } else if (plan.saveMode === 'AFTER_LIVING') {
-      variableSpend = Math.max(0, plan.livingCost);
-      actualSavings = afterFixedRemain - totalCashInvestOutflow - variableSpend;
-    } else if (plan.saveMode === 'FIXED_TARGET') {
-      actualSavings = plan.targetSave;
-      variableSpend = Math.max(0, afterFixedRemain - totalCashInvestOutflow - actualSavings);
-    }
+    const cashPlan = calculateLedgerCashPlan(afterFixedRemain - totalCashInvestOutflow, plan);
 
     return {
       year,
@@ -9559,8 +9580,7 @@ function ledgerPensionReceipt(year,monthIdx){
       afterFixedRemain,
       monthlyPensionOutflow,
       plan,
-      variableSpend,
-      actualSavings
+      ...cashPlan
     };
   }
 
@@ -10240,7 +10260,7 @@ function ledgerPensionReceipt(year,monthIdx){
     const ymKey = getYmKey(currentYear, currentMonth);
     const saveMode = document.getElementById('ledgerSaveMode').value || 'REMAIN_ALL';
     const livingCost = Math.max(0, Number(document.getElementById('ledgerLivingCostInput').value) || 0);
-    const targetSave = Number(document.getElementById('ledgerTargetSaveInput').value) || 0;
+    const targetSave = Math.max(0, Number(document.getElementById('ledgerTargetSaveInput').value) || 0);
     const extraIncome = Math.max(0, Number(document.getElementById('ledgerExtraIncomeInput').value) || 0);
 
     ledger.monthlyPlans[ymKey] = {
@@ -10250,7 +10270,7 @@ function ledgerPensionReceipt(year,monthIdx){
       extraIncome
     };
     ledger.defaultSaveMode = saveMode;
-    if (saveMode === 'AFTER_LIVING') ledger.defaultLivingCost = livingCost;
+    if (saveMode !== 'REMAIN_ALL') ledger.defaultLivingCost = livingCost;
     if (saveMode === 'FIXED_TARGET') ledger.defaultTargetSave = targetSave;
 
     persistState();
@@ -10786,7 +10806,7 @@ function ledgerPensionReceipt(year,monthIdx){
 
     const livingRow = document.getElementById('ledgerLivingCostRow');
     const targetRow = document.getElementById('ledgerTargetSaveRow');
-    livingRow.style.display = curDetail.plan.saveMode === 'AFTER_LIVING' ? 'flex' : 'none';
+    livingRow.style.display = curDetail.plan.saveMode !== 'REMAIN_ALL' ? 'flex' : 'none';
     targetRow.style.display = curDetail.plan.saveMode === 'FIXED_TARGET' ? 'flex' : 'none';
 
     const livingInp = document.getElementById('ledgerLivingCostInput');
@@ -10795,6 +10815,7 @@ function ledgerPensionReceipt(year,monthIdx){
     if (document.activeElement !== livingInp) livingInp.value = curDetail.plan.livingCost || '';
     if (document.activeElement !== targetInp) targetInp.value = curDetail.plan.targetSave || '';
     if (document.activeElement !== extraInp) extraInp.value = curDetail.plan.extraIncome || '';
+    mcRenderSavingControls(curDetail);
 
     document.getElementById('ledgerMonthSummaryBar').innerHTML = `
       <div class="ledger-flow-row">
@@ -10824,6 +10845,13 @@ function ledgerPensionReceipt(year,monthIdx){
         <span style="color:var(--sub);">생활비·자유지출 차감</span>
         <strong style="color:#d97706;">-${curDetail.variableSpend.toLocaleString()}원</strong>
       </div>` : ''}
+      ${curDetail.plan.saveMode === 'FIXED_TARGET' ? `
+      <div class="ledger-flow-row">
+        <span style="color:var(--sub);">목표 저축액</span>
+        <strong>${Math.max(0,curDetail.plan.targetSave).toLocaleString()}원</strong>
+      </div>
+      ${curDetail.targetShortfall > 0 ? `<div class="ledger-flow-row"><span>목표 저축 부족액</span><strong style="color:var(--read-red,#dd1532);">${curDetail.targetShortfall.toLocaleString()}원</strong></div>` : ''}
+      ${curDetail.unallocatedCash > 0 ? `<div class="ledger-flow-row"><span>목표저축 후 남는 돈 (미배정)</span><strong>${curDetail.unallocatedCash.toLocaleString()}원</strong></div>` : ''}` : ''}
       <div class="ledger-flow-row" style="border-top:1px solid var(--border); padding-top:6px;">
         <span style="font-weight:800; color:var(--read-blue,#066af0);">${currentMonth + 1}월 순수 현금저축 적립액</span>
         <strong style="color:${curDetail.actualSavings >= 0 ? 'var(--read-blue,#066af0)' : 'var(--read-red,#dd1532)'}; font-size:14.5px;">${curDetail.actualSavings > 0 ? '+' : ''}${curDetail.actualSavings.toLocaleString()}원</strong>
@@ -13073,9 +13101,9 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
       : currentYear+'년 '+(currentMonth+1)+'월까지';
     mc$('mcIncome').textContent=mcWon(d.totalIncome);const pi=d.pensionReceipt,piEl=mc$('mcPensionIncomeDetail');if(piEl)piEl.textContent=pi?.total?['개인연금 '+mcWon(pi.sav),'IRP '+mcWon(pi.irp),'퇴직연금 '+mcWon(pi.dc),'연금 합계 '+mcWon(pi.total)+' (세후 추정)'].join('\n'):'';mc$('mcExpense').textContent=mcWon(d.fixedExpenseTotal);mc$('mcInvest').textContent=mcWon(d.totalMonthlyInvest);mc$('mcLiving').textContent=mcWon(d.variableSpend);
     const cashInvest=d.customInvestTotal+d.monthlyPensionOutflow;
-    const gap=d.totalIncome-d.fixedExpenseTotal-cashInvest-d.variableSpend-d.actualSavings;
-    mc$('mcBalanceWarning').textContent=gap<0?'목표 저축까지 반영하면 '+mcWon(-gap)+' 부족해요.':d.actualSavings<0?'예상 지출이 수입을 초과해요.':'예상 급여 · 고정비·투자 계획 자동 연동'+(d.monthlyPensionContrib>d.monthlyPensionOutflow?' · 연금 별도 납입':'');
-    const flow=[{label:'고정지출 (차감 후)',amount:d.fixedExpenseTotal,color:'rose'},{label:'투자·연금 현금 차감',amount:cashInvest,color:'green'},{label:'생활비',amount:d.variableSpend,color:'yellow'},{label:mode==='FIXED_TARGET'?'목표 현금저축':'예상 현금저축',amount:d.actualSavings,color:'blue'}];
+    mc$('mcBalanceWarning').textContent=d.targetShortfall>0?'목표 저축까지 '+mcWon(d.targetShortfall)+' 부족해요.':d.actualSavings<0?'예상 지출이 수입을 초과해요.':d.unallocatedCash>0?'목표 저축 후 미배정 잔액 '+mcWon(d.unallocatedCash):'예상 급여 · 고정비·투자 계획 자동 연동'+(d.monthlyPensionContrib>d.monthlyPensionOutflow?' · 연금 별도 납입':'');
+    const flow=[{label:'고정지출 (차감 후)',amount:d.fixedExpenseTotal,color:'rose'},{label:'투자·연금 현금 차감',amount:cashInvest,color:'green'},{label:'생활비',amount:d.variableSpend,color:'yellow'},{label:'예상 현금저축',amount:d.actualSavings,color:'blue'}];
+    if(d.unallocatedCash>0)flow.push({label:'미배정 잔액',amount:d.unallocatedCash,color:'gray'});
     mcBar(mc$('mcFlowBar'),flow);mc$('mcAllocationSummary').innerHTML=mcSummaryRows(flow);
     mc$('mcHomeFixed').innerHTML=mcSummaryRows(mcHomeEntries('fixed',d.activeExpenseOnly));
     mc$('mcHomeInvest').innerHTML=mcSummaryRows(mcHomeEntries('invest',d.activeInvestItems));
@@ -13150,12 +13178,95 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     const input=mc$(section==='fixed'?'mcFixedSearch':'mcInvestSearch');
     if(input?.value){input.value='';mcRenderLists();}
   }
+  function mcJumpSavingPlan(){
+    if(mcPageName!=='home')mcPage('home');
+    const el=mc$('mcPlan');el.open=true;
+    requestAnimationFrame(()=>el.scrollIntoView({block:'start',behavior:'smooth'}));
+  }
+  function mcRenderSavingControls(d){
+    document.querySelectorAll('#mcPlan [data-saving-mode]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.savingMode===d.plan.saveMode)));
+    mc$('mcSavingLivingVal').textContent=mcWon(d.plan.livingCost);
+    mc$('mcSavingTargetVal').textContent=mcWon(d.plan.targetSave);
+    mc$('mcSavingExtraVal').textContent=mcWon(d.plan.extraIncome);
+    mc$('mcSavingActualVal').textContent=mcWon(d.actualSavings);
+    mc$('mcSavingActualVal').classList.toggle('mc-red',d.actualSavings<0);
+    const note=mc$('mcSavingBalance');
+    note.textContent=d.targetShortfall>0?'목표까지 '+mcWon(d.targetShortfall)+' 부족':d.unallocatedCash>0?'목표저축 후 남는 돈 '+mcWon(d.unallocatedCash):d.actualSavings<0?'지출이 수입보다 '+mcWon(-d.actualSavings)+' 많아요.':'';
+    note.hidden=!note.textContent;
+    note.classList.toggle('mc-red',d.targetShortfall>0||d.actualSavings<0);
+  }
+  function mcSetSavingMode(mode){
+    if(!['REMAIN_ALL','AFTER_LIVING','FIXED_TARGET'].includes(mode))return;
+    const prior=getMonthLedgerPlan(currentYear,currentMonth);
+    if(prior.saveMode===mode)return;
+    const before=mcBegin(),l=ensureLedgerState(),ym=mcYM();
+    l.monthlyPlans[ym]={...prior,...(l.monthlyPlans[ym]||{}),saveMode:mode};
+    // Retain the old default-mode behaviour; amounts are edited separately.
+    l.defaultSaveMode=mode;
+    mcCommit(before,'저축 방식을 변경했어요.');
+  }
+  function mcSavingQuick(id,delta){
+    if(id!=='mcLivingAmount'&&id!=='mcSavingAmountInput')return;
+    const el=mc$(id);
+    el.value=delta===0?0:Math.min(999999999999,Math.max(0,Number(el.value)||0)+delta);
+    if(id==='mcLivingAmount')mcPreviewLiving();else mcPreviewSavingAmount();
+  }
+  let mcSavingAmountEdit=null;
+  function mcOpenSavingAmount(kind){
+    if(kind!=='target'&&kind!=='extra')return;
+    const p=getMonthLedgerPlan(currentYear,currentMonth);
+    mcSavingAmountEdit={kind,ym:mcYM(),scope:'month'};
+    mc$('mcSavingAmountTitle').textContent=kind==='target'?'목표 저축액':'추가 수입';
+    mc$('mcSavingAmountMonth').textContent=currentYear+'년 '+(currentMonth+1)+'월';
+    mc$('mcSavingAmountInput').value=Math.max(0,kind==='target'?p.targetSave:p.extraIncome);
+    mc$('mcSavingAmountScopes').hidden=kind!=='target';
+    mcSavingAmountScope('month');
+    mc$('mcSavingAmountDialog').showModal();
+    mc$('mcSavingAmountInput').focus();
+  }
+  function mcSavingAmountScope(scope){
+    if(!mcSavingAmountEdit)return;
+    mcSavingAmountEdit.scope=scope==='future'&&mcSavingAmountEdit.kind==='target'?'future':'month';
+    mc$('mcSavingAmountMonthOnly').setAttribute('aria-pressed',String(mcSavingAmountEdit.scope==='month'));
+    mc$('mcSavingAmountFuture').setAttribute('aria-pressed',String(mcSavingAmountEdit.scope==='future'));
+    mcPreviewSavingAmount();
+  }
+  function mcPreviewSavingAmount(){
+    const edit=mcSavingAmountEdit;
+    if(!edit||edit.ym!==mcYM())return;
+    const raw=mc$('mcSavingAmountInput').value,amount=Number(raw),el=mc$('mcSavingAmountPreview'),note=mc$('mcSavingAmountNote');
+    if(raw===''||!Number.isSafeInteger(amount)||amount<0||amount>999999999999){el.textContent='—';note.textContent='';return;}
+    const d=computeLedgerMonthDetail(currentYear,currentMonth),target=edit.kind==='target';
+    const available=d.totalIncome-d.fixedExpenseTotal-d.customInvestTotal-d.monthlyPensionOutflow+(target?0:amount-d.extraIncome);
+    const plan=target?{...d.plan,targetSave:amount}:d.plan;
+    const r=calculateLedgerCashPlan(available,plan);
+    el.textContent=mcWon(r.actualSavings);el.classList.toggle('mc-red',r.actualSavings<0);el.classList.toggle('mc-blue',r.actualSavings>=0);
+    note.textContent=r.targetShortfall>0?'목표까지 '+mcWon(r.targetShortfall)+' 부족해요.':r.unallocatedCash>0?'미배정 잔액 '+mcWon(r.unallocatedCash):edit.scope==='future'?'이전 달과 생활비·추가 수입은 유지돼요.':'선택한 달에만 적용해요.';
+  }
+  function mcSaveSavingAmount(event){
+    event.preventDefault();
+    const edit=mcSavingAmountEdit;
+    if(!edit||edit.ym!==mcYM()){mcClose('mcSavingAmountDialog');showToast('선택한 달이 바뀌었어요. 다시 열어 주세요.');return;}
+    const raw=mc$('mcSavingAmountInput').value,amount=Number(raw);
+    if(raw===''||!Number.isSafeInteger(amount)||amount<0||amount>999999999999){showToast('0원 이상 올바른 금액을 입력해 주세요.');return;}
+    const before=mcBegin(),l=ensureLedgerState(),ym=mcYM(),prior=getMonthLedgerPlan(currentYear,currentMonth);
+    const target=edit.kind==='target',key=target?'targetSave':'extraIncome';
+    if(target&&edit.scope==='future'){
+      l.targetBudgetRules=[...(Array.isArray(l.targetBudgetRules)?l.targetBudgetRules:[]).filter(rule=>mcLivingRuleValid(rule)&&rule.startYm<ym),{startYm:ym,amount}];
+      for(const m of Object.keys(l.monthlyPlans)){
+        if(/^\d{4}-(0[1-9]|1[0-2])$/.test(m)&&m>=ym)l.monthlyPlans[m]={...(l.monthlyPlans[m]||{}),targetSave:amount};
+      }
+    }
+    l.monthlyPlans[ym]={...prior,...(l.monthlyPlans[ym]||{}),[key]:amount};
+    mcClose('mcSavingAmountDialog');mcSavingAmountEdit=null;
+    mcCommit(before,target?'목표 저축액을 저장했어요.':'추가 수입을 저장했어요.');
+  }
   let mcLivingEdit=null;
   function mcOpenLiving(){
     const d=computeLedgerMonthDetail(currentYear,currentMonth);
     mcLivingEdit={ym:mcYM(),scope:'month'};
     mc$('mcLivingMonth').textContent=currentYear+'년 '+(currentMonth+1)+'월 · 고정지출과 별도로 차감할 생활비';
-    mc$('mcLivingAmount').value=Math.max(0,Number(d.variableSpend)||0);
+    mc$('mcLivingAmount').value=Math.max(0,Number(d.plan.livingCost)||0);
     mcLivingScope('month');
     mc$('mcLivingDialog').showModal();mc$('mcLivingAmount').focus();
   }
@@ -13165,8 +13276,8 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     mc$('mcLivingMonthOnly').setAttribute('aria-pressed',String(mcLivingEdit.scope==='month'));
     mc$('mcLivingFuture').setAttribute('aria-pressed',String(mcLivingEdit.scope==='future'));
     mc$('mcLivingScopeNote').textContent=mcLivingEdit.scope==='future'
-      ?'선택한 달부터 이후의 생활비와 저축 방식을 변경해요. 이전 달과 추가 수입은 유지돼요.'
-      :'선택한 달만 생활비를 차감하고 남은 돈은 현금저축으로 계산해요.';
+      ?'선택한 달부터 생활비를 적용해요. 기존 목표저축 방식과 목표액은 유지돼요.'
+      :'선택한 달만 생활비를 변경해요. 목표저축 설정은 유지돼요.';
     mcPreviewLiving();
   }
   function mcPreviewLiving(){
@@ -13174,7 +13285,8 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     const raw=mc$('mcLivingAmount').value,amount=Number(raw),el=mc$('mcLivingPreview');
     if(raw===''||!Number.isSafeInteger(amount)||amount<0||amount>999999999999){el.textContent='—';return;}
     const d=computeLedgerMonthDetail(currentYear,currentMonth);
-    const result=d.totalIncome-d.fixedExpenseTotal-d.customInvestTotal-d.monthlyPensionOutflow-amount;
+    const mode=d.plan.saveMode==='FIXED_TARGET'?'FIXED_TARGET':amount>0?'AFTER_LIVING':'REMAIN_ALL';
+    const result=calculateLedgerCashPlan(d.totalIncome-d.fixedExpenseTotal-d.customInvestTotal-d.monthlyPensionOutflow,{...d.plan,saveMode:mode,livingCost:amount}).actualSavings;
     el.textContent=mcWon(result);el.classList.toggle('mc-red',result<0);el.classList.toggle('mc-blue',result>=0);
   }
   function mcSaveLiving(event){
@@ -13182,14 +13294,20 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     if(!mcLivingEdit||mcLivingEdit.ym!==mcYM()){mcClose('mcLivingDialog');showToast('선택한 달이 바뀌었어요. 다시 열어 주세요.');return;}
     const raw=mc$('mcLivingAmount').value,amount=Number(raw);
     if(raw===''||!Number.isSafeInteger(amount)||amount<0||amount>999999999999){showToast('0원 이상 올바른 금액을 입력해 주세요.');return;}
-    const before=mcBegin(),l=ensureLedgerState(),ym=mcYM(),mode=amount>0?'AFTER_LIVING':'REMAIN_ALL',prior=getMonthLedgerPlan(currentYear,currentMonth);
+    const before=mcBegin(),l=ensureLedgerState(),ym=mcYM(),prior=getMonthLedgerPlan(currentYear,currentMonth);
+    const modeFor=p=>p.saveMode==='FIXED_TARGET'?'FIXED_TARGET':amount>0?'AFTER_LIVING':'REMAIN_ALL';
+    const mode=modeFor(prior);
     if(mcLivingEdit.scope==='future'){
       const old=(Array.isArray(l.livingBudgetRules)?l.livingBudgetRules:[]).filter(rule=>mcLivingRuleValid(rule)&&rule.startYm<ym);
       l.livingBudgetRules=[...old,{startYm:ym,amount}];
       // Update only living and saving-mode fields of explicitly saved future months.
       // Income, target values, other plan properties and older months are unchanged.
       for(const key of Object.keys(l.monthlyPlans)){
-        if(/^\d{4}-(0[1-9]|1[0-2])$/.test(key)&&key>=ym)l.monthlyPlans[key]={...(l.monthlyPlans[key]||{}),saveMode:mode,livingCost:amount};
+        if(/^\d{4}-(0[1-9]|1[0-2])$/.test(key)&&key>=ym){
+          const [y,m]=key.split('-').map(Number);
+          const saved=l.monthlyPlans[key]||{};
+          l.monthlyPlans[key]={...saved,saveMode:modeFor(getMonthLedgerPlan(y,m-1)),livingCost:amount};
+        }
       }
     }
     l.monthlyPlans[ym]={...prior,...(l.monthlyPlans[ym]||{}),saveMode:mode,livingCost:amount};
@@ -17693,6 +17811,29 @@ html[data-theme="dark"] body #tab-calendar #calendarGrid .cal-cell .ot-available
 }
 html[data-theme] body #tab-calendar #annualCalendar .annual-day.ot-available{outline:1px dashed var(--finance-blue,#2563eb)!important;outline-offset:-1px}
 #annualCalendar .annual-legend .ot-available-legend{box-sizing:border-box;display:inline-block;width:10px;height:10px;border:1px dashed var(--finance-blue,#2563eb);border-radius:3px;background:transparent}
+</style>
+<style id="mc-saving-easy-final">
+html[data-theme] body #tab-ledger #mcPlan [hidden],html[data-theme] body #tab-ledger #mcSavingAmountDialog [hidden]{display:none!important}
+html[data-theme] body #tab-ledger .mc-saving-shortcut{cursor:pointer;font:inherit;display:inline-flex;gap:3px;align-items:center;border:0}
+#tab-ledger #mcPlan{scroll-margin-top:120px}
+#tab-ledger .mc-saving-settings{display:flex;flex-direction:column;gap:5px}
+#tab-ledger .mc-saving-heading{font-size:12px;font-weight:700;color:var(--mc-text)}
+#tab-ledger .mc-saving-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:2px 0 5px;padding:3px;background:var(--mc-soft);border-radius:10px}
+html[data-theme] body #tab-ledger .mc-saving-modes button{font-size:12px;line-height:1.3;font-weight:650;min-height:38px;min-width:0;border:0!important;border-radius:7px!important;padding:5px 3px;color:var(--mc-muted)!important;background:transparent!important;cursor:pointer}
+html[data-theme] body #tab-ledger .mc-saving-modes button[aria-pressed="true"]{color:var(--mc-blue)!important;background:var(--mc-card)!important;box-shadow:0 1px 4px #00000016;font-weight:750}
+html[data-theme] body #tab-ledger .mc-saving-field{width:100%;display:flex;align-items:center;gap:7px;min-height:44px;padding:9px 10px;background:var(--mc-soft)!important;border:0!important;border-radius:9px!important;text-align:left;color:var(--mc-text)!important;cursor:pointer;box-sizing:border-box}
+#tab-ledger .mc-saving-field>span:first-child{font-size:12.5px;font-weight:650;white-space:nowrap}
+#tab-ledger .mc-saving-field b{margin-left:auto;color:var(--mc-blue);font-size:14px;font-weight:700;overflow-wrap:anywhere;text-align:right;font-variant-numeric:tabular-nums}
+#tab-ledger .mc-saving-chevron{font-size:17px;color:var(--mc-muted)}
+#tab-ledger .mc-saving-result{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px;padding:9px 10px;border-radius:9px;background:var(--mc-soft);color:var(--mc-blue)}
+#tab-ledger .mc-saving-result span{font-size:12px;font-weight:700}
+#tab-ledger .mc-saving-result b{font-size:16px;font-weight:800;overflow-wrap:anywhere;text-align:right;font-variant-numeric:tabular-nums}
+#tab-ledger .mc-saving-calculation{margin-top:7px}#tab-ledger .mc-saving-calculation>summary{cursor:pointer;font-size:12px;font-weight:650;padding:7px 4px;color:var(--mc-muted)}
+#tab-ledger .mc-saving-balance{font-size:11px;color:var(--mc-muted);text-align:right;padding:0 4px 2px}
+#tab-ledger .mc-saving-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:5px 0 9px}
+html[data-theme] body #tab-ledger .mc-saving-quick button{border:0!important;background:var(--mc-soft)!important;color:var(--mc-blue)!important;border-radius:7px!important;min-height:36px;font-size:11px;font-weight:700;cursor:pointer;padding:4px 1px}
+#tab-ledger .mc-saving-result b.mc-red,#tab-ledger .mc-saving-balance.mc-red{color:var(--mc-red)!important}
+@media(max-width:360px){#tab-ledger .mc-saving-modes button{font-size:11px!important}#tab-ledger .mc-saving-field b{font-size:13px}}
 </style>
 </body>
 </html>
