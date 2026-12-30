@@ -2698,6 +2698,22 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <style id="hide-header-title">header .header-left > h1 { display: none !important; }</style>
 </head>
 <body>
+<dialog id="teamRosterDialog" aria-labelledby="teamRosterTitle">
+  <div class="team-popup-header"><h2 id="teamRosterTitle">조별 근무표</h2><button type="button" class="team-popup-close" onclick="teamRosterClose()" aria-label="닫기">닫기</button></div>
+  <div class="team-popup-month"><button type="button" onclick="teamRosterMoveMonth(-1)" aria-label="이전 달">‹</button><strong id="teamRosterMonth"></strong><button type="button" onclick="teamRosterMoveMonth(1)" aria-label="다음 달">›</button></div>
+  <div class="team-popup-tools">
+    <label><input type="checkbox" id="teamRosterOffOnly" onchange="teamRosterChange('offOnly',this.checked)"> A조 휴무일만 확인</label>
+    <button type="button" onclick="teamRosterGoToday()" class="team-popup-link">이번 달</button>
+  </div>
+  <div class="team-popup-gridwrap"><div id="teamRosterWeekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div id="teamRosterPopupGrid" aria-label="조별 월간 근무표"></div></div>
+  <div class="team-popup-note">A조 실제 근태 · B/C조 기본 근무 예정</div>
+  <details id="teamRosterOptions" class="team-popup-settings">
+    <summary>조 순서 설정</summary>
+    <span id="teamRosterReference"></span>
+    <label>조 순서<select id="teamRosterOrder" onchange="teamRosterChange('order',this.value)" aria-label="A조 주간 1일차 기준 B조 C조 순서"><option value="B4">B 휴무 · C 야간</option><option value="B8">B 야간 · C 휴무</option></select></label>
+    <p id="teamRosterNote"></p>
+  </details>
+</dialog>
 <dialog id="agendaDialog" aria-labelledby="agendaDialogTitle">
 <div class="agenda-dialog-head"><h2 id="agendaDialogTitle">내 일정</h2><button type="button" class="agBtn" autofocus onclick="closeAgendaDialog()">닫기</button></div>
 <section id="agenda"><div class="agLine">
@@ -2782,7 +2798,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 </div>
 </div>
 <div class="card" style="padding: 12px 8px;">
-<div id="gridTools"><strong id="gridTitle"></strong><div class="calendar-view-actions"><button type="button" id="annualViewToggle" onclick="toggleAnnualView()" aria-pressed="false">연간 보기</button><button type="button" id="agendaOpen" aria-haspopup="dialog" aria-controls="agendaDialog" onclick="openAgendaDialog()">일정 확인</button></div></div><section id="annualCalendar" hidden></section>
+<div id="gridTools"><strong id="gridTitle"></strong><div class="calendar-view-actions"><button type="button" id="annualViewToggle" onclick="toggleAnnualView()" aria-pressed="false">연간 보기</button><button type="button" id="teamRosterToggle" aria-haspopup="dialog" aria-controls="teamRosterDialog" aria-expanded="false" onclick="teamRosterOpen()">조별 보기</button><button type="button" id="agendaOpen" aria-haspopup="dialog" aria-controls="agendaDialog" onclick="openAgendaDialog()">일정 확인</button></div></div><section id="annualCalendar" hidden></section>
 <div class="weekdays">
 <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
 </div>
@@ -4061,7 +4077,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
 <strong id="modalDateTitle" style="font-size:17px;">2026-12-01</strong>
 <button onclick="closeModal()" style="border:none; background:none; font-size:20px; color:var(--sub);">✕</button>
 </div>
-<button class="agBtn" style="margin:7px 0" onclick="agOpen(editingDateStr)">＋ 이 날짜에 일정 추가</button><div id="ocDetail"></div><div id="modalDefaultInfo" style="font-size:12px; color:var(--sub); margin-top:4px;">기본 자동 패턴: 주간 4일차</div>
+<button class="agBtn" style="margin:7px 0" onclick="agOpen(editingDateStr)">＋ 이 날짜에 일정 추가</button><div id="ocDetail"></div><div id="modalDefaultInfo" style="font-size:12px; color:var(--sub); margin-top:4px;">기본 자동 패턴: 주간 4일차</div><div id="teamRosterDayDetail" hidden></div>
 <div class="status-grid" id="statusOptions">
 <div class="status-opt" data-val="AUTO" onclick="selectStatus('AUTO')">기본 패턴</div>
 <div class="status-opt" data-val="DAY" onclick="selectStatus('DAY')">주간근무</div>
@@ -5763,7 +5779,7 @@ html[data-theme="dark"] body #monthSummary .sum-box:nth-child(3) .sum-val{color:
       if(date){
         const diff=(Date.parse(date)-Date.parse(today))/86400000;
         let shift='';
-        try{const eff=getEffectiveDay(date);shift=eff.isPreHire?'입사 전':(STATUS_META[eff.status]?.label||'휴무');}catch(err){console.warn('일정 근무 정보 확인 실패',err);}
+        try{const eff=getEffectiveDay(date);shift=eff.isPreHire?'입사 전':(teamRosterOtLabel(date,eff)||STATUS_META[eff.status]?.label||'휴무');}catch(err){console.warn('일정 근무 정보 확인 실패',err);}
         tag.textContent=diff===0?'오늘':diff>0?'D-'+diff:'D+'+(-diff);
         detail.textContent=(all?date.slice(0,4)+'년 ':'')+date.slice(5).replace('-','/')+' ('+weekdays[new Date(date).getUTCDay()]+')'+(shift?' · '+shift:'')+(e.repeat?' · 매년 반복':'')+(e.memo?' · '+e.memo:'');
         btn.onclick=()=>{closeAgendaDialog();toggleAnnualView(false);jumpToMonth(date);openModal(date)};
@@ -6839,6 +6855,7 @@ function toggleAnnualView(force){
  panel.hidden=!open; const card=panel.parentElement; card.classList.toggle('annual-view-open',open);
  const btn=document.getElementById('annualViewToggle');btn.textContent=open?'월간 보기':'연간 보기';btn.setAttribute('aria-pressed',String(open));
  if(open)renderAnnualCalendar();else document.getElementById('gridTitle').textContent=(currentMonth+1)+'월 근무표';
+ teamRosterRenderControls();
 }
 function renderAnnualCalendar(){
  const panel=document.getElementById('annualCalendar');if(panel.hidden)return;
@@ -6853,18 +6870,143 @@ function renderAnnualCalendar(){
  for(let i=0;i<new Date(currentYear,m,1).getDay();i++)days.append(document.createElement('span'));
  for(let d=1;d<=new Date(currentYear,m+1,0).getDate();d++){
  const date=formatDateStr(currentYear,m,d), eff=getEffectiveDay(date), status=eff.isPreHire?'PREHIRE':eff.status, el=document.createElement('span');
- el.className='annual-day '+status+(date===today?' is-today':'')+((eff.holName||new Date(currentYear,m,d).getDay()===0)?' sunday':new Date(currentYear,m,d).getDay()===6?' saturday':'');el.textContent=d;el.title=date+' '+(eff.isPreHire?'입사 전':(STATUS_META[status]?.label||'휴무'));el.dataset.otDate=date;paintAnnualOtAvailability(el,date);days.append(el);
+ el.className='annual-day '+status+(date===today?' is-today':'')+((eff.holName||new Date(currentYear,m,d).getDay()===0)?' sunday':new Date(currentYear,m,d).getDay()===6?' saturday':'');el.textContent=d;el.title=date+' '+(eff.isPreHire?'입사 전':(teamRosterOtLabel(date,eff)||STATUS_META[status]?.label||'휴무'));el.dataset.otDate=date;teamRosterAnnualTitle(el,date);paintAnnualOtAvailability(el,date);days.append(el);
  }
  month.onclick=()=>{toggleAnnualView(false);changeMonthFromSelect(m);};grid.append(month);
  }
 }
 
+  // Other teams are a read-only rotation reference. They never enter getEffectiveDay or payroll.
+  function teamRosterPrefs(){
+    const raw=state.teamRosterView;
+    return {enabled:raw?.enabled===true,order:['B4','B8'].includes(raw?.order)?raw.order:'B8',offOnly:raw?.offOnly===true};
+  }
+  function teamRosterPattern(dateStr,order=teamRosterPrefs().order){
+    if(!['B4','B8'].includes(order))return null;
+    const anchor=new Date(state.anchorDate+'T00:00:00'),target=new Date(dateStr+'T00:00:00');
+    const diffDays=Math.round((target-anchor)/86400000);
+    if(!Number.isFinite(diffDays))return null;
+    const phase=((diffDays+Number(state.anchorPhase||0))%12+12)%12;
+    const bOffset=order==='B4'?4:8;
+    const index={A:phase,B:(phase+bOffset)%12,C:(phase+12-bOffset)%12};
+    return Object.fromEntries(Object.entries(index).map(([team,i])=>[team,{status:PATTERN[i],phaseName:PHASE_NAMES[i]}]));
+  }
+  // Display only: preserve OT_DAY/OT_NIGHT records and payroll calculations.
+  function teamRosterOtLabel(dateStr,eff){
+    if(!eff||eff.isPreHire||eff.isPostQuit||!['OT_DAY','OT_NIGHT'].includes(eff.status))return '';
+    const shifts=teamRosterPattern(dateStr);
+    if(!shifts)return '';
+    const night=eff.status==='OT_NIGHT',target=night?'NIGHT':'DAY';
+    // A's own scheduled shift retains the original unqualified OT label.
+    if(shifts.A.status===target)return '';
+    const team=['B','C'].find(k=>shifts[k].status===target);
+    return team?team+'조 '+(night?'야특':'주특'):'';
+  }
+  function teamRosterStatusLabel(status){return {DAY:'주간',NIGHT:'야간',OFF:'휴무'}[status]||'—'}
+  let teamRosterPopupYear=2026,teamRosterPopupMonth=11;
+  function teamRosterOpen(){
+    const dialog=document.getElementById('teamRosterDialog');
+    teamRosterPopupYear=currentYear;teamRosterPopupMonth=currentMonth;
+    teamRosterRenderPopup();
+    if(!dialog.open)dialog.showModal();
+    teamRosterRenderControls();
+  }
+  function teamRosterClose(){
+    const dialog=document.getElementById('teamRosterDialog');if(dialog.open)dialog.close();
+    teamRosterRenderControls();
+  }
+  function teamRosterMoveMonth(delta){
+    const date=new Date(teamRosterPopupYear,teamRosterPopupMonth+delta,1);
+    teamRosterPopupYear=date.getFullYear();teamRosterPopupMonth=date.getMonth();teamRosterRenderPopup();
+  }
+  function teamRosterGoToday(){
+    const date=new Date();teamRosterPopupYear=date.getFullYear();teamRosterPopupMonth=date.getMonth();teamRosterRenderPopup();
+  }
+  function teamRosterChange(key,value){
+    const p=teamRosterPrefs();
+    if(key==='offOnly')p.offOnly=value===true;
+    else if(key==='order')p.order=['B4','B8'].includes(value)?value:'B8';
+    else return;
+    state.teamRosterView=p;persistState();
+    if(key==='order')renderCalendar();else teamRosterRenderPopup();
+  }
+  function teamRosterRenderControls(){
+    const dialog=document.getElementById('teamRosterDialog');
+    document.getElementById('teamRosterToggle').setAttribute('aria-expanded',String(dialog.open));
+    if(dialog.open)teamRosterRenderPopup();
+  }
+  function teamRosterPopupALabel(date,eff){
+    if(eff.isPreHire)return '입사 전';
+    if(eff.isPostQuit)return '퇴사 후';
+    if(eff.status==='OT_NIGHT'||eff.status==='OT_DAY')return teamRosterOtLabel(date,eff)||(eff.status==='OT_NIGHT'?'야특':'주특');
+    if(eff.status==='HEALTH')return '보건';
+    if(eff.status==='VACATION')return '휴가';
+    if(eff.status==='LATE')return String(eff.memo||'').includes('조퇴')?'조퇴':'지각';
+    return STATUS_META[eff.status]?.label||'—';
+  }
+  function teamRosterPopupRow(team,status,label,fullTitle){
+    const row=document.createElement('span');row.className='team-popup-shift';row.dataset.teamShift=status;
+    const prefix=document.createElement('b');prefix.textContent=team;
+    const text=document.createElement('span');text.textContent=label;
+    if(team==='A'&&/^[ABC]조 (주특|야특)$/.test(label)){row.classList.add('team-popup-ot-label');row.append(text)}else{row.append(prefix,text)}row.title=fullTitle;row.setAttribute('aria-label',fullTitle);return row;
+  }
+  function teamRosterRenderPopup(){
+    const p=teamRosterPrefs(),grid=document.getElementById('teamRosterPopupGrid'),y=teamRosterPopupYear,m=teamRosterPopupMonth;
+    document.getElementById('teamRosterMonth').textContent=y+'년 '+(m+1)+'월';
+    document.getElementById('teamRosterOrder').value=p.order;
+    document.getElementById('teamRosterOffOnly').checked=p.offOnly;
+    let reference='';
+    for(let d=1;d<=12;d++){const date=formatDateStr(y,m,d);if(getPatternInfo(date).phaseName==='주간 1일차'){reference=date;break}}
+    document.getElementById('teamRosterReference').textContent=reference?'기준일 '+reference+' · A조 주간 1일차':'A조 주간 1일차 기준';
+    document.getElementById('teamRosterNote').textContent='B/C조 일정은 기본 교대패턴이며 실제 휴가·특근 등은 반영하지 않습니다.';
+    grid.replaceChildren();const first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate(),today=agToday();
+    for(let i=0;i<first;i++){const el=document.createElement('div');el.className='team-popup-cell team-popup-empty';el.setAttribute('aria-hidden','true');grid.append(el)}
+    for(let d=1;d<=last;d++){
+      const date=formatDateStr(y,m,d),eff=getEffectiveDay(date),teams=teamRosterPattern(date,p.order);
+      const cell=document.createElement('div');cell.className='team-popup-cell'+(date===today?' team-popup-today':'');
+      cell.title=date;const dateEl=document.createElement('strong');dateEl.className='team-popup-date';dateEl.textContent=d;
+      const dow=new Date(y,m,d).getDay();if(dow===0||eff.holName)dateEl.classList.add('team-popup-holiday');else if(dow===6)dateEl.classList.add('team-popup-saturday');
+      cell.append(dateEl);
+      const aLabel=teamRosterPopupALabel(date,eff),aTitle=teamRosterOtLabel(date,eff)||STATUS_META[eff.status]?.label||aLabel;
+      cell.append(teamRosterPopupRow('A',eff.status,aLabel,'A조 실제 근태: '+aTitle));
+      const rest=eff.patternStatus==='OFF'||eff.status==='OFF';
+      if(teams&&(!p.offOnly||rest)){
+        cell.append(teamRosterPopupRow('B',teams.B.status,teamRosterStatusLabel(teams.B.status),'B조 '+teams.B.phaseName+' · 예정'),teamRosterPopupRow('C',teams.C.status,teamRosterStatusLabel(teams.C.status),'C조 '+teams.C.phaseName+' · 예정'));
+      }else if(p.offOnly){cell.classList.add('team-popup-muted')}
+      grid.append(cell);
+    }
+    const trailing=(7-(first+last)%7)%7;
+    for(let i=0;i<trailing;i++){const el=document.createElement('div');el.className='team-popup-cell team-popup-empty';el.setAttribute('aria-hidden','true');grid.append(el)}
+  }
+  function teamRosterMakeRow(team,info,full=false){
+    const row=document.createElement('span');
+    row.className='team-roster-row';row.dataset.teamShift=info.status;
+    const name=document.createElement('b');name.textContent=team+(full?'조':'');
+    const shift=document.createElement('span');shift.textContent=teamRosterStatusLabel(info.status);
+    row.append(name,shift);
+    row.title=team+'조 '+info.phaseName+' (예정)';
+    row.setAttribute('aria-label',row.title);
+    return row;
+  }
+  function teamRosterPaintDetail(dateStr){
+    const box=document.getElementById('teamRosterDayDetail');box.replaceChildren();const p=teamRosterPrefs();
+    const shifts=teamRosterPattern(dateStr,p.order);
+    box.hidden=!shifts;if(!shifts)return;
+    const label=document.createElement('span');label.className='team-roster-detail-label';label.textContent='다른 조 근무 예정';
+    box.append(label,teamRosterMakeRow('B',shifts.B,true),teamRosterMakeRow('C',shifts.C,true));
+  }
+  function teamRosterAnnualTitle(el,date){
+    const p=teamRosterPrefs(),shifts=teamRosterPattern(date,p.order);
+    if(shifts)el.title+=' · B조 '+shifts.B.phaseName+' · C조 '+shifts.C.phaseName;
+  }
+
   function renderCalendar() {
+    teamRosterRenderControls();
     const now=new Date(),tomorrow=new Date(now);
     tomorrow.setDate(now.getDate()+1);
     const shiftLabel=d=>{
       const e=getEffectiveDay(formatDateStr(d.getFullYear(),d.getMonth(),d.getDate()));
-      return e.isPreHire?'입사 전':(STATUS_META[e.status]?.label||'휴무');
+      return e.isPreHire?'입사 전':(teamRosterOtLabel(formatDateStr(d.getFullYear(),d.getMonth(),d.getDate()),e)||STATUS_META[e.status]?.label||'휴무');
     };
     document.getElementById('todayCard').dataset.date=agToday();
     document.getElementById('todayStamp').textContent=(now.getMonth()+1)+'/'+now.getDate()+' ('+'일월화수목금토'[now.getDay()]+')';
@@ -6935,8 +7077,9 @@ function renderAnnualCalendar(){
       badge.className = `badge ${meta.cls}`;
       badge.dataset.shift = eff.isPreHire ? 'PREHIRE' : eff.status;
       const lateDisplayLabel = String(eff.memo || '').includes('조퇴') ? '조퇴' : '지각';
-      const fullShiftLabel = eff.isPostQuit ? '퇴사 후' : eff.isPreHire ? '입사 전' : (eff.status === 'LATE' ? `${lateDisplayLabel}(${eff.workedHours}h)` : meta.label);
+      const fullShiftLabel = eff.isPostQuit ? '퇴사 후' : eff.isPreHire ? '입사 전' : (eff.status === 'LATE' ? `${lateDisplayLabel}(${eff.workedHours}h)` : (teamRosterOtLabel(dateStr,eff)||meta.label));
       const compactShiftLabel = eff.status === 'HEALTH' ? '보건휴무' : eff.status === 'VACATION' ? '유급휴가' : eff.status === 'LATE' ? lateDisplayLabel : fullShiftLabel;
+      if(teamRosterOtLabel(dateStr,eff))badge.dataset.teamOt='true';
       badge.title = fullShiftLabel;
       badge.setAttribute('aria-label', fullShiftLabel);
       badge.textContent = eff.isPreHire ? '입사 전' : compactShiftLabel;
@@ -8737,6 +8880,7 @@ function renderAnnualCalendar(){
     const rec = state.records[dateStr] || { status: 'AUTO', extraOt: 0, memo: '' };
     agDetail();
     document.getElementById('modalDateTitle').textContent = dateStr;
+    teamRosterPaintDetail(dateStr);
     const isPreHireMay2025 = dateStr >= '2025-05-01' && dateStr < (state.joinDate || '2025-05-19');
     document.getElementById('modalDefaultInfo').textContent = isPreHireMay2025
       ? '입사 전 기간 · 교대근무 패턴 미적용'
@@ -17835,5 +17979,94 @@ html[data-theme] body #tab-ledger .mc-saving-quick button{border:0!important;bac
 #tab-ledger .mc-saving-result b.mc-red,#tab-ledger .mc-saving-balance.mc-red{color:var(--mc-red)!important}
 @media(max-width:360px){#tab-ledger .mc-saving-modes button{font-size:11px!important}#tab-ledger .mc-saving-field b{font-size:13px}}
 </style>
+<style id="team-roster-popup-style">
+/* Compact independent roster dialog. Monthly calendar keeps A-only layout. */
+html[data-theme] body #tab-calendar #gridTools .calendar-view-actions #teamRosterToggle{
+ display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+ background:var(--app-control,var(--soft))!important;color:var(--finance-blue,var(--primary))!important;
+ font:inherit;font-size:11.5px!important;font-weight:650!important;min-height:32px!important;padding:6px 8px!important;
+ border:0!important;border-radius:18px!important;box-shadow:none!important;cursor:pointer
+}
+html[data-theme] body #tab-calendar #gridTools .calendar-view-actions{gap:3px!important;flex-wrap:nowrap}
+html[data-theme] body #tab-calendar #gridTools .calendar-view-actions :is(#annualViewToggle,#agendaOpen){padding-inline:8px!important}
+html[data-theme] body #teamRosterDialog:not([open]){display:none!important}
+html[data-theme] body #teamRosterDialog[open]{
+ display:flex!important;flex-direction:column;box-sizing:border-box;gap:8px;width:min(550px,calc(100vw - 18px));
+ max-width:calc(100vw - 18px);max-height:86vh;max-height:86dvh;min-width:0;overflow:auto;
+ margin:auto;padding:12px;background:var(--card);color:var(--text);border:1px solid var(--border);
+ border-radius:18px;box-shadow:0 16px 50px #0003;overscroll-behavior:contain
+}
+#teamRosterDialog::backdrop{background:rgba(0,0,0,.4);backdrop-filter:blur(3px)}
+.team-popup-header,.team-popup-month,.team-popup-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none}
+#teamRosterTitle{font-size:17px;line-height:1.25;margin:0;font-weight:750;color:var(--text)}
+html[data-theme] body #teamRosterDialog :is(.team-popup-close,.team-popup-link,.team-popup-month button){
+ background:var(--soft)!important;color:var(--primary)!important;border:0!important;
+ border-radius:8px!important;font:inherit;font-size:12px;font-weight:700;padding:6px 9px;min-height:30px;cursor:pointer;
+}
+html[data-theme] body #teamRosterDialog .team-popup-month button{font-size:20px;line-height:1;width:32px;padding:3px}
+.team-popup-month{padding:1px 2px}
+#teamRosterMonth{font-size:16px;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.team-popup-tools label{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text);font-weight:600}
+.team-popup-tools input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:var(--primary)}
+#teamRosterPopupGrid,#teamRosterWeekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+#teamRosterWeekdays{margin-bottom:3px;text-align:center;font-size:10px;color:var(--sub);line-height:19px;font-weight:650}
+#teamRosterWeekdays span:first-child{color:var(--finance-red,var(--hol-text))}
+#teamRosterWeekdays span:last-child{color:var(--primary)}
+#teamRosterPopupGrid{grid-auto-rows:minmax(79px,1fr);align-items:stretch}
+.team-popup-cell{display:flex;flex-direction:column;gap:2px;box-sizing:border-box;min-width:0;border-radius:7px;border:1px solid var(--border);padding:3px 2px;background:var(--card);align-items:stretch}
+.team-popup-empty{background:transparent!important;border-color:transparent!important}
+.team-popup-today{box-shadow:inset 0 0 0 1px var(--primary);background:var(--primary-light)}
+.team-popup-date{display:flex;align-items:center;justify-content:center;height:18px;flex:none;font-size:12px;font-weight:680;font-variant-numeric:tabular-nums}
+.team-popup-today .team-popup-date{color:var(--primary);font-weight:800}
+.team-popup-holiday{color:var(--finance-red,var(--hol-text))}
+.team-popup-saturday{color:var(--primary)}
+.team-popup-shift{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:17px;line-height:1.15;padding:2px 1px;border-radius:4px;background:var(--soft);color:var(--sub);font-size:clamp(8.5px,2.35vw,11px);white-space:nowrap;letter-spacing:-.35px}
+.team-popup-shift b{font-size:inherit;font-weight:800}
+.team-popup-shift span{font-weight:650;min-width:0;overflow:hidden;text-overflow:clip}
+.team-popup-shift[data-team-shift=DAY]{background:var(--work-day-fill,var(--day-bg));color:var(--work-day-ink,var(--day-text))}
+.team-popup-shift[data-team-shift=NIGHT]{background:var(--work-night-fill,var(--night-bg));color:var(--work-night-ink,var(--night-text))}
+.team-popup-shift:is([data-team-shift=OT_DAY],[data-team-shift=OT_NIGHT],[data-team-shift=ABSENT]){background:var(--work-ot-fill,var(--ot-bg));color:var(--work-ot-ink,var(--ot-text))}
+.team-popup-shift:is([data-team-shift=LEAVE],[data-team-shift=HALF],[data-team-shift=VACATION]){background:var(--work-leave-fill,var(--leave-bg));color:var(--work-leave-ink,var(--leave-text))}
+.team-popup-shift[data-team-shift=HEALTH]{background:var(--work-health-fill,var(--health-bg));color:var(--work-health-ink,var(--health-text))}
+.team-popup-shift[data-team-shift=OFF]{background:transparent;color:var(--work-off-ink,var(--off-text))}
+.team-popup-muted .team-popup-shift{opacity:.54}
+.team-popup-note{font-size:10px;line-height:1.35;color:var(--sub)}
+#teamRosterOptions{border:1px solid var(--border);border-radius:8px;background:var(--soft);padding:7px 8px;flex:none;min-width:0}
+#teamRosterOptions summary{font-size:11px;font-weight:650;cursor:pointer;color:var(--primary)}
+#teamRosterOptions label{display:flex;align-items:center;flex-wrap:wrap;gap:5px;color:var(--text);font-size:11px;margin-top:5px}
+#teamRosterOptions select{flex:1 1 170px;width:100%;min-width:0;min-height:30px;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:7px;padding:5px 7px}
+#teamRosterReference{display:block;font-size:10.5px;color:var(--sub);margin-top:6px}
+#teamRosterNote{font-size:10px;color:var(--sub);line-height:1.35;margin:5px 0 0}
+#teamRosterDayDetail[hidden]{display:none!important}
+#teamRosterDayDetail{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:7px 0;padding:7px 8px;background:var(--soft);border-radius:9px;font-size:11px}
+#teamRosterDayDetail .team-roster-detail-label{color:var(--sub);margin-right:auto}
+#teamRosterDayDetail .team-roster-row{display:inline-flex;align-items:center;gap:4px;background:var(--card);border-radius:6px;padding:3px 6px}
+.team-roster-row b{font-weight:750;color:var(--sub)}
+.team-roster-row[data-team-shift=DAY]>span{color:var(--work-day-ink,var(--day-text))}
+.team-roster-row[data-team-shift=NIGHT]>span{color:var(--work-night-ink,var(--night-text))}
+.team-roster-row[data-team-shift=OFF]>span{color:var(--work-off-ink,var(--off-text))}
+@media(max-width:360px){
+ html[data-theme] body #tab-calendar #gridTools .calendar-view-actions{gap:2px!important}
+ html[data-theme] body #tab-calendar #gridTools .calendar-view-actions :is(#annualViewToggle,#agendaOpen,#teamRosterToggle){font-size:10px!important;padding-inline:5px!important}
+ html[data-theme] body #tab-calendar #gridTitle{font-size:15px!important}
+ html[data-theme] body #teamRosterDialog[open]{padding:8px;width:calc(100vw - 12px);max-width:calc(100vw - 12px)}
+ #teamRosterPopupGrid,#teamRosterWeekdays{gap:2px}
+ .team-popup-cell{padding-inline:1px}
+ .team-popup-shift{font-size:8.5px;gap:1px;letter-spacing:-.4px}
+}
+
+html[data-theme] body #tab-calendar #calendarGrid .cal-cell .badge[data-team-ot="true"]{
+  font-size:clamp(8px,2.4vw,11px)!important;letter-spacing:-.45px!important;padding-inline:0!important;
+}
+.team-popup-ot-label{gap:0;letter-spacing:-.4px;font-size:clamp(8px,2.25vw,10px)}
+.team-popup-ot-label span{overflow:visible}
+</style>
+<script id="team-roster-popup-events">
+(()=>{
+ const dialog=document.getElementById('teamRosterDialog');
+ dialog.addEventListener('close',teamRosterRenderControls);
+ dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)teamRosterClose()});
+})();
+</script>
 </body>
 </html>
