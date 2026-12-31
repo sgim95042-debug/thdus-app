@@ -21278,7 +21278,12 @@ function agendaGoToToday(){
     event.preventDefault();
     applyRotation(rotation+degreeDelta(angle,g.lastAngle),false);
     g.lastAngle=angle;
-    setSelected(indexForRotation(rotation,items.length));
+    const nextIndex=indexForRotation(rotation,items.length);
+    if(nextIndex!==selected){
+      // A short tactile tick only when crossing a date, not on every pointer event.
+      try { if(typeof navigator.vibrate==='function') navigator.vibrate(12); } catch(_) {}
+    }
+    setSelected(nextIndex);
   });
   stage.addEventListener('pointerup',event=>{
     const g=gesture;if(!g||g.id!==event.pointerId)return;
