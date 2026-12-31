@@ -9180,6 +9180,39 @@ html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] .mc-tools>.mc-btn{
 .plife .pl-age-reference strong{color:var(--primary)}
 .plife .pl-timeline span{min-width:0;overflow-wrap:anywhere}
 
+
+/* Selected-date schedule on the circular calendar, including compact screens. */
+body.rebuild-app.orbit-calendar-enabled .orbit-center.has-event{gap:3px}
+body.rebuild-app.orbit-calendar-enabled .orbit-center.has-event .orbit-edit{margin-top:2px}
+body.rebuild-app.orbit-calendar-enabled :is(.orbit-center-event,.orbit-event-detail-entry){
+  --orbit-event-accent:var(--stamp-occasion-birthday,#913cce)
+}
+body.rebuild-app.orbit-calendar-enabled :is(.orbit-center-event,.orbit-event-detail-entry)[data-kind="mint"]{--orbit-event-accent:var(--stamp-occasion-normal,#149451)}
+body.rebuild-app.orbit-calendar-enabled :is(.orbit-center-event,.orbit-event-detail-entry)[data-kind="orange"]{--orbit-event-accent:var(--stamp-occasion-orange,#ef8500)}
+body.rebuild-app.orbit-calendar-enabled .orbit-center-event[data-kind="holiday"]{--orbit-event-accent:var(--finance-red,#e54858)}
+body.rebuild-app.orbit-calendar-enabled .orbit-center-event{
+  width:max-content;max-width:88%;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  background:color-mix(in srgb,var(--orbit-event-accent) 14%,var(--card));
+  border-radius:6px;color:var(--text);font-size:11px;font-weight:750;line-height:1.3;padding:3px 6px;
+}
+body.rebuild-app.orbit-calendar-enabled :is(.orbit-center-event,.orbit-event-detail-entry)>i{
+  background:var(--orbit-event-accent);width:7px;height:7px;flex:0 0 7px;border-radius:50%;
+}
+body.rebuild-app.orbit-calendar-enabled .orbit-center-event .orbit-event-name{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+body.rebuild-app.orbit-calendar-enabled .orbit-event-count{font-size:9px;color:var(--sub);font-weight:800;flex:none}
+body.rebuild-app.orbit-calendar-enabled .orbit-detail-events{min-width:0;display:flex;flex-direction:column;gap:4px;align-items:stretch}
+body.rebuild-app.orbit-calendar-enabled .orbit-event-detail-entry{min-width:0;display:flex;gap:4px;justify-content:flex-end;align-items:baseline;color:var(--text);font-weight:650}
+body.rebuild-app.orbit-calendar-enabled .orbit-event-detail-entry>i{align-self:center}
+body.rebuild-app.orbit-calendar-enabled .orbit-event-full-name{min-width:0;overflow-wrap:anywhere;text-align:right}
+body.rebuild-app.orbit-calendar-enabled .orbit-event-time{color:var(--sub);font-size:10px;font-weight:600;white-space:nowrap;flex:none}
+@media(max-width:360px){
+  body.rebuild-app.orbit-calendar-enabled .orbit-center.has-event{gap:2px;padding-block:5px}
+  body.rebuild-app.orbit-calendar-enabled .orbit-center.has-event .orbit-edit{min-height:24px;padding-block:4px;margin-top:1px}
+  body.rebuild-app.orbit-calendar-enabled .orbit-center-event{font-size:10px;padding:2px 5px}
+}
+
 </style>
 </head>
 <body class="rebuild-app stamp-calendar orbit-calendar-enabled">
@@ -9288,6 +9321,7 @@ html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] .mc-tools>.mc-btn{
       <span class="orbit-today-tag" hidden>오늘</span>
       <span class="orbit-date"></span>
       <strong class="orbit-shift" aria-live="polite"></strong>
+      <span class="orbit-center-event" hidden><i aria-hidden="true"></i><span class="orbit-event-name"></span><span class="orbit-event-count" hidden></span></span>
       <span class="orbit-rest" hidden></span>
       <button type="button" class="orbit-edit">근무 수정</button>
     </div>
@@ -20809,6 +20843,9 @@ function agendaGoToToday(){
   const centerDate = panel.querySelector('.orbit-date');
   const centerShift = panel.querySelector('.orbit-shift');
   const centerRest = panel.querySelector('.orbit-rest');
+  const centerEvent = panel.querySelector('.orbit-center-event');
+  const centerEventName = centerEvent.querySelector('.orbit-event-name');
+  const centerEventCount = centerEvent.querySelector('.orbit-event-count');
   const centerToday = panel.querySelector('.orbit-today-tag');
   const edit = panel.querySelector('.orbit-edit');
   const quick = panel.querySelector('.orbit-quick');
@@ -20839,10 +20876,13 @@ function agendaGoToToday(){
       const badge = cell.querySelector('.badge[data-shift]');
       const status = badge?.dataset.shift || 'OFF';
       const eventType = cell.classList.contains('occasion') ? (cell.classList.contains('orange') ? 'orange' : cell.classList.contains('mint') ? 'mint' : 'birthday') : '';
+      // Read the same stored schedules used by the monthly calendar, retaining each
+      // event's own color and optional time (including lunar and recurring events).
+      const events=ocItems(cell.dataset.date).map(e=>({name:String(e.name||'일정'),time:String(e.time||''),kind:ocKindClass(e)}));
       return {date:cell.dataset.date,day:Number(cell.dataset.date.slice(-2)),status,
         label:read(cell,'.badge[data-shift]'),fullLabel:badge?.getAttribute('aria-label') || read(cell,'.badge[data-shift]'),
         today:cell.classList.contains('today'),prehire:cell.dataset.prehire==='1',eventType,
-        event:eventType?(cell.getAttribute('title')||'일정 있음'):'',holiday:read(cell,'.hol-pill'),
+        events,event:eventType?(cell.getAttribute('title')||'일정 있음'):'',holiday:read(cell,'.hol-pill'),
         pay:listText(cell,'.cal-allow-line'),availability:listText(cell,'.ot-available-label'),
         extra:read(cell,'.sub-tag'),hours:read(cell,'.shift-hours'),memo:!!cell.querySelector('.memo-dot')};
     }).sort((a,b)=>a.day-b.day);
@@ -20870,12 +20910,46 @@ function agendaGoToToday(){
     const val=document.createElement('span');val.className='orbit-detail-value';val.textContent=value;
     row.append(key,val);details.append(row);
   }
+  function displayEvents(item){
+    return item.events.length?item.events:item.event?[{name:item.event,time:'',kind:item.eventType}]:[];
+  }
+  function renderCenterEvent(item){
+    const events=displayEvents(item);
+    // A selected day's first schedule is always readable in the dial; the badge
+    // counts additional schedules and the detail card retains every full name.
+    const primary=events[0]||(item.holiday?{name:item.holiday,time:'',kind:'holiday'}:null);
+    centerEvent.hidden=!primary;
+    centerEvent.closest('.orbit-center').classList.toggle('has-event',!!primary);
+    centerEventName.textContent=primary?.name||'';
+    centerEvent.dataset.kind=primary?.kind||'';
+    centerEventCount.hidden=events.length<2;
+    centerEventCount.textContent=events.length>1?'+'+(events.length-1):'';
+    const full=events.map(e=>[e.time,e.name].filter(Boolean).join(' ')).join(' · ')||primary?.name||'';
+    centerEvent.title=full;
+    centerEvent.setAttribute('aria-label',full?'일정: '+full:'');
+  }
+  function eventDetailRows(item){
+    const events=displayEvents(item);
+    if(!events.length)return;
+    const row=document.createElement('div');row.className='orbit-detail-row orbit-event-detail';
+    const label=document.createElement('span');label.className='orbit-detail-label';label.textContent='일정';
+    const list=document.createElement('div');list.className='orbit-detail-events';
+    for(const event of events){
+      const entry=document.createElement('div');entry.className='orbit-event-detail-entry';entry.dataset.kind=event.kind;
+      const dot=document.createElement('i');dot.setAttribute('aria-hidden','true');
+      const name=document.createElement('span');name.className='orbit-event-full-name';name.textContent=event.name;
+      if(event.time){const time=document.createElement('small');time.className='orbit-event-time';time.textContent=event.time;entry.append(time);}
+      entry.append(dot,name);list.append(entry);
+    }
+    row.append(label,list);details.append(row);
+  }
   function renderDetails() {
     const item=selectedItem();if(!item)return;
     const date=new Date(item.date+'T12:00:00');
     centerDate.textContent=(date.getMonth()+1)+'월 '+date.getDate()+'일 '+'일월화수목금토'[date.getDay()]+'요일';
     centerShift.textContent=item.fullLabel||item.label||'근무 미지정';
     centerToday.hidden=!item.today;
+    renderCenterEvent(item);
     const rest=nextRest(item);centerRest.textContent=rest;centerRest.hidden=!rest;
     edit.disabled=item.prehire;edit.setAttribute('aria-label',item.date+' 근무 수정');
     quick.setAttribute('aria-label',item.date+' 빠른 메뉴');
@@ -20883,7 +20957,7 @@ function agendaGoToToday(){
     const simple=document.body.classList.contains('simple-mode');
     if(!simple && item.pay.length)detailRow('예상 수당',item.pay.map(formatPay).join(' · '),'pay');
     if(item.holiday)detailRow('공휴일',item.holiday,'holiday');
-    if(item.event)detailRow('일정',item.event);
+    eventDetailRows(item);
     if(item.availability.length)detailRow('특근 가능',item.availability.join(' · '));
     if(item.extra&&!simple)detailRow('잔업 조정',item.extra);
     if(item.hours)detailRow('실근무시간',item.hours);
