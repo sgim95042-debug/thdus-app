@@ -9213,6 +9213,55 @@ body.rebuild-app.orbit-calendar-enabled .orbit-event-time{color:var(--sub);font-
   body.rebuild-app.orbit-calendar-enabled .orbit-center-event{font-size:10px;padding:2px 5px}
 }
 
+/* Live shift progress — separate from the selected date, inspired by activity rings. */
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift] {
+  --shift-ring-fill:#3282f6;--shift-ring-track:color-mix(in srgb,var(--shift-ring-fill) 15%,var(--card));
+  --shift-ring-angle:0deg;
+  border-color:transparent;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift="day"]{--shift-ring-fill:#e5a700}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift]::after{
+  content:"";position:absolute;inset:-4px;border-radius:50%;pointer-events:none;z-index:0;
+  background:conic-gradient(from 0deg,var(--shift-ring-fill) 0deg var(--shift-ring-angle),var(--shift-ring-track) var(--shift-ring-angle) 360deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px) calc(100% - .5px),transparent 100%);
+  mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px) calc(100% - .5px),transparent 100%);
+}
+/* Timer is the focus of the existing progress ring, not a separate card. */
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift]{
+  inset:22%;gap:3px;padding:6px 3px;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift] .orbit-today-tag{display:none!important}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift] .orbit-date{font-size:10.5px;font-weight:650;line-height:1.15}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift] .orbit-shift{font-size:16px;line-height:1.15;margin:0;max-width:88%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift] .orbit-center-event{font-size:10px;line-height:1.15;padding:2px 5px;max-width:75%}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveProgress {
+  --live-ink:var(--finance-blue);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  width:100%;max-width:100%;box-sizing:border-box;min-width:0;margin:2px 0 0;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveProgress[hidden],
+body.rebuild-app.orbit-calendar-enabled #orbitLiveFooter[hidden]{display:none!important}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveProgress[data-shift="day"]{--live-ink:var(--orbit-day-ink)}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveProgress .orbit-live-meta{display:flex;align-items:center;justify-content:center;gap:4px;max-width:92%;font-size:10px;line-height:1.2;font-weight:750;color:var(--sub);white-space:nowrap}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveTitle{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body.rebuild-app.orbit-calendar-enabled #orbitLivePercent{font-size:10px;font-weight:850;color:var(--live-ink);font-variant-numeric:tabular-nums;flex:none}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveTimer{font-size:clamp(21px,6.2vw,28px);line-height:1.04;font-weight:800;color:var(--live-ink);font-variant-numeric:tabular-nums;letter-spacing:-1px;white-space:nowrap}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveRemaining{font-size:10px;font-weight:650;line-height:1.2;color:var(--sub);white-space:nowrap}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveFooter{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px;max-width:100%;font-size:10px;font-weight:650;color:var(--sub);text-align:center;line-height:1.3;margin-top:2px}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveFooter #orbitLivePeriod{font-size:inherit}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveFooter .orbit-rest{color:var(--finance-blue);font-size:inherit}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveFooter .orbit-rest[hidden]{display:none!important}
+body.rebuild-app.orbit-calendar-enabled .orbit-actions button.orbit-edit{background:var(--primary);color:var(--on-accent);border-color:var(--primary)}
+body.rebuild-app.orbit-calendar-enabled .orbit-actions button.orbit-edit:disabled{opacity:.55}
+@media(max-width:360px){
+  body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift]{gap:2px;padding:4px 2px}
+  body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift] .orbit-date{font-size:9.5px}
+  body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift] .orbit-shift{font-size:14px}
+  body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift] .orbit-center-event{font-size:9px}
+  body.rebuild-app.orbit-calendar-enabled #orbitLiveProgress .orbit-live-meta,body.rebuild-app.orbit-calendar-enabled #orbitLivePercent{font-size:9.5px}
+  body.rebuild-app.orbit-calendar-enabled #orbitLiveTimer{font-size:22px}
+}
+
 </style>
 </head>
 <body class="rebuild-app stamp-calendar orbit-calendar-enabled">
@@ -9323,8 +9372,16 @@ body.rebuild-app.orbit-calendar-enabled .orbit-event-time{color:var(--sub);font-
       <strong class="orbit-shift" aria-live="polite"></strong>
       <span class="orbit-center-event" hidden><i aria-hidden="true"></i><span class="orbit-event-name"></span><span class="orbit-event-count" hidden></span></span>
       <span class="orbit-rest" hidden></span>
+      <div id="orbitLiveProgress" class="orbit-live-progress" hidden>
+        <div class="orbit-live-meta"><span id="orbitLiveTitle"></span><b id="orbitLivePercent"></b></div>
+        <strong id="orbitLiveTimer" role="timer" aria-live="off"></strong>
+        <small id="orbitLiveRemaining"></small>
+      </div>
       <button type="button" class="orbit-edit">근무 수정</button>
     </div>
+  </div>
+  <div id="orbitLiveFooter" class="orbit-live-footer" hidden>
+    <small id="orbitLivePeriod"></small>
   </div>
   <p class="orbit-hint">원을 돌리거나 날짜를 눌러 선택 · 길게 누르면 빠른 메뉴</p>
   <div class="orbit-detail-card">
@@ -11064,8 +11121,10 @@ body.rebuild-app.orbit-calendar-enabled .orbit-event-time{color:var(--sub);font-
     return map;
   }
 
-  let currentYear = 2026;
-  let currentMonth = 11; // 2026년 12월
+  // The initial view follows the device's local calendar, not a fixed year.
+  const appInitialLocalDate = new Date();
+  let currentYear = appInitialLocalDate.getFullYear();
+  let currentMonth = appInitialLocalDate.getMonth();
   let editingDateStr = '';
   let overtimeBeforeQuickRemoval;
   let selectedStatus = 'AUTO';
@@ -13867,6 +13926,7 @@ function renderAnnualCalendar(){
     renderCalendarMiniPay();
     applyCalendarPayDisplay();
     renderAnnualLeave();
+    renderLiveShiftProgress();
   }
 
   function syncSalaryInputs() {
@@ -20651,8 +20711,125 @@ document.addEventListener('keydown',e=>{
 },true);
 })();
 
-  /* ===== 날짜 갱신 ===== */
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('todayCard').dataset.date!==agToday())renderCalendar()});
+  /* ===== 실제 출근일 기준 근무 진행률 + 현지 날짜 자동 갱신 ===== */
+  // Display-only: scheduled shift time, including breaks. Payroll and saved
+  // attendance calculations remain untouched.
+  function liveShiftWindow(date, resolveDay = getEffectiveDay) {
+    const dateKey = formatDateStr(date.getFullYear(),date.getMonth(),date.getDate());
+    const eff = resolveDay(dateKey);
+    if (!eff || eff.isPreHire || eff.isPostQuit) return null;
+    const status = eff.status;
+    const night = status === 'NIGHT' || status === 'OT_NIGHT' ||
+      (status === 'LATE' && eff.lateShiftType === 'NIGHT');
+    const day = status === 'DAY' || status === 'OT_DAY' ||
+      (status === 'LATE' && eff.lateShiftType === 'DAY');
+    if (!day && !night) return null;
+    const start = new Date(date.getFullYear(),date.getMonth(),date.getDate(),night?20:8,0,0,0);
+    // Reuse exactly the calendar's saved 잔업X condition (not a payroll-hours
+    // approximation). Ordinary and special shifts use the same clock times.
+    const removal=getOvertimeRemoval(dateKey,eff);
+    const noOvertime=!!removal?.done &&
+      (Number(eff.extraOt)<0 || Number.isFinite(state.records[dateKey]?.extraOtBeforeQuickRemoval));
+    const endHour=noOvertime?(night?5:17):(night?8:20);
+    const endMinute=noOvertime?20:0;
+    const end = new Date(date.getFullYear(),date.getMonth(),date.getDate()+(night?1:0),endHour,endMinute,0,0);
+    return {date:dateKey,kind:night?'night':'day',label:status==='OT_DAY'?'주간특근':status==='OT_NIGHT'?'야간특근':night?'야간':'주간',start,end,noOvertime};
+  }
+  function getLiveShiftProgress(now = new Date(), resolveDay = getEffectiveDay) {
+    const yesterday = new Date(now.getFullYear(),now.getMonth(),now.getDate()-1,12);
+    const previous = liveShiftWindow(yesterday,resolveDay);
+    // Prior night's shift owns all hours through its actual planned finish
+    // (08:00 or 05:20 with overtime removed). Hold 100% for one minute.
+    const current = previous?.kind==='night' && now >= previous.start &&
+      now.getTime()<previous.end.getTime()+60000 ? previous : liveShiftWindow(now,resolveDay);
+    if (!current) return null;
+    const elapsed = now.getTime() - current.start.getTime();
+    const span = current.end.getTime() - current.start.getTime();
+    const ratio = Math.max(0,Math.min(1,elapsed/span));
+    return {...current,ratio,phase:now<current.start?'before':now>=current.end?'done':'working',
+      remainingSeconds:Math.max(0,Math.ceil((current.end-now)/1000)),untilStartSeconds:Math.max(0,Math.ceil((current.start-now)/1000))};
+  }
+  function renderLiveShiftProgress(now = new Date()) {
+    const panel = document.getElementById('orbitLiveProgress');
+    const center = document.querySelector('#orbitCalendar .orbit-center');
+    if (!panel || !center) return;
+    const footer=document.getElementById('orbitLiveFooter');
+    const orbit=document.getElementById('orbitCalendar');
+    const edit=orbit.querySelector('.orbit-edit');
+    const rest=orbit.querySelector('.orbit-rest');
+    const actions=orbit.querySelector('.orbit-actions');
+    const progress = getLiveShiftProgress(now);
+    if (!progress) {
+      panel.hidden=true;
+      footer.hidden=true;
+      delete center.dataset.liveShift;
+      center.style.removeProperty('--shift-ring-angle');
+      if(rest.parentElement!==center)center.insertBefore(rest,panel);
+      if(edit.parentElement!==center)center.append(edit);
+      return;
+    }
+    panel.hidden=false;
+    footer.hidden=false;
+    if(rest.parentElement!==footer)footer.append(rest);
+    if(edit.parentElement!==actions)actions.prepend(edit);
+    panel.dataset.shift=progress.kind;
+    panel.dataset.phase=progress.phase;
+    panel.dataset.shiftDate=progress.date;
+    center.dataset.liveShift=progress.kind;
+    center.style.setProperty('--shift-ring-angle',(progress.ratio*360)+'deg');
+    const percent=progress.ratio===1?'100%':Math.min(99.9,progress.ratio*100).toFixed(1)+'%';
+    const countdown=seconds=>[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(v=>String(v).padStart(2,'0')).join(':');
+    const [y,m,d]=progress.date.split('-').map(Number);
+    document.getElementById('orbitLiveTitle').textContent=m+'/'+d+' '+progress.label;
+    const clockTime=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    document.getElementById('orbitLivePeriod').textContent=clockTime(progress.start)+' – '+(progress.kind==='night'?'다음 날 ':'')+clockTime(progress.end)+(progress.noOvertime?' · 잔업X':'');
+    document.getElementById('orbitLivePercent').textContent=percent;
+    const timerLabel=progress.phase==='done'?'근무 완료':progress.phase==='before'?'출근까지':'퇴근까지';
+    const timer=document.getElementById('orbitLiveTimer');
+    document.getElementById('orbitLiveRemaining').textContent=timerLabel;
+    timer.textContent=countdown(progress.phase==='before'?progress.untilStartSeconds:progress.remainingSeconds);
+    timer.setAttribute('aria-label',timerLabel+' '+timer.textContent);
+  }
+
+  let lastObservedLocalDate=agToday();
+  function refreshLocalCalendarDate(now = new Date()) {
+    // Paint progress even if an editor/modal is open; defer destructive redraws.
+    renderLiveShiftProgress(now);
+    const today = formatDateStr(now.getFullYear(),now.getMonth(),now.getDate());
+    if (today === lastObservedLocalDate) return;
+    const editor = document.activeElement;
+    if (document.querySelector('dialog[open],.modal-backdrop.open,.loan-modal-backdrop.open,.calendar-picker-overlay.open') ||
+        editor?.matches('input:not([type=button]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable="true"]')) return;
+    const previousYear = Number(lastObservedLocalDate.slice(0,4));
+    const previousMonth = Number(lastObservedLocalDate.slice(5,7))-1;
+    const followsLiveMonth = currentYear === previousYear && currentMonth === previousMonth;
+    const newMonth = now.getFullYear() !== previousYear || now.getMonth() !== previousMonth;
+    lastObservedLocalDate=today;
+    if (followsLiveMonth && newMonth) {
+      currentYear=now.getFullYear();
+      currentMonth=now.getMonth();
+      // No settings mutation: changing the calendar view must not alter pension plans.
+      renderAll();
+    } else {
+      // Preserve a month the user deliberately browsed. Today's shortcut and
+      // calendar highlight update independently of the selected month.
+      updateTenureBadge();
+      renderCalendar();
+    }
+  }
+  // Align ticks to the local clock's second boundary, not an accumulated
+  // counter. Background tabs stop polling and catch up immediately on return.
+  let liveCalendarTimer=0;
+  function tickLiveCalendar(){
+    clearTimeout(liveCalendarTimer);
+    if(document.hidden)return;
+    refreshLocalCalendarDate();
+    liveCalendarTimer=setTimeout(tickLiveCalendar,1000-Date.now()%1000);
+  }
+  document.addEventListener('visibilitychange',tickLiveCalendar);
+  window.addEventListener('focus',tickLiveCalendar);
+  window.addEventListener('pageshow',tickLiveCalendar);
+  tickLiveCalendar();
 
   /* ===== PC 화면 전환 ===== */
 (() => {
@@ -20995,7 +21172,10 @@ function agendaGoToToday(){
     const newMonth=next[0].date.slice(0,7);
     const changed=newMonth!==monthKey;
     monthKey=newMonth;
-    let index=changed?next.findIndex(day=>day.today):next.findIndex(day=>day.date===selectedDate);
+    const priorToday=items.find(day=>day.today)?.date;
+    const newToday=next.find(day=>day.today)?.date;
+    const followToday=!!priorToday && selectedDate===priorToday && newToday!==priorToday;
+    let index=(changed||followToday)?next.findIndex(day=>day.today):next.findIndex(day=>day.date===selectedDate);
     if(index<0)index=0;
     if(gesture)cancelGesture();
     items=next;selected=-1;buttons=[];
