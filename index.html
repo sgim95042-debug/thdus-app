@@ -9170,6 +9170,16 @@ html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] .mc-tools>.mc-btn{
   line-height:1.35;
 }
 
+
+/* Shared birth-period display: an informational row, not another editable age. */
+.plife .pl-shared-age{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;background:var(--soft,var(--bg));border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:7px 0}
+.plife :is(.pl-age-identity,.pl-age-reference){display:flex;flex-direction:column;min-width:0;gap:3px;line-height:1.35}
+.plife .pl-age-reference{text-align:right}
+.plife .pl-shared-age span,.plife .pl-shared-age small{color:var(--sub);font-size:11px;overflow-wrap:anywhere}
+.plife .pl-shared-age strong{color:var(--text);font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums}
+.plife .pl-age-reference strong{color:var(--primary)}
+.plife .pl-timeline span{min-width:0;overflow-wrap:anywhere}
+
 </style>
 </head>
 <body class="rebuild-app stamp-calendar orbit-calendar-enabled">
@@ -16165,7 +16175,18 @@ function renderAnnualCalendar(){
   }
 
   function pensionLifeConfig(){return ensureLedgerState().pensionLife||{};}
-  function personalPensionCut(p,c,kind){const q=/^\d{4}-\d{2}-\d{2}$/.test(c.dcQuitDate||'')?Number(c.dcQuitDate.slice(0,4))*12+Number(c.dcQuitDate.slice(5,7)):Infinity;const ageCut=c.enabled?(Number(c.birthYear)+Math.min(Number(c[kind+'Stop']??55),Number(c[kind+'Receive']??55)))*12+Number(c.birthMonth)-1:Infinity;return Math.min(q,ageCut,(Number(p.endYear)+1)*12);}
+  // Single birth-period source for the time machine, pension schedules and receipts.
+  // Keep the existing fallback for older backups that have not set a birth period yet.
+  function pensionBirthPeriod(c=pensionLifeConfig(),now=new Date()){
+    const rawYear=Number(c.birthYear),rawMonth=Number(c.birthMonth);
+    const by=Number.isInteger(rawYear)&&rawYear>=1900&&rawYear<=9999?rawYear:now.getFullYear()-29;
+    const bm=Number.isInteger(rawMonth)&&rawMonth>=1&&rawMonth<=12?rawMonth:1;
+    return {by,bm};
+  }
+  function pensionAgeAt(year,monthIdx,birth=pensionBirthPeriod()){
+    return year-birth.by-(monthIdx+1<birth.bm?1:0);
+  }
+  function personalPensionCut(p,c,kind){const q=/^\d{4}-\d{2}-\d{2}$/.test(c.dcQuitDate||'')?Number(c.dcQuitDate.slice(0,4))*12+Number(c.dcQuitDate.slice(5,7)):Infinity;const {by,bm}=pensionBirthPeriod(c);const ageCut=c.enabled?(by+Math.min(Number(c[kind+'Stop']??55),Number(c[kind+'Receive']??55)))*12+bm-1:Infinity;return Math.min(q,ageCut,(Number(p.endYear)+1)*12);}
   function pensionLifeMonths(p,y,kind){const c=pensionLifeConfig();if(!p.enabled||y<Number(p.startYear)||y>Number(p.endYear))return 0;return Math.max(0,Math.min(12,personalPensionCut(p,c,kind)-y*12));}
   function pensionLifeActive(p,y,m,kind){return m<pensionLifeMonths(p,y,kind);}
   function computeLedgerPensionStatus(targetYear, targetMonthIdx) {
@@ -16325,7 +16346,7 @@ function renderAnnualCalendar(){
   }
 
 function ledgerPensionReceipt(year,monthIdx){
- const c=pensionLifeConfig(),p=ensureLedgerState().pensionPlan,now=new Date(),by=Number(c.birthYear)||now.getFullYear()-29,bm=Number(c.birthMonth)||1,t=year*12+monthIdx;
+ const c=pensionLifeConfig(),p=ensureLedgerState().pensionPlan,now=new Date(),{by,bm}=pensionBirthPeriod(c,now),t=year*12+monthIdx;
  const result={sav:0,irp:0,dc:0,total:0,balances:{}};
  for(const k of ['sav','irp','dc']){
  const dc=k==='dc',end=(by+Number(c[k+'Receive']??55))*12+bm-1,n=Number(c[k+'Years']??20)*12;
@@ -18245,13 +18266,13 @@ function plDividendSim({begin,end,cut,initial,monthly,priceRate,yieldPct,reinves
 }
 
 function plifeRender(){
- const p=ensureLedgerState().pensionPlan,c=pensionLifeConfig(),now=new Date(),by=Number(c.birthYear)||now.getFullYear()-29,bm=Number(c.birthMonth)||1;
+ const p=ensureLedgerState().pensionPlan,c=pensionLifeConfig(),now=new Date(),{by,bm}=pensionBirthPeriod(c,now);
  const money=n=>Math.round(n).toLocaleString('ko-KR')+'원';
  for(const [id,kinds] of [['personal',['sav','irp']],['dc',['dc']]]){
  const el=document.getElementById('plife-'+id);if(!el||el.contains(document.activeElement))continue;
  const old=el.querySelector('details')?.open;
  const field=(key,label,value,min,max,step=1)=>`<label>${label}<input data-pl="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${Number(value)}"></label>`;
- let html=`<details class="pl-main-fold" ${old===true?'open':''}><summary>연금 계획 · 간편 설정</summary><div class="pl-grid">${field('age','현재 만 나이',now.getFullYear()-by-(now.getMonth()+1<bm?1:0),18,100)}</div><p>나이는 모든 연금에 공통 적용됩니다. ${id==='dc'?'퇴사 예정일부터 연금 수령일까지 자동 거치합니다.':'수령 나이를 먼저 정하고 거치 기간을 입력하면 투자 종료 나이가 자동으로 계산됩니다.'}</p>${id==='personal'?`<label><input data-pl="enabled" type="checkbox" ${c.enabled?'checked':''}> 가계부 납입 일정에도 적용</label>`:''}`;
+ let html=`<details class="pl-main-fold" ${old===true?'open':''}><summary>연금 계획 · 간편 설정</summary><div class="pl-shared-age"><div class="pl-age-identity"><span>공통 나이 · 타임머신 연동</span><strong>현재 만 ${pensionAgeAt(now.getFullYear(),now.getMonth(),{by,bm})}세</strong><small>${by}년 ${bm}월생</small></div><div class="pl-age-reference"><span>${currentYear}년 ${currentMonth+1}월 기준</span><strong>만 ${pensionAgeAt(currentYear,currentMonth,{by,bm})}세</strong></div></div><p>출생 연월은 가계부 › 자산·연금 › 미래 자산 타임머신의 나이 설정에서 변경할 수 있어요. ${id==='dc'?'퇴사 예정일부터 연금 수령일까지 자동 거치합니다.':'수령 나이를 먼저 정하고 거치 기간을 입력하면 투자 종료 나이가 자동으로 계산됩니다.'}</p>${id==='personal'?`<label><input data-pl="enabled" type="checkbox" ${c.enabled?'checked':''}> 가계부 납입 일정에도 적용</label>`:''}`;
  for(const k of kinds){const name={sav:'개인연금',irp:'IRP',dc:'퇴직연금 DC'}[k],stop=Number(c[k+'Stop']??55),receive=Number(c[k+'Receive']??55),yieldPct=Number(c[k+'Yield']??0.6),years=Number(c[k+'Years']??20),rate=k==='dc'?Number(state.severanceReturnRate)||0:mcPensionReturnRate(p,k),monthly=k==='dc'?Number(c.dcMonthly??300000):Number(k==='sav'?p.monthlySavings:p.monthlyIrp)||0;
  if(k==='dc')html+=`<div class="pl-grid"><label>퇴사 예정일 (선택)<input data-pl="dcQuitDate" type="date" min="${state.joinDate||'2025-05-19'}" value="${/^\d{4}-\d{2}-\d{2}$/.test(c.dcQuitDate||'')?c.dcQuitDate:''}"></label></div><p>퇴사일 이후 급여 및 회사 적립 중단 · 마지막 급여는 다음 달 지급 · 퇴사월 기본급과 고정수당은 재직일 비율로 추정 · 기존 자산은 계속 운용. 날짜를 지우고 저장하면 해제됩니다.</p>`;
  html+=`<h4>${name}</h4><div class="pl-grid">${field(k+'Receive','연금 수령 시작 나이',receive,55,100)}${k==='dc'?'':`${field(k+'Hold','거치 기간 (년)',Math.max(0,receive-stop),0,100)}<label>투자 종료 / 거치 시작 (자동)<input data-pl="${k}Stop" type="number" min="0" max="100" value="${stop}" readonly></label>`}</div><details class="pl-advanced"><summary>상세 설정 (분배율 · 수령 기간)</summary><div class="pl-grid">${field(k+'Yield','연 분배율 (%)',yieldPct,0,100,.01)}${field(k+'Years','수령 기간 (년)',years,1,50)}${field(k+'ReceiptRate','수령 중 연 수익률 (%)',c[k+'ReceiptRate']??3.5,0,20,.1)}${field(k+'ReceiptTax','예상 실효 공제율 (%)',c[k+'ReceiptTax']??5.5,0,100,.1)}</div></details><div class="pl-grid">${k==='dc'?'<div class="dc-linked">급여 기반 적립금 자동 연동 · 별도 입력 불필요</div>':''}</div>`;
@@ -18262,13 +18283,13 @@ function plifeRender(){
  const sim=plDividendSim({begin,end,cut,initial,monthly:(k==='dc'||p.enabled)?monthly:0,priceRate,yieldPct,reinvest,bm,by,deposits:k==='dc'?(window.dcAutoPlan?.deposits||{}):null,quitMonth,quitFraction:quitDate?quitDate.getDate()/new Date(quitDate.getFullYear(),quitDate.getMonth()+1,0).getDate():1});
  const bal=sim.bal, rr=Math.pow(1+Number(c[k+'ReceiptRate']??3.5)/100,1/12)-1,n=years*12,payout=Math.abs(rr)<1e-10?bal/n:bal*rr/(1-Math.pow(1+rr,-n));
  const rows=sim.rows.map(r=>`<tr><td>${r.y}년 / ${r.age}세</td><td>${r.phase}</td><td>${money(r.add)}</td><td>${money(r.div)}</td><td>${money(r.div/r.months)}</td><td>${money(r.bal)}</td></tr>`).join('');
- html+=`<div class="pl-result">${k==='dc'?`<b>퇴사 후 자동 거치</b><div class="pl-timeline"><span>퇴사 ${quitDate?c.dcQuitDate:'미설정'}</span><span>거치 ${quitDate?holdLabel:'퇴사일 설정 필요'}</span><span>수령 ${receiptLabel}</span></div>${quitDate?'':'<p>퇴사일 미설정: 현재 적립표의 계획 범위까지만 반영됩니다.</p>'}`:`<b>${stop}세 투자 종료 → ${receive}세 수령</b><div class="pl-timeline"><span>투자 종료 ${stop}세</span><span>거치 ${receive-stop}년</span><span>수령 ${receive}세</span></div>`}<div class="pl-key">납입 종료 평가액 <strong>${money(sim.atCut)}</strong></div><div class="pl-key">수령 시작 평가액 <strong>${money(bal)}</strong></div><div class="pl-key">연 예상 분배금 <strong>${money(bal*yieldPct/100)}</strong></div><details class="pl-more"><summary>분배금 · 재투자 상세</summary><div>월평균 예상 분배금 ${money(bal*yieldPct/1200)}</div><div>누적 분배금 ${money(sim.totalDiv)}</div><div>거치 중 분배금 ${money(sim.holdDiv)}</div><div>재투자 ON 평가액 ${money(sim.on)}</div><div>재투자 OFF 평가액 ${money(sim.off)}</div><div>재투자에 따른 평가액 증가 ${money(sim.on-sim.off)}</div><div>거치 수익률 ${sim.atCut>0?((bal/sim.atCut-1)*100).toFixed(2):'0.00'}%</div></details><div class="pl-key">${years}년 예상 월 연금 (수령 중 연 ${Number(c[k+'ReceiptRate']??3.5)}%) <strong>${money(payout)}</strong></div></div><details><summary>나이별 연간 배당금 및 평가액</summary><div class="pl-table"><table class="salary-table"><thead><tr><th>연도 / 나이</th><th>구간</th><th>납입</th><th>연 분배금</th><th>월평균</th><th>평가액</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+ html+=`<div class="pl-result">${k==='dc'?`<b>퇴사 후 자동 거치</b><div class="pl-timeline"><span>퇴사 ${quitDate?c.dcQuitDate:'미설정'}</span><span>거치 ${quitDate?holdLabel:'퇴사일 설정 필요'}</span><span>수령 ${receiptLabel}</span></div>${quitDate?'':'<p>퇴사일 미설정: 현재 적립표의 계획 범위까지만 반영됩니다.</p>'}`:`<b>${stop}세 투자 종료 → ${receive}세 수령</b><div class="pl-timeline"><span>투자 종료 ${stop}세</span><span>거치 ${receive-stop}년</span><span>수령 ${receiptLabel} (만 ${receive}세)</span></div>`}<div class="pl-key">납입 종료 평가액 <strong>${money(sim.atCut)}</strong></div><div class="pl-key">수령 시작 평가액 <strong>${money(bal)}</strong></div><div class="pl-key">연 예상 분배금 <strong>${money(bal*yieldPct/100)}</strong></div><details class="pl-more"><summary>분배금 · 재투자 상세</summary><div>월평균 예상 분배금 ${money(bal*yieldPct/1200)}</div><div>누적 분배금 ${money(sim.totalDiv)}</div><div>거치 중 분배금 ${money(sim.holdDiv)}</div><div>재투자 ON 평가액 ${money(sim.on)}</div><div>재투자 OFF 평가액 ${money(sim.off)}</div><div>재투자에 따른 평가액 증가 ${money(sim.on-sim.off)}</div><div>거치 수익률 ${sim.atCut>0?((bal/sim.atCut-1)*100).toFixed(2):'0.00'}%</div></details><div class="pl-key">${years}년 예상 월 연금 (수령 중 연 ${Number(c[k+'ReceiptRate']??3.5)}%) <strong>${money(payout)}</strong></div></div><details><summary>나이별 연간 배당금 및 평가액</summary><div class="pl-table"><table class="salary-table"><thead><tr><th>연도 / 나이</th><th>구간</th><th>납입</th><th>연 분배금</th><th>월평균</th><th>평가액</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
  }
  html+=`<p>분배금은 월초 평가액(납입 포함) × 연 분배율 ÷ 12 추정. OFF는 분배금을 계좌 밖 현금으로 별도 수령한다고 가정하며 평가액에 포함하지 않습니다.  가계부에는 예상 실효 공제율을 차감한 금액을 반영합니다 (기본 5.5%, 실제 세금과 다를 수 있음). 아래 전망은 세전·수수료 제외. 수령액은 적립·거치 수익률과 별도로 수령 중 연 수익률(기본 3.5%, 분배금 포함)을 적용한 원리금 인출 예시이며 실제 수령 요건·한도와 다를 수 있음. ${id==='dc'?'DC 전망은 급여 기반 적립표의 포함 구간을 자동 반영합니다. 분배금 및 월별 복리 가정 차이로 평가액이 다를 수 있습니다.':''}</p><button type="button" class="btn" onclick="plifeSave('${id}')">저장하고 예상 금액 계산</button></details>`;el.innerHTML=html;
  el.oninput=function(e){const key=e.target.dataset.pl||'',k=key.replace(/(Stop|Hold|Receive)$/,'');if(!kinds.includes(k)||!/(Stop|Hold|Receive)$/.test(key)||e.target.value==='')return;const get=s=>el.querySelector('[data-pl="'+k+s+'"]'),st=get('Stop'),ho=get('Hold'),re=get('Receive');if(!st||!ho||!re)return;if(key.endsWith('Hold')||key.endsWith('Receive')){st.value=Number(re.value)-Number(ho.value);}};
  }
 }
-function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensionLifeConfig()};for(const x of el.querySelectorAll('[data-pl]')){if(x.type==='checkbox'){c[x.dataset.pl]=x.checked;continue;}if(x.type==='date'){if(!x.checkValidity()){showToast('퇴사 예정일을 확인해 주세요.');return;}c[x.dataset.pl]=x.value;continue;}if(!x.value||!x.checkValidity()){showToast('입력 범위를 확인해 주세요.');return;}if(x.dataset.pl==='age'){const now=new Date(),bm=Number(c.birthMonth)||1;c.birthMonth=bm;c.birthYear=now.getFullYear()-Number(x.value)-(now.getMonth()+1<bm?1:0);}else if(!x.dataset.pl.endsWith('Hold')) c[x.dataset.pl]=Number(x.value);}if(id==='dc'&&c.dcQuitDate){const receipt=new Date(Number(c.birthYear)+Number(c.dcReceive??55),Number(c.birthMonth||1)-1,1);if(new Date(c.dcQuitDate+'T00:00:00')>=receipt){showToast('퇴사 예정일은 연금 수령 시작월 이전이어야 해요.');return;}}for(const k of ['sav','irp']){if((c[k+'Stop']??55)<0||(c[k+'Stop']??55)>(c[k+'Receive']??55)){showToast('납입 종료는 수령 시작 이전이어야 해요.');return;}}const p=ensureLedgerState().pensionPlan;ensureLedgerState().pensionLife=c;if(c.enabled){p.endYear=9999;}persistState();document.activeElement?.blur();renderAll();plifeRender();showToast('연금 일정 저장 완료');}
+function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensionLifeConfig()};for(const x of el.querySelectorAll('[data-pl]')){if(x.type==='checkbox'){c[x.dataset.pl]=x.checked;continue;}if(x.type==='date'){if(!x.checkValidity()){showToast('퇴사 예정일을 확인해 주세요.');return;}c[x.dataset.pl]=x.value;continue;}if(!x.value||!x.checkValidity()){showToast('입력 범위를 확인해 주세요.');return;}if(!x.dataset.pl.endsWith('Hold')&&x.dataset.pl!=='age') c[x.dataset.pl]=Number(x.value);}if(id==='dc'&&c.dcQuitDate){const {by,bm}=pensionBirthPeriod(c);const receipt=new Date(by+Number(c.dcReceive??55),bm-1,1);if(new Date(c.dcQuitDate+'T00:00:00')>=receipt){showToast('퇴사 예정일은 연금 수령 시작월 이전이어야 해요.');return;}}for(const k of ['sav','irp']){if((c[k+'Stop']??55)<0||(c[k+'Stop']??55)>(c[k+'Receive']??55)){showToast('납입 종료는 수령 시작 이전이어야 해요.');return;}}const p=ensureLedgerState().pensionPlan;ensureLedgerState().pensionLife=c;if(c.enabled){p.endYear=9999;}persistState();document.activeElement?.blur();renderAll();plifeRender();showToast('연금 일정 저장 완료');}
 
   /* ─── 전체 화면 갱신 ─── */
   function renderAll() {
@@ -19788,7 +19809,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     const end=year*12+month+1;
     if(end<=plan.begin)return 0;
     if(c.dcQuitDate){
-      const now=new Date(),by=Number(c.birthYear)||now.getFullYear()-29,bm=Number(c.birthMonth)||1;
+      const now=new Date(),{by,bm}=pensionBirthPeriod(c,now);
       const receiptStart=(by+Number(c.dcReceive??55))*12+bm-1;
       const yieldPct=Number(c.dcYield??0.6),rate=Number(state.severanceReturnRate)||0;
       const priceRate=Math.max(-99.99,Number(c.dcPrice??(rate-yieldPct)));
@@ -19937,7 +19958,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     mcLast={detail:d,summary};const ym=mcYM();
     if(mcLastYM!==ym){mcLastYM=ym;mc$('mcFixedSearch').value='';mc$('mcInvestSearch').value=''}
     mc$('mcMonth').textContent=currentYear+'년 '+(currentMonth+1)+'월';
-    const pc=pensionLifeConfig(),pp=ensureLedgerState().pensionPlan, pn=new Date(),py=Number(pc.birthYear)||pn.getFullYear()-29,pm=Number(pc.birthMonth)||1;
+    const pc=pensionLifeConfig(),pp=ensureLedgerState().pensionPlan, {by:py,bm:pm}=pensionBirthPeriod(pc);
     const dates=['sav','irp','dc'].filter(k=>k==='dc'?!!pc.dcQuitDate:!!(pp.enabled&&pc.enabled)).map(k=>({name:({sav:'개인연금',irp:'IRP',dc:'퇴직연금'})[k],age:Number(pc[k+'Receive']??55),year:py+Number(pc[k+'Receive']??55),month:pm}));
     const card=mc$('mcPensionStartCard');card.hidden=!dates.length;
     if(dates.length){const first=dates.reduce((a,b)=>a.year*12+a.month<=b.year*12+b.month?a:b);const same=dates.every(x=>x.year===first.year&&x.month===first.month);mc$('mcPensionStartText').textContent=first.year+'년 '+first.month+'월부터 '+(same?'연금 수령':'첫 연금 수령');mc$('mcPensionStartDetail').textContent=dates.map(x=>x.name+' · '+x.year+'년 '+x.month+'월 (만 '+x.age+'세)').join('\n');}
@@ -21298,7 +21319,7 @@ function agendaGoToToday(){
   const lifeRange=$('funLifeRange'),lifeWheel=$('funLifeWheel');
   let lifeDragging=false;
   function lifeConfig(){
-    const c=pensionLifeConfig(),p=ensureLedgerState().pensionPlan,now=new Date(),by=n(c.birthYear)||now.getFullYear()-29,bm=n(c.birthMonth)||1,marks=[];
+    const c=pensionLifeConfig(),p=ensureLedgerState().pensionPlan,{by,bm}=pensionBirthPeriod(c),marks=[];
     if(/^\d{4}-\d{2}-\d{2}$/.test(c.dcQuitDate||''))marks.push({name:'퇴사 예정',date:c.dcQuitDate});
     for(const loan of ensureLoansList()){if(/^\d{4}-\d{2}-\d{2}$/.test(loan.endDate||''))marks.push({name:(loan.name||'대출')+' 만기',date:loan.endDate});}
     for(const [k,name] of [['sav','개인연금'],['irp','IRP'],['dc','퇴직연금']]){
@@ -21319,12 +21340,12 @@ function agendaGoToToday(){
   for(let m=1;m<=12;m++)birthMonthInput.append(new Option(m+'월',String(m)));
   function ageValues(){
     const y=Number(birthYearInput.value),m=Number(birthMonthInput.value),now=new Date();
-    const age=now.getFullYear()-y-(now.getMonth()+1<m?1:0);
+    const age=pensionAgeAt(now.getFullYear(),now.getMonth(),{by:y,bm:m});
     return {y,m,age,valid:birthYearInput.value.trim()!==''&&Number.isInteger(y)&&Number.isInteger(m)&&m>=1&&m<=12&&age>=18&&age<=100};
   }
   function refreshAgePreview(){
     const v=ageValues();
-    $('funLifeAgePreview').textContent=v.valid?'현재 만 '+v.age+'세 · '+currentYear+'년 '+(currentMonth+1)+'월 기준 만 '+(currentYear-v.y-(currentMonth+1<v.m?1:0))+'세':'만 18~100세가 되도록 출생 연월을 입력해 주세요.';
+    $('funLifeAgePreview').textContent=v.valid?'현재 만 '+v.age+'세 · '+currentYear+'년 '+(currentMonth+1)+'월 기준 만 '+pensionAgeAt(currentYear,currentMonth,{by:v.y,bm:v.m})+'세':'만 18~100세가 되도록 출생 연월을 입력해 주세요.';
     $('funLifeAgeError').hidden=true;
   }
   function openAgeSettings(){
@@ -21354,10 +21375,10 @@ function agendaGoToToday(){
     }
     ensureLedgerState().pensionLife={...previous,birthYear:y,birthMonth:m};
     persistState();ageDlg.close();document.activeElement?.blur();renderAll();plifeRender();renderLife();
-    showToast('나이 설정을 저장했어요.');
+    showToast('나이 설정 저장 · 모든 연금에 연동했어요.');
   });
   function lifeLabel(y,m){
-    const {by,bm,min,max}=lifeConfig();$('funLifeAge').textContent=(y-by-(m+1<bm?1:0))+'세';$('funLifeYear').textContent=y+'년 '+(m+1)+'월';lifeWheel.style.setProperty('--life-progress',Math.max(0,Math.min(359, (y-min)/Math.max(1,max-min)*359))+'deg');lifeWheel.setAttribute('aria-valuemin',String(min));lifeWheel.setAttribute('aria-valuemax',String(max));lifeWheel.setAttribute('aria-valuenow',String(y));lifeWheel.setAttribute('aria-valuetext',y+'년 '+(y-by-(m+1<bm?1:0))+'세');
+    const {by,bm,min,max}=lifeConfig(),age=pensionAgeAt(y,m,{by,bm});$('funLifeAge').textContent=age+'세';$('funLifeYear').textContent=y+'년 '+(m+1)+'월';lifeWheel.style.setProperty('--life-progress',Math.max(0,Math.min(359, (y-min)/Math.max(1,max-min)*359))+'deg');lifeWheel.setAttribute('aria-valuemin',String(min));lifeWheel.setAttribute('aria-valuemax',String(max));lifeWheel.setAttribute('aria-valuenow',String(y));lifeWheel.setAttribute('aria-valuetext',y+'년 '+age+'세');
   }
   function goLife(y,m=currentMonth){
     if(!Number.isInteger(y)||y<1900||y>9999)return;
