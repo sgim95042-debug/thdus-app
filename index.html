@@ -9315,6 +9315,653 @@ html[data-theme="dark"] #tab-ledger .ag-delta[data-down="true"]{color:#ff8aa4}
 @media(prefers-reduced-motion:reduce){#tab-ledger .ag-card *{transition:none!important;animation:none!important}}
 </style>
 
+<style id="asset-growth-stacked-goals">
+#ag-home .ag-invest-split{margin:4px auto 0;max-width:160px;display:grid;gap:3px;font-size:10px;font-weight:700;line-height:1.35;color:var(--ag-sub)}
+#ag-home .ag-invest-split span{display:flex;align-items:center;gap:4px}
+#ag-home .ag-invest-split b{margin-left:auto;overflow-wrap:anywhere;min-width:0;color:#187743}
+#ag-home .ag-invest-split i{width:7px;height:7px;border-radius:50%;background:#2bb56b;flex:none}
+#ag-home [data-ag-gain-row] i{background:#eab22d}
+#ag-home [data-ag-gain-row] b{color:#986305}
+#ag-home [data-ag-gain-row][data-loss="true"] i{background:#e74754}
+#ag-home [data-ag-gain-row][data-loss="true"] b{color:#c62b3e}
+html[data-theme="dark"] #ag-home .ag-invest-split b{color:#8ce4a7}
+html[data-theme="dark"] #ag-home [data-ag-gain-row] b{color:#ffda75}
+html[data-theme="dark"] #ag-home [data-ag-gain-row][data-loss="true"] b{color:#ff9aa9}
+#ag-home .ag-loss-range{position:absolute;left:50%;transform:translateX(-50%);width:min(64px,72%);border:1px dashed #d84656;border-radius:3px;background:repeating-linear-gradient(135deg,#e747541e 0 3px,transparent 3px 6px);z-index:19;pointer-events:none}
+#ag-home .ag-loss-range[hidden]{display:none}
+#ag-home .ag-goals{padding:9px 8px 7px;background:var(--ag-stage);border-radius:12px;margin:6px 0}
+#ag-home .ag-goal-heading{display:flex;justify-content:space-between;align-items:center;gap:5px;color:var(--ag-ink);font-size:12px;margin-bottom:6px}
+#ag-home .ag-goal-heading small{font-size:9px;color:var(--ag-sub)}
+#ag-home .ag-goal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#ag-home .ag-goal{display:grid;text-align:center;align-content:center;justify-items:center;gap:2px;padding:5px 2px;min-width:0;border-radius:9px;border:1px solid var(--ag-border);background:var(--ag-bg);color:var(--ag-sub);font-size:11px}
+#ag-home .ag-goal b{color:var(--ag-ink);font-size:12px}
+#ag-home .ag-goal small{font-size:9px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+#ag-home .ag-goal-symbol{font-weight:850;font-size:13px}
+#ag-home .ag-goal[data-reached="true"]{border-color:#e7b847;background:#fff2c7;color:#885904}
+#ag-home .ag-goal[data-reached="true"] b{color:#885904}
+html[data-theme="dark"] #ag-home .ag-goal[data-reached="true"]{background:#41351c;border-color:#a77d2e;color:#ffdf91}
+html[data-theme="dark"] #ag-home .ag-goal[data-reached="true"] b{color:#ffdf91}
+#ag-home .ag-goal-info{font-size:10px;color:var(--ag-sub);margin:6px 0 0;text-align:center;font-weight:650}
+#ag-home.ag-hide-values .ag-goal-info{visibility:hidden}
+#ag-home .ag-celebrate{animation:agGoalSpark .85s ease-out}
+#ag-home .ag-goal-flash{animation:agGoalSpark .85s ease-out}
+@keyframes agGoalSpark{0%,100%{box-shadow:none}30%{box-shadow:0 0 18px 2px #f8ce54b0}65%{box-shadow:0 0 8px #f8ce5480}}
+@media(prefers-reduced-motion:reduce){#ag-home .ag-celebrate,#ag-home .ag-goal-flash{animation:none}}
+</style>
+<style id="asset-pension-stacked-tone">
+#ag-home .ag-invest-split small,#ag-assets .ag-invest-split small{font-size:inherit;color:inherit}
+#ag-assets .ag-invest-split{margin:5px auto 0;max-width:140px;display:grid;gap:3px;color:var(--ag-sub);font-size:10px;font-weight:700;line-height:1.35}
+#ag-assets .ag-invest-split span{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;min-width:0}
+#ag-assets .ag-invest-split i{width:7px;height:7px;border-radius:50%;flex:none;background:var(--ag-main)}
+#ag-assets .ag-invest-split b{width:100%;text-align:center;font-weight:800;overflow-wrap:anywhere;color:var(--ag-ink)}
+#ag-assets [data-ag-gain-row] i{background:#eab22d}
+#ag-assets [data-ag-gain-row] b{color:#986305}
+#ag-assets [data-ag-gain-row][data-loss="true"] i{background:#e74754}
+#ag-assets [data-ag-gain-row][data-loss="true"] b{color:#c62b3e}
+#ag-assets [data-ag-gain-row][hidden]{display:none}
+html[data-theme="dark"] #ag-assets [data-ag-gain-row] b{color:#ffda75}
+html[data-theme="dark"] #ag-assets [data-ag-gain-row][data-loss="true"] b{color:#ff9aa9}
+#ag-assets .ag-loss-range{position:absolute;left:50%;transform:translateX(-50%);width:min(64px,72%);border:1px dashed #d84656;border-radius:3px;background:repeating-linear-gradient(135deg,#e747541e 0 3px,transparent 3px 6px);z-index:19;pointer-events:none}
+#ag-assets .ag-loss-range[hidden]{display:none}
+@media(min-width:620px){#ag-assets .ag-invest-split span{flex-wrap:nowrap;justify-content:flex-start}#ag-assets .ag-invest-split b{width:auto;margin-left:auto;text-align:right}}
+</style>
+<style id="future-life-dial-dual">
+body.fun-ui #funLifeWheel{--life-size:180px;--life-goal:0deg;width:var(--life-size);height:var(--life-size);flex:0 0 var(--life-size);background:conic-gradient(from 45deg,#3478f6 0deg var(--life-progress),var(--border) var(--life-progress) 360deg);box-shadow:0 5px 13px #263d6926,inset 0 0 0 1px #7c96c12b;isolation:isolate;touch-action:none}
+body.fun-ui #funLifeWheel::before{inset:10px;background:var(--card);box-shadow:inset 0 1px 3px #14265325}
+body.fun-ui #funLifeWheel::after{width:8px;height:8px;transform:translate(-50%,-50%) rotate(calc(45deg + var(--life-progress))) translateY(calc(var(--life-size) / -2 + 5px));z-index:4;background:#fff;border:1px solid #3478f6}
+body.fun-ui #funLifeWheel .fun-life-inner{position:absolute;inset:15px;border-radius:50%;background:conic-gradient(from 0deg,#e9b229 0deg var(--life-goal),var(--border) var(--life-goal) 360deg);pointer-events:none;z-index:1;transition:--life-goal .2s}
+body.fun-ui #funLifeWheel .fun-life-inner::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 8px #14265316}
+body.fun-ui #funLifeWheel .fun-life-ticks{position:absolute;inset:0;pointer-events:none;z-index:3}
+body.fun-ui #funLifeWheel .fun-life-goal-tick{position:absolute;left:50%;top:50%;height:11px;width:3px;border-radius:2px;background:#fac946;box-shadow:0 0 5px #a97f1755;transform:translate(-50%,-50%) rotate(var(--goal-angle)) translateY(calc(var(--life-size) / -2 + 6px))}
+body.fun-ui #funLifeWheel .fun-life-age{position:relative;z-index:2;gap:2px;width:calc(100% - 45px);padding:0;pointer-events:none}
+body.fun-ui #funLifeWheel .fun-life-age strong{font-size:24px;line-height:1.1;color:var(--text)}
+body.fun-ui #funLifeYear{font-size:11px}
+body.fun-ui #funLifeWheel .fun-life-asset-label{font-size:9px;color:var(--sub);margin-top:4px;white-space:nowrap}
+body.fun-ui #funLifeAsset{max-width:100%;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:-.55px;color:var(--fun-blue);overflow-wrap:anywhere;line-height:1.2}
+body.fun-ui #funLifeGoalProgress{font-size:9px;color:#946500;font-weight:750;line-height:1.15}
+html[data-theme="dark"] body.fun-ui #funLifeGoalProgress{color:#ffd675}
+body.fun-ui .fun-life-goal-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}
+body.fun-ui .fun-life-goal-chip{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--border);background:var(--card);border-radius:10px;color:var(--text);padding:7px 3px;min-width:0;cursor:pointer}
+body.fun-ui .fun-life-goal-chip b{font-size:12px}
+body.fun-ui .fun-life-goal-chip small{font-size:9px;color:var(--sub);white-space:normal}
+body.fun-ui .fun-life-goal-chip:disabled{opacity:.67;cursor:default}
+body.fun-ui .fun-life-goal-chip.reached{background:#fff3ce;border-color:#e9b641;color:#805600}
+body.fun-ui .fun-life-goal-chip.reached small{color:#805600}
+html[data-theme="dark"] body.fun-ui .fun-life-goal-chip.reached{background:#473b22;border-color:#a77d2e;color:#ffdc88}
+html[data-theme="dark"] body.fun-ui .fun-life-goal-chip.reached small{color:#ffdc88}
+@media(max-width:360px){body.fun-ui #funLifeWheel{--life-size:162px}body.fun-ui #funLifeWheel .fun-life-age strong{font-size:21px}body.fun-ui #funLifeAsset{font-size:11.5px}body.fun-ui .fun-life-dial{gap:7px}}
+</style>
+<style id="orbit-smartwatch-dial">
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-stage{
+ background:radial-gradient(circle at 50% 44%,var(--card) 22%,var(--soft) 68%,var(--card) 100%);
+ border-radius:50%;box-shadow:inset 0 0 0 1px var(--border),0 4px 10px #253b5915;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-track{
+ inset:6.4%;border:1px solid color-mix(in srgb,var(--border) 90%,var(--sub));box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--soft) 65%,var(--card));
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-watch-band{
+ position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:0;
+ -webkit-mask:radial-gradient(farthest-side,transparent 63%,#000 63.5% 72%,transparent 72.5%);
+ mask:radial-gradient(farthest-side,transparent 63%,#000 63.5% 72%,transparent 72.5%);
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-day[aria-pressed="true"]{
+ outline:0!important;z-index:3;font-weight:900;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-day:focus-visible{outline:2px solid var(--primary)!important;outline-offset:2px}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-index{
+ height:3px;width:16px;top:2px;border:0;border-radius:5px;background:var(--finance-blue);opacity:.9;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center{
+ --watch-ink:var(--text);inset:22%;padding:5px 3px;gap:3px;
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--card) 80%,#fff),0 2px 8px #253b5915;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-selected-status="DAY"]{--watch-ink:var(--orbit-day-ink)}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-selected-status="NIGHT"]{--watch-ink:var(--orbit-night-ink)}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center:is([data-selected-status="OT_DAY"],[data-selected-status="OT_NIGHT"],[data-selected-status="ABSENT"]){--watch-ink:var(--orbit-ot-ink)}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center:is([data-selected-status="LEAVE"],[data-selected-status="HALF"],[data-selected-status="VACATION"]){--watch-ink:var(--orbit-leave-ink)}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-selected-status="HEALTH"]{--watch-ink:var(--orbit-health-ink)}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-selected-status="LATE"]{--watch-ink:var(--orbit-late-ink)}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center .orbit-shift{color:var(--watch-ink);font-size:clamp(17px,5vw,23px);line-height:1.12;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-planned{font-size:10px;line-height:1.22;font-weight:750;color:var(--sub);white-space:nowrap;max-width:90%;letter-spacing:-.25px}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift] .orbit-planned{display:none!important}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift] .orbit-shift{font-size:16px}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center .orbit-edit{margin-top:2px;min-height:24px;padding:4px 8px}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center .orbit-rest{font-size:9.5px;line-height:1.2}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveFooter[data-browsing="true"]{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;width:100%;max-width:362px;border:1px solid var(--border);border-radius:12px;padding:6px 7px;background:var(--card)}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveFooter[data-browsing="true"] #orbitLiveProgress{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 7px;text-align:left}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveFooter[data-browsing="true"] #orbitLiveProgress .orbit-live-meta{max-width:100%;justify-content:flex-start}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveFooter[data-browsing="true"] #orbitLiveTimer{grid-row:1/3;grid-column:2;font-size:21px}
+body.rebuild-app.orbit-calendar-enabled #orbitLiveFooter[data-browsing="true"] #orbitLivePeriod{text-align:left}
+@media(max-width:360px){
+ body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center{gap:2px;padding:3px 2px}
+ body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center .orbit-shift{font-size:16px}
+ body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-planned{font-size:9px}
+ body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center .orbit-rest{font-size:9px}
+ body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center .orbit-edit{min-height:21px;padding:3px 6px;font-size:10px}
+ body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift] .orbit-shift{font-size:14px}
+}
+</style>
+<style id="orbit-smartwatch-motion">
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-stage{
+ transition:scale 230ms cubic-bezier(.2,.8,.3,1.17),box-shadow 180ms ease-out;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-stage.is-pressing{
+ scale:.988;box-shadow:inset 0 2px 8px #18344c20,0 1px 3px #253b590f;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-motion-ripple{
+ --wave-ink:var(--finance-blue);position:absolute;inset:11%;border-radius:50%;border:2px solid var(--wave-ink);box-shadow:0 0 9px color-mix(in srgb,var(--wave-ink) 60%,transparent);opacity:0;pointer-events:none;z-index:2;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-stage[data-motion-status="DAY"] .orbit-motion-ripple{--wave-ink:#e3aa28}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-stage[data-motion-status="NIGHT"] .orbit-motion-ripple{--wave-ink:#6aabff}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-stage:is([data-motion-status="OT_DAY"],[data-motion-status="OT_NIGHT"],[data-motion-status="ABSENT"]) .orbit-motion-ripple{--wave-ink:#f27b90}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-stage:is([data-motion-status="OFF"],[data-motion-status="LEAVE"],[data-motion-status="VACATION"]) .orbit-motion-ripple{--wave-ink:#87ba8a}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-day{scale:1;transition:scale 160ms cubic-bezier(.25,.75,.25,1)}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-day[aria-pressed="true"]{scale:1.08}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-stage.is-snapping .orbit-day{transition:transform 250ms cubic-bezier(.18,.75,.27,1),scale 160ms ease-out}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center{
+ transition:background-color 280ms ease,box-shadow 280ms ease;background-color:var(--card);
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-watch-mood="day"]{
+ background-color:color-mix(in srgb,var(--card) 91%,#fbd77e);background-image:radial-gradient(circle at 50% 2%,#ffe5a13d,transparent 49%);
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-watch-mood="night"]{
+ background-color:color-mix(in srgb,var(--card) 93%,#93b8fc);background-image:radial-gradient(circle at 21% 25%,#8ebaff40 0 1.4px,transparent 1.8px),radial-gradient(circle at 78% 27%,#8ebaff40 0 1px,transparent 1.5px),radial-gradient(circle at 81% 64%,#8ebaff40 0 1.5px,transparent 1.9px);
+}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-watch-mood="night"]{
+ background-color:color-mix(in srgb,var(--card) 84%,#24499a);background-image:radial-gradient(circle at 21% 25%,#9ec4ff91 0 1.2px,transparent 1.7px),radial-gradient(circle at 78% 27%,#9ec4ff80 0 1px,transparent 1.5px),radial-gradient(circle at 81% 64%,#9ec4ff80 0 1.3px,transparent 1.8px);
+}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-watch-mood="day"]{background-color:color-mix(in srgb,var(--card) 85%,#b58524);background-image:radial-gradient(circle at 50% 3%,#e9bf6630,transparent 52%)}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-watch-mood="rest"]{background-color:color-mix(in srgb,var(--card) 96%,#c7e8c1)}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-rest-spark{position:absolute;bottom:9%;left:50%;font-size:16px;font-weight:900;line-height:1;text-shadow:0 0 6px #ecc35370;color:#dfa520;opacity:0;pointer-events:none;z-index:3;transform:translateX(-50%)}
+@media(max-width:350px){body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-day[aria-pressed="true"]{scale:1.04}}
+@media(prefers-reduced-motion:reduce){body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-stage,body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-day,body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center{transition:none!important;scale:1!important}}
+</style>
+<style id="orbit-floating-calendar">
+/* Floating calendar: no case/bezel, no watch tick marks. Date numbers and
+   rounded contiguous shift-color arcs are the only outer elements. */
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar{
+ --orbit-clean-face:#f5f7fc;--orbit-clean-ink:#263448;--orbit-clean-today:#0875f5;
+ --orbit-clean-center:#fff;--orbit-clean-shadow:#243d6114;
+}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar{
+ --orbit-clean-face:#202d3e;--orbit-clean-ink:#e7eefb;--orbit-clean-today:#2483ff;
+ --orbit-clean-center:#243345;--orbit-clean-shadow:#060d192a;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-stage{
+ background:radial-gradient(circle closest-side,var(--orbit-clean-face) 0%,color-mix(in srgb,var(--orbit-clean-face) 45%,var(--card)) 70%,transparent 100%);
+ border:0;box-shadow:none;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-stage.is-pressing{
+ box-shadow:none;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-track{display:none}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-index{display:none}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-watch-band{
+ width:100%;height:100%;-webkit-mask:none;mask:none;overflow:visible;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-watch-band .orbit-arc{
+ stroke-width:3.2;stroke-linecap:round;fill:none;
+ stroke:color-mix(in srgb,var(--orbit-off) 82%,var(--orbit-off-ink));
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-arc[data-kind="day"]{stroke:color-mix(in srgb,var(--orbit-day) 85%,var(--orbit-day-ink))}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-arc[data-kind="night"]{stroke:color-mix(in srgb,var(--orbit-night) 85%,var(--orbit-night-ink))}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-arc[data-kind="ot"]{stroke:color-mix(in srgb,var(--orbit-ot) 85%,var(--orbit-ot-ink))}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-arc[data-kind="leave"]{stroke:color-mix(in srgb,var(--orbit-leave) 85%,var(--orbit-leave-ink))}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-arc[data-kind="health"]{stroke:color-mix(in srgb,var(--orbit-health) 85%,var(--orbit-health-ink))}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-arc[data-kind="late"]{stroke:color-mix(in srgb,var(--orbit-late) 85%,var(--orbit-late-ink))}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-arc[data-kind="day"]{stroke:#e6c25f}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-arc[data-kind="night"]{stroke:#6ba9ed}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-arc[data-kind="ot"]{stroke:#ef8b9d}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-arc[data-kind="leave"]{stroke:#83cfa2}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-arc[data-kind="health"]{stroke:#bfa7ed}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-arc[data-kind="off"]{stroke:#61738c}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-arc[data-kind="late"]{stroke:#e9b66d}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-day{
+ background:transparent!important;color:var(--orbit-clean-ink)!important;box-shadow:none!important;
+ font-size:clamp(11px,3.2vw,13px);font-weight:680;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-day[aria-pressed="true"]{
+ color:var(--orbit-clean-ink)!important;font-weight:900;outline:0!important;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-day[data-today="true"],
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-day[data-today="true"][aria-pressed="true"]{
+ background:var(--orbit-clean-today)!important;color:white!important;box-shadow:0 2px 5px #086ee835!important;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-day[data-event]::after{width:6px;height:6px;bottom:0;right:0;border:1px solid var(--orbit-clean-face)}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center{
+ inset:23%;border:0;background-color:var(--orbit-clean-center);
+ box-shadow:0 7px 20px var(--orbit-clean-shadow);
+ padding:5px 3px;gap:4px;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center .orbit-date{font-size:11px;color:var(--sub);font-weight:650}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center .orbit-shift{font-size:clamp(18px,5.3vw,24px);font-weight:850;color:var(--watch-ink)}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center .orbit-edit{
+ background:var(--primary-light);color:var(--primary);border:0;border-radius:10px;font-weight:750;
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift]{inset:22%;border:0}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift] .orbit-shift{font-size:16px}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-motion-ripple{inset:14%;border-width:1px}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center-event{border-radius:9px}
+@media(max-width:360px){
+ body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center{gap:2px;padding:4px 2px;inset:22%}
+ body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center .orbit-date{font-size:10px}
+ body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center .orbit-shift{font-size:16px}
+ body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-center[data-live-shift] .orbit-shift{font-size:14px}
+}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-legend i[data-legend="day"]{background:color-mix(in srgb,var(--orbit-day) 85%,var(--orbit-day-ink))}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-legend i[data-legend="night"]{background:color-mix(in srgb,var(--orbit-night) 85%,var(--orbit-night-ink))}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-legend i[data-legend="ot"]{background:color-mix(in srgb,var(--orbit-ot) 85%,var(--orbit-ot-ink))}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-legend i[data-legend="leave"]{background:color-mix(in srgb,var(--orbit-leave) 85%,var(--orbit-leave-ink))}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-legend i[data-legend="health"]{background:color-mix(in srgb,var(--orbit-health) 85%,var(--orbit-health-ink))}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-legend i[data-legend="late"]{background:color-mix(in srgb,var(--orbit-late) 85%,var(--orbit-late-ink))}
+body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-legend i[data-legend="off"]{background:color-mix(in srgb,var(--orbit-off) 82%,var(--orbit-off-ink))}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-legend i[data-legend="day"]{background:#e6c25f}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-legend i[data-legend="night"]{background:#6ba9ed}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-legend i[data-legend="ot"]{background:#ef8b9d}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-legend i[data-legend="leave"]{background:#83cfa2}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-legend i[data-legend="health"]{background:#bfa7ed}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-legend i[data-legend="off"]{background:#61738c}
+html[data-theme="dark"] body.rebuild-app.orbit-calendar-enabled #orbitCalendar .orbit-legend i[data-legend="late"]{background:#e9b66d}
+</style>
+<style id="asset-growth-floating-finish">
+/* Only the two existing growing-asset cards: match the floating calendar's
+   clean rounded arcs, keeping values, logarithmic scale and animation intact. */
+#tab-ledger :is(#ag-home,#ag-assets){
+ --ag-stage:#f5f7fc;--ag-grid:#e4eaf2;--ag-border:#e7ebf3;--ag-platform:#d5dfeb;
+ --ag-sub:#657489;--ag-ink:#192639;--ag-bg:#fff;--ag-blue:#0875f5;
+ border-color:#edf0f5;border-radius:20px;box-shadow:0 4px 16px #243d610a;
+}
+html[data-theme="dark"] #tab-ledger :is(#ag-home,#ag-assets){
+ --ag-stage:#202d3e;--ag-grid:#34465d;--ag-border:#34465b;--ag-platform:#52637c;
+ --ag-sub:#afbed1;--ag-ink:#eaf1fb;--ag-bg:#1c2839;--ag-blue:#8abbff;
+ border-color:#34465b;box-shadow:0 4px 16px #060d1919;
+}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-stage{
+ background:linear-gradient(180deg,color-mix(in srgb,var(--ag-stage) 75%,var(--ag-bg)) 0%,var(--ag-stage) 68%,color-mix(in srgb,var(--ag-stage) 86%,var(--ag-bg)) 100%);
+ border-radius:17px;
+}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-tick i{
+ height:0;background:none;border-top:1px dashed var(--ag-grid);
+}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-tick span{
+ font-size:9px;font-weight:650;color:var(--ag-sub);opacity:.92;
+}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-disc{
+ border-radius:999px;width:min(78px,75%);height:calc(var(--ag-layer) - 2px);
+ box-shadow:inset 0 1px 0 #fff3;
+}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-drop{
+ border-radius:999px;height:7px;
+}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-base{
+ background:var(--ag-platform);border-radius:999px;height:2px;opacity:.8;
+}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-tower .ag-name{
+ font-size:12px;letter-spacing:-.2px;
+}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-tower .ag-val{
+ font-size:12px;font-weight:820;color:var(--ag-ink);
+}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-invest-split{
+ font-size:10px;line-height:1.35;
+}
+#tab-ledger #ag-assets .ag-tower:has([data-ag-stack="sav"]) [data-ag-principal]{color:#1e61c5}
+#tab-ledger #ag-assets .ag-tower:has([data-ag-stack="irp"]) [data-ag-principal]{color:#b62b69}
+#tab-ledger #ag-assets .ag-tower:has([data-ag-stack="dc"]) [data-ag-principal]{color:#a36514}
+html[data-theme="dark"] #tab-ledger #ag-assets .ag-tower:has([data-ag-stack="sav"]) [data-ag-principal]{color:#91baff}
+html[data-theme="dark"] #tab-ledger #ag-assets .ag-tower:has([data-ag-stack="irp"]) [data-ag-principal]{color:#ff9fc7}
+html[data-theme="dark"] #tab-ledger #ag-assets .ag-tower:has([data-ag-stack="dc"]) [data-ag-principal]{color:#ffc984}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-loss-range{
+ width:min(78px,75%);border-radius:7px;
+}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-controls .ag-btn{
+ border-radius:13px!important;background:var(--ag-stage)!important;
+ border-color:var(--ag-border)!important;
+}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-controls .ag-play{
+ background:#0875f5!important;border-color:#0875f5!important;color:#fff!important;
+}
+#tab-ledger #ag-home .ag-goals{
+ border-radius:16px;background:var(--ag-stage);padding:9px;
+}
+#tab-ledger #ag-home .ag-goal{
+ border-radius:12px;box-shadow:none;background:var(--ag-bg);border-color:var(--ag-border);
+}
+#tab-ledger #ag-home .ag-goal[data-reached="true"]{
+ background:#fff3cf;border-color:transparent;color:#916009;
+}
+#tab-ledger #ag-home .ag-goal[data-reached="true"] b{color:#805304}
+html[data-theme="dark"] #tab-ledger #ag-home .ag-goal[data-reached="true"]{background:#473b22;color:#ffdc88;border-color:transparent}
+html[data-theme="dark"] #tab-ledger #ag-home .ag-goal[data-reached="true"] b{color:#ffdc88}
+@media(max-width:350px){
+ #tab-ledger :is(#ag-home,#ag-assets) .ag-val{font-size:10.5px}
+ #tab-ledger :is(#ag-home,#ag-assets) .ag-name{font-size:11px}
+}
+</style>
+<style id="unified-floating-theme">
+/* Same soft, compact surface language on all screens. Keep every layout,
+   status color, numerical formula, control and storage key unchanged. */
+html[data-theme="light"] {
+ --floating-bg:#f2f5fa;--floating-paper:#fff;--floating-inset:#f5f7fc;
+ --floating-line:#e7ebf3;--floating-shadow:0 4px 16px #243d610a;
+ --floating-strong-shadow:0 5px 22px #233b601c;
+ --floating-glass:rgba(249,251,255,.95);--floating-blue:#0875f5;
+ --floating-blue-soft:#e8f1ff;--floating-blue-ink:#1556ad;
+ --floating-hero:linear-gradient(135deg,#f8fbff,#e7f0ff);
+ --floating-hero-ink:#153c72;--floating-hero-sub:#4d6587;
+ --floating-hero-inner:rgba(255,255,255,.6);
+}
+html[data-theme="dark"] {
+ --floating-bg:#151e2c;--floating-paper:#1c2839;--floating-inset:#202d3e;
+ --floating-line:#34465b;--floating-shadow:0 4px 16px #060d1919;
+ --floating-strong-shadow:0 5px 22px #060d1938;
+ --floating-glass:rgba(28,40,57,.96);--floating-blue:#8abbff;
+ --floating-blue-soft:#233d61;--floating-blue-ink:#a7caff;
+ --floating-hero:linear-gradient(135deg,#23354f,#253f65);
+ --floating-hero-ink:#eaf1fb;--floating-hero-sub:#c0d3ef;
+ --floating-hero-inner:rgba(13,24,43,.28);
+}
+html[data-theme] body.rebuild-app{
+ --bg:var(--floating-bg);--card:var(--floating-paper);--soft:var(--floating-inset);
+ --border:var(--floating-line);--panel-radius:20px;--panel-gap:10px;
+ --primary-light:var(--floating-blue-soft);
+ background:var(--floating-bg);
+}
+html[data-theme]{background:var(--floating-bg)}
+/* Main surfaces, including generated panels, without changing their grid. */
+html[data-theme] body.rebuild-app .tab-view :is(.card,.year-banner,.fun-panel,.mc-wallet,.mc-invest-hero,.mc-panel,.mc-fixed-overview,.mc-invest-ring-card,.mc-asset-link,.ledger-hero,.loan-carousel-card){
+ border-radius:20px!important;border:1px solid var(--floating-line);
+ box-shadow:var(--floating-shadow);
+}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(.mc-panel,.mc-asset-link,.mc-invest-hero,.mc-wallet,.mc-fixed-overview,.mc-invest-ring-card,.ledger-hero,.loan-carousel-card,.card){
+ background:var(--floating-paper);border-radius:20px!important;border:1px solid var(--floating-line);
+ box-shadow:var(--floating-shadow);
+}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(.mc-group,.mc-metric,.mc-wallet-balance,.mc-fixed-balance,.mc-invest-balance,.mc-summary-block,.mc-forecast-home,.mc-allocation-row){
+ border-radius:13px;
+}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] [data-mc-page=home] .mc-wallet-balance{border-radius:20px 20px 0 0;background:var(--floating-paper)}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] [data-mc-page=home] .mc-metric{background:var(--floating-inset);border-color:var(--floating-line)}
+html[data-theme] body.rebuild-app :is(#todayCard,#calMiniPayBox,.orbit-detail-card,.fun-receipt,.fun-flow-node,.plife .pl-shared-age){
+ border-radius:14px;border-color:var(--floating-line);
+}
+html[data-theme] body.rebuild-app #calMiniPayBox{background:var(--floating-blue-soft)}
+/* Header: stay compact on the Fold cover; keep positioning and controls. */
+html[data-theme] body.rebuild-app header.app-shell{
+ background:var(--floating-glass);border-color:var(--floating-line);
+ box-shadow:0 3px 12px #243d6109;
+ -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
+html[data-theme] body.rebuild-app .app-tools button{border-radius:999px;background:var(--floating-inset)}
+html[data-theme] body.rebuild-app .app-tools #fastEvent{background:#0875f5;color:white;border-radius:999px}
+html[data-theme] body.rebuild-app #headerSimpleMode[aria-pressed=true]{background:var(--floating-blue-soft);color:var(--floating-blue-ink)}
+html[data-theme] body.rebuild-app #tenureBadge{color:var(--floating-blue-ink)}
+html[data-theme] body.rebuild-app .month-nav :is(.month-arrow,#backNow){border-radius:999px}
+html[data-theme] body.rebuild-app .month-nav .calendar-select-wrap{
+ border-radius:10px;background:var(--floating-inset);
+}
+/* Segmented controls: neutral tray and one lightly raised selection. */
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] .mc-tabs,
+html[data-theme] body.rebuild-app #jumpPrefs,
+html[data-theme] body.rebuild-app .orbit-view-switch {
+ background:var(--floating-inset);border:1px solid var(--floating-line);
+ border-radius:15px;box-shadow:none;padding:3px;
+}
+html[data-theme] body.rebuild-app #tab-ledger .mc-tabs button,
+html[data-theme] body.rebuild-app #jumpPrefs button,
+html[data-theme] body.rebuild-app .orbit-view-switch button{
+ border-radius:11px;background:transparent;border-color:transparent;
+ color:var(--sub);box-shadow:none;
+}
+html[data-theme] body.rebuild-app #tab-ledger .mc-tabs button[aria-selected=true],
+html[data-theme] body.rebuild-app #jumpPrefs button[aria-pressed=true],
+html[data-theme] body.rebuild-app .orbit-view-switch button[aria-pressed=true]{
+ background:var(--floating-paper);color:var(--floating-blue-ink);
+ box-shadow:0 2px 7px #233b6015;border-color:transparent;
+}
+html[data-theme] body.rebuild-app #tab-ledger .mc-tabs button[aria-selected=true]::after{display:none}
+/* Unified floating navigation. No position changes on desktop. */
+html[data-theme] body.rebuild-app:not(.desktop-workspace) .bottom-nav{
+ left:8px;right:8px;bottom:5px;width:calc(100% - 16px);
+ border:1px solid var(--floating-line);border-radius:999px;
+ background:var(--floating-glass);box-shadow:var(--floating-strong-shadow);
+ padding-inline:5px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+}
+html[data-theme] body.rebuild-app .bottom-nav .nav-btn{border-radius:999px}
+html[data-theme] body.rebuild-app .bottom-nav .nav-btn.active{
+ background:var(--floating-blue-soft);color:var(--floating-blue-ink)
+}
+html[data-theme] body.rebuild-app .bottom-nav .nav-btn.active::before{display:none}
+html[data-theme] body.rebuild-app.desktop-workspace .bottom-nav{
+ background:var(--floating-glass);border-color:var(--floating-line);
+ box-shadow:0 3px 10px #243d610a;
+}
+/* Amounts are prominent; avoid saturated full-card blue. */
+html[data-theme] body.rebuild-app #tab-salary .net-pay-box{
+ background:var(--floating-hero)!important;color:var(--floating-hero-ink)!important;
+ border:1px solid var(--floating-line);border-radius:20px;box-shadow:var(--floating-shadow);
+}
+html[data-theme] body.rebuild-app #tab-salary .net-pay-title,
+html[data-theme] body.rebuild-app #tab-salary .net-pay-title span{color:var(--floating-hero-sub)!important}
+html[data-theme] body.rebuild-app #tab-salary #netPayDisplay{color:var(--floating-blue)!important}
+html[data-theme] body.rebuild-app #tab-salary .net-pay-sub{
+ background:var(--floating-hero-inner);border-radius:12px;color:var(--floating-hero-ink)!important;
+}
+html[data-theme] body.rebuild-app #tab-salary .net-pay-sub span,
+html[data-theme] body.rebuild-app #tab-salary #bonusBannerBox,
+html[data-theme] body.rebuild-app #tab-salary #bonusBannerBox :is(span,strong){color:var(--floating-hero-ink)!important}
+html[data-theme] body.rebuild-app #tab-salary #bonusBannerBox{border-color:var(--floating-line)!important}
+html[data-theme] body.rebuild-app #tab-ledger #ledgerPensionSummaryBox{
+ background:var(--floating-hero)!important;color:var(--floating-hero-ink)!important;
+ border-radius:17px!important;border:1px solid var(--floating-line);box-shadow:var(--floating-shadow);
+}
+html[data-theme] body.rebuild-app #tab-ledger #ledgerPensionSummaryBox *{color:var(--floating-hero-ink)!important}
+html[data-theme] body.rebuild-app #tab-ledger #ledgerPensionSummaryBox #ledgerPensionTotalDisplay{color:var(--floating-blue)!important}
+html[data-theme] body.rebuild-app #tab-ledger #ledgerPensionSummaryBox #ledgerPensionRefLabel{color:var(--floating-hero-sub)!important}
+html[data-theme] body.rebuild-app #tab-ledger #ledgerPensionSummaryBox>div:last-child{background:var(--floating-hero-inner)!important;border-radius:12px}
+html[data-theme] body.rebuild-app #tab-ledger #ledgerPensionSummaryBox>div:last-child>div+div{border-color:var(--floating-line)!important}
+html[data-theme] body.rebuild-app #tab-ledger #ledgerPensionSummaryBox #ledgerPensionTaxBadge{background:var(--floating-blue-soft)!important;color:var(--floating-blue-ink)!important}
+html[data-theme] body.rebuild-app #tab-ledger #ledgerPensionSummaryBox #ledgerPensionTaxSavedDisplay{color:var(--finance-green)!important}
+/* Rounded chart strokes, grouped forms and actions, preserve the value palette. */
+html[data-theme] body.fun-ui :is(.fun-pay-track,.fun-pay-track i,.fun-mix-track){border-radius:999px}
+html[data-theme] body.fun-ui .fun-flow-source{border-radius:17px}
+html[data-theme] body.fun-ui .fun-flow-node{border-radius:14px}
+html[data-theme] body.fun-ui #mcFixedList .mc-group{border-radius:15px!important}
+html[data-theme] body.rebuild-app :is(.btn,.mc-btn,.fun-btn,.orbit-actions button,.leave-toggle-btn,.calendar-view-actions button){
+ border-radius:12px;
+}
+html[data-theme] body.rebuild-app #gridTools :is(#annualViewToggle,#annualLeaveOpen,#teamRosterToggle,#agendaOpen){border-radius:10px}
+html[data-theme] body.rebuild-app .tab-view :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:12px}
+html[data-theme] body.rebuild-app :is(dialog,.modal-sheet,.loan-modal-sheet,.calendar-picker-card,#iosPanel){
+ border-radius:20px;box-shadow:var(--floating-strong-shadow);border-color:var(--floating-line);
+}
+html[data-theme] body.rebuild-app :is(.modal-sheet,.loan-modal-sheet){border-radius:20px 20px 0 0}
+@media(prefers-reduced-motion:no-preference){
+ html[data-theme] body.rebuild-app :is(.app-tools button,.bottom-nav .nav-btn,.mc-tabs button,#jumpPrefs button,.orbit-view-switch button){transition:background-color .16s ease,color .16s ease,box-shadow .16s ease}
+}
+/* A selected segment also needs visible contrast in dark mode. */
+html[data-theme="dark"] body.rebuild-app #tab-ledger .mc-tabs button[aria-selected=true],
+html[data-theme="dark"] body.rebuild-app #jumpPrefs button[aria-pressed=true],
+html[data-theme="dark"] body.rebuild-app .orbit-view-switch button[aria-pressed=true]{
+ background:#304765;color:#bcdaff;box-shadow:none;
+}
+</style>
+<style id="interactive-investment-finish">
+#tab-ledger :is(#ag-home,#ag-assets) [data-ag-gain-row] i{background:#f04459}
+#tab-ledger :is(#ag-home,#ag-assets) [data-ag-gain-row] b{color:#d71e3d}
+#tab-ledger :is(#ag-home,#ag-assets) [data-ag-gain-row][data-loss="true"] i{background:#3885ed}
+#tab-ledger :is(#ag-home,#ag-assets) [data-ag-gain-row][data-loss="true"] b{color:#1764c7}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-loss-range{border-color:#3885ed;background:repeating-linear-gradient(135deg,#3885ed24 0 3px,transparent 3px 6px)}
+html[data-theme="dark"] #tab-ledger :is(#ag-home,#ag-assets) [data-ag-gain-row] b{color:#ff8497}
+html[data-theme="dark"] #tab-ledger :is(#ag-home,#ag-assets) [data-ag-gain-row][data-loss="true"] b{color:#8bbdff}
+html[data-theme] body #tab-ledger[data-mc-skin] .mc-invest-ring-card .mc-ring-layout{grid-template-columns:minmax(102px,34%) minmax(0,1fr);gap:10px}
+html[data-theme] body #tab-ledger[data-mc-skin] #mcInvestTotalBar{width:100%;max-width:134px;height:auto;aspect-ratio:1;flex:0 0 auto;background:none!important;position:relative}
+html[data-theme] body #tab-ledger[data-mc-skin] #mcInvestTotalBar::after{display:none}
+#mcInvestTotalBar .mc-portfolio-svg{display:block;width:100%;height:100%;overflow:visible}
+#mcInvestTotalBar .mc-portfolio-track{stroke:var(--floating-inset)}
+#mcInvestTotalBar .mc-portfolio-arc{stroke-width:12;stroke-linecap:butt;cursor:pointer;transition:stroke-dasharray .48s cubic-bezier(.2,.7,.3,1),stroke-dashoffset .48s cubic-bezier(.2,.7,.3,1),opacity .22s,stroke-width .22s}
+#mcInvestTotalBar .mc-portfolio-arc[data-selected=true]{stroke-width:15}
+#mcInvestTotalBar .mc-portfolio-arc[data-dim=true]{opacity:.25}
+#mcInvestTotalBar .mc-portfolio-center{position:absolute;inset:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--floating-paper);color:var(--text);border:0;border-radius:50%;box-shadow:var(--floating-shadow);padding:4px;min-width:0}
+#mcInvestTotalBar .mc-portfolio-center small{display:block;max-width:100%;font-size:9px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mcInvestTotalBar .mc-portfolio-center strong{font-size:clamp(14px,4vw,20px);font-variant-numeric:tabular-nums;line-height:1.2;letter-spacing:-.5px}
+#mcInvestHistory{display:flex;flex-direction:column;gap:3px;min-width:0}
+#mcInvestHistory .mc-portfolio-row{display:grid;grid-template-columns:7px minmax(0,1fr) auto;align-items:center;gap:1px 6px;text-align:left;border:1px solid transparent;background:transparent;padding:5px 4px;border-radius:10px;color:var(--text);min-width:0;width:100%;cursor:pointer}
+#mcInvestHistory .mc-portfolio-row i{width:7px;height:7px;border-radius:50%}
+#mcInvestHistory .mc-portfolio-row span{font-weight:700;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mcInvestHistory .mc-portfolio-row strong{font-size:10.5px;font-weight:750;text-align:right;overflow-wrap:anywhere}
+#mcInvestHistory .mc-portfolio-row small{grid-column:2/-1;font-size:10px;color:var(--sub);text-align:right}
+#mcInvestHistory .mc-portfolio-row[aria-pressed=true]{background:color-mix(in srgb,var(--portfolio-color) 11%,var(--floating-paper));border-color:color-mix(in srgb,var(--portfolio-color) 38%,var(--floating-line))}
+#funInvestMixer .fun-mix-balance{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:15px;background:var(--floating-inset);min-width:0;gap:8px}
+#funInvestMixer .fun-mix-balance>div{min-width:0}
+#funMixLabel{font-size:10px;color:var(--sub);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#funMixTotal{font-size:21px;font-weight:800;line-height:1.35;color:var(--finance-green);display:block;overflow-wrap:anywhere}
+#funMixTrack,#funAllocationPreview{height:23px;gap:2px;background:var(--floating-inset);border-radius:999px}
+#funMixTrack i,#funAllocationPreview i{border-radius:999px;transition:flex-grow .4s cubic-bezier(.2,.7,.3,1),opacity .2s}
+#funMixTrack i{cursor:pointer}
+#funMixTrack i[data-dim=true]{opacity:.26}
+#funMixRows .fun-mix-row{width:100%;grid-template-columns:minmax(0,1fr) 43px minmax(60px,auto);gap:4px 6px;text-align:left;padding:6px 7px;border:1px solid transparent;border-radius:12px;background:var(--floating-inset);color:var(--text);cursor:pointer;min-width:0}
+#funMixRows .fun-mix-row[aria-pressed=true]{border-color:color-mix(in srgb,var(--mix-color) 45%,var(--floating-line));background:color-mix(in srgb,var(--mix-color) 10%,var(--floating-paper))}
+#funMixRows .fun-mix-row .fun-mix-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#funMixRows .fun-mix-row>span:first-child>i{background:var(--mix-color);border-radius:50%}
+#funMixRows .fun-mix-row b{overflow-wrap:anywhere}
+#funMixRows .fun-mix-mini{grid-column:1/-1;display:block;height:5px;border-radius:99px;background:var(--floating-line);overflow:hidden}
+#funMixRows .fun-mix-mini i{display:block;width:0;height:100%;background:var(--mix-color);border-radius:99px;transition:width .45s cubic-bezier(.2,.7,.3,1)}
+@media(max-width:350px){#mcInvestHistory .mc-portfolio-row{grid-template-columns:7px minmax(0,1fr);gap:2px 4px}#mcInvestHistory .mc-portfolio-row strong,#mcInvestHistory .mc-portfolio-row small{grid-column:2}#mcInvestHistory .mc-portfolio-row strong{text-align:left}#mcInvestHistory .mc-portfolio-row small{text-align:left}}
+@media(prefers-reduced-motion:reduce){#mcInvestTotalBar *,#funMixTrack *,#funMixRows *,#funAllocationPreview *{transition:none!important;animation:none!important}}
+
+#tab-ledger .mc-portfolio-readout{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px;padding:7px 9px;border-radius:12px;background:var(--floating-inset);color:var(--sub);font-size:10.5px}
+#tab-ledger .mc-portfolio-readout span{min-width:0;overflow-wrap:anywhere}
+#tab-ledger .mc-portfolio-readout b{color:var(--text);font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right}
+#funMixTrack i,#funAllocationPreview i{font-size:10px;text-shadow:0 1px 2px #0008}
+@media(prefers-reduced-motion:no-preference){
+ #tab-ledger.active [data-mc-page=invest]:not([hidden]) .mc-portfolio-svg{animation:portfolioFloatIn .38s cubic-bezier(.2,.7,.3,1)}
+ #tab-ledger.active [data-mc-page=invest]:not([hidden]) #funMixTrack{animation:portfolioMixIn .36s ease-out}
+ #funMixRows .fun-mix-row,#mcInvestHistory .mc-portfolio-row{transition:background-color .2s,border-color .2s,scale .15s}
+ #funMixRows .fun-mix-row:active,#mcInvestHistory .mc-portfolio-row:active{scale:.985}
+}
+@keyframes portfolioFloatIn{from{opacity:.35;transform:scale(.91)}to{opacity:1;transform:scale(1)}}
+@keyframes portfolioMixIn{from{opacity:.4;transform:scaleX(.94)}to{opacity:1;transform:scaleX(1)}}
+</style>
+<style id="compact-personal-asset-goals">
+/* Compact only the four milestone tiles under the asset growth chart. */
+#tab-ledger #ag-home .ag-goals{
+ padding:5px 6px 4px;margin:4px 0;border-radius:12px;
+}
+#tab-ledger #ag-home .ag-goal-heading{font-size:11.5px;line-height:1.2;margin-bottom:3px;gap:3px}
+#tab-ledger #ag-home .ag-goal-heading small{font-size:9px;line-height:1.2}
+#tab-ledger #ag-home .ag-goal-grid{gap:3px}
+#tab-ledger #ag-home .ag-goal{
+ display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto;
+ align-items:center;align-content:start;justify-items:center;
+ gap:1px 2px;padding:3px 1px;border-radius:8px;min-height:0;min-width:0;
+}
+#tab-ledger #ag-home .ag-goal .ag-goal-symbol{
+ grid-column:1;grid-row:1;justify-self:end;font-size:10px;line-height:1;
+}
+#tab-ledger #ag-home .ag-goal:not([data-reached="true"]) .ag-goal-symbol{visibility:hidden}
+#tab-ledger #ag-home .ag-goal b{grid-column:2;grid-row:1;font-size:11.5px;line-height:1.2;white-space:nowrap}
+#tab-ledger #ag-home .ag-goal small{grid-column:1/-1;grid-row:2;font-size:9px;line-height:1.16;max-width:100%;overflow-wrap:anywhere}
+#tab-ledger #ag-home .ag-goal-info{font-size:10px;line-height:1.15;margin:3px 0 0}
+</style>
+<style id="dynamic-salary-finish">
+/* Pay composition / simulation. Every number is a display of the original model. */
+#tab-salary .pay-split{background:var(--floating-inset);border:1px solid var(--floating-line);border-radius:14px;padding:8px;display:grid;gap:6px}
+#tab-salary .pay-split-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--sub)}
+#tab-salary .pay-split-head b{color:var(--text);font-weight:750;text-align:right;overflow-wrap:anywhere}
+#tab-salary .pay-split-track{height:12px;display:flex;gap:2px;border-radius:999px;overflow:hidden;background:var(--floating-line)}
+#tab-salary .pay-split-track button{display:block;min-width:0;flex:0 1 0;border:0;border-radius:999px;padding:0;transition:flex-grow .42s cubic-bezier(.2,.7,.3,1),opacity .2s}
+#tab-salary #funPayNetBar{background:#3478f6}
+#tab-salary #funPayDeductBar{background:#f04459}
+#tab-salary .pay-split-track[data-valid=false]{background:var(--floating-line)}
+#tab-salary .pay-split-parts{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#tab-salary .pay-split-parts button{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:1px 4px;background:var(--floating-paper);color:var(--sub);border:1px solid transparent;border-radius:10px;padding:5px 6px;min-width:0;text-align:left;font-size:10px}
+#tab-salary .pay-split-parts b{font-size:11.5px;font-weight:750;overflow-wrap:anywhere}
+#tab-salary #funPayNetPart b{color:var(--finance-blue)}
+#tab-salary #funPayDeductPart b{color:var(--finance-red)}
+#tab-salary .pay-split-parts button[aria-expanded=true]{border-color:var(--floating-blue);background:var(--floating-blue-soft)}
+#tab-salary .pay-split-detail{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:4px 2px 1px}
+#tab-salary .pay-split-detail[hidden]{display:none}
+#tab-salary .pay-split-detail-row{display:flex;justify-content:space-between;gap:3px;font-size:10px;color:var(--sub);min-width:0}
+#tab-salary .pay-split-detail-row b{color:var(--text);font-size:10px;text-align:right;overflow-wrap:anywhere}
+#tab-salary .fun-pay-track i{transition:width .42s cubic-bezier(.2,.7,.3,1)}
+#tab-salary #funPayDelta[data-negative=false]{color:var(--finance-green)}
+#tab-salary #funPayDelta[data-negative=true]{color:var(--finance-red)}
+/* Receipt chart shares the existing annual summary card. */
+html[data-theme] body.rebuild-app #tab-salary .year-banner{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+#tab-salary .pay-year-chart{grid-column:1/-1;background:var(--floating-inset);border-radius:14px;padding:8px;min-width:0}
+#tab-salary .pay-year-heading,#tab-salary .pay-year-selected{display:flex;align-items:baseline;justify-content:space-between;gap:4px;min-width:0}
+#tab-salary .pay-year-heading b{font-size:12px;color:var(--text)}
+#tab-salary .pay-year-heading small,#tab-salary .pay-year-selected span{color:var(--sub);font-size:9.5px}
+#tab-salary .pay-year-selected{margin:4px 0}
+#tab-salary #funYearAmount{color:var(--finance-blue);font-size:17px;font-weight:800;line-height:1.2;text-align:right;overflow-wrap:anywhere}
+#tab-salary .pay-year-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end}
+#tab-salary .pay-year-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0;border:0;padding:2px 0;background:transparent;border-radius:7px;color:var(--sub);cursor:pointer}
+#tab-salary .pay-year-bar .pay-year-stage{display:flex;align-items:flex-end;justify-content:center;width:100%;height:64px;position:relative}
+#tab-salary .pay-year-bar .pay-year-stage i{display:block;width:min(79%,22px);height:0;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#91baff,#5e91ed);transition:height .48s cubic-bezier(.2,.7,.3,1),background .2s}
+#tab-salary .pay-year-bar[aria-pressed=true]{background:var(--floating-blue-soft);color:var(--floating-blue-ink)}
+#tab-salary .pay-year-bar[aria-pressed=true] i{background:linear-gradient(180deg,#4999ff,#0875f5)}
+#tab-salary .pay-year-bar[data-negative=true] i{background:#ed5267}
+#tab-salary .pay-year-bar small{font-size:9px;white-space:nowrap;font-weight:650;line-height:1}
+#tab-salary .pay-year-bar:disabled{opacity:.45;cursor:default}
+#tab-salary .pay-year-chart>.fun-caption{margin:5px 0 0;line-height:1.25;text-align:center}
+@media(max-width:350px){#tab-salary .pay-year-bars{gap:1px}#tab-salary .pay-year-bar small{font-size:8px}#tab-salary .pay-split-parts b{font-size:10.5px}}
+@media(prefers-reduced-motion:no-preference){
+ #tab-salary.active .pay-year-bars{animation:payChartEnter .45s cubic-bezier(.2,.75,.3,1)}
+ #tab-salary .fun-counter button:active{scale:.94}
+}
+@keyframes payChartEnter{from{opacity:.3;transform:scaleY(.92);transform-origin:bottom}to{opacity:1;transform:scaleY(1);transform-origin:bottom}}
+@media(prefers-reduced-motion:reduce){#tab-salary :is(.pay-year-chart,.pay-split,.fun-pay-row) *{transition:none!important;animation:none!important}}
+</style>
+<style id="compact-annual-pay-statement">
+/* Scope to the existing annual work-month statement, not the payment-month
+   chart, household ledger, or any other salary/insurance table. */
+html[data-theme] body.rebuild-app #annualSalaryTableCard{
+ padding:9px 8px 10px;scroll-margin-top:calc(var(--header-height,82px) + 8px)
+}
+html[data-theme] body.rebuild-app #annualSalaryTableCard>.card-title{gap:4px;margin:0 0 4px;flex-wrap:wrap}
+html[data-theme] body.rebuild-app #annualSalaryTableCard>.card-title>span{min-width:0;font-size:13px;line-height:1.25}
+html[data-theme] body.rebuild-app #annualPayTableDetail{
+ padding:4px 7px;min-height:26px;font-size:10px;background:var(--floating-inset);color:var(--floating-blue-ink);border-radius:9px
+}
+#annualSalaryTableCard .annual-pay-table-hint{font-size:10px;line-height:1.3;color:var(--sub);margin:0 0 7px}
+#annualSalaryTableCard .salary-table-wrap{border:1px solid var(--floating-line);border-radius:12px;overflow-x:auto}
+html[data-theme] body.rebuild-app #annualSalaryTable{
+ width:100%;table-layout:fixed;min-width:0;border-collapse:separate;border-spacing:0
+}
+html[data-theme] body.rebuild-app #annualSalaryTable :is(th,td){
+ padding:5px 3px;font-size:11px;line-height:1.25;white-space:nowrap;vertical-align:middle;border-color:var(--floating-line);
+ font-variant-numeric:tabular-nums;letter-spacing:-.25px;
+}
+html[data-theme] body.rebuild-app #annualSalaryTable th{font-size:10.5px;font-weight:700;background:var(--floating-inset);color:var(--sub);padding-block:6px}
+html[data-theme] body.rebuild-app #annualSalaryTable :is(th,td):first-child{white-space:normal;overflow-wrap:anywhere;text-align:left;padding-left:6px}
+html[data-theme] body.rebuild-app #annualSalaryTable :is(th,td):last-child{padding-right:6px;font-weight:750}
+html[data-theme] body.rebuild-app #annualSalaryTable td:first-child span{display:block;font-size:9px!important;line-height:1.2}
+html[data-theme] body.rebuild-app #annualSalaryTableCard[data-pay-table-mode="compact"] #annualSalaryTable :is(th,td):is(:nth-child(2),:nth-child(5)){display:none}
+html[data-theme] body.rebuild-app #annualSalaryTableCard[data-pay-table-mode="compact"] #annualSalaryTable th:first-child{width:19%}
+html[data-theme] body.rebuild-app #annualSalaryTableCard[data-pay-table-mode="compact"] #annualSalaryTable th:nth-child(3){width:27%}
+html[data-theme] body.rebuild-app #annualSalaryTableCard[data-pay-table-mode="compact"] #annualSalaryTable th:nth-child(4){width:25%}
+html[data-theme] body.rebuild-app #annualSalaryTableCard[data-pay-table-mode="compact"] #annualSalaryTable th:last-child{width:29%}
+html[data-theme] body.rebuild-app #annualSalaryTableCard[data-pay-table-mode="detail"] #annualSalaryTable{min-width:500px;table-layout:auto}
+html[data-theme] body.rebuild-app #annualSalaryTableCard[data-pay-table-mode="detail"] #annualSalaryTable td:nth-child(5){white-space:normal}
+html[data-theme] body.rebuild-app #annualSalaryTable .bonus-sub-row td{padding-block:3px;font-size:10.5px;background:#fff8e9;color:#89591c}
+html[data-theme] body.rebuild-app #annualSalaryTable .bonus-sub-row td:first-child{padding-left:6px!important;font-weight:600}
+html[data-theme] body.rebuild-app #annualSalaryTable .active-month-row:not(.bonus-sub-row) td{background:var(--floating-blue-soft)}
+html[data-theme] body.rebuild-app #annualSalaryTable .total-row td{padding-block:6px;background:var(--floating-inset);font-weight:750;border-top:1px solid var(--floating-line);border-bottom:0}
+html[data-theme="dark"] body.rebuild-app #annualSalaryTable .bonus-sub-row td{background:#3e3426;color:#ffcf89}
+html[data-theme="dark"] body.rebuild-app #annualSalaryTable .bonus-sub-row td:last-child{color:#ffcf89!important}
+html[data-theme="dark"] body.rebuild-app #annualSalaryTable .bonus-sub-row td:nth-child(4){color:var(--finance-red)!important}
+@media(max-width:350px){
+ html[data-theme] body.rebuild-app #annualSalaryTable :is(th,td){font-size:10px;padding-inline:2px;letter-spacing:-.4px}
+ html[data-theme] body.rebuild-app #annualSalaryTable :is(th,td):first-child{padding-left:4px}
+ html[data-theme] body.rebuild-app #annualSalaryTable :is(th,td):last-child{padding-right:4px}
+ html[data-theme] body.rebuild-app #annualSalaryTable .bonus-sub-row td{font-size:9.5px}
+}
+html[data-theme="dark"] body.rebuild-app #annualSalaryTable tbody tr:not(.bonus-sub-row):not(.active-month-row):not(.total-row) td{background:var(--floating-paper);color:var(--text)}
+</style>
+
+
+
 </head>
 <body class="rebuild-app stamp-calendar orbit-calendar-enabled">
 <dialog id="teamRosterDialog" aria-labelledby="teamRosterTitle">
@@ -9423,6 +10070,7 @@ html[data-theme="dark"] #tab-ledger .ag-delta[data-down="true"]{color:#ff8aa4}
       <span class="orbit-date"></span>
       <strong class="orbit-shift" aria-live="polite"></strong>
       <span class="orbit-center-event" hidden><i aria-hidden="true"></i><span class="orbit-event-name"></span><span class="orbit-event-count" hidden></span></span>
+      <span class="orbit-planned" id="orbitPlanned" hidden></span>
       <span class="orbit-rest" hidden></span>
       <div id="orbitLiveProgress" class="orbit-live-progress" hidden>
         <div class="orbit-live-meta"><span id="orbitLiveTitle"></span><b id="orbitLivePercent"></b></div>
@@ -9493,11 +10141,12 @@ html[data-theme="dark"] #tab-ledger .ag-delta[data-down="true"]{color:#ff8aa4}
 </div>
 <button class="btn btn-sm" onclick="toggleAnnualTable()">1~12월 표 보기</button>
 </div>
-<div class="card" id="annualSalaryTableCard" style="display:none;">
+<div class="card" id="annualSalaryTableCard" data-pay-table-mode="compact" style="display:none;">
 <div class="card-title">
-<span>📊 <span id="tableYearLabel">2026년 귀속</span> 월별 급여 명세표</span>
-<span style="font-size:11px; color:var(--sub); font-weight:500;">행을 누르면 해당 급여 상세로 이동</span>
+<span>📊 <span id="tableYearLabel">2026년 귀속</span> 월별 급여명세표</span>
+<button type="button" class="btn btn-outline" id="annualPayTableDetail" aria-expanded="false" aria-controls="annualSalaryTable" onclick="const c=this.closest('#annualSalaryTableCard');const show=c.dataset.payTableMode!=='detail';c.dataset.payTableMode=show?'detail':'compact';this.setAttribute('aria-expanded',String(show));this.textContent=show?'간편 보기':'특근·감면 보기';c.querySelector('.salary-table-wrap').scrollLeft=0;">특근·감면 보기</button>
 </div>
+<p class="annual-pay-table-hint">근무 귀속월 기준 · 상여 별도 · 월 선택 시 상세로 이동</p>
 <div class="salary-table-wrap">
 <table class="salary-table" id="annualSalaryTable"></table>
 </div>
@@ -14534,12 +15183,15 @@ function renderAnnualCalendar(){
 
     // 위쪽 연간 실수령 요약은 기존 입금월 기준을 유지한다.
     let paidYearGrossSum = 0;
+    const paidChartMonths = Array(12).fill(null);
     for (let m = 0; m < 12; m++) {
       if (currentYear === 2025 && m < 5) continue;
       const source = m === 0 ? prevYearPack.months[11] : curYearPack.months[m - 1];
       paidYearGrossSum += source.res.grossPay;
       yearNetSum += source.res.netPay + (m === 2 ? marchRefundAmountForYear : 0);
+      paidChartMonths[m] = {amount:source.res.netPay + (m === 2 ? marchRefundAmountForYear : 0)};
     }
+    window.payReceiptChart = {year:currentYear,months:paidChartMonths};
 
     // 명세표는 선택 연도의 귀속월만 표시한다. 별도 입금되는 세금 정산액은 합산하지 않는다.
     const activeWork = getPrevYearMonth(currentYear, currentMonth);
@@ -17678,6 +18330,7 @@ function ledgerPensionReceipt(year,monthIdx){
     const customInvestByNameMap = {}; // 항목명별 누적액
 
     const yearlySummaryMap = {};
+    const assetGrowthHistory=[];
     const loopBeginYear = Math.min(earliestYear, effectiveStartYear);
     let cumulativeIncluded = 0;
     let cumulativeCustomInvest = 0;
@@ -17734,6 +18387,9 @@ function ledgerPensionReceipt(year,monthIdx){
           } else if (y === currentYear && m <= currentMonth) {
             yearSavingsThroughSelectedMonth += mSav;
           }
+        }
+        if(y<currentYear||(y===currentYear&&m<=currentMonth)){
+          assetGrowthHistory.push({year:y,month:m,cash:carryOverBeforeYear+yearSavingsThroughSelectedMonth,principal:customInvestBeforeYear+customInvestInYearThroughMonth});
         }
       }
 
@@ -18276,7 +18932,7 @@ function ledgerPensionReceipt(year,monthIdx){
     renderLoansWidget();
     renderLedgerPensionCard();
     plifeRender();
-    mcRender(curDetail,{investAcc:customInvestGrandTotal,investByName:customInvestByNameMap,investYear:yearlySummaryMap[currentYear]?.customInvest || 0,assets:grandTotalThroughSelected,cashGrandTotal,isCurrentYearIncluded,pensionStat});
+    mcRender(curDetail,{investAcc:customInvestGrandTotal,investByName:customInvestByNameMap,investYear:yearlySummaryMap[currentYear]?.customInvest || 0,assets:grandTotalThroughSelected,cashGrandTotal,isCurrentYearIncluded,pensionStat,assetGrowthHistory});
   }
 
   function renderLedgerPensionCard() {
@@ -19837,6 +20493,67 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     el.setAttribute('aria-label',total>0?'양수 항목의 비중: '+pos.map(e=>e.label+' '+mcWon(e.amount)).join(', '):'양수 금액 없음');
     if(el.id==='mcFlowBar')mc$('mcFlowRingNote').hidden=!entries.some(e=>Number(e.amount)<0);
   }
+  // Display-only cumulative allocation: keyed SVG strokes and a selectable legend.
+  const mcRingView={entries:[],selected:null,arcs:new Map(),rows:new Map(),svg:null};
+  function mcRenderInvestComposition(entries){
+    const el=mc$('mcInvestTotalBar'),legend=mc$('mcInvestHistory'),v=mcRingView,total=entries.reduce((a,e)=>a+e.amount,0);
+    v.entries=entries;
+    if(v.selected!==null&&!entries.some(e=>e.label===v.selected))v.selected=null;
+    if(!v.svg){
+      el.style.background='none';el.setAttribute('role','group');el.setAttribute('aria-label','누적 투자 원금 비중');
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 120 120');svg.classList.add('mc-portfolio-svg');
+      svg.setAttribute('aria-hidden','true');
+      const track=document.createElementNS(svg.namespaceURI,'circle');for(const [k,val] of Object.entries({cx:60,cy:60,r:48,fill:'none','stroke-width':12}))track.setAttribute(k,val);
+      track.classList.add('mc-portfolio-track');svg.append(track);v.svg=svg;
+      const center=document.createElement('button');center.type='button';center.className='mc-portfolio-center';center.setAttribute('aria-label','전체 투자 비중 보기');
+      const name=document.createElement('small'),pct=document.createElement('strong');center.append(name,pct);center.addEventListener('click',()=>{v.selected=null;mcPaintInvestSelection()});v.center=center;
+      el.replaceChildren(svg,center);
+      const readout=document.createElement('div');readout.className='mc-portfolio-readout';
+      readout.append(document.createElement('span'),document.createElement('b'));
+      el.closest('.mc-ring-layout').after(readout);v.readout=readout;
+
+    }
+    let cumulative=0;
+    const live=new Set(entries.map(e=>e.label));
+    for(const [key,arc] of v.arcs)if(!live.has(key)){arc.remove();v.arcs.delete(key)}
+    for(const [key,row] of v.rows)if(!live.has(key)){row.remove();v.rows.delete(key)}
+    legend.querySelector('.mc-empty')?.remove();
+    if(!entries.length){const empty=document.createElement('div');empty.className='mc-empty';empty.textContent='선택 월까지 적립한 투자 원금이 없어요.';legend.append(empty)}
+    entries.forEach(e=>{
+      const share=e.amount/total*100,offset=cumulative;cumulative+=share;
+      const color=mcSymbolChart(e.color);
+      let arc=v.arcs.get(e.label);
+      if(!arc){
+        arc=document.createElementNS(v.svg.namespaceURI,'circle');for(const [k,val] of Object.entries({cx:60,cy:60,r:48,fill:'none',pathLength:100,transform:'rotate(-90 60 60)'}))arc.setAttribute(k,val);
+        arc.classList.add('mc-portfolio-arc');arc.style.strokeDasharray='0 100';
+        arc.addEventListener('click',()=>{v.selected=v.selected===e.label?null:e.label;mcPaintInvestSelection()});
+        v.arcs.set(e.label,arc);v.svg.append(arc);
+        // Commit the starting size before expanding; reuse the same stroke on input changes.
+        arc.getBoundingClientRect();
+      }
+      const gap=entries.length>1?Math.min(.9,share*.2):0;
+      arc.style.stroke=color;arc.style.strokeDasharray=(share-gap)+' '+(100-share+gap);arc.style.strokeDashoffset=String(-offset-gap/2);
+      let row=v.rows.get(e.label);
+      if(!row){row=document.createElement('button');row.type='button';row.className='mc-portfolio-row';row.append(document.createElement('i'),document.createElement('span'),document.createElement('strong'),document.createElement('small'));row.addEventListener('click',()=>{v.selected=v.selected===e.label?null:e.label;mcPaintInvestSelection()});v.rows.set(e.label,row)}
+      row.style.setProperty('--portfolio-color',color);
+      const [dot,label,amount,percent]=row.children;dot.style.background=color;label.textContent=e.label;amount.textContent=mcWon(e.amount);percent.textContent=share.toFixed(1)+'%';
+      row.title=e.label+' · '+mcWon(e.amount)+' · '+share.toFixed(2)+'%';legend.append(row);
+    });
+    mcPaintInvestSelection();
+  }
+  function mcPaintInvestSelection(){
+    const v=mcRingView;if(!v.center)return;
+    const total=v.entries.reduce((a,e)=>a+e.amount,0),selected=v.entries.find(e=>e.label===v.selected);
+    v.center.children[0].textContent=selected?selected.label:'전체 원금';
+    v.center.children[1].textContent=selected?(selected.amount/total*100).toFixed(1)+'%':total?'100%':'0%';
+    v.center.title=mcWon(selected?selected.amount:total);
+    v.readout.children[0].textContent=selected?selected.label+' 누적 원금':'누적 투자 원금 합계';
+    v.readout.children[1].textContent=mcWon(selected?selected.amount:total);
+
+    v.center.setAttribute('aria-label',selected?selected.label+' '+mcWon(selected.amount)+' · 전체 보기':'전체 원금 '+mcWon(total));
+    for(const [key,arc] of v.arcs){arc.dataset.selected=String(key===v.selected);arc.dataset.dim=String(!!selected&&key!==v.selected)}
+    for(const [key,row] of v.rows){row.setAttribute('aria-pressed',String(key===v.selected));}
+  }
   function mcSummaryRows(entries,empty='아직 등록한 항목이 없어요.'){
     return entries.length?entries.map(e=>{
       const tone=Number(e.amount)<0?'rose':mcPalette.includes(e.color)?e.color:'gray';
@@ -19868,7 +20585,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     return config.targetMode==='fixed' && config.targetYear!==null && Number.isInteger(saved)
       ? Math.min(last,Math.max(y,saved)) : y;
   }
-  function mcForecastCalculate({year,month,targetYear,historyStartYear=year,rates,monthlyItems,selectedMonthOnly=false}){
+  function mcForecastCalculate({year,month,targetYear,historyStartYear=year,rates,monthlyItems,selectedMonthOnly=false,monthlySnapshots=false}){
     const accounts=new Map(),missing=new Set();
     const knownRate=name=>rates.has(name)&&mcForecastValidRate(rates.get(name));
     const rateFor=name=>knownRate(name)?rates.get(name):0;
@@ -19880,7 +20597,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
       return accounts.get(name);
     };
     let startingPrincipal=0,weightedNumerator=0,monthTotal=0,futureContribution=0,principalWeighted=0;
-    const years=[];
+    const years=[],monthHistory=[];
     const snapshot=y=>{
       let principal=0,balance=0;
       accounts.forEach(a=>{
@@ -19915,6 +20632,11 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
         }
         // Keep the displayed rows within the selected-year/optional target-year range.
         // Earlier years still contribute to the compound calculation above.
+        if(monthlySnapshots){
+          let principal=0,balance=0;
+          accounts.forEach(a=>{principal+=a.principal;balance+=a.balance});
+          monthHistory.push({year:y,month:m,gain:Math.round(balance-principal)});
+        }
         if(y>=year&&m===lastMonth)snapshot(y);
       }
     }
@@ -19927,15 +20649,15 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     })).sort((a,b)=>b.monthly-a.monthly||b.balance-a.balance||a.name.localeCompare(b.name,'ko'));
     const weightedBasis=monthTotal>0?'monthly':startingPrincipal>0?'principal':'none';
     const weightedRate=monthTotal>0?weightedNumerator/monthTotal:startingPrincipal>0?principalWeighted/startingPrincipal:null;
-    return {startingPrincipal,futureContribution,weightedRate,weightedBasis,monthTotal,missingCount:missing.size,symbolCount:accounts.size,years,symbols,principal:end.principal,balance:end.balance,gain:end.gain,targetYear:finalYear};
+    return {startingPrincipal,futureContribution,weightedRate,weightedBasis,monthTotal,missingCount:missing.size,symbolCount:accounts.size,years,symbols,principal:end.principal,balance:end.balance,gain:end.gain,targetYear:finalYear,monthHistory};
   }
-  function mcForecastResult(selectedMonthOnly=false){
+  function mcForecastResult(selectedMonthOnly=false,monthlySnapshots=false){
     const config=mcForecastConfig(),rates=mcForecastRates(config),targetYear=mcForecastTarget(currentYear,config);
     const items=ensureLedgerState().fixedExpenses.filter(mcIsInvest);
     // The existing investment principal totals include manual pre-hire contributions
     // and do not exclude years that are excluded only from cash savings.
     const earliest=getLedgerEarliestYear(),historyStartYear=Math.min(earliest,getEffectiveLedgerStartYear(earliest));
-    return mcForecastCalculate({year:currentYear,month:currentMonth,targetYear,historyStartYear,rates,selectedMonthOnly,
+    return mcForecastCalculate({year:currentYear,month:currentMonth,targetYear,historyStartYear,rates,selectedMonthOnly,monthlySnapshots,
       monthlyItems:(y,m)=>items.filter(item=>isExpenseActiveInMonth(item,getYmKey(y,m)))});
   }
   function mcAssetViewOptions(){
@@ -20133,8 +20855,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     mc$('mcInvestTotal').textContent=mcWon(d.customInvestTotal);mc$('mcInvestYear').textContent=mcWon(summary.investYear);mc$('mcInvestAcc').textContent=mcWon(summary.investAcc);
     mc$('mcPensionMonthly').textContent=mcWon(d.monthlyPensionSav);mc$('mcIrpMonthly').textContent=mcWon(d.monthlyPensionIrp);
     const hist=mcInvestmentEntries(Object.entries(summary.investByName||{}));
-    mcBar(mc$('mcInvestTotalBar'),hist);
-    mc$('mcInvestHistory').innerHTML=mcSummaryRows(hist,'선택 월까지 적립한 투자 원금이 없어요.');
+    mcRenderInvestComposition(hist);
     mc$('mcInvestTotalBasis').textContent=currentYear+'년 '+(currentMonth+1)+'월까지 누적 납입 원금 · 실제 평가액 아님';
     mcForecastRender();
     mcRenderWidgets();mcRenderLists();mcRefreshFastEntry();mcApplyAssetFolds();mcApplySkin();
@@ -20811,24 +21532,37 @@ document.addEventListener('keydown',e=>{
     const rest=orbit.querySelector('.orbit-rest');
     const actions=orbit.querySelector('.orbit-actions');
     const progress = getLiveShiftProgress(now);
+    const browsing=!!(progress&&center.dataset.selectedDate&&center.dataset.selectedDate!==progress.date);
+    const clearRing=()=>{delete center.dataset.liveShift;center.style.removeProperty('--shift-ring-angle')};
     if (!progress) {
       panel.hidden=true;
       footer.hidden=true;
-      delete center.dataset.liveShift;
-      center.style.removeProperty('--shift-ring-angle');
+      clearRing();delete footer.dataset.browsing;
+      if(panel.parentElement!==center)center.append(panel);
       if(rest.parentElement!==center)center.insertBefore(rest,panel);
       if(edit.parentElement!==center)center.append(edit);
       return;
     }
     panel.hidden=false;
     footer.hidden=false;
-    if(rest.parentElement!==footer)footer.append(rest);
-    if(edit.parentElement!==actions)actions.prepend(edit);
+    footer.dataset.browsing=String(browsing);
+    if(browsing){
+      // Keep the real-time shift running, but don't put another day's timer
+      // in the selected date's watch face.
+      clearRing();
+      if(panel.parentElement!==footer)footer.prepend(panel);
+      if(rest.parentElement!==center)center.append(rest);
+      if(edit.parentElement!==center)center.append(edit);
+    }else{
+      if(panel.parentElement!==center)center.append(panel);
+      if(rest.parentElement!==footer)footer.append(rest);
+      if(edit.parentElement!==actions)actions.prepend(edit);
+      center.dataset.liveShift=progress.kind;
+      center.style.setProperty('--shift-ring-angle',(progress.ratio*360)+'deg');
+    }
     panel.dataset.shift=progress.kind;
     panel.dataset.phase=progress.phase;
     panel.dataset.shiftDate=progress.date;
-    center.dataset.liveShift=progress.kind;
-    center.style.setProperty('--shift-ring-angle',(progress.ratio*360)+'deg');
     const percent=progress.ratio===1?'100%':Math.min(99.9,progress.ratio*100).toFixed(1)+'%';
     const countdown=seconds=>[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(v=>String(v).padStart(2,'0')).join(':');
     const [y,m,d]=progress.date.split('-').map(Number);
@@ -21072,6 +21806,8 @@ function agendaGoToToday(){
   const centerDate = panel.querySelector('.orbit-date');
   const centerShift = panel.querySelector('.orbit-shift');
   const centerRest = panel.querySelector('.orbit-rest');
+  const centerPlanned = panel.querySelector('.orbit-planned');
+  const center = panel.querySelector('.orbit-center');
   const centerEvent = panel.querySelector('.orbit-center-event');
   const centerEventName = centerEvent.querySelector('.orbit-event-name');
   const centerEventCount = centerEvent.querySelector('.orbit-event-count');
@@ -21089,6 +21825,58 @@ function agendaGoToToday(){
   const angleForIndex = (index, count, reference) => nearestAngle(-index * 360 / count, reference);
   let items = [], buttons = [], selected = -1, selectedDate = '', monthKey = '', rotation = 0;
   let gesture = null, suppressClickUntil = 0, pending = false, view = 'orbit';
+  let coastFrame=0,lastHaptic=-Infinity,lastRipple=-Infinity;
+  const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ripple=document.createElement('i');ripple.className='orbit-motion-ripple';ripple.setAttribute('aria-hidden','true');stage.insertBefore(ripple,rotor);
+  const restSpark=document.createElement('span');restSpark.className='orbit-rest-spark';restSpark.textContent='✦';restSpark.setAttribute('aria-hidden','true');center.append(restSpark);
+  function tactileTick(){
+    const t=performance.now();if(t-lastHaptic<42)return;lastHaptic=t;
+    try{if(typeof navigator.vibrate==='function')navigator.vibrate(12)}catch(_){}
+  }
+  function pulseDate(index){
+    if(reduceMotion())return;
+    const t=performance.now(),node=buttons[index];
+    if(node&&typeof node.animate==='function'){
+      node.getAnimations().forEach(a=>{if(a.id==='orbit-lens')a.cancel()});
+      const a=node.animate([{scale:'1.08'},{scale:'1.19',offset:.3},{scale:'1.08'}],{duration:230,easing:'cubic-bezier(.25,.75,.25,1)'});a.id='orbit-lens';
+    }
+    if(t-lastRipple<73)return;lastRipple=t;
+    if(typeof ripple.animate==='function'){
+      ripple.getAnimations().forEach(a=>a.cancel());
+      ripple.animate([{opacity:.65,scale:'.95'},{opacity:.38,scale:'1.04',offset:.35},{opacity:0,scale:'1.17'}],{duration:410,easing:'ease-out'});
+    }
+  }
+  function celebrateRest(){
+    if(reduceMotion()||!['OFF','LEAVE','VACATION','HEALTH'].includes(selectedItem()?.status)||selectedItem()?.prehire||selectedItem()?.label==='퇴사 후')return;
+    if(typeof restSpark.animate==='function'){
+      restSpark.getAnimations().forEach(a=>a.cancel());
+      restSpark.animate([{opacity:0,transform:'translate(-50%,3px) scale(.5)'},{opacity:1,transform:'translate(-50%,-5px) scale(1)',offset:.35},{opacity:0,transform:'translate(-50%,-13px) scale(.75)'}],{duration:500,easing:'ease-out'});
+    }
+  }
+  function stopCoast(){
+    if(coastFrame)cancelAnimationFrame(coastFrame);
+    coastFrame=0;stage.classList.remove('is-coasting');
+  }
+  function glideFrom(velocity){
+    stopCoast();
+    const count=items.length;if(!count)return;
+    const step=360/count,distance=Math.sign(velocity)*Math.min(step*2.6,Math.abs(velocity)*100);
+    if(reduceMotion()||Math.abs(distance)<step*.5){snapToNearest();celebrateRest();return}
+    const start=rotation,projected=start+distance,index=indexForRotation(projected,count),target=angleForIndex(index,count,projected);
+    if(Math.abs(target-start)<step*.35){snapToNearest();celebrateRest();return}
+    const duration=Math.min(470,Math.max(260,220+Math.abs(target-start)/step*65)),begin=performance.now();
+    stage.classList.add('is-coasting');stage.classList.remove('is-snapping');
+    const tick=now=>{
+      const t=Math.min(1,(now-begin)/duration),angle=start+(target-start)*(1-Math.pow(1-t,3));
+      applyRotation(angle,false);
+      const next=indexForRotation(angle,count);
+      if(next!==selected)tactileTick();
+      setSelected(next);
+      if(t<1){coastFrame=requestAnimationFrame(tick);return}
+      coastFrame=0;stage.classList.remove('is-coasting');applyRotation(target,false);setSelected(index);celebrateRest();
+    };
+    coastFrame=requestAnimationFrame(tick);
+  }
   try { if (localStorage.getItem(storeKey) === 'month') view = 'month'; } catch (_) {}
   const read = (cell, sel) => cell.querySelector(sel)?.textContent?.trim() || '';
   const listText = (cell, sel) => [...cell.querySelectorAll(sel)].filter(el => !el.hidden).map(el => el.textContent.trim()).filter(Boolean);
@@ -21172,11 +21960,56 @@ function agendaGoToToday(){
     }
     row.append(label,list);details.append(row);
   }
+  function watchShiftDetail(item){
+    center.dataset.selectedDate=item.date;center.dataset.selectedStatus=item.status;stage.dataset.motionStatus=item.status;
+    const date=new Date(item.date+'T12:00:00'),shift=liveShiftWindow(date);
+    center.dataset.watchMood=shift?.kind||(['OFF','LEAVE','VACATION','HEALTH'].includes(item.status)?'rest':'neutral');
+    if(!shift){centerPlanned.hidden=true;centerPlanned.textContent='';return;}
+    const clock=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    centerPlanned.textContent='퇴근 예정 '+(shift.kind==='night'?'익일 ':'')+clock(shift.end)+(shift.noOvertime?' · 잔업X':'');
+    centerPlanned.title=clock(shift.start)+' ~ '+(shift.kind==='night'?'익일 ':'')+clock(shift.end);
+    centerPlanned.hidden=false;
+  }
+  function watchBand(items){
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('class','orbit-watch-band');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');
+    svg.dataset.segments=String(items.length);
+    const kinds={DAY:'day',NIGHT:'night',OFF:'off',PREHIRE:'off',OT_DAY:'ot',OT_NIGHT:'ot',ABSENT:'ot',LEAVE:'leave',HALF:'leave',VACATION:'leave',HEALTH:'health',LATE:'late'};
+    const step=360/items.length,r=34.75,gap=6.1;
+    const point=deg=>{const a=deg*Math.PI/180;return [50+r*Math.sin(a),50-r*Math.cos(a)].join(' ')};
+    const runs=[];
+    items.forEach((item,i)=>{
+      const kind=item.prehire?'off':kinds[item.status]||'off';
+      const last=runs[runs.length-1];
+      if(last?.kind===kind)last.count++;
+      else runs.push({kind,first:i,count:1});
+    });
+    for(const run of runs){
+      const path=document.createElementNS(ns,run.count===items.length?'circle':'path');
+      path.setAttribute('class','orbit-arc');path.dataset.kind=run.kind;
+      if(run.count===items.length){
+        path.setAttribute('cx','50');path.setAttribute('cy','50');path.setAttribute('r',String(r));
+      }else{
+        const start=(run.first-.5)*step+gap/2,end=(run.first+run.count-.5)*step-gap/2;
+        path.setAttribute('d','M '+point(start)+' A '+r+' '+r+' 0 '+(end-start>180?1:0)+' 1 '+point(end));
+      }
+      svg.append(path);
+    }
+    return svg;
+  }
   function renderDetails() {
     const item=selectedItem();if(!item)return;
     const date=new Date(item.date+'T12:00:00');
     centerDate.textContent=(date.getMonth()+1)+'월 '+date.getDate()+'일 '+'일월화수목금토'[date.getDay()]+'요일';
-    centerShift.textContent=item.fullLabel||item.label||'근무 미지정';
+    const shiftLabel=item.fullLabel||item.label||'근무 미지정';
+    if(centerShift.textContent!==shiftLabel){
+      centerShift.textContent=shiftLabel;
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof centerShift.animate==='function'){
+        centerShift.getAnimations().forEach(a=>a.cancel());
+        centerShift.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:190,easing:'ease-out'});
+      }
+    }
+    watchShiftDetail(item);
     centerToday.hidden=!item.today;
     renderCenterEvent(item);
     const rest=nextRest(item);centerRest.textContent=rest;centerRest.hidden=!rest;
@@ -21192,14 +22025,17 @@ function agendaGoToToday(){
     if(item.hours)detailRow('실근무시간',item.hours);
     if(item.memo)detailRow('메모','등록됨');
     if(!details.childElementCount)detailRow('선택한 날짜',item.date);
+    renderLiveShiftProgress();
   }
   function setSelected(index, force=false) {
     if(!items.length)return;
     index=mod(index,items.length);
     if(index===selected&&!force)return;
+    const prior=selected;
     selected=index;selectedDate=items[index].date;
     buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
     renderDetails();
+    if(prior>=0&&prior!==index&&!force)pulseDate(index);
   }
   function applyRotation(angle,snap=false) {
     rotation=angle;
@@ -21208,6 +22044,7 @@ function agendaGoToToday(){
     rotor.style.setProperty('--orbit-reverse',-rotation+'deg');
   }
   function selectIndex(index,smooth=true) {
+    stopCoast();
     if(!items.length)return;
     index=mod(index,items.length);
     setSelected(index);
@@ -21230,9 +22067,11 @@ function agendaGoToToday(){
     let index=(changed||followToday)?next.findIndex(day=>day.today):next.findIndex(day=>day.date===selectedDate);
     if(index<0)index=0;
     if(gesture)cancelGesture();
+    stopCoast();
     items=next;selected=-1;buttons=[];
     rotor.replaceChildren();
     const fragment=document.createDocumentFragment();
+    fragment.append(watchBand(items));
     items.forEach((item,i)=>{
       const angle=i*2*Math.PI/items.length;
       const node=document.createElement('button');
@@ -21258,6 +22097,7 @@ function agendaGoToToday(){
   }
   function setView(mode,persist=true) {
     view=mode==='month'?'month':'orbit';
+    if(view==='month'){cancelGesture();stopCoast();snapToNearest()}
     sheet.classList.toggle('orbit-mode',view==='orbit');
     panel.hidden=view!=='orbit';
     switcher.querySelectorAll('[data-orbit-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.orbitView===view)));
@@ -21278,8 +22118,8 @@ function agendaGoToToday(){
     const cell=getCell(item.date);
     if(cell)cell.click();
   }
-  edit.addEventListener('click',()=>invokeEdit(selectedItem()));
-  quick.addEventListener('click',()=>invokeQuick(selectedItem()));
+  edit.addEventListener('click',()=>{stopCoast();snapToNearest();invokeEdit(selectedItem())});
+  quick.addEventListener('click',()=>{stopCoast();snapToNearest();invokeQuick(selectedItem())});
   const scrollToToday = panel.querySelector('.orbit-go-today');
   scrollToToday?.addEventListener('click',()=>{
     const today=items.findIndex(item=>item.today);
@@ -21294,7 +22134,7 @@ function agendaGoToToday(){
     if(!gesture)return;
     stopTimer();
     const id=gesture.id;gesture=null;
-    stage.classList.remove('is-dragging');
+    stage.classList.remove('is-dragging','is-pressing');
     if(stage.hasPointerCapture?.(id)){try{stage.releasePointerCapture(id)}catch(_){}}
   }
   stage.addEventListener('pointerdown',event=>{
@@ -21302,7 +22142,7 @@ function agendaGoToToday(){
     const rect=stage.getBoundingClientRect();
     if(!rect.width||Math.hypot(event.clientX-rect.left-rect.width/2,event.clientY-rect.top-rect.height/2)<rect.width*.29)return;
     event.preventDefault();
-    cancelGesture();
+    cancelGesture();stopCoast();
     // If the user grabs during a snap animation, start at the visible angle.
     try {
       const matrix=new DOMMatrixReadOnly(getComputedStyle(rotor).transform);
@@ -21310,7 +22150,8 @@ function agendaGoToToday(){
     } catch(_) {}
     applyRotation(rotation,false);
     const node=event.target.closest('.orbit-day');
-    gesture={id:event.pointerId,x:event.clientX,y:event.clientY,lastAngle:angleAt(event.clientX,event.clientY,rect),rect,moved:false,held:false,index:node?Number(node.dataset.index):-1,timer:null};
+    gesture={id:event.pointerId,x:event.clientX,y:event.clientY,lastAngle:angleAt(event.clientX,event.clientY,rect),lastTime:performance.now(),velocity:0,rect,moved:false,held:false,index:node?Number(node.dataset.index):-1,timer:null};
+    stage.classList.add('is-pressing');
     try{stage.setPointerCapture(event.pointerId)}catch(_){}
     if(gesture.index>=0) {
       const g=gesture;
@@ -21328,23 +22169,23 @@ function agendaGoToToday(){
     if(!g.moved&&Math.hypot(dx,dy)<=6)return;
     if(!g.moved){g.moved=true;stopTimer();stage.classList.add('is-dragging')}
     event.preventDefault();
-    applyRotation(rotation+degreeDelta(angle,g.lastAngle),false);
-    g.lastAngle=angle;
+    const now=performance.now(),delta=degreeDelta(angle,g.lastAngle),dt=Math.max(8,now-g.lastTime);
+    const v=Math.max(-.7,Math.min(.7,delta/dt));
+    g.velocity=g.velocity*.42+v*.58;
+    applyRotation(rotation+delta,false);
+    g.lastAngle=angle;g.lastTime=now;
     const nextIndex=indexForRotation(rotation,items.length);
-    if(nextIndex!==selected){
-      // A short tactile tick only when crossing a date, not on every pointer event.
-      try { if(typeof navigator.vibrate==='function') navigator.vibrate(12); } catch(_) {}
-    }
+    if(nextIndex!==selected)tactileTick();
     setSelected(nextIndex);
   });
   stage.addEventListener('pointerup',event=>{
     const g=gesture;if(!g||g.id!==event.pointerId)return;
-    const held=g.held,moved=g.moved,index=g.index;
-    cancelGesture();event.preventDefault();suppressClickUntil=Date.now()+350;
+    const held=g.held,moved=g.moved,index=g.index,velocity=performance.now()-g.lastTime>95?0:g.velocity;
+    cancelGesture();event.preventDefault();suppressClickUntil=Date.now()+(moved?520:350);
     if(held)return;
-    if(moved)snapToNearest();
-    else if(index>=0)selectIndex(index,true);
-    else snapToNearest();
+    if(moved)glideFrom(velocity);
+    else if(index>=0){selectIndex(index,true);celebrateRest()}
+    else {snapToNearest();celebrateRest()}
   });
   stage.addEventListener('pointercancel',event=>{
     if(gesture?.id===event.pointerId){cancelGesture();snapToNearest()}
@@ -21368,7 +22209,9 @@ function agendaGoToToday(){
     selectIndex(selected+delta,true);
     buttons[selected]?.focus({preventScroll:true});
   });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelGesture();stopCoast();snapToNearest()}});
   if(window.MutationObserver){
+    new MutationObserver(()=>{if(!document.getElementById('tab-calendar')?.classList.contains('active')){cancelGesture();stopCoast();snapToNearest()}}).observe(document.getElementById('tab-calendar'),{attributes:true,attributeFilter:['class']});
     new MutationObserver(scheduleRebuild).observe(grid,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','class','data-shift','title']});
     new MutationObserver(scheduleRebuild).observe(document.body,{attributes:true,attributeFilter:['class']});
   }
@@ -21443,8 +22286,95 @@ function agendaGoToToday(){
   /* Salary model: use the existing paid-month snapshot twice on private clones.
      No draft is persisted, no original attendance record is modified. */
   const salary=$('tab-salary'),salaryPanel=mount('funSalaryBuilder',
-   '<div class="fun-heading"><h3>월급 조립기</h3><span class="fun-small" id="funPayPeriod"></span></div><div class="fun-balance"><div><div class="fun-small">예상 실수령액 (상여 제외)</div><div class="fun-big" id="funPayNet">—</div></div><div class="fun-gain" id="funPayDelta"></div></div><div class="fun-rows" id="funPayRows"></div><div class="fun-div"></div><div class="fun-ot-control"><div><b style="font-size:12px">특근 시뮬레이션</b><div class="fun-caption">휴무일을 가상 특근으로 변경</div></div><div class="fun-counter"><button class="fun-btn" type="button" id="funOtMinus" aria-label="특근 하루 줄이기">−</button><b id="funOtCount">0일</b><button class="fun-btn" type="button" id="funOtPlus" aria-label="특근 하루 늘리기">+</button></div></div><div class="fun-pills"><button class="fun-pill" type="button" id="funOtDay" aria-pressed="true">주간특근</button><button class="fun-pill" type="button" id="funOtNight" aria-pressed="false">야간특근</button><button class="fun-btn" type="button" id="funOtReset">초기화</button></div><p class="fun-caption" id="funOtDates">실제 근무기록에는 반영되지 않아요.</p>',
+   '<div class="fun-heading"><h3>월급 조립기</h3><span class="fun-small" id="funPayPeriod"></span></div><div class="fun-balance"><div><div class="fun-small" id="funPayNetLabel">예상 실수령액 (상여 제외)</div><div class="fun-big" id="funPayNet">—</div></div><div class="fun-gain" id="funPayDelta"></div></div><div class="pay-split"><div class="pay-split-head"><span>월급 세전 (상여·정산 제외)</span><b id="funPayGross">0원</b></div><div id="funPaySplitTrack" class="pay-split-track"><button type="button" id="funPayNetBar" aria-label="실수령 상세"></button><button type="button" id="funPayDeductBar" aria-label="공제 상세"></button></div><div class="pay-split-parts"><button type="button" id="funPayNetPart"><span>실수령</span><b id="funPayNetPortion">0원</b><small>▾</small></button><button type="button" id="funPayDeductPart"><span>공제</span><b id="funPayDeductPortion">0원</b><small>▾</small></button></div><div id="funPaySplitDetail" class="pay-split-detail" hidden></div></div><div class="fun-rows" id="funPayRows"></div><div class="fun-div"></div><div class="fun-ot-control"><div><b style="font-size:12px">특근 시뮬레이션</b><div class="fun-caption">휴무일을 가상 특근으로 변경</div></div><div class="fun-counter"><button class="fun-btn" type="button" id="funOtMinus" aria-label="특근 하루 줄이기">−</button><b id="funOtCount">0일</b><button class="fun-btn" type="button" id="funOtPlus" aria-label="특근 하루 늘리기">+</button></div></div><div class="fun-pills"><button class="fun-pill" type="button" id="funOtDay" aria-pressed="true">주간특근</button><button class="fun-pill" type="button" id="funOtNight" aria-pressed="false">야간특근</button><button class="fun-btn" type="button" id="funOtReset">초기화</button></div><p class="fun-caption" id="funOtDates">실제 근무기록에는 반영되지 않아요.</p>',
    salary,q('.year-banner',salary));
+  // The annual receipt graph consumes the exact year-banner data emitted by
+  // renderSalary; no second tax or salary calculation is introduced.
+  const payYearBanner=q('.year-banner',salary);
+  const payYearChart=mount('funPayYearChart',
+    '<div class="pay-year-heading"><b>월별 예상 입금액</b><small>입금월 기준 · 상여·정산 포함</small></div><div class="pay-year-selected"><span id="funYearMonth">—</span><strong id="funYearAmount">—</strong></div><div class="pay-year-bars" id="funYearBars" aria-label="월별 예상 입금액 비교"></div><p class="fun-caption" id="funYearHint">막대를 누르면 해당 입금월 급여 상세로 이동해요.</p>',payYearBanner,null,'pay-year-chart');
+  const payYearButtons=Array.from({length:12},(_,i)=>{
+    const b=btn('','pay-year-bar'),stage=elem('span','pay-year-stage'),fill=elem('i'),month=elem('small','',(i+1)+'월');
+    stage.append(fill);b.append(stage,month);b.dataset.month=String(i);
+    b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{
+      selectMonthFromTable(i);
+      renderPayYearChart();
+      requestAnimationFrame(()=>$('payBreakdown')?.closest('.card')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+    });$('funYearBars').append(b);return b;
+  });
+  const payAnimations=new WeakMap();
+  function payAnimateNumber(el,target){
+    target=Math.round(n(target));const prev=payAnimations.get(el);
+    if(prev&&prev.target===target)return;
+    if(prev?.frame)cancelAnimationFrame(prev.frame);
+    const entry={target,value:prev?prev.value:target,frame:0};payAnimations.set(el,entry);
+    el.dataset.amount=String(target);
+    if(!active('tab-salary')||matchMedia('(prefers-reduced-motion:reduce)').matches||entry.value===target){entry.value=target;el.textContent=won(target);return}
+    const from=entry.value,start=performance.now();
+    function step(t){const progress=Math.min(1,(t-start)/420);entry.value=from+(target-from)*(1-Math.pow(1-progress,3));el.textContent=won(entry.value);
+      if(progress<1&&active('tab-salary'))entry.frame=requestAnimationFrame(step);else{entry.value=target;entry.frame=0;el.textContent=won(target)}}
+    entry.frame=requestAnimationFrame(step);
+  }
+  function renderPayYearChart(){
+    const chart=window.payReceiptChart;if(!active('tab-salary')||!chart||chart.year!==currentYear)return;
+    const amounts=chart.months.filter(x=>x!==null).map(x=>x.amount),high=Math.max(1,...amounts.map(Math.abs));
+    const selected=chart.months[currentMonth];
+    $('funYearHint').textContent=amounts.some(v=>v<0)?'막대 선택 → 급여 상세 · 빨간 막대는 음수 금액의 크기':'막대를 누르면 해당 입금월 급여 상세로 이동해요.';
+    $('funYearMonth').textContent=chart.year+'년 '+(currentMonth+1)+'월 입금'+(selected===null?' · 입사 전':'');
+    payAnimateNumber($('funYearAmount'),selected?.amount||0);
+    payYearButtons.forEach((b,i)=>{
+      const entry=chart.months[i],amount=entry?.amount||0,fill=q('i',b);
+      b.disabled=entry===null;b.setAttribute('aria-pressed',String(i===currentMonth));
+      b.dataset.amount=entry===null?'':String(amount);b.dataset.negative=String(amount<0);
+      fill.style.height=amount?Math.max(3,Math.abs(amount)/high*100)+'%':'0%';
+      b.title=chart.year+'년 '+(i+1)+'월 예상 입금 '+(entry===null?'입사 전':won(amount));
+      b.setAttribute('aria-label',b.title);
+    });
+  }
+  // Gross pay split: exclude the March settlement and separate bonus from
+  // this ratio, exactly as regularGrossPay = regularNetPay + regularDeduct.
+  let paySplitSelection=null,paySplitData=null;
+  function updatePaySplit(after){
+    paySplitData=after;
+    const gross=n(after.regularGrossPay),net=n(after.regularNetPay),deduct=n(after.regularDeduct),valid=gross>0&&net>=0&&deduct>=0;
+    $('funPayGross').textContent=won(gross);
+    $('funPayNetPortion').textContent=won(net);$('funPayDeductPortion').textContent=won(deduct);
+    $('funPaySplitTrack').dataset.valid=String(valid);
+    $('funPayNetBar').style.flexGrow=String(valid?net/gross*100:0);
+    $('funPayDeductBar').style.flexGrow=String(valid?deduct/gross*100:0);
+    $('funPayNetBar').title=valid?'실수령 '+(net/gross*100).toFixed(1)+'%':'실수령';
+    $('funPayDeductBar').title=valid?'공제 '+(deduct/gross*100).toFixed(1)+'%':'공제';
+    paintPaySplit();
+  }
+  function paintPaySplit(){
+    if(!paySplitData)return;
+    const after=paySplitData,gross=n(after.regularGrossPay),net=n(after.regularNetPay),deduct=n(after.regularDeduct),detail=$('funPaySplitDetail');
+    for(const [kind,buttonId,barId] of [['net','funPayNetPart','funPayNetBar'],['deduct','funPayDeductPart','funPayDeductBar']]){
+      $(buttonId).setAttribute('aria-expanded',String(paySplitSelection===kind));$(barId).setAttribute('aria-pressed',String(paySplitSelection===kind));
+    }
+    detail.hidden=!paySplitSelection;detail.replaceChildren();
+    if(paySplitSelection==='net'){
+      const rows=[['월급 세전',gross],['공제 합계',-deduct],['월급 세후',net]];
+      if(n(after.marchRefundPay))rows.push(['별도 세금 정산',n(after.marchRefundPay)]);
+      for(const [name,value] of rows){const row=elem('div','pay-split-detail-row');row.append(elem('span','',name),elem('b','',won(value)));detail.append(row)}
+    }else if(paySplitSelection==='deduct'){
+      const rows=[['국민연금',n(after.nps)],['건강보험',n(after.nhi)],['장기요양',n(after.ltc)],['고용보험',n(after.regularEi)],['소득세',n(after.finalIncomeTax)],['지방소득세',n(after.localTax)],['기타 공제',n(after.mutualAid)]];
+      for(const [name,value] of rows){const row=elem('div','pay-split-detail-row');row.append(elem('span','',name),elem('b','',won(value)));detail.append(row)}
+    }
+  }
+  for(const [id,kind] of [['funPayNetPart','net'],['funPayNetBar','net'],['funPayDeductPart','deduct'],['funPayDeductBar','deduct']])$(id).addEventListener('click',()=>{paySplitSelection=paySplitSelection===kind?null:kind;paintPaySplit()});
+  const payRowNodes=new Map();
+  function updatePayRows(rows){
+    const max=Math.max(1,...rows.map(a=>Math.abs(a[1]))),live=new Set(rows.map(a=>a[0]));
+    for(const [key,row] of payRowNodes)if(!live.has(key)){row.remove();payRowNodes.delete(key)}
+    let position=0;
+    for(const [name,amount,color] of rows){
+      let row=payRowNodes.get(name);
+      if(!row){row=elem('div','fun-pay-row');const track=elem('div','fun-pay-track'),fill=elem('i');fill.style.width='0%';track.append(fill);row.append(elem('span','',name),track,elem('b'));$('funPayRows').append(row);payRowNodes.set(name,row);fill.getBoundingClientRect()}
+      const fill=q('i',row);fill.style.setProperty('--bar-color',color);fill.style.width=Math.min(100,Math.abs(amount)/max*100)+'%';row.lastElementChild.textContent=won(amount);row.dataset.amount=String(amount);
+      const holder=$('funPayRows');if(holder.children[position]!==row)holder.insertBefore(row,holder.children[position]||null);position++;
+    }
+  }
   let otCount=0,otKind='OT_DAY',salaryYM='',salarySignature='';
   function salaryData(){
     const live=state;
@@ -21465,15 +22395,18 @@ function agendaGoToToday(){
   }
   function renderSalaryBuilder(force=false){
     if(!active('tab-salary')&&!force)return;
+    renderPayYearChart();
     const ym=currentYear+'-'+currentMonth;
-    if(salaryYM!==ym){salaryYM=ym;otCount=0}
+    if(salaryYM!==ym){salaryYM=ym;otCount=0;paySplitSelection=null}
     // The exact model is evaluated lazily, only while this tab is visible.
     const sig=ym+'|'+otCount+'|'+otKind+'|'+$('netPayDisplay').textContent+'|'+$('payBreakdown').textContent+'|'+state.anchorDate+'|'+state.anchorPhase+'|'+savedQuitDate()+'|'+JSON.stringify(state.records);
     if(sig===salarySignature&&!force)return;salarySignature=sig;
     const {before,after,eligible,changed,wy,wm}=salaryData();
     $('funPayPeriod').textContent=wy+'년 '+(wm+1)+'월 근무분';
     const val=n(after.regularNetPay)+n(after.marchRefundPay),old=n(before.regularNetPay)+n(before.marchRefundPay);
-    $('funPayNet').textContent=won(val);
+    $('funPayNetLabel').textContent=n(after.marchRefundPay)?'예상 입금액 (상여 제외 · 정산 반영)':'예상 실수령액 (상여 제외)';
+    payAnimateNumber($('funPayNet'),val);
+    updatePaySplit(after);
     $('funPayDelta').textContent=changed.length?'기존 대비 '+signed(val-old):'현재 계산값';
     $('funPayDelta').dataset.negative=String(val-old<0);
     const gross=n(after.regularGrossPay),ext=n(after.extPay),night=n(after.nightPay),special=n(after.specialOtPay),leave=n(after.leaveAllowancePay);
@@ -21481,13 +22414,7 @@ function agendaGoToToday(){
     if(leave)rows.push(['연차수당',leave,'var(--fun-gold)']);
     rows.push(['공제액',-n(after.regularDeduct),'var(--fun-red)']);
     if(n(after.marchRefundPay))rows.push(['세금 정산',n(after.marchRefundPay),'var(--fun-muted)']);
-    const max=Math.max(1,...rows.map(a=>Math.abs(a[1])));
-    const frag=document.createDocumentFragment();
-    for(const [name,amount,color] of rows){
-      const row=elem('div','fun-pay-row'),track=elem('div','fun-pay-track'),fill=elem('i');fill.style.width=Math.min(100,Math.abs(amount)/max*100)+'%';fill.style.setProperty('--bar-color',color);
-      track.append(fill);row.append(elem('span','',name),track,elem('b','',won(amount)));frag.append(row);
-    }
-    $('funPayRows').replaceChildren(frag);
+    updatePayRows(rows);
     $('funOtCount').textContent=otCount+'일';$('funOtMinus').disabled=otCount===0;$('funOtPlus').disabled=otCount>=eligible.length;$('funOtReset').disabled=!otCount;
     $('funOtDay').setAttribute('aria-pressed',String(otKind==='OT_DAY'));$('funOtNight').setAttribute('aria-pressed',String(otKind==='OT_NIGHT'));
     $('funOtDates').textContent=changed.length?'가상 특근: '+changed.map(d=>Number(d.slice(-2))+'일').join(', ')+' · 저장되지 않아요.':eligible.length?'휴무 '+eligible.length+'일 중 가상 특근을 추가해 보세요. 실제 기록은 변경되지 않아요.':'이 근무월에는 가상 특근으로 변경할 휴무일이 없어요.';
@@ -21576,29 +22503,56 @@ function agendaGoToToday(){
 
   /* Investment mixer with live shares and the original explicit apply flow. */
   const invest=page('invest'),mixPanel=mount('funInvestMixer',
-    '<div class="fun-heading"><h3>투자 믹싱 콘솔</h3><button type="button" class="fun-btn primary" id="funOpenMixer">비중 조절</button></div><div class="fun-mix-track" id="funMixTrack" aria-label="월 투자 비중"></div><div class="fun-mix-rows" id="funMixRows"></div><p class="fun-caption">개인 투자금 기준 · 연금은 별도 설정을 유지해요.</p>',invest,invest.children[1]);
+    '<div class="fun-heading"><h3>투자 믹싱 콘솔</h3><button type="button" class="fun-btn primary" id="funOpenMixer">비중 조절</button></div><div class="fun-mix-balance"><div><small id="funMixLabel">월 개인 투자금 합계</small><strong id="funMixTotal">0원</strong></div><button type="button" class="fun-btn" id="funMixReset" hidden>전체 보기</button></div><div class="fun-mix-track" id="funMixTrack" aria-label="월 투자 비중"></div><div class="fun-mix-rows" id="funMixRows"></div><p class="fun-caption">종목을 누르면 해당 비중을 강조해요. 개인 투자금 기준 · 연금 제외.</p>',invest,invest.children[1]);
   $('funOpenMixer').addEventListener('click',()=>{mcOpenAllocate();enhanceAllocation()});
+  let mixSelected=null,mixEntries=[],mixTotal=0;
   function mixTrack(el,entries){
-    const total=entries.reduce((s,v)=>s+Math.max(0,n(v.amount)),0),frag=document.createDocumentFragment();
-    for(const v of entries){
-      const amount=Math.max(0,n(v.amount));if(!amount)continue;
-      const bar=elem('i','',amount/total>=.13?(amount/total*100).toFixed(0)+'%':'');
-      bar.style.flexGrow=String(amount);bar.style.flexBasis='0';bar.style.background=v.color;bar.title=v.name+' '+(amount/total*100).toFixed(2)+'%';frag.append(bar);
-    }
-    el.replaceChildren(frag);
+    const total=entries.reduce((s,v)=>s+Math.max(0,n(v.amount)),0),old=new Map([...el.children].map(b=>[b.dataset.mixKey,b])),used=new Set();
+    entries.forEach((v,i)=>{
+      const amount=Math.max(0,n(v.amount));if(!amount||!total)return;
+      const key=el.id==='funMixTrack'?v.name:String(i),share=amount/total*100;
+      let bar=old.get(key);if(!bar){
+        bar=elem('i');bar.dataset.mixKey=key;bar.style.flexGrow='0';bar.style.flexBasis='0';el.append(bar);bar.getBoundingClientRect();
+        if(el.id==='funMixTrack'){bar.addEventListener('click',()=>{mixSelected=mixSelected===key?null:key;paintMixSelection()})}
+      }
+      used.add(key);bar.textContent=share>=13?share.toFixed(0)+'%':'';bar.style.flexGrow=String(share);bar.style.background=v.color;bar.title=v.name+' '+share.toFixed(2)+'%';el.append(bar);
+    });
+    for(const [key,b] of old)if(!used.has(key))b.remove();
   }
+  function paintMixSelection(){
+    const selected=mixEntries.find(e=>e.name===mixSelected);
+    if(!selected)mixSelected=null;
+    $('funMixTotal').textContent=won(selected?selected.amount:mixTotal);
+    $('funMixLabel').textContent=selected?selected.name+' · '+(mixTotal?selected.amount/mixTotal*100:0).toFixed(1)+'%':'월 개인 투자금 합계';
+    $('funMixReset').hidden=!selected;
+    for(const row of $('funMixRows').querySelectorAll('[data-mix-key]'))row.setAttribute('aria-pressed',String(row.dataset.mixKey===mixSelected));
+    for(const bar of $('funMixTrack').children){bar.dataset.dim=String(!!selected&&bar.dataset.mixKey!==mixSelected)}
+  }
+  $('funMixReset').addEventListener('click',()=>{mixSelected=null;paintMixSelection()});
   function renderMix(){
     const items=getActiveFixedExpensesForMonth(currentYear,currentMonth).filter(mcIsInvest),map=new Map();
     for(const item of items){const name=item.name||'기타',old=map.get(name)||0;map.set(name,old+Math.max(0,n(item.amount)))}
-    const entries=[...map].map(([name,amount])=>({name,amount,color:mcSymbolChart(mcSymbolColor(name))})).sort((a,b)=>b.amount-a.amount);
-    mixTrack($('funMixTrack'),entries);const total=entries.reduce((s,v)=>s+v.amount,0),frag=document.createDocumentFragment();
-    const shown=entries.length>5?[...entries.slice(0,4),{name:'나머지 '+(entries.length-4)+'종목',amount:entries.slice(4).reduce((s,v)=>s+v.amount,0),color:'var(--fun-muted)'}]:entries;
-    for(const {name,amount,color} of shown){
-      const r=elem('div','fun-mix-row'),label=elem('span'),dot=elem('i');dot.style.background=color;label.append(dot,document.createTextNode(name));r.append(label,elem('span','',total?(amount/total*100).toFixed(1)+'%':'0%'),elem('b','',won(amount)));frag.append(r);
+    mixEntries=[...map].map(([name,amount])=>({name,amount,color:mcSymbolChart(mcSymbolColor(name))})).sort((a,b)=>b.amount-a.amount);
+    mixTotal=mixEntries.reduce((s,v)=>s+v.amount,0);
+    mixTrack($('funMixTrack'),mixEntries);
+    const list=$('funMixRows'),old=new Map([...list.querySelectorAll('[data-mix-key]')].map(r=>[r.dataset.mixKey,r])),used=new Set();
+    list.querySelector('.fun-caption')?.remove();
+    for(const {name,amount,color} of mixEntries){
+      const share=mixTotal?amount/mixTotal*100:0;let row=old.get(name);
+      if(!row){
+        row=btn('','fun-mix-row');row.dataset.mixKey=name;
+        const label=elem('span'),dot=elem('i');label.append(dot,elem('span','fun-mix-name'));
+        const progress=elem('span','fun-mix-mini'),fill=elem('i');progress.append(fill);fill.style.width='0%';
+        row.append(label,elem('span','fun-mix-percent'),elem('b'),progress);list.append(row);fill.getBoundingClientRect();
+        row.addEventListener('click',()=>{mixSelected=mixSelected===name?null:name;paintMixSelection()});
+      }
+      used.add(name);row.style.setProperty('--mix-color',color);
+      row.querySelector('.fun-mix-name').textContent=name;row.querySelector('.fun-mix-percent').textContent=share.toFixed(1)+'%';
+      row.querySelector('b').textContent=won(amount);row.querySelector('.fun-mix-mini i').style.width=share+'%';list.append(row);
     }
-    if(!entries.length)frag.append(elem('p','fun-caption','투자 종목을 등록하면 비중을 조정할 수 있어요.'));
-    $('funMixRows').replaceChildren(frag);
-    $('funOpenMixer').disabled=!items.length;
+    for(const [name,row] of old)if(!used.has(name))row.remove();
+    if(!mixEntries.length)list.append(elem('p','fun-caption','투자 종목을 등록하면 비중을 조정할 수 있어요.'));
+    $('funOpenMixer').disabled=!items.length;paintMixSelection();
   }
   const allocation=$('mcAllocationRows'),allocationDialog=$('mcAllocateDialog');
   const allocPreview=elem('div','fun-mix-track');allocPreview.id='funAllocationPreview';allocation.before(allocPreview);
@@ -21626,9 +22580,129 @@ function agendaGoToToday(){
 
   /* Time-machine range changes only the existing displayed reference period.
      The original engine computes balances and receipts for that exact year/month. */
-  const assetHero=q('.mc-asset-premium'),life=mount('funAssetTime','<div class="fun-heading"><h3>미래 자산 타임머신</h3><div class="fun-life-header-actions"><button type="button" class="fun-btn" id="funLifeAgeSettings">나이 설정</button><button type="button" class="fun-btn" id="funLifeNow">현재로</button></div></div><div class="fun-life-dial"><button type="button" class="fun-btn" id="funLifePrev" aria-label="1년 전">‹</button><div class="fun-life-wheel" id="funLifeWheel" role="slider" tabindex="0" aria-label="회전형 미래 연도 선택"><div class="fun-life-age"><strong id="funLifeAge">—</strong><span id="funLifeYear">—</span></div></div><button type="button" class="fun-btn" id="funLifeNext" aria-label="1년 후">›</button></div><input class="fun-range" id="funLifeRange" type="range" step="1" aria-label="미래 자산 연도 선택"><div class="fun-life-range-labels"><span id="funLifeMin"></span><span id="funLifeMax"></span></div><div class="fun-life-milestones" id="funLifeMilestones"></div><p class="fun-caption" id="funLifeHint">연도를 움직인 뒤 놓으면 해당 연월의 예상 자산·수령액을 계산해요.</p><div class="fun-receipt" id="funPensionReceipt" hidden></div>',assetHero,assetHero.firstElementChild,'fun-life');
+  const assetHero=q('.mc-asset-premium'),life=mount('funAssetTime','<div class="fun-heading"><h3>미래 자산 타임머신</h3><div class="fun-life-header-actions"><button type="button" class="fun-btn" id="funLifeAgeSettings">나이 설정</button><button type="button" class="fun-btn" id="funLifeNow">현재로</button></div></div><div class="fun-life-dial"><button type="button" class="fun-btn" id="funLifePrev" aria-label="1년 전">‹</button><div class="fun-life-wheel" id="funLifeWheel" role="slider" tabindex="0" aria-label="회전형 미래 연도 선택"><div class="fun-life-ticks" id="funLifeGoalTicks" aria-hidden="true"></div><div class="fun-life-inner" aria-hidden="true"></div><div class="fun-life-age"><strong id="funLifeAge">—</strong><span id="funLifeYear">—</span><small class="fun-life-asset-label">예상 자산 · 연금 제외</small><b id="funLifeAsset">—</b><small id="funLifeGoalProgress">—</small></div></div><button type="button" class="fun-btn" id="funLifeNext" aria-label="1년 후">›</button></div><input class="fun-range" id="funLifeRange" type="range" step="1" aria-label="미래 자산 연도 선택"><div class="fun-life-range-labels"><span id="funLifeMin"></span><span id="funLifeMax"></span></div><div class="fun-life-goal-legend" id="funLifeGoalLegend" aria-label="예상 자산 목표 달성 연월"></div><div class="fun-life-milestones" id="funLifeMilestones"></div><p class="fun-caption" id="funLifeHint">연도를 움직인 뒤 놓으면 해당 연월의 예상 자산·수령액을 계산해요.</p><div class="fun-receipt" id="funPensionReceipt" hidden></div>',assetHero,assetHero.firstElementChild,'fun-life');
   const lifeRange=$('funLifeRange'),lifeWheel=$('funLifeWheel');
   let lifeDragging=false;
+  const lifeAssetGoals=[1e8,3e8,5e8,1e9];
+  let lifePreview=null,lifePreviewTimer=0,lifeLabelPeriod=null,lifeNumberFrame=0,lifeShownNumber=null,lifeTargetNumber=null;
+  const lifeAssetVisible=()=>active('tab-ledger')&&mcPageName==='assets'&&!document.hidden;
+  function lifeStateKey(max){return max+'|'+JSON.stringify(state)}
+  function lifePreviewStop(){if(lifePreviewTimer)clearTimeout(lifePreviewTimer);lifePreviewTimer=0}
+  function lifeGoalHits(run){
+    const hits=new Map();
+    if(run)for(const [t,total] of [...run.values].sort((a,b)=>a[0]-b[0])){
+      for(const value of lifeAssetGoals)if(!hits.has(value)&&total>=value)hits.set(value,t);
+    }
+    return hits;
+  }
+  function drawLifeGoals(){
+    const {min,max}=lifeConfig(),hits=lifeGoalHits(lifePreview),ticks=$('funLifeGoalTicks'),legend=$('funLifeGoalLegend');
+    const sig=JSON.stringify([min,max,[...hits],!!lifePreview?.complete]);
+    if(ticks.dataset.signature===sig)return;
+    ticks.dataset.signature=sig;ticks.replaceChildren();legend.replaceChildren();
+    // Several goals in the same year share a single dial tick, but stay
+    // separately labeled in the tappable goal row below.
+    const years=new Set();
+    for(const value of lifeAssetGoals){
+      const t=hits.get(value),year=t===undefined?null:Math.floor(t/12),month=t===undefined?null:t%12;
+      const b=btn('','fun-life-goal-chip');b.append(elem('b','',value/1e8+'억'));
+      const text=t===undefined?(lifePreview?.failed?'계산 불가':lifePreview?.complete?'범위 내 미도달':'계산 중'):year+'.'+String(month+1).padStart(2,'0');
+      b.append(elem('small','',text));b.disabled=t===undefined;
+      if(t!==undefined){
+        b.classList.add('reached');b.setAttribute('aria-label',value/1e8+'억원 최초 예상 도달 '+year+'년 '+(month+1)+'월');b.addEventListener('click',()=>goLife(year,month));
+        if(year>=min&&year<=max&&!years.has(year)){
+          years.add(year);const tick=elem('i','fun-life-goal-tick');tick.style.setProperty('--goal-angle',(45+359*(year-min)/Math.max(1,max-min))+'deg');ticks.append(tick);
+        }
+      }
+      legend.append(b);
+    }
+  }
+  let lifeLiveMemo=null;
+  function lifePreviewAmount(y,m){
+    const t=y*12+m;
+    if(y===currentYear&&m===currentMonth&&mcLast){
+      // Selected month always comes from the live, already-rendered ledger.
+      if(lifeLiveMemo?.ref!==mcLast){
+        const forecast=mcForecastResult(true);
+        lifeLiveMemo={ref:mcLast,total:n(mcLast.summary.cashGrandTotal)+n(mcLast.summary.investAcc)+Math.round(n(forecast.gain))};
+      }
+      return lifeLiveMemo.total;
+    }
+    return lifePreview?.values.get(t);
+  }
+  function drawLifeAsset(y,m){
+    const value=lifePreviewAmount(y,m),out=$('funLifeAsset'),caption=$('funLifeGoalProgress');
+    const known=Number.isFinite(value);
+    lifeLabelPeriod={y,m};
+    if(!known){
+      if(lifeNumberFrame)cancelAnimationFrame(lifeNumberFrame);
+      lifeNumberFrame=0;lifeShownNumber=null;lifeTargetNumber=null;out.textContent='계산 중…';
+      caption.textContent='선택 후 정확한 값 표시';lifeWheel.style.setProperty('--life-goal','0deg');return;
+    }
+    if(lifeTargetNumber!==value||lifeShownNumber===null){
+      if(lifeNumberFrame)cancelAnimationFrame(lifeNumberFrame);
+      lifeTargetNumber=value;
+      const from=lifeShownNumber??value,start=performance.now();
+      const immediate=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(immediate||from===value){out.textContent=won(value);lifeShownNumber=value;lifeNumberFrame=0}
+      else{
+        const frame=now=>{const t=Math.min(1,(now-start)/230);lifeShownNumber=from+(value-from)*(1-Math.pow(1-t,3));out.textContent=won(lifeShownNumber);lifeNumberFrame=t===1?0:requestAnimationFrame(frame)};
+        lifeNumberFrame=requestAnimationFrame(frame);
+      }
+    }
+    const goal=lifeAssetGoals.find(v=>value<v),pct=goal?Math.max(0,Math.min(100,value/goal*100)):100;
+    lifeWheel.style.setProperty('--life-goal',(pct*3.6)+'deg');
+    caption.textContent=goal?(goal/1e8)+'억 목표 · '+pct.toFixed(1)+'%':'✦ 10억 목표 달성';
+  }
+  function createLifePreview(max){
+    const rows=mcLast?.summary?.assetGrowthHistory||[];
+    if(!rows.length)return null;
+    const config=mcForecastConfig(),rates=mcForecastRates(config),items=ensureLedgerState().fixedExpenses.filter(mcIsInvest);
+    const firstYear=Math.min(getLedgerEarliestYear(),getEffectiveLedgerStartYear(getLedgerEarliestYear()));
+    const forecast=mcForecastCalculate({year:max,month:11,targetYear:max,historyStartYear:firstYear,rates,selectedMonthOnly:true,monthlySnapshots:true,monthlyItems:(y,m)=>items.filter(item=>isExpenseActiveInMonth(item,getYmKey(y,m)))});
+    const gains=new Map(forecast.monthHistory.map(x=>[x.year*12+x.month,x.gain]));
+    const values=new Map(rows.map(row=>[row.year*12+row.month,n(row.cash)+n(row.principal)+n(gains.get(row.year*12+row.month))]));
+    const last=rows[rows.length-1];
+    return {key:lifeStateKey(max),copy:JSON.parse(JSON.stringify(state)),values,gains,cash:n(last.cash),principal:n(last.principal),next:last.year*12+last.month+1,end:max*12+11,complete:false};
+  }
+  function lifePreviewChunk(run){
+    lifePreviewTimer=0;
+    if(run!==lifePreview||!lifeAssetVisible())return;
+    const real=state,begin=performance.now();
+    try{
+      // The payroll engine fills missing year defaults; isolate the preview in
+      // a private copy, using the established draft-simulation pattern.
+      state=run.copy;
+      const ledger=ensureLedgerState(),joinYm=(state.joinDate||'2025-05-19').slice(0,7),excluded=new Set((ledger.excludedYears||[]).map(Number)),effective=getEffectiveLedgerStartYear(getLedgerEarliestYear());
+      do{
+        const t=run.next,y=Math.floor(t/12),m=t%12,d=computeLedgerMonthDetail(y,m);
+        const activeMonth=getYmKey(y,m)>=joinYm||d.fixedExpenseTotal!==0||d.customInvestTotal>0||d.extraIncome>0||d.monthlyPensionContrib>0;
+        if(activeMonth){if(y>=effective&&!excluded.has(y))run.cash+=d.actualSavings;run.principal+=d.customInvestTotal}
+        run.values.set(t,run.cash+run.principal+n(run.gains.get(t)));run.next++;
+      }while(run.next<=run.end&&performance.now()-begin<14);
+      run.complete=run.next>run.end;
+    }catch(e){console.warn('미래 다이얼 미리보기',e);run.failed=true;run.complete=true;}
+    finally{state=real}
+    drawLifeGoals();
+    if(lifeLabelPeriod)drawLifeAsset(lifeLabelPeriod.y,lifeLabelPeriod.m);
+    if(!run.complete)lifePreviewTimer=setTimeout(()=>lifePreviewChunk(run),16);
+  }
+  function refreshLifePreview(max){
+    if(!lifeAssetVisible()){lifePreviewStop();return}
+    const key=lifeStateKey(max);
+    if(!lifePreview||lifePreview.key!==key){
+      lifePreviewStop();lifePreview=createLifePreview(max);
+    }
+    if(lifePreview&&!lifePreview.complete&&!lifePreviewTimer)lifePreviewTimer=setTimeout(()=>lifePreviewChunk(lifePreview),16);
+    drawLifeGoals();
+  }
+  function lifeGoalHaptic(oldYear,newYear){
+    if(oldYear===newYear||typeof navigator.vibrate!=='function')return;
+    const hits=lifeGoalHits(lifePreview);
+    if([...hits.values()].some(t=>{const y=Math.floor(t/12);return oldYear<newYear?oldYear<y&&y<=newYear:newYear<=y&&y<oldYear})){
+      try{navigator.vibrate(18)}catch(_){}
+    }
+  }
   function lifeConfig(){
     const c=pensionLifeConfig(),p=ensureLedgerState().pensionPlan,{by,bm}=pensionBirthPeriod(c),marks=[];
     if(/^\d{4}-\d{2}-\d{2}$/.test(c.dcQuitDate||''))marks.push({name:'퇴사 예정',date:c.dcQuitDate});
@@ -21689,7 +22763,7 @@ function agendaGoToToday(){
     showToast('나이 설정 저장 · 모든 연금에 연동했어요.');
   });
   function lifeLabel(y,m){
-    const {by,bm,min,max}=lifeConfig(),age=pensionAgeAt(y,m,{by,bm});$('funLifeAge').textContent=age+'세';$('funLifeYear').textContent=y+'년 '+(m+1)+'월';lifeWheel.style.setProperty('--life-progress',Math.max(0,Math.min(359, (y-min)/Math.max(1,max-min)*359))+'deg');lifeWheel.setAttribute('aria-valuemin',String(min));lifeWheel.setAttribute('aria-valuemax',String(max));lifeWheel.setAttribute('aria-valuenow',String(y));lifeWheel.setAttribute('aria-valuetext',y+'년 '+age+'세');
+    const {by,bm,min,max}=lifeConfig(),age=pensionAgeAt(y,m,{by,bm});$('funLifeAge').textContent=age+'세';$('funLifeYear').textContent=y+'년 '+(m+1)+'월';lifeWheel.style.setProperty('--life-progress',Math.max(0,Math.min(359, (y-min)/Math.max(1,max-min)*359))+'deg');lifeWheel.setAttribute('aria-valuemin',String(min));lifeWheel.setAttribute('aria-valuemax',String(max));lifeWheel.setAttribute('aria-valuenow',String(y));lifeWheel.setAttribute('aria-valuetext',y+'년 '+age+'세');drawLifeAsset(y,m);
   }
   function goLife(y,m=currentMonth){
     if(!Number.isInteger(y)||y<1900||y>9999)return;
@@ -21701,6 +22775,7 @@ function agendaGoToToday(){
   function renderLife(){
     if(!life)return;
     const {marks,min,max}=lifeConfig();
+    refreshLifePreview(max);
     if(!lifeDragging){lifeRange.min=String(min);lifeRange.max=String(max);lifeRange.value=String(currentYear);lifeLabel(currentYear,currentMonth)}
     $('funLifeMin').textContent=min+'년';$('funLifeMax').textContent=max+'년';
     $('funLifePrev').disabled=currentYear<=min;$('funLifeNext').disabled=currentYear>=max;
@@ -21734,7 +22809,7 @@ function agendaGoToToday(){
     const {min,max}=lifeConfig(),a=lifeAngle(e.clientX,e.clientY,g.rect),delta=((a-g.last+540)%360)-180;g.last=a;
     if(Math.abs(delta)>.05)g.moved=true;
     g.year=Math.max(min,Math.min(max,g.year+delta*(max-min)/359));
-    const y=Math.round(g.year);lifeRange.value=String(y);lifeLabel(y,currentMonth);$('funLifeHint').textContent='손을 떼면 선택한 연도의 계산값으로 이동해요.';e.preventDefault();
+    const y=Math.round(g.year);lifeGoalHaptic(Number(lifeRange.value),y);lifeRange.value=String(y);lifeLabel(y,currentMonth);$('funLifeHint').textContent='손을 떼면 선택한 연도의 계산값으로 이동해요.';e.preventDefault();
   });
   function finishLifeWheel(e,cancel=false){
     const g=lifeGesture;if(!g||g.id!==e.pointerId)return;
@@ -21745,11 +22820,13 @@ function agendaGoToToday(){
   lifeWheel.addEventListener('pointerup',e=>finishLifeWheel(e));
   lifeWheel.addEventListener('pointercancel',e=>finishLifeWheel(e,true));
   lifeWheel.addEventListener('keydown',e=>{const {min,max}=lifeConfig();let y=currentYear;if(['ArrowRight','ArrowUp'].includes(e.key))y=Math.min(max,y+1);else if(['ArrowLeft','ArrowDown'].includes(e.key))y=Math.max(min,y-1);else if(e.key==='Home')y=min;else if(e.key==='End')y=max;else return;e.preventDefault();if(y!==currentYear)goLife(y)});
-  lifeRange.addEventListener('input',()=>{lifeDragging=true;lifeLabel(n(lifeRange.value),currentMonth);$('funLifeHint').textContent='손을 떼면 선택한 연도의 계산값으로 이동해요.'});
+  lifeRange.addEventListener('input',()=>{lifeDragging=true;lifeGoalHaptic(lifeLabelPeriod?.y??currentYear,n(lifeRange.value));lifeLabel(n(lifeRange.value),currentMonth);$('funLifeHint').textContent='손을 떼면 선택한 연도의 계산값으로 이동해요.'});
   lifeRange.addEventListener('change',()=>goLife(n(lifeRange.value)));
   $('funLifePrev').addEventListener('click',()=>goLife(currentYear-1));
   $('funLifeNext').addEventListener('click',()=>goLife(currentYear+1));
   $('funLifeNow').addEventListener('click',()=>{const now=new Date();goLife(now.getFullYear(),now.getMonth())});
+  new MutationObserver(()=>{if(lifeAssetVisible())renderLife();else lifePreviewStop()}).observe(assetHero,{attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange',()=>{if(lifeAssetVisible())renderLife();else lifePreviewStop()});
 
   /* Shift settings board: choose the real 12-day cycle phase, then explicitly save. */
   const phase=$('anchorPhase'),phaseRow=phase.closest('.form-row'),phaseCard=mount('funPhaseCard','<div class="fun-heading"><h3>교대 패턴 조립판</h3></div><p class="fun-caption">기준 날짜가 순환 패턴의 어느 단계인지 선택해 주세요.</p><div class="fun-phase-board" id="funPhaseBoard"></div><div class="fun-phase-controls"><span class="fun-small" id="funPhaseSelected"></span><button type="button" class="fun-btn primary" id="funPhaseApply">패턴 적용</button></div>',phaseRow.parentElement,phaseRow,'fun-phase-card');
@@ -21818,13 +22895,13 @@ function agendaGoToToday(){
   // Same fixed logarithmic scale for every account, so the tower never falls simply because the scale changes.
   const heightFor=v=>Math.min(1,Math.log1p(Math.max(0,num(v))/1000000)/Math.log1p(MAX_DISPLAY/1000000))*LAYERS;
   const defs={
-    home:{title:'차곡차곡 자라는 자산',icon:'◈',label:'누적 현금 + 개인 투자 원금',accounts:[
+    home:{title:'차곡차곡 자라는 자산',icon:'◈',label:'누적 현금 + 개인투자 원금 + 예상 수익',accounts:[
       {key:'cash',name:'현금저축',main:'#3478f6',hi:'#8cbcff',side:'#1959d6'},
-      {key:'invest',name:'개인투자',main:'#2bb56b',hi:'#98e4ad',side:'#16884b'}]},
+      {key:'invest',name:'개인투자 평가액',main:'#2bb56b',hi:'#98e4ad',side:'#16884b'}]},
     assets:{title:'차곡차곡 쌓이는 연금',icon:'✦',label:'개인연금 · IRP · 퇴직연금 예상 평가액',accounts:[
       {key:'sav',name:'개인연금',main:'#4389f5',hi:'#8fc5ff',side:'#215ccd'},
       {key:'irp',name:'IRP',main:'#ed6d9d',hi:'#ffb8d1',side:'#ce3977'},
-      {key:'dc',name:'퇴직연금',main:'#eab22d',hi:'#ffdf83',side:'#cb8d08'}]}
+      {key:'dc',name:'퇴직연금',main:'#bf751c',hi:'#e6a84f',side:'#965209'}]}
   };
   const prefKey='asset_growth_view_v1';
   let prefs={};
@@ -21839,12 +22916,13 @@ function agendaGoToToday(){
     card.innerHTML=`<summary><span class="ag-title"><span class="ag-title-icon" aria-hidden="true">${def.icon}</span>${def.title}</span><span class="ag-fold" aria-hidden="true">⌄</span></summary>
       <div class="ag-head"><div><small>${def.label}</small><strong class="ag-amount" data-ag-total>0원</strong></div><span class="ag-date" data-ag-date>—</span></div>
       <div class="ag-stage"><div class="ag-axis" aria-hidden="true">${ticks.map(([v,label])=>`<div class="ag-tick" style="bottom:${heightFor(v)*LAYER_HEIGHT/168*100}%"><span>${label}</span><i></i></div>`).join('')}</div>
-      <div class="ag-tower-grid" style="--ag-count:${def.accounts.length}">${def.accounts.map(a=>`<div class="ag-tower" style="--ag-main:${a.main};--ag-hi:${a.hi};--ag-side:${a.side}"><div class="ag-stack" data-ag-stack="${a.key}" role="img" aria-label="${a.name} 예상 금액"><div class="ag-base"></div></div><span class="ag-name"><i class="ag-color-dot"></i>${a.name}</span><span class="ag-val ag-amount" data-ag-val="${a.key}">0원</span><span class="ag-state" data-ag-state="${a.key}"></span></div>`).join('')}</div></div>
+      <div class="ag-tower-grid" style="--ag-count:${def.accounts.length}">${def.accounts.map(a=>`<div class="ag-tower" style="--ag-main:${a.main};--ag-hi:${a.hi};--ag-side:${a.side}"><div class="ag-stack" data-ag-stack="${a.key}" role="img" aria-label="${a.name} 예상 금액"><div class="ag-base"></div>${(a.key==='invest'||mode==='assets')?'<div class="ag-loss-range" hidden aria-hidden="true"></div>':''}</div><span class="ag-name"><i class="ag-color-dot"></i>${a.name}</span><span class="ag-val ag-amount" data-ag-val="${a.key}">0원</span><span class="ag-state" data-ag-state="${a.key}"></span>${(a.key==='invest'||mode==='assets')?'<div class="ag-invest-split"><span><i></i><small data-ag-principal-label>원금</small> <b class="ag-amount" data-ag-principal>0원</b></span><span data-ag-gain-row><i></i><small data-ag-gain-label>수익</small> <b class="ag-amount" data-ag-gain>0원</b></span></div>':''}</div>`).join('')}</div></div>
       <div class="ag-delta ag-amount" data-ag-delta></div>
+      ${mode==='home'?'<section class="ag-goals" aria-label="예상 자산 목표"><div class="ag-goal-heading"><b>나의 자산 목표</b><small>선택 연월까지 첫 도달 기준</small></div><div class="ag-goal-grid" data-ag-goals></div><p class="ag-goal-info" data-ag-goal-info></p></section>':''}
       <div class="ag-progress" data-ag-progress hidden><div></div></div>
       <div class="ag-controls"><button type="button" class="ag-btn" data-ag-prev>‹ 1년 전</button><button type="button" class="ag-btn ag-play" data-ag-play>▶ 10년 성장 보기</button><button type="button" class="ag-btn" data-ag-next>1년 후 ›</button><button type="button" class="ag-btn" data-ag-return hidden>원래 연월</button></div>
       <div class="ag-foot"><span class="ag-hint" data-ag-hint>연월에 맞춰 실제 계산된 예상 값으로 쌓여요.</span><button type="button" class="ag-toggle" data-ag-toggle aria-pressed="${prefs[mode+'Hide']===true}">${prefs[mode+'Hide']===true?'금액 표시':'금액 숨기기'}</button></div>
-      <p class="ag-note">높이: 로그 스케일(최대 100억원) · 블록 수는 성장 단계.</p>`;
+      <p class="ag-note">높이: 로그 스케일(최대 100억원) · 블록 수는 성장 단계.${mode==='home'?' 초록 원금 위에 금색 예상 수익을 쌓아요. 빨간 점선은 원금 대비 손실 구간으로 합계에서 차감돼요. 연금은 제외해요.':' 계좌별 기존 색은 납입 원금, 금색은 예상 수익이에요. 연금 수령 이후는 원금·수익 구분 대신 수령 후 남은 평가액을 표시해요.'}</p>`;
     const q=s=>card.querySelector(s);
     const obj={mode,card,q,def,previous:null,lastPeriod:null,signature:'',stacks:new Map(),numbers:new Map(),origin:null};
     def.accounts.forEach(a=>obj.stacks.set(a.key,{root:q('[data-ag-stack="'+a.key+'"]'),palette:a,discs:[],amount:0,step:0}));
@@ -21890,10 +22968,101 @@ function agendaGoToToday(){
     if(!initial&&amount>oldAmount){pop(s.root,next);if(Math.floor(next)>Math.floor(s.step)&&!reduced()){const b=document.createElement('span');b.className='ag-burst';b.textContent='✦';b.style.bottom=(BASE_BOTTOM+Math.min(15,next)*LAYER_HEIGHT)+'px';s.root.append(b);const a=b.animate([{transform:'translate(-50%,5px) scale(.35)',opacity:0},{transform:'translate(-50%,-7px) scale(1)',opacity:1,offset:.4},{transform:'translate(-50%,-22px) scale(.6)',opacity:0}],{duration:650});a.onfinish=()=>b.remove();a.oncancel=()=>b.remove()}}
     s.amount=amount;s.step=next;
   }
+  const goalValues=[1e8,3e8,5e8,1e9];
+  function goalCrossings(projection){
+    const gains=new Map(projection.monthHistory.map(m=>[m.year*12+m.month,m.gain]));
+    const hits=goalValues.map(value=>({value,first:null}));
+    for(const row of mcLast.summary.assetGrowthHistory||[]){
+      const balance=num(row.cash)+num(row.principal)+num(gains.get(row.year*12+row.month));
+      for(const goal of hits)if(goal.first===null&&balance>=goal.value)goal.first={year:row.year,month:row.month};
+    }
+    return hits;
+  }
+  function renderGoals(obj,hits,total,last){
+    const grid=obj.q('[data-ag-goals]'),info=obj.q('[data-ag-goal-info]'),birth=pensionBirthPeriod();
+    if(!grid)return;
+    grid.replaceChildren();
+    hits.forEach(({value,first})=>{
+      const reached=total>=value;
+      const tile=document.createElement('div');tile.className='ag-goal';tile.dataset.reached=String(reached);
+      tile.dataset.agGoal=String(value);
+      const amount=document.createElement('b');amount.textContent=(value/1e8)+'억';
+      const symbol=document.createElement('span');symbol.className='ag-goal-symbol';symbol.textContent=reached?'✓':'◇';symbol.setAttribute('aria-hidden','true');
+      const detail=document.createElement('small');
+      if(first){
+        const age=pensionAgeAt(first.year,first.month,birth);
+        detail.textContent=(age>=0?'만 '+age+'세 · ':'')+first.year+'.'+String(first.month+1).padStart(2,'0');
+        if(!reached)detail.textContent+=' · 현재 미달';
+      }else detail.textContent='아직 미도달';
+      tile.append(symbol,amount,detail);
+      if(last&&last.total<value&&reached&&!reduced())tile.classList.add('ag-celebrate');
+      grid.append(tile);
+    });
+    const next=hits.find(x=>total<x.value);
+    info.textContent=next?'다음 목표 '+next.value/1e8+'억 · '+Math.max(0,Math.min(100,total/next.value*100)).toFixed(1)+'% 예상 달성':'✦ 10억원 목표까지 도달했어요!';
+    if(last&&hits.some(x=>last.total<x.value&&total>=x.value)&&!reduced()){
+      const stage=obj.q('.ag-stage');
+      stage.classList.remove('ag-goal-flash');void stage.offsetWidth;stage.classList.add('ag-goal-flash');
+    }
+  }
+  function renderInvestmentStack(obj,s,x,initial){
+    animateStack(s,x.amount,initial);
+    const base=heightFor(x.principal),height=heightFor(x.amount),receiving=x.receiving===true;
+    // Split at the principal's position in the SAME logarithmic scale, not a
+    // separate gain height; the chart always ends at the actual forecast value.
+    s.discs.forEach((d,i)=>{
+      if(receiving||x.gain<=0){d.style.backgroundImage='';return}
+      const fraction=Math.max(0,Math.min(1,base-i));
+      const gainColor=mixTone('#d7193f','#ff6177',Math.min(1,(i+1)/Math.max(1,s.discs.length)));
+      if(fraction===0){d.style.backgroundImage='none';d.style.backgroundColor=gainColor}
+      else if(fraction===1){d.style.backgroundImage='';}
+      else {
+        // Fractional final disc uses the visible fraction of its represented value.
+        const visibleFraction=Math.max(.000001,Math.min(1,height-i));
+        const split=Math.min(100,fraction/visibleFraction*100);
+        d.style.backgroundImage='linear-gradient(to top,'+d.style.backgroundColor+' '+split+'%,'+gainColor+' '+split+'%)';
+      }
+    });
+    const loss=s.root.querySelector('.ag-loss-range');
+    loss.hidden=receiving||x.gain>=0||base<=height;
+    if(!loss.hidden){
+      loss.style.bottom=(BASE_BOTTOM+height*LAYER_HEIGHT)+'px';
+      loss.style.height=Math.max(2,(base-height)*LAYER_HEIGHT)+'px';
+    }
+    const tower=s.root.closest('.ag-tower'),gainRow=tower.querySelector('[data-ag-gain-row]');
+    gainRow.hidden=receiving;gainRow.dataset.loss=String(x.gain<0);
+    tower.querySelector('[data-ag-principal-label]').textContent=receiving?'누적 납입':'원금';
+    setNum(obj,tower.querySelector('[data-ag-principal]'),x.principal);
+    setNum(obj,tower.querySelector('[data-ag-gain]'),x.gain);
+  }
+  function pensionDcPrincipal(year,month){
+    const plan=window.dcAutoPlan,c=pensionLifeConfig();
+    if(!plan)return 0;
+    let stop=Math.min(plan.end,year*12+month+1);
+    if(c.dcQuitDate){
+      const {by,bm}=pensionBirthPeriod(c);
+      stop=Math.min(stop,(by+Number(c.dcReceive??55))*12+bm-1);
+    }
+    let sum=0;
+    // The plan records payroll-based deposits only, with excluded periods
+    // already omitted. Match the existing valuation's contribution cutoff.
+    for(const [period,amount] of Object.entries(plan.deposits||{})){
+      const t=Number(period);
+      if(t>=plan.begin&&t<stop)sum+=num(amount);
+    }
+    return Math.round(sum);
+  }
   function valuesFor(obj){
-    if(obj.mode==='home')return [{amount:num(mcLast.summary.cashGrandTotal),status:mcLast.summary.isCurrentYearIncluded===false?'선택 연도 누적 제외':'예상 누적 저축'},{amount:num(mcLast.summary.investAcc),status:'누적 납입 원금'}];
+    if(obj.mode==='home'){
+      // Use the same configured per-symbol monthly compound forecast as the
+      // ledger's investment-gain option, ending at the selected month's end.
+      const projection=mcForecastResult(true,true),gain=Math.round(num(projection.gain)),principal=num(mcLast.summary.investAcc);
+      return [{amount:num(mcLast.summary.cashGrandTotal),status:mcLast.summary.isCurrentYearIncluded===false?'선택 연도 누적 제외':'예상 누적 저축'},
+        {amount:principal+gain,principal,gain,status:(gain<0?'예상 손실':'월말 예상 평가액')+(projection.missingCount?' · 미설정 0%':''),goals:goalCrossings(projection)}];
+    }
     const p=mcLast.summary.pensionStat||computeLedgerPensionStatus(currentYear,currentMonth),c=pensionLifeConfig(),{by,bm}=pensionBirthPeriod(c),t=period(),receipt=mcLast.detail?.pensionReceipt;
     const amounts=[num(p.savBalance),num(p.irpBalance),num(mcAssetDcBalance(currentYear,currentMonth))];
+    const principals=[num(p.savPrincipal),num(p.irpPrincipal),pensionDcPrincipal(currentYear,currentMonth)];
     return ['sav','irp','dc'].map((k,i)=>{
       const active=k==='dc'?!!c.dcQuitDate:!!(p.enabled&&c.enabled);
       let status='';
@@ -21901,24 +23070,30 @@ function agendaGoToToday(){
       else if(active&&t>=(by+Number(c[k+'Receive']??55))*12+bm-1)status=amounts[i]?'수령 잔액':'수령 종료';
       else if(k==='dc'){const plan=window.dcAutoPlan;status=plan&&t>=plan.begin&&t<plan.end&&num(plan.deposits[t])>0?'적립 예정':amounts[i]?'거치·운용 중':'적립 전'}
       else status=pensionLifeActive(ensureLedgerState().pensionPlan,currentYear,currentMonth,k)?'납입 예정':amounts[i]?'거치·운용 중':p.enabled?'납입 전':'미설정';
-      return {amount:amounts[i],status};
+      // After payout begins the balance already includes withdrawals. A
+      // lower balance is not necessarily an investment loss, so don't
+      // label balance-minus-lifetime-contributions as profit or loss.
+      const receiving=active&&t>=(by+Number(c[k+'Receive']??55))*12+bm-1;
+      return {amount:amounts[i],principal:principals[i],gain:amounts[i]-principals[i],receiving,status};
     });
   }
   function refreshCard(obj){
     if(!visible(obj)||!mcLast)return;
-    const vals=valuesFor(obj),sig=JSON.stringify([period(),vals]);if(sig===obj.signature)return;
+    const vals=valuesFor(obj),sig=JSON.stringify([period(),vals,obj.mode==='home'?pensionBirthPeriod():null]);if(sig===obj.signature)return;
     const total=vals.reduce((s,x)=>s+x.amount,0),last=obj.previous;
     obj.def.accounts.forEach((a,i)=>{
       const x=vals[i],s=obj.stacks.get(a.key);
-      animateStack(s,x.amount,!last);
+      if(a.key==='invest'||obj.mode==='assets')renderInvestmentStack(obj,s,x,!last);
+      else animateStack(s,x.amount,!last);
       setNum(obj,obj.q('[data-ag-val="'+a.key+'"]'),x.amount);
       obj.q('[data-ag-state="'+a.key+'"]').textContent=x.amount<0?'예상 부족액':x.amount>MAX_DISPLAY?'100억원 초과':x.status;
-      s.root.setAttribute('aria-label',a.name+' '+won(x.amount)+' · '+x.status);
+      s.root.setAttribute('aria-label',a.name+' '+won(x.amount)+' · '+x.status+(x.principal!==undefined?' · 누적 납입 '+won(x.principal)+(x.receiving?' · 수령 후 잔액':' · 예상 수익 '+won(x.gain)):''));
     });
     setNum(obj,obj.q('[data-ag-total]'),total);obj.q('[data-ag-date]').textContent=fmt();
     const delta=obj.q('[data-ag-delta]'),diff=last?total-last.total:0;
     delta.dataset.down=String(diff<0);
     delta.textContent=last&&diff!==0?(obj.lastPeriod===period()?'설정 변경 ':'직전 표시 연월 대비 ')+(diff<0?'−':'+')+won(Math.abs(diff)):'예상 자산이 늘면 블록이 쌓여요.';
+    if(obj.mode==='home')renderGoals(obj,vals[1].goals,total,last);
     obj.previous={total};obj.lastPeriod=period();obj.signature=sig;
   }
   function updateControls(){
@@ -21964,7 +23139,7 @@ function agendaGoToToday(){
     Object.values(cards).forEach(refreshCard);updateControls();
   }
   function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(refresh)}}
-  for(const id of ['mcSavings','mcCashGrandTotal','mcInvestAcc','mcMonth','ledgerGrandTotalDisplay','ledgerPensionTotalDisplay']){
+  for(const id of ['mcSavings','mcCashGrandTotal','mcInvestAcc','mcMonth','ledgerGrandTotalDisplay','ledgerPensionTotalDisplay','mcForecastGain','mcForecastSymbols','funLifeAge']){
     const el=$(id);if(el)new MutationObserver(schedule).observe(el,{subtree:true,childList:true,characterData:true});
   }
   new MutationObserver(schedule).observe(ledger,{attributes:true,attributeFilter:['class']});
