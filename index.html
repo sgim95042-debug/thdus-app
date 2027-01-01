@@ -9263,6 +9263,58 @@ body.rebuild-app.orbit-calendar-enabled .orbit-actions button.orbit-edit:disable
 }
 
 </style>
+<style id="asset-growth-visual-style">
+#tab-ledger .ag-card{--ag-bg:#fff;--ag-ink:#172c45;--ag-sub:#637890;--ag-border:#e2eaf4;--ag-blue:#3478f6;--ag-stage:#f5f7fa;--ag-grid:#dfe5ec;--ag-platform:#ccd7e4;background:var(--ag-bg);color:var(--ag-ink);border:1px solid var(--ag-border);border-radius:18px;padding:12px;margin:0 0 10px;overflow:hidden;box-shadow:none}
+html[data-theme="dark"] #tab-ledger .ag-card{--ag-bg:#192536;--ag-ink:#e9f3ff;--ag-sub:#afc4dc;--ag-border:#34475c;--ag-blue:#83b3ff;--ag-stage:#202d3e;--ag-grid:#34465b;--ag-platform:#475c74;box-shadow:none}
+#tab-ledger .ag-card [hidden]{display:none!important}
+#tab-ledger .ag-card summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:8px;padding:0}
+#tab-ledger .ag-card summary::-webkit-details-marker{display:none}
+#tab-ledger .ag-title{color:var(--ag-ink);font-size:15px;font-weight:850;letter-spacing:-.45px;display:flex;align-items:center;gap:7px}
+#tab-ledger .ag-title-icon{display:none}
+#tab-ledger .ag-fold{font-size:12px;color:var(--ag-sub);transition:transform .25s}
+#tab-ledger .ag-card[open] .ag-fold{transform:rotate(180deg)}
+#tab-ledger .ag-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:11px 0 8px;min-height:36px}
+#tab-ledger .ag-head small{font-size:10px;color:var(--ag-sub);display:block;line-height:1.35}
+#tab-ledger .ag-head strong{font-size:22px;font-weight:850;letter-spacing:-.6px;color:var(--ag-blue);font-variant-numeric:tabular-nums;display:block;line-height:1.2;overflow-wrap:anywhere}
+#tab-ledger .ag-date{font-size:11px;font-weight:750;white-space:nowrap;color:var(--ag-sub);border-radius:99px;border:1px solid var(--ag-border);padding:5px 8px}
+#tab-ledger .ag-stage{position:relative;border-radius:14px;overflow:hidden;isolation:isolate;background:var(--ag-stage);padding:6px 7px 8px 31px;min-height:237px}
+html[data-theme="dark"] #tab-ledger .ag-stage{background:var(--ag-stage)}
+#tab-ledger .ag-tower-grid{display:grid;grid-template-columns:repeat(var(--ag-count),minmax(0,1fr));gap:4px;position:relative}
+#tab-ledger .ag-axis{height:168px;position:absolute;left:3px;right:6px;top:12px;pointer-events:none;z-index:-1}
+#tab-ledger .ag-tick{position:absolute;width:100%;display:flex;align-items:center;gap:4px;height:10px;transform:translateY(50%)}
+#tab-ledger .ag-tick span{min-width:25px;text-align:right;font-size:9px;color:var(--ag-sub);font-weight:650;letter-spacing:-.35px;white-space:nowrap}
+#tab-ledger .ag-tick i{height:1px;background:var(--ag-grid);flex:1}
+#tab-ledger .ag-tower{min-width:0;text-align:center;position:relative;--ag-layer:9.5px}
+#tab-ledger .ag-stack{height:185px;position:relative;isolation:isolate}
+#tab-ledger .ag-base{position:absolute;bottom:7px;left:50%;width:min(88px,85%);height:2px;transform:translateX(-50%);background:var(--ag-platform);border-radius:2px}
+#tab-ledger .ag-disc{position:absolute;bottom:0;left:50%;width:min(64px,72%);height:calc(var(--ag-layer) - 1.5px);transform:translateX(-50%);border-radius:2px;background:var(--ag-main);transition:opacity .25s,background-color .55s ease;will-change:transform;z-index:1}
+#tab-ledger .ag-drop{position:absolute;left:50%;width:20px;height:8px;border-radius:2px;background:var(--ag-hi);pointer-events:none;z-index:80}
+#tab-ledger .ag-burst{position:absolute;left:50%;z-index:81;color:var(--ag-main);font-size:13px;font-weight:800;pointer-events:none;white-space:nowrap}
+#tab-ledger .ag-name{display:block;font-size:12px;font-weight:800;color:var(--ag-ink);letter-spacing:-.25px;margin-top:7px;white-space:normal}
+#tab-ledger .ag-val{display:block;color:var(--ag-ink);font-size:11.5px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.35;min-height:16px;margin-top:2px}
+#tab-ledger .ag-state{display:block;color:var(--ag-sub);font-size:10px;min-height:13px;line-height:1.3;margin-top:2px}
+#tab-ledger .ag-card.ag-hide-values .ag-amount{visibility:hidden}
+#tab-ledger .ag-color-dot{display:inline-block;background:var(--ag-main);width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
+#tab-ledger .ag-delta{color:#278657;font-weight:750;font-size:11px;margin:7px 0 2px;min-height:16px;overflow-wrap:anywhere}
+html[data-theme="dark"] #tab-ledger .ag-delta{color:#83dca3}
+#tab-ledger .ag-delta[data-down="true"]{color:#d44966}
+html[data-theme="dark"] #tab-ledger .ag-delta[data-down="true"]{color:#ff8aa4}
+#tab-ledger .ag-controls{display:flex;gap:5px;align-items:stretch;margin-top:7px}
+#tab-ledger .ag-btn{cursor:pointer;flex:1;min-width:0;border:1px solid var(--ag-border)!important;background:var(--ag-bg)!important;color:var(--ag-ink)!important;border-radius:11px!important;padding:10px 5px!important;font-family:inherit;line-height:1.2!important;font-size:11.5px!important;font-weight:800!important;transition:transform .15s;white-space:normal!important;touch-action:manipulation}
+#tab-ledger .ag-btn:active{transform:scale(.96)}
+#tab-ledger .ag-btn:disabled{opacity:.42;cursor:default}
+#tab-ledger .ag-btn.ag-play{background:#3478f6!important;color:white!important;border-color:#3478f6!important;flex:1.45}
+#tab-ledger .ag-btn:focus-visible,#tab-ledger .ag-card summary:focus-visible{outline:2px solid var(--ag-blue);outline-offset:2px}
+#tab-ledger .ag-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+#tab-ledger .ag-hint{font-size:10px;color:var(--ag-sub);line-height:1.45;word-break:keep-all;flex:1}
+#tab-ledger .ag-toggle{border:0!important;background:transparent!important;color:var(--ag-blue)!important;font-size:10.5px!important;font-weight:750!important;white-space:nowrap;cursor:pointer;padding:6px 0!important;flex:none}
+#tab-ledger .ag-progress{height:4px;border-radius:10px;background:var(--ag-border);overflow:hidden;margin:7px 0 0}
+#tab-ledger .ag-progress>div{width:0;height:100%;background:var(--ag-blue);transition:width .35s;border-radius:10px}
+#tab-ledger .ag-note{font-size:10px;color:var(--ag-sub);margin:5px 0 0;line-height:1.5;word-break:keep-all}
+@media(max-width:350px){#tab-ledger .ag-stage{padding-left:26px}#tab-ledger .ag-tick span{min-width:21px;font-size:8px}#tab-ledger .ag-btn{font-size:10.5px!important}#tab-ledger .ag-name{font-size:11px}#tab-ledger .ag-val{font-size:10.5px}}
+@media(prefers-reduced-motion:reduce){#tab-ledger .ag-card *{transition:none!important;animation:none!important}}
+</style>
+
 </head>
 <body class="rebuild-app stamp-calendar orbit-calendar-enabled">
 <dialog id="teamRosterDialog" aria-labelledby="teamRosterTitle">
@@ -18224,7 +18276,7 @@ function ledgerPensionReceipt(year,monthIdx){
     renderLoansWidget();
     renderLedgerPensionCard();
     plifeRender();
-    mcRender(curDetail,{investAcc:customInvestGrandTotal,investByName:customInvestByNameMap,investYear:yearlySummaryMap[currentYear]?.customInvest || 0,assets:grandTotalThroughSelected,cashGrandTotal,isCurrentYearIncluded});
+    mcRender(curDetail,{investAcc:customInvestGrandTotal,investByName:customInvestByNameMap,investYear:yearlySummaryMap[currentYear]?.customInvest || 0,assets:grandTotalThroughSelected,cashGrandTotal,isCurrentYearIncluded,pensionStat});
   }
 
   function renderLedgerPensionCard() {
@@ -21750,5 +21802,177 @@ function agendaGoToToday(){
 })();
 
 </script>
+<script id="asset-growth-visual">
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id),ledger=$('tab-ledger');
+  if(!ledger||!$('mcSavings')||!mcLast)return;
+  const num=v=>Number.isFinite(Number(v))?Number(v):0;
+  const won=v=>Math.round(num(v)).toLocaleString('ko-KR')+'원';
+  const fmt=()=>currentYear+'년 '+(currentMonth+1)+'월';
+  const period=()=>currentYear*12+currentMonth;
+  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const minYear=()=>Math.max(1900,Math.min(currentYear,num(String(state.joinDate||'2025-05-19').slice(0,4))||2025));
+  const MAX_YEAR=2100;
+  const MAX_DISPLAY=10000000000, LAYERS=17, LAYER_HEIGHT=9.5, BASE_BOTTOM=12;
+  // Same fixed logarithmic scale for every account, so the tower never falls simply because the scale changes.
+  const heightFor=v=>Math.min(1,Math.log1p(Math.max(0,num(v))/1000000)/Math.log1p(MAX_DISPLAY/1000000))*LAYERS;
+  const defs={
+    home:{title:'차곡차곡 자라는 자산',icon:'◈',label:'누적 현금 + 개인 투자 원금',accounts:[
+      {key:'cash',name:'현금저축',main:'#3478f6',hi:'#8cbcff',side:'#1959d6'},
+      {key:'invest',name:'개인투자',main:'#2bb56b',hi:'#98e4ad',side:'#16884b'}]},
+    assets:{title:'차곡차곡 쌓이는 연금',icon:'✦',label:'개인연금 · IRP · 퇴직연금 예상 평가액',accounts:[
+      {key:'sav',name:'개인연금',main:'#4389f5',hi:'#8fc5ff',side:'#215ccd'},
+      {key:'irp',name:'IRP',main:'#ed6d9d',hi:'#ffb8d1',side:'#ce3977'},
+      {key:'dc',name:'퇴직연금',main:'#eab22d',hi:'#ffdf83',side:'#cb8d08'}]}
+  };
+  const prefKey='asset_growth_view_v1';
+  let prefs={};
+  try{prefs=JSON.parse(localStorage.getItem(prefKey)||'{}')||{}}catch(_){}
+  function persist(){try{localStorage.setItem(prefKey,JSON.stringify(prefs))}catch(_){}}
+  const cards={};
+  function makeCard(mode){
+    const def=defs[mode],card=document.createElement('details');card.className='ag-card';card.id='ag-'+mode;
+    card.open=prefs[mode+'Open']!==false;
+    card.classList.toggle('ag-hide-values',prefs[mode+'Hide']===true);
+    const ticks=[[10000000000,'100억'],[1000000000,'10억'],[100000000,'1억'],[10000000,'1천만'],[1000000,'100만']];
+    card.innerHTML=`<summary><span class="ag-title"><span class="ag-title-icon" aria-hidden="true">${def.icon}</span>${def.title}</span><span class="ag-fold" aria-hidden="true">⌄</span></summary>
+      <div class="ag-head"><div><small>${def.label}</small><strong class="ag-amount" data-ag-total>0원</strong></div><span class="ag-date" data-ag-date>—</span></div>
+      <div class="ag-stage"><div class="ag-axis" aria-hidden="true">${ticks.map(([v,label])=>`<div class="ag-tick" style="bottom:${heightFor(v)*LAYER_HEIGHT/168*100}%"><span>${label}</span><i></i></div>`).join('')}</div>
+      <div class="ag-tower-grid" style="--ag-count:${def.accounts.length}">${def.accounts.map(a=>`<div class="ag-tower" style="--ag-main:${a.main};--ag-hi:${a.hi};--ag-side:${a.side}"><div class="ag-stack" data-ag-stack="${a.key}" role="img" aria-label="${a.name} 예상 금액"><div class="ag-base"></div></div><span class="ag-name"><i class="ag-color-dot"></i>${a.name}</span><span class="ag-val ag-amount" data-ag-val="${a.key}">0원</span><span class="ag-state" data-ag-state="${a.key}"></span></div>`).join('')}</div></div>
+      <div class="ag-delta ag-amount" data-ag-delta></div>
+      <div class="ag-progress" data-ag-progress hidden><div></div></div>
+      <div class="ag-controls"><button type="button" class="ag-btn" data-ag-prev>‹ 1년 전</button><button type="button" class="ag-btn ag-play" data-ag-play>▶ 10년 성장 보기</button><button type="button" class="ag-btn" data-ag-next>1년 후 ›</button><button type="button" class="ag-btn" data-ag-return hidden>원래 연월</button></div>
+      <div class="ag-foot"><span class="ag-hint" data-ag-hint>연월에 맞춰 실제 계산된 예상 값으로 쌓여요.</span><button type="button" class="ag-toggle" data-ag-toggle aria-pressed="${prefs[mode+'Hide']===true}">${prefs[mode+'Hide']===true?'금액 표시':'금액 숨기기'}</button></div>
+      <p class="ag-note">높이: 로그 스케일(최대 100억원) · 블록 수는 성장 단계.</p>`;
+    const q=s=>card.querySelector(s);
+    const obj={mode,card,q,def,previous:null,lastPeriod:null,signature:'',stacks:new Map(),numbers:new Map(),origin:null};
+    def.accounts.forEach(a=>obj.stacks.set(a.key,{root:q('[data-ag-stack="'+a.key+'"]'),palette:a,discs:[],amount:0,step:0}));
+    card.addEventListener('toggle',()=>{prefs[mode+'Open']=card.open;persist();if(!card.open&&play?.obj===obj)stop();schedule()});
+    q('[data-ag-toggle]').addEventListener('click',()=>{const hide=card.classList.toggle('ag-hide-values');prefs[mode+'Hide']=hide;persist();q('[data-ag-toggle]').textContent=hide?'금액 표시':'금액 숨기기';q('[data-ag-toggle]').setAttribute('aria-pressed',String(hide))});
+    q('[data-ag-prev]').addEventListener('click',()=>manualMove(obj,-1));
+    q('[data-ag-next]').addEventListener('click',()=>manualMove(obj,1));
+    q('[data-ag-play]').addEventListener('click',()=>begin(obj));
+    q('[data-ag-return]').addEventListener('click',()=>{stop();if(obj.origin){const {year,month}=obj.origin;obj.origin=null;step(year,month);updateControls()}});
+    return obj;
+  }
+  cards.home=makeCard('home');const home=ledger.querySelector('[data-mc-page="home"]');home.insertBefore(cards.home.card,home.querySelector('.mc-wallet').nextElementSibling);
+  cards.assets=makeCard('assets');cards.assets.card.dataset.mcPage='assets';cards.assets.card.hidden=mcPageName!=='assets';ledger.querySelector('.mc-asset-premium').before(cards.assets.card);
+  let play=null,scheduled=false;
+  function visible(obj){return ledger.classList.contains('active')&&obj.card.open&&!document.hidden&&(obj.mode==='home'?!home.hidden:!obj.card.hidden)}
+  function setNum(obj,el,value){
+    const prev=obj.numbers.get(el);
+    if(prev?.frame)cancelAnimationFrame(prev.frame);
+    const a={value:prev?.value??0,frame:0};obj.numbers.set(el,a);
+    if(reduced()||a.value===value){a.value=value;el.textContent=won(value);return}
+    const start=performance.now(),from=a.value;
+    function tick(time){const t=Math.min(1,(time-start)/650);a.value=from+(value-from)*(1-Math.pow(1-t,3));el.textContent=won(a.value);if(t<1&&visible(obj))a.frame=requestAnimationFrame(tick);else{a.frame=0;a.value=value;el.textContent=won(value)}}
+    a.frame=requestAnimationFrame(tick);
+  }
+  function pop(root,step){
+    if(reduced())return;
+    const d=document.createElement('span');d.className='ag-drop';d.style.bottom=Math.max(12,Math.min(160,BASE_BOTTOM+step*LAYER_HEIGHT))+'px';root.appendChild(d);
+    const anim=d.animate([{transform:'translate(-50%,-35px) scale(.85)',opacity:0},{opacity:1,offset:.3},{transform:'translate(-50%,2px) scale(1)',opacity:1,offset:.8},{transform:'translate(-50%,0) scale(1)',opacity:0}],{duration:620,easing:'cubic-bezier(.25,.65,.4,1)'});
+    anim.onfinish=()=>d.remove();anim.oncancel=()=>d.remove();
+  }
+  function mixTone(from,to,t){
+    const a=parseInt(from.slice(1),16),b=parseInt(to.slice(1),16);
+    return 'rgb('+[16,8,0].map(shift=>Math.round(((a>>shift)&255)*(1-t)+((b>>shift)&255)*t)).join(',')+')';
+  }
+  function animateStack(s,amount,initial){
+    const next=heightFor(amount),count=Math.ceil(next),old=s.discs.length,oldAmount=s.amount;
+    if(count<old){const removed=s.discs.splice(count);removed.forEach((d,i)=>{if(reduced())d.remove();else{const a=d.animate([{transform:'translateX(-50%)',opacity:1},{transform:'translate(-50%,-23px) scale(.8)',opacity:0}],{duration:290,delay:(removed.length-1-i)*35,fill:'forwards'});a.onfinish=()=>d.remove();a.oncancel=()=>d.remove()}})}
+    for(let i=old;i<count;i++){
+      const d=document.createElement('span');d.className='ag-disc';d.style.bottom=BASE_BOTTOM+i*LAYER_HEIGHT+'px';d.style.zIndex=String(i+1);s.root.append(d);s.discs.push(d);
+      if(!reduced()){const delay=Math.min(360,(i-old)*37);d.animate([{transform:'translate(-50%,-48px) scale(.8)',opacity:0},{opacity:1,offset:.35},{transform:'translate(-50%,2px) scale(1.03,.93)',opacity:1,offset:.83},{transform:'translateX(-50%) scale(1)',opacity:1}],{duration:450,delay,fill:'backwards',easing:'cubic-bezier(.22,.7,.35,1)'});}
+    }
+    s.discs.forEach((d,i)=>{const f=Math.max(0,Math.min(1,next-i)),p=s.palette;d.style.opacity=f>=1?'1':String(.28+.72*f);const t=count<=1 ? .4 : i/(count-1);d.style.backgroundColor=t<=.5?mixTone(p.side,p.main,t*2):mixTone(p.main,p.hi,(t-.5)*2);});
+    if(!initial&&amount>oldAmount){pop(s.root,next);if(Math.floor(next)>Math.floor(s.step)&&!reduced()){const b=document.createElement('span');b.className='ag-burst';b.textContent='✦';b.style.bottom=(BASE_BOTTOM+Math.min(15,next)*LAYER_HEIGHT)+'px';s.root.append(b);const a=b.animate([{transform:'translate(-50%,5px) scale(.35)',opacity:0},{transform:'translate(-50%,-7px) scale(1)',opacity:1,offset:.4},{transform:'translate(-50%,-22px) scale(.6)',opacity:0}],{duration:650});a.onfinish=()=>b.remove();a.oncancel=()=>b.remove()}}
+    s.amount=amount;s.step=next;
+  }
+  function valuesFor(obj){
+    if(obj.mode==='home')return [{amount:num(mcLast.summary.cashGrandTotal),status:mcLast.summary.isCurrentYearIncluded===false?'선택 연도 누적 제외':'예상 누적 저축'},{amount:num(mcLast.summary.investAcc),status:'누적 납입 원금'}];
+    const p=mcLast.summary.pensionStat||computeLedgerPensionStatus(currentYear,currentMonth),c=pensionLifeConfig(),{by,bm}=pensionBirthPeriod(c),t=period(),receipt=mcLast.detail?.pensionReceipt;
+    const amounts=[num(p.savBalance),num(p.irpBalance),num(mcAssetDcBalance(currentYear,currentMonth))];
+    return ['sav','irp','dc'].map((k,i)=>{
+      const active=k==='dc'?!!c.dcQuitDate:!!(p.enabled&&c.enabled);
+      let status='';
+      if((receipt?.[k]||0)>0)status='연금 수령 중';
+      else if(active&&t>=(by+Number(c[k+'Receive']??55))*12+bm-1)status=amounts[i]?'수령 잔액':'수령 종료';
+      else if(k==='dc'){const plan=window.dcAutoPlan;status=plan&&t>=plan.begin&&t<plan.end&&num(plan.deposits[t])>0?'적립 예정':amounts[i]?'거치·운용 중':'적립 전'}
+      else status=pensionLifeActive(ensureLedgerState().pensionPlan,currentYear,currentMonth,k)?'납입 예정':amounts[i]?'거치·운용 중':p.enabled?'납입 전':'미설정';
+      return {amount:amounts[i],status};
+    });
+  }
+  function refreshCard(obj){
+    if(!visible(obj)||!mcLast)return;
+    const vals=valuesFor(obj),sig=JSON.stringify([period(),vals]);if(sig===obj.signature)return;
+    const total=vals.reduce((s,x)=>s+x.amount,0),last=obj.previous;
+    obj.def.accounts.forEach((a,i)=>{
+      const x=vals[i],s=obj.stacks.get(a.key);
+      animateStack(s,x.amount,!last);
+      setNum(obj,obj.q('[data-ag-val="'+a.key+'"]'),x.amount);
+      obj.q('[data-ag-state="'+a.key+'"]').textContent=x.amount<0?'예상 부족액':x.amount>MAX_DISPLAY?'100억원 초과':x.status;
+      s.root.setAttribute('aria-label',a.name+' '+won(x.amount)+' · '+x.status);
+    });
+    setNum(obj,obj.q('[data-ag-total]'),total);obj.q('[data-ag-date]').textContent=fmt();
+    const delta=obj.q('[data-ag-delta]'),diff=last?total-last.total:0;
+    delta.dataset.down=String(diff<0);
+    delta.textContent=last&&diff!==0?(obj.lastPeriod===period()?'설정 변경 ':'직전 표시 연월 대비 ')+(diff<0?'−':'+')+won(Math.abs(diff)):'예상 자산이 늘면 블록이 쌓여요.';
+    obj.previous={total};obj.lastPeriod=period();obj.signature=sig;
+  }
+  function updateControls(){
+    Object.values(cards).forEach(obj=>{
+      const busy=!!play,own=play?.obj===obj;
+      obj.q('[data-ag-prev]').disabled=busy||currentYear<=minYear();
+      obj.q('[data-ag-next]').disabled=busy||currentYear>=MAX_YEAR;
+      obj.q('[data-ag-play]').disabled=(busy&&!own)||(!busy&&currentYear>=MAX_YEAR);
+      obj.q('[data-ag-play]').textContent=own?'Ⅱ 정지 · '+play.count+'년':'▶ 10년 성장 보기';
+      obj.q('[data-ag-return]').hidden=!obj.origin;obj.q('[data-ag-progress]').hidden=!own;
+      obj.q('[data-ag-hint]').textContent=own?'예상 자산 성장 재생 중 · 앱의 기준 연월도 함께 이동해요.':'연월 기준 예상 자산 · 실제 계좌 잔액 아님.';
+    });
+  }
+  function step(year,month=currentMonth){
+    if(!Number.isInteger(year)||year<1900||year>MAX_YEAR)return false;
+    try{month=Math.max(calendarPickerFirstMonth(year),Math.min(11,month));jumpToMonth(formatDateStr(year,month,1));Object.values(cards).forEach(refreshCard);updateControls();return true}catch(e){console.error('자산 성장 화면',e);return false}
+  }
+  function manualMove(obj,d){
+    if(play)return;if(!obj.origin)obj.origin={year:currentYear,month:currentMonth};
+    step(currentYear+d);
+  }
+  function begin(obj){
+    if(play){if(play.obj===obj)stop();return}
+    if(!visible(obj)||currentYear>=MAX_YEAR)return;
+    obj.origin={year:currentYear,month:currentMonth};
+    play={obj,count:0,max:Math.min(10,MAX_YEAR-currentYear),expected:period(),timer:0};obj.q('[data-ag-progress]>div').style.width='0';updateControls();
+    play.timer=setTimeout(advance,190);
+  }
+  function stop(){
+    if(!play)return;clearTimeout(play.timer);play=null;updateControls();
+  }
+  function advance(){
+    const run=play;if(!run)return;if(!visible(run.obj)||period()!==run.expected||run.count>=run.max){stop();return}
+    const year=currentYear+1,month=Math.max(calendarPickerFirstMonth(year),currentMonth);run.expected=year*12+month;
+    if(!step(year,month)){stop();return}
+    if(play!==run)return;
+    run.count++;run.obj.q('[data-ag-progress]>div').style.width=(run.count/run.max*100)+'%';updateControls();
+    if(run.count>=run.max){run.timer=setTimeout(stop,750);return}
+    run.timer=setTimeout(advance,1050);
+  }
+  function refresh(){
+    scheduled=false;if(play&&(!visible(play.obj)||period()!==play.expected))stop();
+    Object.values(cards).forEach(refreshCard);updateControls();
+  }
+  function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(refresh)}}
+  for(const id of ['mcSavings','mcCashGrandTotal','mcInvestAcc','mcMonth','ledgerGrandTotalDisplay','ledgerPensionTotalDisplay']){
+    const el=$(id);if(el)new MutationObserver(schedule).observe(el,{subtree:true,childList:true,characterData:true});
+  }
+  new MutationObserver(schedule).observe(ledger,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(schedule).observe(home,{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(schedule).observe(cards.assets.card,{attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else schedule()});schedule();
+})();
+</script>
+
 </body>
 </html>
