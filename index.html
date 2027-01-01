@@ -9959,6 +9959,146 @@ html[data-theme="dark"] body.rebuild-app #annualSalaryTable .bonus-sub-row td:nt
 }
 html[data-theme="dark"] body.rebuild-app #annualSalaryTable tbody tr:not(.bonus-sub-row):not(.active-month-row):not(.total-row) td{background:var(--floating-paper);color:var(--text)}
 </style>
+<style id="future-life-floating-finish">
+/* One light floating year ring. The goal's same calculated percentage moves
+   into the small progress bar in the center, so the amount gets more space. */
+body.fun-ui #funAssetTime{gap:6px;padding:11px 10px 10px;background:var(--floating-paper);border:1px solid var(--floating-line);border-radius:20px;box-shadow:var(--floating-shadow)}
+body.fun-ui #funAssetTime .fun-life-dial{gap:10px;padding:4px 0 3px}
+body.fun-ui #funAssetTime .fun-life-dial>.fun-btn{
+ width:31px;min-width:31px;height:31px;border-radius:50%;background:var(--floating-inset);color:var(--floating-blue-ink);font-size:18px;font-weight:650;line-height:1;padding:0;box-shadow:none;border:1px solid var(--floating-line)
+}
+body.fun-ui #funAssetTime #funLifeWheel{
+ --life-size:196px;--life-goal-pct:0%;--life-ring:#4b93f6;--life-track:#e8eef6;
+ background:none;box-shadow:none;border:0;border-radius:50%;width:var(--life-size);height:var(--life-size);flex:0 0 var(--life-size);
+ isolation:isolate;
+}
+html[data-theme="dark"] body.fun-ui #funAssetTime #funLifeWheel{--life-ring:#7aafff;--life-track:#34465d}
+body.fun-ui #funAssetTime #funLifeWheel::before{
+ inset:0;box-shadow:none;border-radius:50%;background:conic-gradient(from 45deg,var(--life-ring) 0deg var(--life-progress),var(--life-track) var(--life-progress) 360deg);
+ -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px) calc(100% - .5px),transparent 100%);
+ mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px) calc(100% - .5px),transparent 100%);
+}
+body.fun-ui #funAssetTime #funLifeWheel::after{
+ width:9px;height:9px;border:2px solid var(--floating-paper);background:var(--life-ring);box-shadow:0 0 0 1px var(--life-ring);
+ transform:translate(-50%,-50%) rotate(calc(45deg + var(--life-progress))) translateY(calc(var(--life-size) / -2 + 3px))
+}
+body.fun-ui #funAssetTime #funLifeWheel .fun-life-inner{display:none}
+body.fun-ui #funAssetTime #funLifeWheel .fun-life-goal-tick{
+ width:6px;height:6px;border-radius:50%;border:1px solid var(--floating-paper);background:#eab431;box-shadow:none;
+ transform:translate(-50%,-50%) rotate(var(--goal-angle)) translateY(calc(var(--life-size) / -2 + 3px))
+}
+body.fun-ui #funAssetTime #funLifeWheel .fun-life-age{
+ position:absolute;inset:12px;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;align-content:center;justify-items:center;
+ width:auto;min-width:0;gap:3px 5px;padding:10px 8px;border-radius:50%;background:linear-gradient(155deg,var(--floating-paper),var(--floating-inset));box-shadow:0 6px 20px #243d6112;
+}
+html[data-theme="dark"] body.fun-ui #funAssetTime #funLifeWheel .fun-life-age{box-shadow:0 6px 20px #060d192a}
+body.fun-ui #funAssetTime #funLifeWheel #funLifeAge{grid-column:1;grid-row:1;font-size:14px;line-height:1.15;font-weight:800;color:var(--text);letter-spacing:-.4px;justify-self:end}
+body.fun-ui #funAssetTime #funLifeWheel #funLifeYear{grid-column:2;grid-row:1;font-size:11px;line-height:1.2;color:var(--sub);justify-self:start;white-space:nowrap}
+body.fun-ui #funAssetTime #funLifeWheel .fun-life-asset-label{grid-column:1/-1;font-size:9.5px;margin-top:5px;color:var(--sub);white-space:nowrap}
+body.fun-ui #funAssetTime #funLifeWheel #funLifeAsset{
+ grid-column:1/-1;font-size:clamp(14px,4.4vw,19px);line-height:1.15;font-weight:850;letter-spacing:-.65px;color:var(--floating-blue);max-width:100%;min-width:0;overflow-wrap:anywhere;
+}
+body.fun-ui #funAssetTime #funLifeWheel #funLifeGoalProgress{grid-column:1/-1;font-size:10px;line-height:1.25;margin-top:3px;color:#916009;text-align:center}
+html[data-theme="dark"] body.fun-ui #funAssetTime #funLifeWheel #funLifeGoalProgress{color:#ffdc88}
+body.fun-ui #funAssetTime #funLifeWheel .fun-life-age::after{
+ content:"";grid-column:1/-1;width:70%;height:4px;border-radius:99px;margin-top:2px;
+ background:linear-gradient(to right,#eab431 0% var(--life-goal-pct),var(--floating-line) var(--life-goal-pct) 100%);
+}
+body.fun-ui #funAssetTime #funLifeGoalLegend{gap:4px;margin:2px 0}
+body.fun-ui #funAssetTime .fun-life-goal-chip{
+ gap:2px;padding:4px 2px;border-radius:10px;background:var(--floating-inset);border-color:var(--floating-line)
+}
+body.fun-ui #funAssetTime .fun-life-goal-chip b{font-size:11.5px;line-height:1.15}
+body.fun-ui #funAssetTime .fun-life-goal-chip small{font-size:9px;line-height:1.2;overflow-wrap:anywhere}
+body.fun-ui #funAssetTime .fun-life-goal-chip.reached{background:#fff3cf;color:#805304;border-color:transparent}
+html[data-theme="dark"] body.fun-ui #funAssetTime .fun-life-goal-chip.reached{background:#473b22;color:#ffdc88;border-color:transparent}
+body.fun-ui #funAssetTime #funLifeRange{margin:0}
+body.fun-ui #funAssetTime .fun-life-range-labels{margin-top:-5px}
+body.fun-ui #funAssetTime #funLifeMilestones button{background:var(--floating-inset);padding:5px 6px;border-radius:10px;gap:2px}
+body.fun-ui #funAssetTime #funLifeMilestones button[aria-current="date"]{background:var(--floating-blue-soft);color:var(--floating-blue-ink)}
+body.fun-ui #funAssetTime #funLifeHint{font-size:10px;line-height:1.3;margin:1px 0 0}
+@media(max-width:350px){
+ body.fun-ui #funAssetTime #funLifeWheel{--life-size:174px}
+ body.fun-ui #funAssetTime .fun-life-dial{gap:7px}
+ body.fun-ui #funAssetTime #funLifeWheel .fun-life-age{inset:11px;padding:7px 4px;gap:2px 4px}
+ body.fun-ui #funAssetTime #funLifeWheel #funLifeYear{font-size:10px}
+ body.fun-ui #funAssetTime #funLifeWheel #funLifeAsset{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ body.fun-ui #funAssetTime #funLifeWheel .fun-life-age{transition:transform .16s ease}
+ body.fun-ui #funAssetTime #funLifeWheel.is-grabbing .fun-life-age{transform:scale(.98)}
+}
+</style>
+<style id="ledger-compact-card-integration">
+/* One combined wallet / flow card; all original summary amounts and actions
+   are kept in its expandable detail. */
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] [data-mc-page=home] .mc-wallet #funCashFlow{
+ border:0!important;border-top:1px solid var(--floating-line)!important;border-radius:0!important;
+ box-shadow:none!important;background:transparent;padding:9px 11px 7px;margin:0;gap:6px;
+}
+#tab-ledger #funCashFlow .fun-flow-source{min-width:0;border-radius:13px;padding:7px 15px;background:var(--floating-blue-soft);color:var(--floating-blue-ink)}
+#tab-ledger #funCashFlow .fun-flow-source small{font-size:10px}
+#tab-ledger #funCashFlow .fun-flow-source b{font-size:17px}
+#tab-ledger #funCashFlow .fun-flow-node{padding:6px 3px;min-height:44px;gap:3px}
+#tab-ledger #funCashFlow .fun-flow-note{margin:0;line-height:1.25}
+#tab-ledger #mcSummaryMetricsFold{border:0;margin:0;padding:0 10px 7px}
+#tab-ledger #mcSummaryMetricsFold>summary{padding:6px 0 2px;min-height:24px;font-size:11px;color:var(--sub)}
+#tab-ledger #mcSummaryMetricsFold.flow-disabled>summary{display:none}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] #mcSummaryMetricsFold .mc-metrics{border:0;box-shadow:none;background:none;padding:5px 0 0;margin:0}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] .mc-invest-hero #funInvestMixer{
+ border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent;
+ padding:10px 11px 6px;margin:0;gap:6px;
+}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] .mc-invest-hero .mc-invest-balance{
+ background:transparent;box-shadow:none;border:0;border-radius:0;padding:4px 11px 7px;margin:0;
+}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] .mc-invest-hero .mc-invest-grid{
+ margin:0 0 5px;padding:5px 0;background:var(--floating-inset);border-radius:12px
+}
+#tab-ledger .mc-invest-hero #mcFastInvestFold{margin-top:4px}
+#tab-ledger .mc-pension-settings-card #mcPensionSettingsFold>summary{margin:0;padding:2px 0;min-height:26px;font-size:13px}
+#tab-ledger .mc-pension-settings-card #mcPensionSettingsFold>summary span{font-size:10px;color:var(--sub);font-weight:600}
+#tab-ledger .mc-pension-settings-card #mcPensionSettingsFold[open]>.card-title{margin-top:9px}
+#tab-ledger .mc-pension-dc-shortcut{width:100%;margin-top:7px;min-height:28px}
+</style>
+<style id="ledger-final-compact-layout">
+/* Keep the actual chart scale, values and controls. Trim only outer spacing. */
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] #ag-home,
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] #ag-assets{padding:10px;margin-bottom:8px}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-head{margin:6px 0 5px}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-controls{margin-top:5px}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-btn{padding:7px 4px!important}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-foot{margin-top:3px;gap:5px}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-note{margin-top:2px;font-size:9.5px;line-height:1.3}
+#tab-ledger :is(#ag-home,#ag-assets) .ag-delta{margin:4px 0 1px;min-height:0;line-height:1.3}
+#tab-ledger #funAssetTime{margin:0 0 8px}
+#tab-ledger #funAssetTime #funLifeHint{font-size:10px}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] .mc-asset-premium .mc-asset-summary-heading{padding-block:9px 6px}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] .mc-asset-premium .mc-asset-basis{margin-block:3px}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] .mc-asset-premium .mc-asset-cash-details{padding-bottom:5px}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] [data-mc-page=home] .mc-wallet-balance{padding:9px 11px 5px}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] [data-mc-page=home] .mc-wallet #funCashFlow{padding:6px 10px 5px;gap:5px}
+#tab-ledger #funCashFlow .fun-flow-source{padding:6px 12px}
+#tab-ledger #mcSummaryMetricsFold{padding-bottom:5px}
+/* Compact group headers, without changing the visible total or item actions.
+   Existing explicit open/closed preferences are honored. */
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(#mcFixedList,#mcInvestList) .mc-group{
+ margin-bottom:5px!important;border-radius:13px!important;box-shadow:none
+}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(#mcFixedList,#mcInvestList) .mc-group-head{
+ padding:5px 8px!important;gap:5px!important;min-height:34px!important;
+}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(#mcFixedList,#mcInvestList) .mc-group-head:has(.mc-group-toggle[aria-expanded="false"]){
+ border-bottom:0;cursor:pointer;background:var(--floating-inset)!important;border-radius:12px
+}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(#mcFixedList,#mcInvestList) .mc-group-head:has(.mc-group-toggle[aria-expanded="false"]) :is(.mc-group-add,.mc-group-manage,.mc-group-head-label small){display:none!important}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(#mcFixedList,#mcInvestList) .mc-group-toggle{min-height:28px;gap:5px;padding:0;flex:1 1 auto;min-width:0}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(#mcFixedList,#mcInvestList) .mc-group-head .mc-group-icon{width:22px;height:22px;min-width:22px;border-radius:7px;font-size:11px}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(#mcFixedList,#mcInvestList) .mc-group-head-label b{font-size:12.5px;line-height:1.25}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(#mcFixedList,#mcInvestList) .mc-group-head>strong{font-size:12px;max-width:48%;white-space:normal;text-align:right;overflow-wrap:anywhere}
+html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(#mcFixedList,#mcInvestList) .mc-group-body{padding-block:3px!important}
+</style>
+
 
 
 
@@ -10632,12 +10772,12 @@ html[data-theme="dark"] body.rebuild-app #annualSalaryTable tbody tr:not(.bonus-
       </div>
       <div id="mcBalanceWarning" class="mc-hero-note"></div>
     </div>
-    <div class="mc-metrics">
+    <details class="mc-inline-details mc-summary-metrics-fold" id="mcSummaryMetricsFold"><summary class="mc-fold mc-fold-title">수입·지출 세부 금액</summary><div class="mc-metrics">
       <div class="mc-metric mc-income-metric"><label>예상 수입</label><b id="mcIncome">0원</b><div id="mcPensionIncomeDetail" style="font-size:11px;line-height:1.6;color:var(--sub);white-space:pre-line"></div></div>
       <button class="mc-metric mc-expense-metric" type="button" onclick="mcPage('fixed')"><label>고정지출 <span>›</span></label><b id="mcExpense">0원</b></button>
       <button class="mc-metric mc-invest-metric" type="button" onclick="mcPage('invest')"><label>투자·연금 <span>›</span></label><b id="mcInvest">0원</b></button>
       <button type="button" class="mc-metric mc-living-metric" onclick="mcOpenLiving()" aria-label="생활비 설정"><label>생활비 <span>설정 ›</span></label><b id="mcLiving">0원</b></button>
-    </div>
+    </div></details>
   </div>
   <div id="mcPensionStartCard" class="mc-panel" style="margin-bottom:10px;padding:12px 16px" hidden><div class="mc-section-title"><h3>연금 수령 예정</h3><small>설정 자동 연동</small></div><div id="mcPensionStartText" style="font-size:19px;font-weight:750;color:#3478F6"></div><div id="mcPensionStartDetail" style="font-size:12px;line-height:1.6;color:var(--sub);white-space:pre-line;margin-top:4px"></div></div>
   <div class="mc-home-widgets" id="mcHomeWidgets">
@@ -10687,8 +10827,8 @@ html[data-theme="dark"] body.rebuild-app #annualSalaryTable tbody tr:not(.bonus-
 <section class="mc-page mc-invest-premium" data-mc-page="invest" hidden>
   <div class="mc-panel mc-invest-ring-card"><details class="mc-inline-details" data-mc-assetfold="cumulativeComposition" open><summary class="mc-fold mc-fold-title">전체 투자 비중 <span>연금 제외</span></summary><div class="mc-ring-layout"><div class="mc-ring-column"><div class="mc-ring" id="mcInvestTotalBar" role="img" aria-label="누적 투자 원금 비중"></div></div><div class="mc-ring-legend" id="mcInvestHistory"></div></div><p class="mc-muted mc-ring-note" id="mcInvestTotalBasis"></p></details><div class="mc-invest-color-tools"><button type="button" class="mc-link" onclick="mcOpenSymbolColors()">종목 색상 설정 ›</button></div></div>
   <div class="mc-invest-hero mc-wallet mc-simple-overview">
-    <div class="mc-invest-balance"><div class="mc-section-title"><h3>월 개인 투자금</h3></div>
-    <div class="mc-value" id="mcInvestTotal">0원</div>
+    <div class="mc-invest-balance"><div class="mc-section-title" hidden><h3>월 개인 투자금</h3></div>
+    <div class="mc-value" id="mcInvestTotal" hidden>0원</div>
     <div class="mc-invest-grid"><div><small>올해 예상 납입</small><b id="mcInvestYear">0원</b></div><div><small>선택 월까지 누적 원금</small><b id="mcInvestAcc">0원</b></div></div>
     <details class="mc-inline-details" id="mcFastInvestFold"><summary class="mc-fold mc-fold-title">＋ 투자 추가</summary>
 <form class="mc-fast-entry" id="mcFastInvest" onsubmit="mcFastAdd(event,'invest')">
@@ -10729,7 +10869,7 @@ html[data-theme="dark"] body.rebuild-app #annualSalaryTable tbody tr:not(.bonus-
   </div>
   <div class="mc-panel mc-forecast-panel" id="mcPensionForecastCard">
     <div class="mc-section-title"><h3>개인연금 · IRP 전망</h3><button class="mc-link" type="button" onclick="mcForecastOpen()">전망·수익률 설정 ›</button></div>
-    <div class="mc-pension-forecast-meta"><p class="mc-muted" id="mcPensionForecastStatus"></p><button class="mc-link" type="button" onclick="mcPage('assets');mc$('mcPensionFold').open=true">납입 설정 ›</button></div>
+    <div class="mc-pension-forecast-meta"><p class="mc-muted" id="mcPensionForecastStatus"></p><button class="mc-link" type="button" onclick="mcPage('assets');mc$('mcPensionSettingsFold').open=true;mc$('mcPensionFold').open=true;mc$('mcPensionSettingsFold').scrollIntoView({block:'center'})">납입 설정 ›</button></div>
     <div class="mc-pension-monthly mc-compact-pension-monthly"><span>개인연금 월 <b id="mcPensionMonthly">0원</b></span><span>IRP 월 <b id="mcIrpMonthly">0원</b></span></div>
     <div id="mcPensionForecastSymbols" class="mc-symbol-forecast-list"></div>
     <details class="mc-forecast-basis"><summary>계산 기준</summary><p class="mc-muted mc-forecast-caption">연금 플랜의 납입 기간·금액 기준, 월초 납입·월복리. 세액공제·세금 제외.</p></details>
@@ -11112,7 +11252,8 @@ html[data-theme="dark"] body.rebuild-app #annualSalaryTable tbody tr:not(.bonus-
 <details class="mc-saving-calculation"><summary>계산 내역 보기</summary><div class="ledger-flow-bar" id="ledgerMonthSummaryBar" style="margin-top:6px;"></div></details></details>
 </div>
 <!-- 개인연금(연금저축) & IRP 누적 적립액 계산기 -->
-<div class="card" data-simple-hide="true" data-mc-page="assets" hidden>
+<div class="card mc-pension-settings-card" data-simple-hide="true" data-mc-page="assets" hidden>
+<details id="mcPensionSettingsFold" class="mc-inline-details"><summary class="mc-fold mc-fold-title">연금 상세 설정 <span>개인연금 · IRP · DC</span></summary>
 <div class="card-title">
 <span>개인연금 · IRP</span>
 <label class="chk-wrap" style="font-size:12px; color:#0f766e; font-weight:700;">
@@ -11250,6 +11391,7 @@ html[data-theme="dark"] body.rebuild-app #annualSalaryTable tbody tr:not(.bonus-
 </div>
 </div>
 <div class="formula-box" id="ledgerPensionDetailBox" style="margin-top:8px;"></div></details>
+<button type="button" class="mc-btn mc-pension-dc-shortcut" id="mcPensionDcShortcut">퇴직연금(DC) 계획 설정 ›</button></details>
 </div>
 <!-- 월단위 고정지출 & 투자 항목 관리 (추가 / 삭제 / 연도별 그룹화) -->
 <div class="card" data-simple-hide="true" data-mc-page="custom" hidden><details id="mcLegacy"><summary class="mc-fold">고급: 기존 그룹 프리셋 및 전년도 항목 관리</summary>
@@ -20051,9 +20193,10 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     }
     return rows;
   }
-  function mcFold(section,g){const f=mcYear().fold;f[section+'|'+g]=!f[section+'|'+g];persistState();mcRenderLists()}
+  function mcGroupFolded(section,g){const f=mcYear().fold,key=section+'|'+g;return mcOwn(f,key)?f[key]===true:true}
+  function mcFold(section,g){const f=mcYear().fold;f[section+'|'+g]=!mcGroupFolded(section,g);persistState();mcRenderLists()}
   function mcToggleAll(section){
-    const items=getActiveFixedExpensesForMonth(currentYear,currentMonth).filter(e=>mcSection(e)===section),groups=mcGroupsFor(section,items).filter(g=>g!=='미분류'),f=mcYear().fold,close=groups.some(g=>!f[section+'|'+g]);groups.forEach(g=>f[section+'|'+g]=close);persistState();mcRenderLists();
+    const items=getActiveFixedExpensesForMonth(currentYear,currentMonth).filter(e=>mcSection(e)===section),groups=mcGroupsFor(section,items).filter(g=>g!=='미분류'),f=mcYear().fold,close=groups.some(g=>!mcGroupFolded(section,g));groups.forEach(g=>f[section+'|'+g]=close);persistState();mcRenderLists();
   }
   let mcInvestGroupState=null,mcInvestDeleteState=null;
   function mcOpenInvestGroup(group){
@@ -20368,7 +20511,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
         const matched=displayItems.filter(e=>!q||[e.name,g,e.amount].some(v=>String(v??'').toLowerCase().includes(q)));
         if(q&&!matched.length)return '';
         if(g==='미분류')return '<div class="mc-group mc-plain-list"><div class="mc-group-body">'+matched.map(e=>mcItemRow(e,section,total)).join('')+'</div></div>';
-        const meta=mcGroupMeta(g,currentYear,section),sum=groupItems.reduce((v,e)=>v+(Number(e.amount)||0),0),folded=!!mcYear().fold[section+'|'+g]&&!q;
+        const meta=mcGroupMeta(g,currentYear,section),sum=groupItems.reduce((v,e)=>v+(Number(e.amount)||0),0),folded=mcGroupFolded(section,g)&&!q;
         return '<div class="mc-group mc-'+meta.color+'"><div class="mc-group-head"><button type="button" class="mc-group-toggle" data-mc-fold="'+mcEsc(g)+'" data-mc-section="'+section+'" aria-expanded="'+String(!folded)+'"><span class="mc-group-icon">'+(folded?'▸':'▾')+'</span><span class="mc-group-head-label"><b>'+mcEsc(g==='미분류'?'그룹 없음':g)+'</b><small>'+displayItems.length+'개</small></span></button><strong>'+mcWon(sum)+'</strong><button type="button" class="mc-group-add" data-mc-addgroupitem="'+mcEsc(g)+'" data-mc-section="'+section+'" aria-label="그룹에 항목 추가">＋ '+(section==='invest'?'종목':'항목')+'</button>'+(g==='미분류'?'':'<button type="button" class="mc-group-manage" data-mc-section="'+section+'" data-mc-group-edit="'+mcEsc(g)+'" data-mc-simple-manage="1" aria-label="'+mcEsc(g)+' 그룹 관리">관리</button>')+'</div>'+(folded?'':'<div class="mc-group-body">'+(matched.length?matched.map(e=>mcItemRow(e,section,total)).join(''):'<button type="button" class="mc-empty-add" data-mc-addgroupitem="'+mcEsc(g)+'" data-mc-section="'+section+'">＋ 이 그룹에 항목 등록</button>')+'</div>')+'</div>';
       }).join('');
       mc$('mc'+key+'List').innerHTML=cards||'<div class="mc-panel mc-empty">'+(q?'검색 결과가 없어요.':'아직 등록한 항목이 없어요. 위에서 바로 추가해 보세요.')+'</div>';
@@ -20861,7 +21004,9 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     mcRenderWidgets();mcRenderLists();mcRefreshFastEntry();mcApplyAssetFolds();mcApplySkin();
   }
   mc$('tab-ledger').addEventListener('click',ev=>{
-    const b=ev.target.closest('button');if(!b)return;const x=b.dataset;
+    const b=ev.target.closest('button');
+    if(!b){const head=ev.target.closest('.mc-group-head'),toggle=head?.querySelector('button[data-mc-fold]');if(toggle)mcFold(toggle.dataset.mcSection,toggle.dataset.mcFold);return}
+    const x=b.dataset;
     if(x.mcSymbolColor!==undefined){if(mcSymbolPalette.includes(x.mcSymbolColor)){mcSelectedSymbolColor=x.mcSymbolColor;mcDrawSymbolColors()}}
     else if(x.mcInvestStack!==undefined)mcOpenInvestStack(x.mcInvestStack,x.mcStackAction);
     else if(x.mcStackPart!==undefined){mcClose('mcInvestStackDialog');mcOpenMore(x.mcStackPart)}
@@ -22423,12 +22568,20 @@ function agendaGoToToday(){
 
   /* Financial flow: actual ledger net cash outflows, not investment totals
      that also include separate non-cash contributions. */
-  const home=page('home'),flowPanel=mount('funCashFlow','<div class="fun-heading"><h3>이번 달 돈의 흐름</h3></div><div class="fun-flow-source"><small>예상 수입</small><b id="funFlowIncome">—</b></div><div class="fun-flow-stem"></div><div class="fun-flow-branches" id="funFlowBranches"></div><p class="fun-flow-note" id="funFlowNote"></p>',home,home.children[1]);
+  const home=page('home'),homeWallet=q('.mc-wallet',home),summaryMetrics=$('mcSummaryMetricsFold'),flowPanel=mount('funCashFlow','<div class="fun-heading"><h3>이번 달 돈의 흐름</h3></div><div class="fun-flow-source"><small>예상 수입</small><b id="funFlowIncome">—</b></div><div class="fun-flow-stem"></div><div class="fun-flow-branches" id="funFlowBranches"></div><p class="fun-flow-note" id="funFlowNote"></p>',homeWallet,summaryMetrics);
+  let flowWasVisible=null,metricsWasOpen=false;
   const flowDefs=[['고정지출','var(--fun-red)',()=>mcPage('fixed')],['생활비','var(--fun-gold)',()=>mcOpenLiving()],['투자·연금','var(--fun-green)',()=>mcPage('invest')],['현금저축','var(--fun-blue)',()=>mcPage('assets')]];
   const flowNodes=flowDefs.map(([label,color,action])=>{const b=btn('','fun-flow-node');b.style.setProperty('--node-color',color);b.append(elem('span','',label),elem('b','','—'));b.addEventListener('click',action);$('funFlowBranches').append(b);return b});
   function renderFlow(){
     if(!mcLast?.detail)return;const d=mcLast.detail;
     const hidden=mcConfig().widgets.find(w=>w.id==='flow')?.visible===false;flowPanel.hidden=hidden;
+    // Honor widget hiding: ordinary summary metrics remain visible if the
+    // user disables the flow widget. Restore the previous fold on re-enable.
+    if(flowWasVisible!==!hidden){
+      if(hidden){metricsWasOpen=summaryMetrics.open;summaryMetrics.open=true}
+      else if(flowWasVisible===false)summaryMetrics.open=metricsWasOpen;
+      summaryMetrics.classList.toggle('flow-disabled',hidden);flowWasVisible=!hidden;
+    }
     const vals=[n(d.fixedExpenseTotal),n(d.variableSpend),n(d.customInvestTotal)+n(d.monthlyPensionOutflow),n(d.actualSavings)];
     const base=Math.max(1,Math.abs(n(d.totalIncome)),...vals.map(Math.abs));
     $('funFlowIncome').textContent=won(d.totalIncome);
@@ -22443,7 +22596,7 @@ function agendaGoToToday(){
   /* Fixed-expense drawers: dragging uses a distinct handle and opens the
      existing confirmed group move dialog, never silently edits records. */
   const fixed=page('fixed'),fixedCaption=q('.mc-group-list-caption',fixed);
-  const drawerHint=elem('p','fun-caption','그룹을 눌러 서랍을 열고, 항목의 ⋮를 당겨 다른 그룹으로 옮길 수 있어요.');
+  const drawerHint=elem('p','fun-caption','그룹을 눌러 펼치기 · ⋮로 항목 이동');
   fixedCaption.after(drawerHint);
   function addFixedHandles(){
     for(const row of qa('#mcFixedList .mc-item')){
@@ -22502,8 +22655,8 @@ function agendaGoToToday(){
   installDrag($('mcFixedList'),'fixed');
 
   /* Investment mixer with live shares and the original explicit apply flow. */
-  const invest=page('invest'),mixPanel=mount('funInvestMixer',
-    '<div class="fun-heading"><h3>투자 믹싱 콘솔</h3><button type="button" class="fun-btn primary" id="funOpenMixer">비중 조절</button></div><div class="fun-mix-balance"><div><small id="funMixLabel">월 개인 투자금 합계</small><strong id="funMixTotal">0원</strong></div><button type="button" class="fun-btn" id="funMixReset" hidden>전체 보기</button></div><div class="fun-mix-track" id="funMixTrack" aria-label="월 투자 비중"></div><div class="fun-mix-rows" id="funMixRows"></div><p class="fun-caption">종목을 누르면 해당 비중을 강조해요. 개인 투자금 기준 · 연금 제외.</p>',invest,invest.children[1]);
+  const invest=page('invest'),investHero=q('.mc-invest-hero',invest),mixPanel=mount('funInvestMixer',
+    '<div class="fun-heading"><h3>월 개인 투자 · 믹싱 콘솔</h3><button type="button" class="fun-btn primary" id="funOpenMixer">비중 조절</button></div><div class="fun-mix-balance"><div><small id="funMixLabel">월 개인 투자금 합계</small><strong id="funMixTotal">0원</strong></div><button type="button" class="fun-btn" id="funMixReset" hidden>전체 보기</button></div><div class="fun-mix-track" id="funMixTrack" aria-label="월 투자 비중"></div><div class="fun-mix-rows" id="funMixRows"></div><p class="fun-caption">종목 선택으로 강조 · 연금 제외</p>',investHero,investHero.firstElementChild);
   $('funOpenMixer').addEventListener('click',()=>{mcOpenAllocate();enhanceAllocation()});
   let mixSelected=null,mixEntries=[],mixTotal=0;
   function mixTrack(el,entries){
@@ -22581,7 +22734,18 @@ function agendaGoToToday(){
   /* Time-machine range changes only the existing displayed reference period.
      The original engine computes balances and receipts for that exact year/month. */
   const assetHero=q('.mc-asset-premium'),life=mount('funAssetTime','<div class="fun-heading"><h3>미래 자산 타임머신</h3><div class="fun-life-header-actions"><button type="button" class="fun-btn" id="funLifeAgeSettings">나이 설정</button><button type="button" class="fun-btn" id="funLifeNow">현재로</button></div></div><div class="fun-life-dial"><button type="button" class="fun-btn" id="funLifePrev" aria-label="1년 전">‹</button><div class="fun-life-wheel" id="funLifeWheel" role="slider" tabindex="0" aria-label="회전형 미래 연도 선택"><div class="fun-life-ticks" id="funLifeGoalTicks" aria-hidden="true"></div><div class="fun-life-inner" aria-hidden="true"></div><div class="fun-life-age"><strong id="funLifeAge">—</strong><span id="funLifeYear">—</span><small class="fun-life-asset-label">예상 자산 · 연금 제외</small><b id="funLifeAsset">—</b><small id="funLifeGoalProgress">—</small></div></div><button type="button" class="fun-btn" id="funLifeNext" aria-label="1년 후">›</button></div><input class="fun-range" id="funLifeRange" type="range" step="1" aria-label="미래 자산 연도 선택"><div class="fun-life-range-labels"><span id="funLifeMin"></span><span id="funLifeMax"></span></div><div class="fun-life-goal-legend" id="funLifeGoalLegend" aria-label="예상 자산 목표 달성 연월"></div><div class="fun-life-milestones" id="funLifeMilestones"></div><p class="fun-caption" id="funLifeHint">연도를 움직인 뒤 놓으면 해당 연월의 예상 자산·수령액을 계산해요.</p><div class="fun-receipt" id="funPensionReceipt" hidden></div>',assetHero,assetHero.firstElementChild,'fun-life');
+  assetHero.after(life);life.dataset.mcPage='assets';life.hidden=mcPageName!=='assets';
   const lifeRange=$('funLifeRange'),lifeWheel=$('funLifeWheel');
+  $('mcPensionDcShortcut').addEventListener('click',()=>{
+    const nav=q('.bottom-nav .nav-btn[onclick*="salary"]'),dc=$('plife-dc');
+    if(!nav||!dc)return;switchTab('salary',nav);
+    const advanced=$('salaryAdvanced'),card=dc.closest('.card'),details=q('details',dc);
+    if(advanced)advanced.open=true;
+    if(card?.classList.contains('salary-collapsible')){card.classList.add('is-expanded');q(':scope > .card-title',card)?.setAttribute('aria-expanded','true')}
+    if(details)details.open=true;
+    requestAnimationFrame(()=>dc.scrollIntoView({block:'start',behavior:'auto'}));
+  });
+
   let lifeDragging=false;
   const lifeAssetGoals=[1e8,3e8,5e8,1e9];
   let lifePreview=null,lifePreviewTimer=0,lifeLabelPeriod=null,lifeNumberFrame=0,lifeShownNumber=null,lifeTargetNumber=null;
@@ -22637,7 +22801,7 @@ function agendaGoToToday(){
     if(!known){
       if(lifeNumberFrame)cancelAnimationFrame(lifeNumberFrame);
       lifeNumberFrame=0;lifeShownNumber=null;lifeTargetNumber=null;out.textContent='계산 중…';
-      caption.textContent='선택 후 정확한 값 표시';lifeWheel.style.setProperty('--life-goal','0deg');return;
+      caption.textContent='선택 후 정확한 값 표시';lifeWheel.style.setProperty('--life-goal','0deg');lifeWheel.style.setProperty('--life-goal-pct','0%');return;
     }
     if(lifeTargetNumber!==value||lifeShownNumber===null){
       if(lifeNumberFrame)cancelAnimationFrame(lifeNumberFrame);
@@ -22651,7 +22815,7 @@ function agendaGoToToday(){
       }
     }
     const goal=lifeAssetGoals.find(v=>value<v),pct=goal?Math.max(0,Math.min(100,value/goal*100)):100;
-    lifeWheel.style.setProperty('--life-goal',(pct*3.6)+'deg');
+    lifeWheel.style.setProperty('--life-goal',(pct*3.6)+'deg');lifeWheel.style.setProperty('--life-goal-pct',pct+'%');
     caption.textContent=goal?(goal/1e8)+'억 목표 · '+pct.toFixed(1)+'%':'✦ 10억 목표 달성';
   }
   function createLifePreview(max){
@@ -22786,7 +22950,7 @@ function agendaGoToToday(){
       b.addEventListener('click',()=>goLife(Number(mark.date.slice(0,4)),Number(mark.date.slice(5,7))-1));frag.append(b)
     }
     $('funLifeMilestones').replaceChildren(frag);
-    $('funLifeHint').textContent='다이얼을 돌리거나 연도를 밀어 이동하세요. 손을 떼면 실제 계산값을 불러와요.';
+    $('funLifeHint').textContent='다이얼·슬라이더로 연도 이동 · 놓으면 계산';
     const receipt=mcLast?.detail?.pensionReceipt,receiptEl=$('funPensionReceipt');receiptEl.hidden=!receipt||!n(receipt.total);
     if(receipt&&!receiptEl.hidden){
       const content=document.createDocumentFragment();
@@ -22922,7 +23086,7 @@ function agendaGoToToday(){
       <div class="ag-progress" data-ag-progress hidden><div></div></div>
       <div class="ag-controls"><button type="button" class="ag-btn" data-ag-prev>‹ 1년 전</button><button type="button" class="ag-btn ag-play" data-ag-play>▶ 10년 성장 보기</button><button type="button" class="ag-btn" data-ag-next>1년 후 ›</button><button type="button" class="ag-btn" data-ag-return hidden>원래 연월</button></div>
       <div class="ag-foot"><span class="ag-hint" data-ag-hint>연월에 맞춰 실제 계산된 예상 값으로 쌓여요.</span><button type="button" class="ag-toggle" data-ag-toggle aria-pressed="${prefs[mode+'Hide']===true}">${prefs[mode+'Hide']===true?'금액 표시':'금액 숨기기'}</button></div>
-      <p class="ag-note">높이: 로그 스케일(최대 100억원) · 블록 수는 성장 단계.${mode==='home'?' 초록 원금 위에 금색 예상 수익을 쌓아요. 빨간 점선은 원금 대비 손실 구간으로 합계에서 차감돼요. 연금은 제외해요.':' 계좌별 기존 색은 납입 원금, 금색은 예상 수익이에요. 연금 수령 이후는 원금·수익 구분 대신 수령 후 남은 평가액을 표시해요.'}</p>`;
+      <p class="ag-note">로그 스케일(최대 100억) · 빨강: 예상 수익 / 파란 점선: 손실.${mode==='home'?' 연금 제외.':' 수령 이후에는 원금·수익 대신 남은 평가액을 표시해요.'}</p>`;
     const q=s=>card.querySelector(s);
     const obj={mode,card,q,def,previous:null,lastPeriod:null,signature:'',stacks:new Map(),numbers:new Map(),origin:null};
     def.accounts.forEach(a=>obj.stacks.set(a.key,{root:q('[data-ag-stack="'+a.key+'"]'),palette:a,discs:[],amount:0,step:0}));
@@ -22935,7 +23099,7 @@ function agendaGoToToday(){
     return obj;
   }
   cards.home=makeCard('home');const home=ledger.querySelector('[data-mc-page="home"]');home.insertBefore(cards.home.card,home.querySelector('.mc-wallet').nextElementSibling);
-  cards.assets=makeCard('assets');cards.assets.card.dataset.mcPage='assets';cards.assets.card.hidden=mcPageName!=='assets';ledger.querySelector('.mc-asset-premium').before(cards.assets.card);
+  cards.assets=makeCard('assets');cards.assets.card.dataset.mcPage='assets';cards.assets.card.hidden=mcPageName!=='assets';($('funAssetTime')||ledger.querySelector('.mc-asset-premium')).after(cards.assets.card);
   let play=null,scheduled=false;
   function visible(obj){return ledger.classList.contains('active')&&obj.card.open&&!document.hidden&&(obj.mode==='home'?!home.hidden:!obj.card.hidden)}
   function setNum(obj,el,value){
