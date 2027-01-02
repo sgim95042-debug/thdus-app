@@ -10061,6 +10061,151 @@ html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] .mc-invest-hero .mc-
 #tab-ledger .mc-pension-settings-card #mcPensionSettingsFold[open]>.card-title{margin-top:9px}
 #tab-ledger .mc-pension-dc-shortcut{width:100%;margin-top:7px;min-height:28px}
 </style>
+<style id="investment-motion-refine">
+html[data-theme] #tab-ledger #pfPlan{--ip-accent:#1670ed;--ip-soft:#eaf2ff;--ip-green:#169b55;--ip-track:#e5eaf2;--ip-ink:#174d9e}
+html[data-theme="dark"] #tab-ledger #pfPlan{--ip-accent:#82b6ff;--ip-soft:#21364e;--ip-green:#53d98c;--ip-track:#344154;--ip-ink:#a6cdff}
+#tab-ledger #pfPlan .ip-monthly{padding:11px;border:1px solid var(--mc-line);border-radius:13px;margin:0 0 8px;background:var(--ip-soft);color:var(--mc-text)}
+#tab-ledger #pfPlan .ip-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px;font-size:12px}
+#tab-ledger #pfPlan .ip-top strong{font-size:13px;color:var(--ip-ink)}
+#tab-ledger #pfPlan .ip-compare{font-size:10px;color:var(--mc-muted);text-align:right;overflow-wrap:anywhere}
+#tab-ledger #pfPlan .ip-progress-values{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:8px}
+#tab-ledger #pfPlan .ip-progress-values small{display:block;color:var(--mc-muted);font-size:10.5px;margin-bottom:3px}
+#tab-ledger #pfPlan .ip-progress-values b{font-size:14px;overflow-wrap:anywhere}
+#tab-ledger #pfPlan .ip-progress-track{height:7px;border-radius:8px;background:var(--ip-track);overflow:hidden}
+#tab-ledger #pfPlan .ip-progress-track i{display:block;width:0;height:100%;background:var(--ip-green);border-radius:8px;transition:width .4s cubic-bezier(.2,.65,.3,1)}
+#tab-ledger #pfPlan .ip-progress-track i.ip-over{background:#f04452}
+#tab-ledger #pfPlan .ip-progress-footer{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;font-size:11px;color:var(--mc-muted)}
+#tab-ledger #pfPlan .ip-progress-footer b{color:var(--ip-ink)}
+#tab-ledger #pfPlan .ip-link{padding:4px 0;border:0;background:transparent;color:var(--ip-ink);font-size:11px;font-weight:700;box-shadow:none;white-space:nowrap}
+#tab-ledger #pfPlan .ip-note{font-size:10px;line-height:1.45;color:var(--mc-muted);margin:5px 0 0}
+#tab-ledger #pfPlan .ip-yearfold{margin:8px 0;border-top:1px solid var(--mc-line);border-bottom:1px solid var(--mc-line);padding:7px 0}
+#tab-ledger #pfPlan .ip-yearfold>summary{display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:12px;font-weight:700;color:var(--mc-text);cursor:pointer;list-style:none}
+#tab-ledger #pfPlan .ip-yearfold>summary::-webkit-details-marker{display:none}
+#tab-ledger #pfPlan .ip-yearfold>summary small{font-size:10px;color:var(--mc-muted);font-weight:500}
+#tab-ledger #pfPlan .ip-year-chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:8px 0 3px}
+#tab-ledger #pfPlan .ip-month-btn{min-width:0;min-height:79px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:3px 1px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--mc-muted);box-shadow:none;font-size:9px;line-height:1.2}
+#tab-ledger #pfPlan .ip-month-btn[aria-pressed=true]{background:var(--ip-soft);border-color:var(--ip-accent);color:var(--ip-ink);font-weight:800}
+#tab-ledger #pfPlan .ip-month-btn i{height:0;min-height:2px;width:70%;max-width:17px;border-radius:4px 4px 1px 1px;background:var(--ip-track);transition:height .38s cubic-bezier(.2,.65,.3,1),background .2s}
+#tab-ledger #pfPlan .ip-month-btn[data-nonzero=true] i{background:var(--ip-accent);opacity:.48}
+#tab-ledger #pfPlan .ip-month-btn[aria-pressed=true] i{opacity:1}
+#tab-ledger #pfPlan .ip-year-readout{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;color:var(--mc-muted);padding:5px 4px;overflow-wrap:anywhere}
+#tab-ledger #pfPlan .ip-year-readout b{color:var(--mc-text);font-size:12px}
+#tab-ledger #pfPlan .ip-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0}
+#tab-ledger #pfPlan .ip-shortcuts button{min-height:35px;padding:4px 3px;border-radius:9px;background:var(--ip-soft);color:var(--ip-ink);border:1px solid var(--mc-line);font-size:11px;font-weight:750;box-shadow:none}
+#tab-ledger #pfPlan .ip-quick-amounts{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+#tab-ledger #pfPlan .ip-quick-amounts button{font-size:11px;min-height:29px;border-radius:8px;padding:3px 8px;background:var(--ip-soft);color:var(--ip-ink);border:1px solid var(--mc-line);box-shadow:none}
+#tab-ledger #pfPlan .ip-add-preview{display:flex;justify-content:space-between;gap:5px;color:var(--mc-muted);font-size:11px;margin:5px 0}
+#tab-ledger #pfPlan .ip-add-preview b{color:var(--ip-ink);overflow-wrap:anywhere}
+#tab-ledger #pfPlan .ip-search{display:flex;gap:5px;align-items:center;margin:0 0 8px}
+#tab-ledger #pfPlan .ip-search input{min-width:0;flex:1;min-height:35px;font-size:12px;border-radius:10px}
+#tab-ledger #pfPlan .ip-search button{font-size:11px;min-height:32px;white-space:nowrap}
+#tab-ledger #pfPlan button:active{transform:scale(.98)}
+#tab-ledger #pfPlan .ip-month-btn:focus-visible,#tab-ledger #pfPlan .ip-link:focus-visible{outline:2px solid var(--ip-accent);outline-offset:2px}
+#tab-ledger #pfActual #pfRefresh[aria-busy=true] .ip-refresh-icon{display:inline-block;animation:ip-spin 1s linear infinite}
+#tab-ledger #pfActual .pf-holding-card{transition:box-shadow .2s}
+#tab-ledger #pfActual .pf-holding-card:focus-within{box-shadow:0 0 0 2px var(--pf-blue-soft)}
+#tab-ledger #pfActual .ip-filter{display:flex;gap:5px;margin:0 0 7px}
+#tab-ledger #pfActual .ip-filter button{flex:1;min-height:32px;min-width:0;border:1px solid var(--mc-line);border-radius:9px;padding:3px 2px;background:var(--pf-card);color:var(--pf-muted);font-size:11px;font-weight:700;box-shadow:none}
+#tab-ledger #pfActual .ip-filter button[aria-pressed=true]{border-color:var(--pf-blue);background:var(--pf-blue-soft);color:var(--pf-blue-ink)}
+@keyframes ip-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#tab-ledger #pfPlan *,#tab-ledger #pfActual #pfRefresh .ip-refresh-icon{transition:none!important;animation:none!important}#tab-ledger #pfPlan button:active{transform:none}}
+</style>
+<style id="portfolio-trend-style">
+#tab-ledger #pfActual #pfTrend{--pt-red:#e83f51;--pt-blue:#236fea;--pt-muted:var(--pf-muted);border:1px solid var(--pf-hero-edge);border-radius:13px;padding:10px;background:var(--pf-card);margin:8px 0 9px;min-width:0}
+html[data-theme="dark"] #tab-ledger #pfActual #pfTrend{--pt-red:#ff7d8b;--pt-blue:#83b5ff}
+#tab-ledger #pfActual .pt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--pf-ink);margin-bottom:6px}
+#tab-ledger #pfActual .pt-top span{font-size:10px;font-weight:600;color:var(--pt-muted)}
+#tab-ledger #pfActual .pt-modes,#tab-ledger #pfActual .pt-ranges{display:grid;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;background:var(--pf-track);border-radius:9px}
+#tab-ledger #pfActual .pt-ranges{grid-template-columns:repeat(4,minmax(0,1fr));background:transparent;padding:0;margin-top:6px}
+#tab-ledger #pfActual :is(.pt-modes,.pt-ranges) button{font-size:11px;min-height:29px;padding:3px 2px;font-weight:700;border:0;border-radius:7px;background:transparent;color:var(--pt-muted);box-shadow:none;white-space:nowrap}
+#tab-ledger #pfActual .pt-modes button[aria-pressed=true]{background:var(--pf-card);color:var(--pf-blue-ink);box-shadow:0 1px 3px #0001}
+#tab-ledger #pfActual .pt-ranges button[aria-pressed=true]{background:var(--pf-blue-soft);color:var(--pf-blue-ink)}
+#tab-ledger #pfActual .pt-readout{display:flex;justify-content:space-between;align-items:end;gap:5px;padding:8px 1px 0;min-width:0}
+#tab-ledger #pfActual .pt-readout>div{min-width:0}
+#tab-ledger #pfActual .pt-readout small{display:block;color:var(--pt-muted);font-size:10px;line-height:1.4}
+#tab-ledger #pfActual .pt-readout b{display:block;font-size:15px;color:var(--pf-ink);overflow-wrap:anywhere}
+#tab-ledger #pfActual #ptChange{font-size:10px;text-align:right;color:var(--pt-muted);overflow-wrap:anywhere}
+#tab-ledger #pfActual #ptChange.pt-up{color:var(--pt-red)}
+#tab-ledger #pfActual #ptChange.pt-down{color:var(--pt-blue)}
+#tab-ledger #pfActual #ptSvg{display:block;width:100%;height:auto;max-height:180px;overflow:visible;touch-action:pan-y;cursor:crosshair;outline-offset:2px}
+#tab-ledger #pfActual #ptSvg text{font-family:inherit;font-size:9px;fill:var(--pt-muted);font-variant-numeric:tabular-nums}
+#tab-ledger #pfActual .pt-dates{display:flex;justify-content:space-between;gap:5px;color:var(--pt-muted);font-size:10px;margin:0 16% 0 2%}
+#tab-ledger #pfActual .pt-empty{font-size:11px;color:var(--pt-muted);text-align:center;line-height:1.6;padding:14px 6px;margin:0}
+#tab-ledger #pfActual .pt-foot{border-top:1px solid var(--mc-line);margin-top:6px;padding-top:6px;color:var(--pt-muted);font-size:10px;line-height:1.5}
+</style>
+<style id="pt-longterm-style">
+#tab-ledger #pfActual .pt-period-controls{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 5px}
+#tab-ledger #pfActual .pt-modes{grid-template-columns:repeat(4,minmax(0,1fr))}
+#tab-ledger #pfActual .pt-modes button{font-size:10.5px}
+#tab-ledger #pfActual .pt-period-select{display:flex;gap:5px;align-items:center;margin:0 0 7px}
+#tab-ledger #pfActual .pt-period-select select{min-width:0;flex:1;min-height:29px;padding:3px 7px;font-size:11px;border-radius:8px}
+#tab-ledger #pfActual .pt-period-select button{min-height:29px;white-space:nowrap;font-size:11px;padding:3px 8px;border:1px solid var(--mc-line);border-radius:8px;background:var(--pf-card);color:var(--pf-blue-ink);box-shadow:none}
+#tab-ledger #pfActual .pt-legend{display:flex;gap:4px 10px;flex-wrap:wrap;margin:6px 0;font-size:10px;color:var(--pt-muted)}
+#tab-ledger #pfActual .pt-legend span{display:flex;gap:4px;align-items:center}
+#tab-ledger #pfActual .pt-legend i{width:13px;height:2px;background:var(--pt-red)}
+#tab-ledger #pfActual .pt-legend span+span i{height:0;border-top:2px dashed var(--pf-blue);background:transparent}
+#tab-ledger #pfActual .pt-flow-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-radius:9px;background:var(--pf-blue-soft);padding:7px;margin:6px 0}
+#tab-ledger #pfActual .pt-flow-summary small{display:block;font-size:10px;color:var(--pt-muted);margin-bottom:3px}
+#tab-ledger #pfActual .pt-flow-summary b{font-size:12px;overflow-wrap:anywhere}
+#tab-ledger #pfActual .pt-extra-actions{display:flex;justify-content:space-between;gap:6px;margin:4px 0}
+#tab-ledger #pfActual .pt-extra-actions button{font-size:11px;padding:5px 0}
+#tab-ledger #pfActual .pt-report{border-top:1px solid var(--mc-line);margin-top:5px;padding-top:5px}
+#tab-ledger #pfActual .pt-report summary{display:flex;justify-content:space-between;align-items:center;gap:6px;cursor:pointer;font-weight:700;font-size:11.5px;color:var(--pf-ink);list-style:none;padding:4px 0}
+#tab-ledger #pfActual .pt-report summary::-webkit-details-marker{display:none}
+#tab-ledger #pfActual .pt-report summary span{color:var(--pt-muted)}
+#tab-ledger #pfActual .pt-report-row{border-top:1px solid var(--mc-line);padding:7px 0;font-size:11px}
+#tab-ledger #pfActual .pt-report-row:first-child{border-top:0}
+#tab-ledger #pfActual .pt-report-head{display:flex;justify-content:space-between;align-items:baseline;gap:5px}
+#tab-ledger #pfActual .pt-report-head b{font-size:12px;overflow-wrap:anywhere}
+#tab-ledger #pfActual .pt-report-date{font-size:10px;color:var(--pt-muted);margin:2px 0 4px}
+#tab-ledger #pfActual .pt-report-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;font-size:10.5px;color:var(--pt-muted)}
+#tab-ledger #pfActual .pt-report-grid b{display:block;color:var(--pf-ink);font-size:11px;overflow-wrap:anywhere}
+#tab-ledger #pfActual .pt-report-grid .pt-up{color:var(--pt-red)}
+#tab-ledger #pfActual .pt-report-grid .pt-down{color:var(--pt-blue)}
+#tab-ledger #ptFlowList .pt-flow-row{display:flex;justify-content:space-between;align-items:center;gap:7px;border-top:1px solid var(--mc-line);padding:8px 0;font-size:12px}
+#tab-ledger #ptFlowList .pt-flow-row small{display:block;font-size:10px;color:var(--mc-muted)}
+</style>
+<style id="annual-invest-plan">
+#tab-ledger #pfPlan :is(.ia-budget,.ia-progress){border:1px solid var(--mc-line);border-radius:12px;padding:10px;margin:0 0 8px;background:var(--mc-card);color:var(--mc-text)}
+#tab-ledger #pfPlan .ia-head{display:flex;justify-content:space-between;gap:5px;align-items:baseline;font-size:12px;margin-bottom:7px}
+#tab-ledger #pfPlan .ia-head small{font-size:10px;color:var(--mc-muted)}
+#tab-ledger #pfPlan .ia-budget-main,#tab-ledger #iaYearDialog .ia-dialog-total{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:6px}
+#tab-ledger #pfPlan .ia-budget-main small,#tab-ledger #iaYearDialog .ia-dialog-total small{display:block;font-size:10.5px;color:var(--mc-muted);margin-bottom:3px}
+#tab-ledger #pfPlan .ia-budget-main b,#tab-ledger #iaYearDialog .ia-dialog-total b{font-size:14px;overflow-wrap:anywhere}
+#tab-ledger #pfPlan .ia-budget-main b.ia-short{color:#e74356}
+#tab-ledger #pfPlan .ia-budget-track,#tab-ledger #pfPlan .ia-row-track{height:6px;border-radius:6px;background:var(--ip-track);overflow:hidden}
+#tab-ledger #pfPlan .ia-budget-track i,#tab-ledger #pfPlan .ia-row-track i{display:block;height:100%;width:0;border-radius:6px;background:var(--ip-accent);transition:width .35s ease}
+#tab-ledger #pfPlan .ia-budget-track i.ia-short,#tab-ledger #pfPlan .ia-row-track i.ia-over{background:#ef4444}
+#tab-ledger #pfPlan .ia-budget-detail{margin-top:5px}
+#tab-ledger #pfPlan :is(.ia-budget-detail,.ia-progress details)>summary{display:flex;justify-content:space-between;gap:5px;align-items:center;list-style:none;cursor:pointer;font-size:11px;font-weight:700;color:var(--mc-text);padding:3px 0}
+#tab-ledger #pfPlan :is(.ia-budget-detail,.ia-progress details)>summary::-webkit-details-marker{display:none}
+#tab-ledger #pfPlan .ia-budget-detail summary span,#tab-ledger #pfPlan .ia-progress summary span{color:var(--mc-muted)}
+#tab-ledger #pfPlan .ia-budget-detail .ia-detail-row{display:flex;justify-content:space-between;gap:8px;color:var(--mc-muted);font-size:11px;padding:4px 0;border-top:1px solid var(--mc-line)}
+#tab-ledger #pfPlan .ia-budget-detail .ia-detail-row b{font-size:11px;color:var(--mc-text)}
+#tab-ledger #pfPlan .ia-progress summary small{font-weight:500;color:var(--mc-muted);font-size:10px;margin-left:auto}
+#tab-ledger #pfPlan .ia-row{padding:7px 0;border-top:1px solid var(--mc-line)}
+#tab-ledger #pfPlan .ia-row:first-child{border-top:0}
+#tab-ledger #pfPlan .ia-row-main,#tab-ledger #pfPlan .ia-row-detail{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px}
+#tab-ledger #pfPlan .ia-row-main b{font-size:12px;overflow-wrap:anywhere}
+#tab-ledger #pfPlan .ia-row-detail{font-size:10.5px;color:var(--mc-muted)}
+#tab-ledger #pfPlan .ia-row-detail b{white-space:nowrap;font-weight:700;color:var(--mc-text)}
+#tab-ledger #pfPlan .ia-status{color:var(--mc-muted);font-size:10px;font-weight:750;white-space:nowrap;padding:2px 6px;border-radius:7px;background:var(--ip-track)}
+#tab-ledger #pfPlan .ia-status[data-status=done]{color:var(--ip-green);background:var(--ip-soft)}
+#tab-ledger #pfPlan .ia-status[data-status=over]{color:#e74356}
+#tab-ledger #pfPlan .ia-row-track i{background:var(--ip-green)}
+#tab-ledger #pfPlan .ia-edit-year{width:100%;display:flex;justify-content:space-between;align-items:center;gap:5px;padding:8px 10px;min-height:34px;background:var(--ip-soft);color:var(--ip-ink);border:1px solid var(--mc-line);border-radius:9px;font-size:12px;font-weight:750;box-shadow:none;margin-top:4px}
+#tab-ledger #pfPlan .ia-note,#tab-ledger #iaYearDialog .ia-note{font-size:10px;line-height:1.5;color:var(--mc-muted);margin:5px 0 0}
+#tab-ledger #iaYearDialog .ia-dialog-total{background:var(--mc-line);border-radius:10px;padding:9px;margin:8px 0}
+#tab-ledger #iaYearDialog .ia-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:7px 0}
+#tab-ledger #iaYearDialog .ia-presets button{min-height:33px;border-radius:8px;border:1px solid var(--mc-line);font-size:11px;font-weight:700;background:var(--mc-card);color:var(--mc-text);padding:4px}
+#tab-ledger #iaYearDialog .ia-month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+#tab-ledger #iaYearDialog .ia-month-cell{min-width:0;margin:0!important;padding:7px;border:1px solid var(--mc-line);border-radius:9px;background:var(--mc-card)}
+#tab-ledger #iaYearDialog .ia-month-cell[data-changed=true]{border-color:#4285f4;background:#4285f410}
+#tab-ledger #iaYearDialog .ia-month-cell b{display:block;font-size:11px;margin-bottom:3px;color:var(--mc-text)}
+#tab-ledger #iaYearDialog .ia-month-cell input{width:100%;min-width:0;min-height:30px;padding:3px 4px;font-size:11px;text-align:right;box-sizing:border-box}
+#tab-ledger #iaYearDialog .ia-month-cell small{display:block;font-size:9px;color:var(--mc-muted);margin-top:3px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){#tab-ledger #pfPlan .ia-budget-track i,#tab-ledger #pfPlan .ia-row-track i{transition:none}}
+</style>
 <style id="ledger-final-compact-layout">
 /* Keep the actual chart scale, values and controls. Trim only outer spacing. */
 html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] #ag-home,
@@ -10328,6 +10473,138 @@ html[data-theme="dark"] #tab-ledger #pfHoldingMenuDialog .pf-menu-danger{color:#
 #pfAutoSettingsDialog .pf-auto-rule{padding:9px 0;border-bottom:1px solid var(--border)}
 #pfAutoSettingsDialog .pf-form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
 #pfAutoSettingsDialog .pf-auto-rule input{min-width:0;max-width:100%}
+</style>
+<style id="investment-simple-style">
+#pfPlan .is-plan-quick{padding:2px 0 8px}
+#pfPlan .is-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#pfPlan .is-head h3{font-size:15px;margin:3px 0 0}
+#pfPlan .is-head small,.is-muted{font-size:11px;color:var(--sub,#657080);line-height:1.5}
+#pfPlan .is-total{display:block;font-size:25px;letter-spacing:-.6px;margin-top:12px;font-variant-numeric:tabular-nums}
+#pfPlan .is-plan-rows{margin:12px 0 8px}
+#pfPlan .is-plan-category{display:flex;justify-content:space-between;align-items:center;padding:8px 9px;font-size:12px;color:var(--sub,#667085);background:var(--pf-track,rgba(128,128,128,.10));border-radius:8px;margin:8px 0 2px}
+#pfPlan .is-plan-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid var(--mc-line,rgba(128,128,128,.15));font-size:13px}
+#pfPlan .is-plan-row span{min-width:0;overflow-wrap:anywhere}
+#pfPlan .is-plan-row small{font-size:10px;color:var(--sub,#667085);display:block;margin-top:2px}
+#pfPlan .is-plan-row>b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.is-two-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+.is-two-actions button{min-width:0;white-space:normal;font-size:12px}
+.is-fold{margin:8px 0;border-top:1px solid var(--pf-line,rgba(128,128,128,.19))}
+.is-fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;padding:12px 2px;font-size:13px;font-weight:700}
+.is-fold>summary::-webkit-details-marker{display:none}
+.is-fold>summary span{font-size:11px;color:var(--sub,#657080);text-align:right;font-weight:500}
+.is-fold[open]>summary{padding-bottom:8px}
+#pfPlan .is-management{padding:10px 13px}
+#pfActual .is-sort{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:7px;font-size:12px}
+#pfActual .is-sort select{width:auto;min-width:110px}
+#pfActual .is-filters{margin:0 0 8px}
+#pfActual .is-holding-quote{font-size:11px;color:var(--sub,#657080);margin-top:4px}
+#pfActual .pf-holding-actions{grid-template-columns:1fr 1fr!important}
+#pfActual .is-trend,#pfActual .is-balance-fold{margin:4px 0}
+#pfActual .pf-dash-actions{margin-top:8px}
+#isMonthlyDialog .is-editor-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;padding:9px 0}
+#isMonthlyDialog .is-editor-top>div{text-align:right}
+#isMonthlyDialog .is-editor-top small{display:block;font-size:11px;color:var(--sub,#657080)}
+#isMonthlyDialog .is-editor-top b{font-size:17px}
+#isMonthlyDialog .is-editor-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,43%);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--pf-line,rgba(128,128,128,.16))}
+#isMonthlyDialog .is-editor-row>span{overflow-wrap:anywhere;min-width:0;font-size:13px}
+#isMonthlyDialog .is-editor-row small{display:block;font-size:10px;color:var(--sub,#657080);margin-top:3px}
+#isMonthlyDialog .is-input-wrap{display:flex;align-items:center;gap:4px;margin:0;font-size:11px}
+#isMonthlyDialog .is-input-wrap input{width:100%;min-width:0;text-align:right;font-size:13px;padding:9px 6px}
+#isMonthlyDialog .is-new-fields{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 28px;gap:6px}
+#isMonthlyDialog .is-new-fields input,#isMonthlyDialog .is-new-fields select{width:100%;min-width:0;font-size:12px}
+#isMonthlyDialog .is-editor-row:has(.is-new-fields) .is-input-wrap{grid-column:2}
+#isMonthlyDialog .is-add-row{width:100%;margin:9px 0 3px}
+#isMonthlyDialog .is-editor-total{display:flex;justify-content:space-between;align-items:center;border-radius:10px;background:var(--pf-track,rgba(128,128,128,.10));padding:11px;font-size:12px;margin:8px 0}
+
+</style>
+<style id="investment-compact-chart-style">
+/* Compact finance-specific view. No global zoom or layout changes outside investment. */
+#tab-ledger .mc-invest-premium{font-size:12px}
+#tab-ledger .mc-invest-premium .pf-switch{margin:0 0 5px;padding:2px}
+#tab-ledger .mc-invest-premium .pf-switch button{min-height:30px;font-size:12px}
+#tab-ledger #pfPlan .is-plan-quick{padding:1px 0 4px}
+#tab-ledger #pfPlan .is-head h3{font-size:14px}
+#tab-ledger #pfPlan .is-head button{min-height:31px;padding:4px 9px;font-size:11px}
+#tab-ledger #pfPlan .is-total{font-size:21px;margin-top:6px;line-height:1.35}
+#tab-ledger #pfPlan .is-plan-rows{margin:3px 0 4px}
+#tab-ledger #pfPlan .is-plan-category{padding:5px 7px;margin:4px 0 1px;font-size:11px}
+#tab-ledger #pfPlan .is-plan-row{padding:5px 3px;font-size:12px;gap:6px;line-height:1.35}
+#tab-ledger #pfPlan .is-plan-row small{font-size:10px;margin-top:1px}
+#tab-ledger .mc-invest-premium .is-fold{margin:4px 0}
+#tab-ledger .mc-invest-premium .is-fold>summary{padding:8px 1px;font-size:12px;min-height:28px}
+#tab-ledger .mc-invest-premium .is-fold>summary span{font-size:10px}
+#tab-ledger #pfPlan .is-two-actions{margin:5px 0;gap:5px}
+#tab-ledger #pfPlan .is-two-actions button{min-height:30px;font-size:11px;padding:3px 5px}
+#tab-ledger #pfPlan .is-management{padding:6px 10px}
+#tab-ledger #pfPlan .mc-invest-grid{margin:3px 0}
+#tab-ledger #pfPlan .mc-invest-grid small{font-size:10px}
+#tab-ledger #pfPlan .mc-invest-grid b{font-size:13px}
+#tab-ledger #pfPlan .ic-plan-chart{--ic-ink:#15803d;--ic-fill:#25b464;--ic-future:#b5e4c9;--ic-track:var(--mc-line,#dce3e9);border:1px solid var(--mc-line,#dce3e9);border-radius:11px;padding:8px;margin:8px 0 5px;background:var(--card,#fff);min-width:0}
+html[data-theme="dark"] #tab-ledger #pfPlan .ic-plan-chart{--ic-ink:#72e2a0;--ic-fill:#36c875;--ic-future:#2c6049}
+#pfPlan .ic-chart-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#pfPlan .ic-chart-head b{font-size:12px}
+#pfPlan .ic-chart-head select{width:auto;max-width:47%;min-height:27px;font-size:11px;padding:3px 6px;border-radius:7px}
+#pfPlan .ic-chart-modes{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--soft,#edf1f5);border-radius:8px;padding:2px;margin:5px 0}
+#tab-ledger #pfPlan .ic-chart-modes button{min-height:27px;padding:2px 6px;border:0;background:none;box-shadow:none;color:var(--sub,#64748b);font-size:11px;border-radius:6px;font-weight:650}
+#tab-ledger #pfPlan .ic-chart-modes button[aria-pressed=true]{background:var(--card,#fff);color:var(--ic-ink);box-shadow:0 1px 3px #0001}
+#pfPlan .ic-chart-values{display:flex;justify-content:space-between;gap:7px;margin:6px 0}
+#pfPlan .ic-chart-values>div{min-width:0}
+#pfPlan .ic-chart-values>div+div{text-align:right}
+#pfPlan .ic-chart-values small{display:block;font-size:10px;color:var(--sub,#64748b);margin-bottom:2px}
+#pfPlan .ic-chart-values b{display:block;font-size:14px;letter-spacing:-.3px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#pfPlan #icSelectedValue{color:var(--ic-ink)}
+#pfPlan .ic-chart-plot{display:grid;grid-template-columns:32px minmax(0,1fr);gap:3px;align-items:start}
+#pfPlan .ic-chart-axis{height:92px;display:flex;flex-direction:column;justify-content:space-between;font-size:9px;color:var(--sub,#64748b);text-align:right;line-height:1}
+#pfPlan #icChartBars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;position:relative;min-width:0;background:linear-gradient(to bottom,var(--ic-track) 0 1px,transparent 1px 49.5%,var(--ic-track) 49.5% 50.5%,transparent 50.5% calc(100% - 1px),var(--ic-track) calc(100% - 1px));background-size:100% 92px;background-repeat:no-repeat}
+#tab-ledger #pfPlan #icChartBars button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;width:100%;border:0;background:transparent;padding:0 2px;box-shadow:none;color:var(--sub,#64748b);border-radius:5px;cursor:pointer}
+#pfPlan .ic-bar-track{height:92px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+#pfPlan .ic-bar{display:block;width:min(100%,18px);background:var(--ic-fill);border-radius:4px 4px 2px 2px;transition:height .32s ease,background-color .2s ease}
+#pfPlan [data-future=true] .ic-bar{background:var(--ic-future)}
+#pfPlan .ic-bar-btn[aria-pressed=true] .ic-bar{background:var(--ic-ink);outline:1px solid var(--ic-ink);outline-offset:1px}
+#pfPlan .ic-bar-label{font-size:9px;line-height:14px}
+#pfPlan .ic-bar-btn[aria-pressed=true] .ic-bar-label{color:var(--ic-ink);font-weight:800}
+#pfPlan .ic-chart-caption{display:flex;justify-content:space-between;gap:3px;font-size:9px;color:var(--sub,#64748b);margin-top:3px;flex-wrap:wrap}
+#tab-ledger #pfActual .pf-scope-bar{gap:4px;padding:1px 0 5px}
+#tab-ledger #pfActual .pf-scope-bar button{min-height:29px;padding:4px 9px;font-size:11px}
+html[data-theme] body #tab-ledger #pfActual .pf-dash-hero{padding:10px!important;border-radius:14px}
+#tab-ledger #pfActual .pf-dash-top{margin-bottom:3px;font-size:12px}
+#tab-ledger #pfActual .pf-refresh{min-height:28px;padding:3px 6px}
+#tab-ledger #pfActual #pfTotal{font-size:23px;line-height:1.25}
+#tab-ledger #pfActual #pfGain{margin:2px 0 4px;font-size:11px}
+#tab-ledger #pfActual #pfTrend{padding:6px 7px;margin:2px 0 4px;border-radius:10px}
+#tab-ledger #pfActual #pfTrend .ic-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#tab-ledger #pfActual .pt-period-controls{margin:0 0 3px}
+#tab-ledger #pfActual :is(.pt-modes,.pt-ranges) button{min-height:27px;font-size:10.5px;padding:2px}
+#tab-ledger #pfActual .pt-period-select{margin:0 0 3px;gap:3px}
+#tab-ledger #pfActual .pt-period-select select,#tab-ledger #pfActual .pt-period-select button{min-height:27px;padding:2px 5px;font-size:10px}
+#tab-ledger #pfActual .pt-readout{padding:4px 1px 0}
+#tab-ledger #pfActual .pt-readout b{font-size:13px}
+#tab-ledger #pfActual #ptSvg{max-height:145px}
+#tab-ledger #pfActual .pt-legend{margin:3px 0;font-size:9px;gap:4px 7px}
+#tab-ledger #pfActual .pt-legend span:first-child i{background:var(--ic-line-color,var(--pt-red))}
+#tab-ledger #pfActual .pt-empty{min-height:64px;display:flex;align-items:center;justify-content:center;padding:8px 4px;background:repeating-linear-gradient(to bottom,transparent 0 19px,var(--mc-line) 19px 20px);border-radius:4px}
+#tab-ledger #pfActual .ic-trend-advanced{margin-top:3px;border-top:1px solid var(--mc-line)}
+#tab-ledger #pfActual .ic-trend-advanced>summary{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:10px;color:var(--pt-muted);font-weight:650;cursor:pointer;list-style:none}
+#tab-ledger #pfActual .ic-trend-advanced>summary::-webkit-details-marker{display:none}
+#tab-ledger #pfActual .pf-dash-metrics{padding:5px 0;gap:6px}
+#tab-ledger #pfActual .pf-dash-metrics b{font-size:13px}
+#tab-ledger #pfActual .pf-dash-actions{margin-top:4px;gap:4px}
+#tab-ledger #pfActual .pf-dash-actions .mc-btn{min-height:31px;font-size:11px}
+#tab-ledger #pfActual .pf-dash-tabs{margin:5px 0;padding:3px;gap:2px}
+#tab-ledger #pfActual .pf-dash-tabs button{min-height:30px;font-size:11px}
+#tab-ledger #pfActual .pf-holding-card{border-radius:11px;margin-bottom:5px}
+#tab-ledger #pfActual .pf-holding-main{padding:8px;gap:3px}
+#tab-ledger #pfActual .pf-holding-name b,#tab-ledger #pfActual .pf-holding-value>b{font-size:13px}
+#tab-ledger #pfActual .pf-holding-name small,#tab-ledger #pfActual .pf-holding-value small{margin-top:1px;font-size:10px}
+#tab-ledger #pfActual .pf-holding-actions button{min-height:29px;padding:3px;font-size:11px}
+#tab-ledger #pfActual .pf-dash-card{padding:10px!important;border-radius:12px!important}
+#tab-ledger #pfActual .pf-month-jump{padding:6px 8px;margin-bottom:5px}
+#tab-ledger #pfActual .pf-dash-info{margin-top:4px;padding-top:4px}
+#isMonthlyDialog .is-editor-row{padding:6px 0;gap:6px}
+#isMonthlyDialog .is-editor-top{gap:6px;padding:5px 0}
+#isMonthlyDialog .is-input-wrap input{padding:6px 5px;font-size:12px}
+@media(prefers-reduced-motion:reduce){#pfPlan .ic-bar{transition:none}}
+
 </style>
 </head>
 <body class="rebuild-app stamp-calendar orbit-calendar-enabled">
@@ -11062,17 +11339,46 @@ html[data-theme="dark"] #tab-ledger #pfHoldingMenuDialog .pf-menu-danger{color:#
       <div class="pf-dash-top"><span id="pfScopeTitle">전체 실제 투자</span><button type="button" class="mc-btn pf-refresh" id="pfRefresh" onclick="pfRefreshAll(true)">↻ 시세 갱신</button></div>
       <div class="pf-label" id="pfValueLabel">평가금액</div><div id="pfTotal" class="pf-total">—</div>
       <div id="pfGain" class="pf-gain">—</div>
-      <div class="pf-dash-split" id="pfAssetSplit" hidden>
+      <details class="is-fold is-trend" open><summary>자산 · 수익률 그래프 <span id="isTrendCount"></span></summary><section id="pfTrend" class="pt-card" aria-label="실제 투자 추이">
+        <div class="pt-top ic-visually-hidden"><b>실제 투자 추이</b><span id="ptRecordBadge">기록 0일</span></div>
+        <div class="pt-ranges pt-period-controls" role="group" aria-label="그래프 기간">
+          <button type="button" data-pt-period="month" aria-pressed="true" onclick="ptSetPeriod('month')">월간</button>
+          <button type="button" data-pt-period="year" aria-pressed="false" onclick="ptSetPeriod('year')">연간</button>
+          <button type="button" data-pt-period="all" aria-pressed="false" onclick="ptSetPeriod('all')">전체</button>
+        </div>
+        <div class="pt-period-select" id="ptPeriodSelect"><select id="ptYear" aria-label="투자 기록 연도" onchange="ptSelectDate()"></select><select id="ptMonth" aria-label="투자 기록 월" onchange="ptSelectDate()"></select><button type="button" onclick="ptNow()">현재로</button></div>
+        <div class="pt-modes" role="group" aria-label="그래프 항목">
+          <button type="button" data-pt-mode="value" aria-pressed="true" onclick="ptSetMode('value')">평가액</button>
+          <button type="button" data-pt-mode="gain" aria-pressed="false" onclick="ptSetMode('gain')">평가손익</button>
+          <button type="button" data-pt-mode="rate" aria-pressed="false" onclick="ptSetMode('rate')">평가수익률</button>
+          <button type="button" data-pt-mode="period" aria-pressed="false" onclick="ptSetMode('period')">기간수익률</button>
+        </div>
+        <div id="ptBody" hidden>
+          <div class="pt-readout"><div><small id="ptDate"></small><b id="ptValue">—</b></div><span id="ptChange"></span></div>
+          <svg id="ptSvg" viewBox="0 0 360 126" role="img" aria-label="날짜별 실제 투자 기록" preserveAspectRatio="xMidYMid meet" tabindex="0" onpointerdown="ptPick(event)" onpointermove="ptMove(event)" onkeydown="ptKey(event)"></svg>
+          <div class="pt-dates"><span id="ptFirstDate"></span><span id="ptLastDate"></span></div>
+          <div class="pt-legend" id="ptLegend"><span><i></i>실제 평가액</span><span><i></i>기준 평가액 + 순납입금</span></div>
+
+        </div>
+        <p id="ptEmpty" class="pt-empty">평가 가능한 종목이 생기면 실제 기록을 모아 그래프를 표시해요.</p>
+        <details class="ic-trend-advanced"><summary>성과 분석 · 기록 관리 <span>⌄</span></summary>          <div id="ptFlowSummary" class="pt-flow-summary" hidden><small id="ptBasisNote" style="grid-column:1/-1"></small><div><small>기준일 이후 순납입금</small><b id="ptFlowAmount">—</b></div><div><small>입출금 차감 후 변화</small><b id="ptFlowGain">—</b></div></div>
+        <div class="pt-foot" id="ptNote">실제 투자 화면에서 자동 기록 · 하루에 한 점</div>
+        <div class="pt-extra-actions"><button type="button" class="mc-link" onclick="ptOpenWithdraw()">− 출금 기록</button><button type="button" class="mc-link" onclick="ptOpenFlowHistory()">입출금 내역 ›</button></div>
+        <details class="pt-report"><summary>연도별 투자 성적표 <span>⌄</span></summary><div id="ptAnnualReport"></div></details>
+        <details class="pt-report"><summary>계좌별 기간 성과 비교 <span>⌄</span></summary><div id="ptAccountReport"></div></details></details>
+      </section></details>
+      <details class="is-fold is-balance-fold"><summary>원금 · 자산 구성 <span>⌄</span></summary><div class="pf-dash-split" id="pfAssetSplit" hidden>
         <div class="pf-dash-split-track"><i id="pfInvestShare"></i><i id="pfCashShare"></i></div>
         <div class="pf-dash-split-labels"><span><i></i>투자·예금 <b id="pfInvestValue">—</b></span><span><i></i>예수금 <b id="pfCashValue">—</b></span></div>
       </div>
+      </details>
       <div class="pf-dash-metrics">
         <div><small>보유원금 (예수금 포함)</small><b id="pfCost">0원</b></div>
         <div><small>자동관리 예수금</small><b id="pfCashOverview">미설정</b></div>
       </div>
       <button type="button" id="pfAutoHero" class="pf-auto-hero" onclick="pfShowAutoPanel()"><span>미확정 자동 납입 예정금</span><b id="pfAutoHeroAmount">0원</b><span aria-hidden="true">›</span></button>
       <div class="pf-dash-actions">
-        <button type="button" class="mc-btn mc-primary" onclick="pfOpenNewInView()">＋ 종목</button>
+        <button type="button" class="mc-btn mc-primary" onclick="pfOpenNewInView()">＋ 종목 등록</button>
         <button type="button" class="mc-btn" onclick="pfOpenDeposit(pfScopeKey||pfDefaultAccount)">＋ 입금</button>
         <button type="button" class="mc-btn" onclick="pfOpenCash(pfScopeKey||pfDefaultAccount)">예수금</button>
       </div>
@@ -11090,9 +11396,9 @@ html[data-theme="dark"] #tab-ledger #pfHoldingMenuDialog .pf-menu-danger{color:#
     </nav>
     <section id="pfHoldingsPane" data-pf-pane="holdings">
       <button id="pfMonthJump" class="pf-month-jump" type="button" onclick="pfSetPane('month')"><span><small id="pfMonthJumpDate"></small><b id="pfMonthJumpText">이번 달 매수</b></span><span class="pf-month-mini"><b id="pfMonthJumpPct">—</b><span class="pf-month-mini-track"><i id="pfMonthJumpBar"></i></span></span><span aria-hidden="true" class="pf-jump-arrow">›</span></button>
-      <div class="pf-dash-listhead"><b>보유 종목 <span id="pfHoldingCount"></span></b><select id="pfSort" aria-label="종목 정렬" onchange="pfRenderHoldings()"><option value="value">평가액순</option><option value="gain">수익률순</option><option value="name">이름순</option></select></div>
+      <div class="pf-dash-listhead"><b>보유 종목 <span id="pfHoldingCount"></span></b></div><details class="is-fold is-filters"><summary>검색 · 정렬 · 필터 <span>⌄</span></summary><div class="is-sort"><label>정렬</label><select id="pfSort" aria-label="종목 정렬" onchange="pfRenderHoldings()"><option value="value">평가액순</option><option value="gain">수익률순</option><option value="name">이름순</option></select></div>
       <div class="pf-search"><input id="pfHoldingSearch" type="search" placeholder="종목명·티커 검색" aria-label="보유 종목 검색" oninput="pfRenderHoldings()"><button id="pfSearchClear" type="button" aria-label="검색어 지우기" onclick="pf$('pfHoldingSearch').value='';pfRenderHoldings();pf$('pfHoldingSearch').focus()" hidden>×</button></div>
-      <div id="pfPositions"></div>
+      <div class="ip-filter" role="group" aria-label="보유수량 필터"><button type="button" data-ip-filter="all" aria-pressed="true" onclick="ipFilterHoldings('all')">전체</button><button type="button" data-ip-filter="active" aria-pressed="false" onclick="ipFilterHoldings('active')">보유 중</button><button type="button" data-ip-filter="zero" aria-pressed="false" onclick="ipFilterHoldings('zero')">0주 · 기록</button></div></details><div id="pfPositions"></div>
     </section>
     <section id="pfAccountCard" class="mc-panel pf-dash-card" data-pf-pane="accounts" hidden><div class="mc-section-title"><h3>계좌별 실제 자산</h3><small>예수금 포함</small></div><div id="pfAccounts"></div><div class="pf-details pf-account-results"><div><small>누적 실현손익</small><b id="pfRealized">0원</b></div><div><small>누적 배당금</small><b id="pfDividends">0원</b></div></div><details class="pf-dash-info"><summary>예수금 계산 안내</summary><p class="mc-muted">예수금 설정 후 입금·매수·매도·배당이 자동 반영됩니다. 수수료·환율 차액이나 출금은 잔액 맞추기로 조정하세요. 원화 환산 기준이며 실현손익·배당은 별도 집계합니다.</p></details></section>
     <section id="pfAllocationCard" class="mc-panel pf-dash-card" data-pf-pane="allocation" hidden>
@@ -11122,26 +11428,70 @@ html[data-theme="dark"] #tab-ledger #pfHoldingMenuDialog .pf-menu-danger{color:#
   </div>
   <div id="pfPlan">
 
-  <div class="mc-panel mc-invest-ring-card"><details class="mc-inline-details" data-mc-assetfold="cumulativeComposition" open><summary class="mc-fold mc-fold-title">전체 투자 비중 <span>연금 제외</span></summary><div class="mc-ring-layout"><div class="mc-ring-column"><div class="mc-ring" id="mcInvestTotalBar" role="img" aria-label="누적 투자 원금 비중"></div></div><div class="mc-ring-legend" id="mcInvestHistory"></div></div><p class="mc-muted mc-ring-note" id="mcInvestTotalBasis"></p></details><div class="mc-invest-color-tools"><button type="button" class="mc-link" onclick="mcOpenSymbolColors()">종목 색상 설정 ›</button></div></div>
   <div class="mc-invest-hero mc-wallet mc-simple-overview">
     <div class="mc-invest-balance"><div class="mc-section-title" hidden><h3>월 개인 투자금</h3></div>
     <div class="mc-value" id="mcInvestTotal" hidden>0원</div>
-    <div class="mc-invest-grid"><div><small>올해 예상 납입</small><b id="mcInvestYear">0원</b></div><div><small>선택 월까지 누적 원금</small><b id="mcInvestAcc">0원</b></div></div>
-    <details class="mc-inline-details" id="mcFastInvestFold"><summary class="mc-fold mc-fold-title">＋ 투자 추가</summary>
+    <section id="isPlanQuick" class="is-plan-quick">
+  <div class="is-head"><div><small id="isPlanDate">선택 월</small><h3>이번 달 투자계획</h3></div><button type="button" class="mc-btn mc-primary" onclick="isOpenPlan()">금액 편집</button></div>
+  <b class="is-total" id="isPlanTotal">0원</b><small class="is-muted">전체 계좌 예정 납입 · DC 포함</small>
+  <section class="ic-plan-chart" aria-label="연간 투자계획 차트">
+    <div class="ic-chart-head"><b id="icChartTitle">올해 누적 납입계획</b><select id="icChartAccount" aria-label="차트 계좌 선택" onchange="icRenderPlanChart()"><option value="all">전체 계좌</option><option value="invest">개인투자</option><option value="sav">개인연금</option><option value="irp">IRP</option><option value="dc">퇴직연금 DC</option></select></div>
+    <div class="ic-chart-modes" role="group" aria-label="계획 차트 유형"><button type="button" data-ic-mode="cumulative" aria-pressed="true" onclick="icSetMode('cumulative')">누적 납입</button><button type="button" data-ic-mode="monthly" aria-pressed="false" onclick="icSetMode('monthly')">월별 납입</button></div>
+    <div class="ic-chart-values"><div><small id="icSelectedLabel">선택 월까지 예정</small><b id="icSelectedValue">0원</b></div><div><small>연간 납입계획</small><b id="icAnnualValue">0원</b></div></div>
+    <div class="ic-chart-plot"><div class="ic-chart-axis" aria-hidden="true"><span id="icAxisHigh">0</span><span id="icAxisMid">0</span><span>0</span></div><div id="icChartBars" role="group" aria-label="월 선택"></div></div>
+    <div class="ic-chart-caption"><span id="icChartNote">예정 납입금 · 수익 제외</span><span>막대를 눌러 월 선택</span></div>
+  </section>
+  <details class="is-fold ic-plan-list" open><summary>계좌·종목별 계획 <span>⌄</span></summary><div id="isPlanRows" class="is-plan-rows"></div></details>
+  <div class="is-two-actions"><button type="button" class="mc-btn" onclick="isOpenPlan(true)">＋ 종목 추가</button><button type="button" class="mc-btn" onclick="isPensionSettings()">연금 납입 설정 ›</button></div>
+</section>
+<details class="is-fold"><summary>개인투자 여력 · 매수 진행 <span id="isQuickRemaining"></span></summary>
+<div class="ip-monthly">
+      <div class="ip-top"><strong id="ipPlanMonth">월 투자 집행</strong><span class="ip-compare" id="ipPlanCompare"></span></div>
+      <div class="ip-progress-values"><div><small>개인투자 계획</small><b id="ipPlanAmount">0원</b></div><div><small>계획 연동 매수</small><b id="ipBoughtAmount">0원</b></div></div>
+      <div class="ip-progress-track"><i id="ipPlanBar"></i></div>
+      <div class="ip-progress-footer"><b id="ipProgressNote">계획 없음</b><button class="ip-link" type="button" onclick="ipGoActualProgress()">실제 매수 확인 ›</button></div>
+      <p class="ip-note">선택 월 개인투자 계획 종목의 매수 기록만 집계</p>
+    </div>
+    <div class="ia-budget">
+      <div class="ia-head"><b>이번 달 투자 여력</b><small id="iaBudgetBasis">예상 현금흐름</small></div>
+      <div class="ia-budget-main"><div><small>개인투자 배정 가능액</small><b id="iaBudgetCap">—</b></div><div><small id="iaBudgetRemainLabel">추가 배정 가능</small><b id="iaBudgetRemain">—</b></div></div>
+      <div class="ia-budget-track"><i id="iaBudgetBar"></i></div>
+      <details class="ia-budget-detail"><summary>계산 내역 <span>⌄</span></summary><div id="iaBudgetDetail"></div></details>
+      <p class="ia-note" id="iaBudgetNote"></p>
+    </div>
+    <div class="ia-progress">
+      <details><summary><b>종목·연금별 매수 진행</b><small id="iaProgressCount"></small><span>⌄</span></summary>
+      <div id="iaProgressList"></div><p class="ia-note">실제 매수 기록만 집계 · 동일 종목 이름은 그룹 합산 · 입금·최초 보유·보유정보 갱신 제외</p></details>
+    </div>
+    </details>
+    <div class="mc-invest-grid"><div><small>올해 개인투자 예정</small><b id="mcInvestYear">0원</b></div><div><small>선택 월까지 누적 원금</small><b id="mcInvestAcc">0원</b></div></div>
+    <details class="ip-yearfold"><summary><span id="ipYearLabel">개인투자 연간 납입 상세</span><small>월 선택 · ⌄</small></summary>
+      <div id="ipYearChart" class="ip-year-chart" role="group" aria-label="월별 개인투자 계획"></div>
+      <div class="ip-year-readout"><span id="ipYearSelected"></span><b id="ipYearAmount"></b></div>
+      <button type="button" class="ia-edit-year" onclick="iaOpenYear()">종목별 연간 빠른 설정 <span aria-hidden="true">›</span></button>
+    </details>
+    
+    <details class="mc-inline-details" id="mcFastInvestFold"><summary class="mc-fold mc-fold-title">반복 일정 등록</summary>
 <form class="mc-fast-entry" id="mcFastInvest" onsubmit="mcFastAdd(event,'invest')">
       <div class="mc-section-title"><h3>투자 바로 추가</h3><button class="mc-link" type="button" onclick="mcOpenItem('invest')">상세 입력 ›</button></div>
       <div class="mc-fast-fields"><label>종목명<input id="mcFastInvestName" maxlength="60" placeholder="예: S&P500" required></label><label>금액 (원)<input id="mcFastInvestAmount" type="number" min="1" max="999999999999" step="1" inputmode="numeric" placeholder="0" required></label></div>
+      <div class="ip-quick-amounts" aria-label="금액 빠른 입력"><button type="button" onclick="ipAddAmount(100000)">＋10만</button><button type="button" onclick="ipAddAmount(500000)">＋50만</button><button type="button" onclick="ipAddAmount(1000000)">＋100만</button><button type="button" onclick="ipAddAmount(0)">초기화</button></div>
+      <div class="ip-add-preview"><span>추가 후 월 투자계획 합계</span><b id="ipAddPreview">0원</b></div>
       <div class="mc-fast-footer"><div class="mc-fast-options"><label class="mc-fast-once"><input id="mcFastInvestOnce" type="checkbox">이번 달만</label><label id="mcFastInvestGroupRow" class="mc-fast-group" hidden><select id="mcFastInvestGroup" aria-label="그룹 (선택)"></select></label></div><button type="submit" class="mc-btn mc-primary">＋ 추가</button></div>
       <p class="mc-muted mc-fast-note" id="mcFastInvestNote">이번 달부터 매달 자동 적용</p>
     </form>
     </details></div>
     <details class="mc-more-tools" ontoggle="mcCloseTools(this,'invest')"><summary>더 많은 기능</summary>
       <div class="mc-actions mc-tools mc-tools-three"><button type="button" class="mc-btn" onclick="mcOpenCompare('invest')">지난달과 비교</button><button type="button" class="mc-btn" onclick="mcForecastOpen()">수익률 설정</button><button type="button" class="mc-btn" onclick="mcOpenAllocate()">비중 배분</button><button type="button" class="mc-btn" onclick="mcOpenBatch('invest')">금액 한꺼번에 수정</button><button type="button" class="mc-btn" onclick="mcOpenCopy('invest')">지난달 항목 가져오기</button><button type="button" class="mc-btn" onclick="mcOpenCopy('invest',true)">지난해 항목 가져오기</button><button type="button" class="mc-btn" onclick="mcToggleAll('invest')">그룹 접기/펼치기</button></div>
-      <input id="mcInvestSearch" type="search" placeholder="투자 종목 이름 검색" aria-label="투자 종목 검색" oninput="mcRenderLists()">
+
     </details>
   </div>
+  <details class="mc-panel is-fold is-management"><summary>종목·그룹 상세 관리 <span>⌄</span></summary>
   <div class="mc-list-caption mc-group-list-caption mc-invest-list-caption"><b>등록된 투자 종목</b><div class="mc-invest-caption-actions"><button type="button" class="mc-btn mc-group-create" onclick="mcCopyYearGroups('invest')">작년 불러오기</button><button type="button" class="mc-btn mc-group-create" onclick="mcOpenSimpleGroups('invest')">투자 그룹 관리</button></div></div>
+  <div class="ip-search"><input id="mcInvestSearch" type="search" placeholder="종목명 · 그룹 검색" aria-label="투자 종목 검색" oninput="mcRenderLists()"><button type="button" class="mc-btn" onclick="mc$('mcInvestSearch').value='';mcRenderLists();mc$('mcInvestSearch').focus()">초기화</button></div>
   <div id="mcInvestList"></div><div id="mcInvestSkipped"></div>
+</details>
+  <div class="mc-panel mc-invest-ring-card"><details class="mc-inline-details" data-mc-assetfold="cumulativeComposition"><summary class="mc-fold mc-fold-title">전체 투자 비중 <span>연금 제외</span></summary><div class="mc-ring-layout"><div class="mc-ring-column"><div class="mc-ring" id="mcInvestTotalBar" role="img" aria-label="누적 투자 원금 비중"></div></div><div class="mc-ring-legend" id="mcInvestHistory"></div></div><p class="mc-muted mc-ring-note" id="mcInvestTotalBasis"></p><div class="mc-invest-color-tools"><button type="button" class="mc-link" onclick="mcOpenSymbolColors()">종목 색상 설정 ›</button></div></details></div>
   <details class="mc-panel mc-inline-details" id="mcForecastDetailsFold">
     <summary class="mc-fold mc-fold-title">개인 투자 · 연금 전망 보기</summary>
   <div class="mc-panel mc-forecast-panel" id="mcForecastCard">
@@ -11174,14 +11524,39 @@ html[data-theme="dark"] #tab-ledger #pfHoldingMenuDialog .pf-menu-danger{color:#
   </details>
   </div>
 </section>
+<dialog id="isMonthlyDialog" class="mc-dialog is-month-dialog" aria-labelledby="isMonthTitle">
+<form onsubmit="isSavePlan(event)">
+  <div class="mc-section-title"><h3 id="isMonthTitle">월별 투자금 편집</h3><button type="button" class="mc-close" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></div>
+  <div class="is-editor-top"><label>편집할 월<select id="isMonthSelect" onchange="isChangeMonth()"></select></label><div><small>개인투자 합계</small><b id="isMonthTotal">0원</b></div></div>
+  <div id="isEditorRows" class="is-editor-rows"></div>
+  <button type="button" class="mc-btn is-add-row" onclick="isAddRow()">＋ 종목 추가</button>
+  <div class="is-two-actions"><button type="button" class="mc-btn" onclick="isCopyPrev()">전월 계획 복사</button><button type="button" class="mc-btn" onclick="isCopyRest()">연말까지 동일 적용</button></div>
+  <p class="is-muted" id="isEditorNote">0원 입력 시 해당 월 계획만 제외됩니다. 실제 보유종목은 변경되지 않습니다.</p>
+  <div class="is-editor-total"><span>연간 개인투자 계획</span><b id="isEditorYearTotal">0원</b></div>
+  <div class="mc-actions"><button type="button" class="mc-btn" onclick="this.closest('dialog').close()">취소</button><button type="submit" class="mc-btn mc-primary">변경 저장</button></div>
+</form>
+</dialog>
+<dialog id="iaYearDialog" class="mc-dialog" aria-labelledby="iaYearTitle">
+  <form onsubmit="iaSaveYear(event)">
+    <div class="mc-section-title"><h3 id="iaYearTitle">연간 투자일정 편집</h3><button type="button" class="mc-close" aria-label="닫기" onclick="this.closest('dialog').close()">×</button></div>
+    <label>투자 종목<select id="iaYearSymbol" onchange="iaSelectSymbol()"></select></label>
+    <div id="iaNewSymbolFields" hidden><label>새 종목명<input id="iaNewName" maxlength="60" placeholder="예: QLD"></label><label>그룹<select id="iaNewGroup"></select></label></div>
+    <div class="ia-dialog-total"><div><small>기존 연간 계획</small><b id="iaPriorTotal">0원</b></div><div><small>변경 후 연간 계획</small><b id="iaDraftTotal">0원</b></div></div>
+    <label>빠른 설정 금액 (원)<input id="iaPresetAmount" type="number" inputmode="numeric" min="0" max="999999999999" step="1" placeholder="월 투자금"></label>
+    <div class="ia-presets"><button type="button" onclick="iaPreset('all')">12개월 동일</button><button type="button" onclick="iaPreset('first')">1~6월 집중</button><button type="button" onclick="iaPreset('last')">7~12월 집중</button><button type="button" onclick="iaPreset('restore')">기존 값 복원</button></div>
+    <div id="iaMonthGrid" class="ia-month-grid"></div>
+    <p class="ia-note" id="iaEditNote">0원은 해당 월 투자하지 않음. 선택한 연도의 변경한 달만 저장됩니다.</p>
+    <div class="mc-actions"><button type="button" class="mc-btn" onclick="this.closest('dialog').close()">취소</button><button type="submit" class="mc-btn mc-primary">변경 저장</button></div>
+  </form>
+</dialog>
 <dialog id="pfHoldingMenuDialog" class="mc-dialog" aria-labelledby="pfHoldingMenuTitle">
   <div class="mc-section-title"><h3 id="pfHoldingMenuTitle">종목 관리</h3><button type="button" class="mc-close" aria-label="닫기" onclick="this.closest('dialog').close()">×</button></div>
   <div class="pf-menu-list">
-    <button type="button" class="pf-menu-item" onclick="pfHoldingMenuAction('edit')"><span>종목 수정</span><span aria-hidden="true">›</span></button>
+    <button type="button" class="pf-menu-item" onclick="pfHoldingMenuAction('sell')"><span>매도 기록</span><span>›</span></button><button type="button" class="pf-menu-item" onclick="pfHoldingMenuAction('dividend')"><span>배당금 기록</span><span>›</span></button><button type="button" class="pf-menu-item" onclick="pfHoldingMenuAction('edit')"><span>종목 수정</span><span aria-hidden="true">›</span></button>
     <button type="button" class="pf-menu-item" onclick="pfHoldingMenuAction('snapshot')"><span>총 보유수량 · 평단가 갱신</span><span aria-hidden="true">›</span></button>
     <button type="button" class="pf-menu-item" onclick="pfHoldingMenuAction('price')"><span>현재가 직접 입력</span><span aria-hidden="true">›</span></button>
     <button type="button" class="pf-menu-item pf-menu-danger" onclick="pfHoldingMenuAction('delete')"><span>종목 삭제</span><span aria-hidden="true">›</span></button>
-    <p class="pf-menu-note">잘못 등록한 종목을 지울 때만 사용하세요. 실제 주식을 팔았다면 종목 카드의 매도를 이용하세요.</p>
+    <p class="pf-menu-note">잘못 등록한 종목을 지울 때만 사용하세요. 실제 주식을 팔았다면 위 매도 기록을 이용하세요.</p>
   </div>
 </dialog>
 <dialog id="pfPositionDialog" class="mc-dialog">
@@ -11240,6 +11615,22 @@ html[data-theme="dark"] #tab-ledger #pfHoldingMenuDialog .pf-menu-danger{color:#
   <p class="mc-muted">실제 계좌에 추가된 입금액만 입력하세요. 가계부 계획에서 다시 차감하지 않습니다.</p><p id="pfDepositCashNote" class="mc-muted"></p>
   <div class="mc-actions"><button type="button" class="mc-btn" onclick="this.closest('dialog').close()">취소</button><button type="submit" class="mc-btn mc-primary">저장</button></div>
  </form>
+</dialog>
+<dialog id="ptWithdrawDialog" class="mc-dialog" aria-labelledby="ptWithdrawTitle">
+  <form onsubmit="ptSaveWithdraw(event)">
+    <div class="mc-section-title"><h3 id="ptWithdrawTitle">출금 기록</h3><button type="button" class="mc-close" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></div>
+    <label>출금 계좌<select id="ptWithdrawAccount" onchange="ptWithdrawHint()"></select></label>
+    <label>출금일<input type="date" id="ptWithdrawDate" required onchange="ptWithdrawHint()"></label>
+    <label>출금액 (원)<input type="number" id="ptWithdrawAmount" min="1" max="999999999999" step="any" required inputmode="decimal"></label>
+    <label class="pf-check"><input type="checkbox" id="ptWithdrawHistorical" onchange="ptWithdrawHint()"> 이미 잔액에 반영됨 · 기록만 저장</label>
+    <p class="mc-muted" id="ptWithdrawNote"></p>
+    <p class="mc-muted">주식 매도와 계좌 밖으로 현금을 인출하는 출금은 다릅니다. 매도대금은 예수금에 남아 있으므로 출금으로 기록하지 마세요.</p>
+    <div class="mc-actions"><button type="button" class="mc-btn" onclick="this.closest('dialog').close()">취소</button><button type="submit" class="mc-btn mc-primary">저장</button></div>
+  </form>
+</dialog>
+<dialog id="ptFlowDialog" class="mc-dialog" aria-labelledby="ptFlowTitle">
+  <div class="mc-section-title"><h3 id="ptFlowTitle">입출금 기록</h3><button type="button" class="mc-close" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></div>
+  <p class="mc-muted">전체 기간 · 선택 계좌 기준. 입금은 기존 월 관리에서도 삭제할 수 있습니다.</p><div id="ptFlowList"></div>
 </dialog>
 <dialog id="pfCashDialog" class="mc-dialog">
  <form onsubmit="pfSaveCash(event)">
@@ -21394,6 +21785,262 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     pfMode('plan',false);mcPage('invest');mc$('mcForecastDetailsFold').open=true;const card=mc$('mcForecastCard');requestAnimationFrame(()=>card.scrollIntoView({block:'start',behavior:'auto'}));
   }
 
+  function ipAnimate(el,kind='enter'){
+    if(!el||!el.getClientRects().length||matchMedia('(prefers-reduced-motion: reduce)').matches||typeof el.animate!=='function')return;
+    const frames=kind==='chart'?[{opacity:.78,transform:'scale(.975)'},{opacity:1,transform:'scale(1)'}]:[{opacity:.72,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}];
+    el.animate(frames,{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'});
+  }
+  function ipPersonalPlan(y,m){
+    return getActiveFixedExpensesForMonth(y,m).filter(mcIsInvest).reduce((sum,e)=>sum+Math.max(0,Number(e.amount)||0),0);
+  }
+  function ipAddAmount(n){
+    const el=mc$('mcFastInvestAmount');
+    el.value=n?String(Math.min(999999999999,Math.max(0,Math.floor(Number(el.value)||0))+n)):'';
+    ipUpdateAddPreview();
+  }
+  function ipUpdateAddPreview(){
+    const amount=Math.max(0,Number(mc$('mcFastInvestAmount').value)||0);
+    mc$('ipAddPreview').textContent=mcWon(ipPersonalPlan(currentYear,currentMonth)+amount);
+  }
+  function ipGoActualProgress(){pfScopeKey='';pfMode('actual');pfSetPane('month');requestAnimationFrame(()=>pf$('pfMonthBought').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}))}
+  function ipChooseMonth(month){
+    if(!Number.isInteger(month)||month<0||month>11||month===currentMonth)return;
+    changeMonthFromSelect(month);
+    requestAnimationFrame(()=>mc$('ipYearChart').querySelector('[aria-pressed=true]')?.focus({preventScroll:true}));
+  }
+  let iaYearState=null;
+  // Compact planning view and multi-symbol, multi-month draft editor.
+  var isDraft=null;
+  function isPensionSettings(){
+    mcPage('assets');mc$('mcPensionSettingsFold').open=true;mc$('mcPensionFold').open=true;mc$('mcPensionSettingsFold').scrollIntoView({block:'start'});
+  }
+  var icMode='cumulative';
+  function icPlanSeries(year,account){
+    let total=0;
+    return Array.from({length:12},(_,m)=>{
+      const p=pfPlanDepositTotals(year,m), raw=account==='all'?[...p.values()].reduce((a,n)=>a+Number(n||0),0):Number(p.get(account)||0);
+      const monthly=Number.isFinite(raw)?Math.max(0,raw):0;total+=monthly;
+      return {month:m,monthly,cumulative:total};
+    });
+  }
+  function icAxis(n){
+    if(n>=1e8)return Number((n/1e8).toFixed(1))+'억';
+    if(n>=1e4)return Number((n/1e4).toFixed(1))+'만';
+    return String(Math.round(n));
+  }
+  function icSetMode(mode){if(!['cumulative','monthly'].includes(mode))return;icMode=mode;icRenderPlanChart()}
+  function icSelectMonth(m){
+    if(!Number.isInteger(m)||m<0||m>11||m===currentMonth)return;
+    changeMonthFromSelect(m);
+    requestAnimationFrame(()=>mc$('icChartBars').querySelector('[aria-pressed=true]')?.focus({preventScroll:true}));
+  }
+  function icRenderPlanChart(){
+    const chart=mc$('icChartBars');if(!chart)return;
+    const mode=icMode||'cumulative',account=mc$('icChartAccount').value||'all',rows=icPlanSeries(currentYear,account),sel=rows[currentMonth]||rows[0],total=rows[11].cumulative;
+    const mx=Math.max(0,...rows.map(r=>r[mode])),unit=mx>0?Math.pow(10,Math.floor(Math.log10(mx))):1,ceiling=mx>0?Math.ceil(mx/unit*2)/2*unit:1;
+    mc$('icChartTitle').textContent=currentYear+'년 '+(mode==='cumulative'?'누적 납입계획':'월별 납입계획');
+    mc$('icSelectedLabel').textContent=(sel.month+1)+'월'+(mode==='cumulative'?'까지 예정':' 예정');
+    mc$('icSelectedValue').textContent=mcWon(sel[mode]);mc$('icAnnualValue').textContent=mcWon(total);
+    mc$('icAxisHigh').textContent=icAxis(mx?ceiling:0);mc$('icAxisMid').textContent=icAxis(mx?ceiling/2:0);
+    document.querySelectorAll('[data-ic-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.icMode===mode)));
+    if(chart.children.length!==12){
+      chart.replaceChildren(...rows.map(r=>{const b=document.createElement('button');b.type='button';b.className='ic-bar-btn';const plot=document.createElement('span'),bar=document.createElement('i'),label=document.createElement('span');plot.className='ic-bar-track';bar.className='ic-bar';label.className='ic-bar-label';label.textContent=(r.month+1);plot.append(bar);b.append(plot,label);b.addEventListener('click',()=>icSelectMonth(r.month));return b}));
+    }
+    rows.forEach(r=>{
+      const b=chart.children[r.month],value=r[mode];b.setAttribute('aria-pressed',String(r.month===currentMonth));b.dataset.future=String(r.month>currentMonth);
+      b.setAttribute('aria-label',(r.month+1)+'월 '+(mode==='cumulative'?'누적':'월별')+' 납입계획 '+mcWon(value));b.title=b.getAttribute('aria-label');
+      b.querySelector('.ic-bar').style.height=(value>0?Math.max(1,value/ceiling*100):0)+'%';
+    });
+    mc$('icChartNote').textContent=total>0?'계획 원금 · 수익·실제 납입 제외':'설정된 납입계획 없음';
+  }
+  function isRenderPlan(){
+    const y=currentYear,m=currentMonth,plans=pfPlanDepositTotals(y,m),sum=[...plans.values()].reduce((a,b)=>a+b,0);
+    mc$('isPlanDate').textContent=y+'년 '+(m+1)+'월';
+    mc$('isPlanTotal').textContent=mcWon(sum);
+    const all=mcInvestBuckets(getActiveFixedExpensesForMonth(y,m).filter(mcIsInvest),y).map(o=>({name:o.name,group:getExpenseGroupForYear(o,y),amount:o.amount})).filter(o=>o.amount>0);
+    const personal=all.length?all.map(o=>'<div class="is-plan-row"><span><b>'+mcEsc(o.name)+'</b>'+(o.group==='미분류'?'':'<small>'+mcEsc(o.group)+'</small>')+'</span><b>'+mcWon(o.amount)+'</b></div>').join(''):'<div class="is-plan-row is-muted">개인투자 계획 없음</div>';
+    mc$('isPlanRows').innerHTML='<div class="is-plan-category">개인투자 <b>'+mcWon(plans.get('invest')||0)+'</b></div>'+personal+'<div class="is-plan-category">연금 납입 <b>'+mcWon(['sav','irp','dc'].reduce((a,k)=>a+(plans.get(k)||0),0))+'</b></div>'+[['sav','개인연금'],['irp','IRP'],['dc','퇴직연금 DC']].map(([k,label])=>'<div class="is-plan-row"><span>'+label+'</span><b>'+mcWon(plans.get(k)||0)+'</b></div>').join('');
+    mc$('isQuickRemaining').textContent=mc$('iaBudgetRemainLabel').textContent+' '+mc$('iaBudgetRemain').textContent+' · ⌄';icRenderPlanChart();
+  }
+  function isOpenPlan(add=false){
+    const year=currentYear,month=currentMonth;
+    const rows=iaYearOptions(year).map(o=>{const original=Array.from({length:12},(_,m)=>mcPositionMonthAmount(o.group,o.name,year,m));return {...o,original,vals:[...original],fresh:false}});
+    isDraft={year,month,rows};
+    mc$('isMonthTitle').textContent=year+'년 투자금 편집';
+    mc$('isMonthSelect').replaceChildren(...Array.from({length:12},(_,m)=>new Option((m+1)+'월',String(m))));
+    mc$('isMonthSelect').value=String(month);
+    if(add||!rows.length)isAddRow(false);else isDrawEditor();
+    mc$('isMonthlyDialog').showModal();
+  }
+  function isAddRow(focus=true){
+    if(!isDraft)return;
+    isDraft.rows.push({name:'',group:'미분류',original:Array(12).fill(0),vals:Array(12).fill(0),fresh:true});
+    isDrawEditor();
+    if(focus)[...mc$('isEditorRows').querySelectorAll('.is-new-name')].at(-1)?.focus();
+  }
+  function isDrawEditor(){
+    const d=isDraft;if(!d)return;
+    const groups=['미분류',...new Set(mcSectionGroupNames('invest').filter(g=>g!=='미분류'))];
+    mc$('isEditorRows').innerHTML=d.rows.map((r,i)=>'<div class="is-editor-row" data-is-index="'+i+'">'+(r.fresh?'<div class="is-new-fields"><input class="is-new-name" maxlength="60" aria-label="새 종목명" placeholder="종목명" value="'+mcEsc(r.name)+'" oninput="isSetName('+i+',this.value)"><select aria-label="그룹" onchange="isSetGroup('+i+',this.value)">'+groups.map(g=>'<option value="'+mcEsc(g)+'" '+(r.group===g?'selected':'')+'>'+mcEsc(g==='미분류'?'그룹 없음':g)+'</option>').join('')+'</select><button type="button" class="mc-link" aria-label="새 종목 제거" onclick="isRemoveRow('+i+')">×</button></div>':'<span><b>'+mcEsc(r.name)+'</b><small>'+mcEsc(r.group==='미분류'?'개인투자':r.group)+'</small></span>')+'<label class="is-input-wrap"><input type="number" inputmode="numeric" min="0" max="999999999999" step="1" aria-label="'+mcEsc(r.name||'새 종목')+' '+(d.month+1)+'월 금액" value="'+(Number.isFinite(r.vals[d.month])?r.vals[d.month]:'')+'" oninput="isSetValue('+i+',this.value)"><span>원</span></label></div>').join('');
+    isPreview();
+  }
+  function isSetName(i,v){isDraft.rows[i].name=v}
+  function isSetGroup(i,v){isDraft.rows[i].group=v}
+  function isSetValue(i,v){isDraft.rows[i].vals[isDraft.month]=v.trim()===''?NaN:Number(v);isPreview()}
+  function isRemoveRow(i){isDraft.rows.splice(i,1);isDrawEditor()}
+  function isChangeMonth(){isDraft.month=Number(mc$('isMonthSelect').value);isDrawEditor()}
+  function isPreview(){
+    const d=isDraft;if(!d)return;
+    const month=d.rows.reduce((a,r)=>a+r.vals[d.month],0),year=d.rows.reduce((a,r)=>a+r.vals.reduce((b,n)=>b+n,0),0),changes=d.rows.reduce((a,r)=>a+r.vals.filter((n,i)=>n!==r.original[i]).length,0);
+    mc$('isMonthTotal').textContent=Number.isFinite(month)?mcWon(month):'금액 확인';
+    mc$('isEditorYearTotal').textContent=Number.isFinite(year)?mcWon(year):'금액 확인';
+    mc$('isEditorNote').textContent=(changes?changes+'개 월별 항목 변경 예정 · ':'')+'0원은 해당 월 계획만 제외. 실제 보유·매수 기록은 유지됩니다.';
+  }
+  function isCopyPrev(){
+    const d=isDraft,m=d.month;if(!confirm((m+1)+'월 계획을 전월 금액으로 바꿀까요?'))return;
+    if(m===0){
+      const known=new Set(d.rows.map(r=>JSON.stringify([r.group,r.name.trim()])));
+      for(const o of mcInvestBuckets(getActiveFixedExpensesForMonth(d.year-1,11).filter(mcIsInvest),d.year-1)){const group=getExpenseGroupForYear(o,d.year-1);if(!['미분류',...mcSectionGroupNames('invest')].includes(group)){showToast('지난해에만 있는 그룹은 상세 관리에서 가져와 주세요.');continue}if(!known.has(JSON.stringify([group,o.name]))&&o.amount>0)d.rows.push({name:o.name,group,original:Array(12).fill(0),vals:Array(12).fill(0),fresh:false})}
+    }
+    for(const r of d.rows)r.vals[m]=m>0?r.vals[m-1]:mcPositionMonthAmount(r.group,r.name.trim(),d.year-1,11);
+    isDrawEditor();
+  }
+  function isCopyRest(){
+    const d=isDraft;if(!d.rows.every(r=>Number.isSafeInteger(r.vals[d.month])&&r.vals[d.month]>=0&&r.vals[d.month]<=999999999999)){showToast('금액을 확인해 주세요.');return}
+    if(!confirm((d.month+1)+'월의 모든 종목 금액을 올해 12월까지 동일하게 적용할까요? 이후 연도는 유지됩니다.'))return;
+    for(const r of d.rows)for(let m=d.month+1;m<12;m++)r.vals[m]=r.vals[d.month];
+    isDrawEditor();
+  }
+  function isSavePlan(e){
+    e.preventDefault();const d=isDraft;if(!d||d.year!==currentYear){showToast('연도가 변경됐어요. 다시 열어 주세요.');return}
+    const rows=d.rows.filter(r=>!r.fresh||r.name.trim()||r.vals.some(n=>n!==0)),keys=new Set(),groups=['미분류',...mcSectionGroupNames('invest')];
+    for(const r of rows){
+      r.name=r.name.trim();const key=JSON.stringify([r.group,r.name]);
+      if(!mcValidName(r.name)||!groups.includes(r.group)||keys.has(key)||!iaValidMonths(r.vals)){showToast('종목명·그룹·금액을 확인해 주세요. 같은 그룹의 동일 종목은 하나만 입력하세요.');return}keys.add(key);
+      if(r.original.some((n,m)=>n!==mcPositionMonthAmount(r.group,r.name,d.year,m))){showToast('기존 계획이 변경됐어요. 다시 열어 주세요.');return}
+    }
+    const changes=rows.flatMap(r=>r.vals.map((n,m)=>({r,n,m})).filter(x=>x.n!==r.original[x.m]));
+    if(!changes.length){mc$('isMonthlyDialog').close();return}
+    if(!confirm(d.year+'년 '+changes.length+'개 월별 계획을 저장할까요? 실제 투자와 다른 연도는 유지됩니다.'))return;
+    const ledger=ensureLedgerState(),before=mcBegin(),ids=new Set(ledger.fixedExpenses.map(x=>String(x.id))),nextId=()=>{let id=mcNewId();while(ids.has(String(id)))id++;ids.add(String(id));return id};
+    let items=ledger.fixedExpenses.slice();
+    for(const {r,n,m} of changes){const ym=getYmKey(d.year,m);items=items.flatMap(item=>mcPositionMatches(item,r.group,r.name,d.year)&&isExpenseActiveInMonth(item,ym)?mcCutInvestRange(item,ym,ym,nextId):[item]);if(n>0)items.push({id:nextId(),name:r.name,type:'INVEST',group:r.group,amount:n,scope:'ONLY_THIS_MONTH',startYm:ym,endYm:null,yearlyGroups:{[String(d.year)]:r.group},excludedMonths:[]})}
+    ledger.fixedExpenses=items;
+    for(const r of new Set(changes.map(x=>x.r)))mcRememberInvestSymbol(r.group,r.name,r.vals.findLast(n=>n>0)||0,d.year);
+    mc$('isMonthlyDialog').close();isDraft=null;mcCommit(before,'투자계획을 저장했어요.');
+  }
+  function iaYearOptions(year){
+    const map=new Map(),add=(g,n)=>{n=String(n||'').trim();if(n)map.set(JSON.stringify([g,n]),{group:g,name:n})};
+    for(let m=0;m<12;m++)for(const e of getActiveFixedExpensesForMonth(year,m))if(mcIsInvest(e))add(getExpenseGroupForYear(e,year),e.name);
+    for(const g of mcSectionGroupNames('invest'))for(const c of mcInvestCatalog(g,year))add(g,c.name);
+    return [...map.values()].sort((a,b)=>a.group.localeCompare(b.group,'ko')||a.name.localeCompare(b.name,'ko'));
+  }
+  function iaOpenYear(){
+    const year=currentYear,options=iaYearOptions(year),sel=mc$('iaYearSymbol');
+    iaYearState={year,options,original:null,token:null};
+    mc$('iaYearTitle').textContent=year+'년 연간 투자일정 편집';
+    sel.replaceChildren(...options.map((x,i)=>new Option(x.name+(x.group==='미분류'?'':' · '+x.group),String(i))),new Option('＋ 새 종목 등록','new'));
+    sel.value=options.length?'0':'new';
+    mc$('iaNewGroup').replaceChildren(...['미분류',...mcSectionGroupNames('invest')].map(g=>new Option(g==='미분류'?'그룹 없음':g,g)));
+    mc$('iaNewName').value='';iaSelectSymbol(true);mc$('iaYearDialog').showModal();
+  }
+  function iaReadMonths(){
+    return [...mc$('iaMonthGrid').querySelectorAll('input')].map(el=>el.value.trim()===''?NaN:Number(el.value));
+  }
+  function iaValidMonths(a){return a.length===12&&a.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=999999999999)}
+  function iaSelectSymbol(force=false){
+    const s=iaYearState;if(!s)return;
+    const token=mc$('iaYearSymbol').value;
+    if(!force&&s.original){const draft=iaReadMonths();if(draft.some((v,i)=>v!==s.original[i])&&!confirm('저장하지 않은 월별 변경을 취소하고 다른 종목을 선택할까요?')){mc$('iaYearSymbol').value=s.token;return}}
+    s.token=token;const opt=token==='new'?null:s.options[Number(token)];
+    mc$('iaNewSymbolFields').hidden=!!opt;mc$('iaNewName').required=!opt;
+    s.original=opt?Array.from({length:12},(_,m)=>mcPositionMonthAmount(opt.group,opt.name,s.year,m)):Array(12).fill(0);
+    mc$('iaPresetAmount').value=String(s.original[currentMonth]||s.original.find(n=>n>0)||'');
+    mc$('iaMonthGrid').innerHTML=s.original.map((v,i)=>'<label class="ia-month-cell" data-changed="false"><b>'+(i+1)+'월</b><input type="number" inputmode="numeric" min="0" max="999999999999" step="1" required value="'+v+'" aria-label="'+(i+1)+'월 투자금 (원)" oninput="iaPreviewYear()"><small>원 · 기존 '+mcWon(v)+'</small></label>').join('');
+    iaPreviewYear();
+  }
+  function iaPreviewYear(){
+    const s=iaYearState;if(!s?.original)return;
+    const vals=iaReadMonths(),valid=iaValidMonths(vals),sum=xs=>xs.reduce((a,b)=>a+b,0);
+    mc$('iaPriorTotal').textContent=mcWon(sum(s.original));mc$('iaDraftTotal').textContent=valid?mcWon(sum(vals)):'금액 확인';
+    mc$('iaMonthGrid').querySelectorAll('.ia-month-cell').forEach((el,i)=>el.dataset.changed=String(vals[i]!==s.original[i]));
+    const changed=vals.filter((v,i)=>v!==s.original[i]).length;
+    mc$('iaEditNote').textContent=valid?(changed?changed+'개월 변경 예정 · ':'')+'0원은 그 달 투자하지 않음. 다른 달·연도와 실제 거래 기록은 유지됩니다.':'각 월에 0원 이상의 정수 금액을 입력해 주세요.';
+  }
+  function iaPreset(kind){
+    const s=iaYearState;if(!s)return;
+    const raw=mc$('iaPresetAmount').value.trim(),n=Number(raw);
+    if(kind!=='restore'&&(!raw||!Number.isSafeInteger(n)||n<0||n>999999999999)){showToast('빠른 설정 금액을 입력해 주세요.');return}
+    mc$('iaMonthGrid').querySelectorAll('input').forEach((el,m)=>el.value=String(kind==='restore'?s.original[m]:kind==='all'||(kind==='first'&&m<6)||(kind==='last'&&m>=6)?n:0));iaPreviewYear();
+  }
+  function iaSaveYear(e){
+    e.preventDefault();const s=iaYearState,vals=iaReadMonths();if(!s||s.year!==currentYear||!iaValidMonths(vals)){showToast('연도와 금액을 확인해 주세요.');return}
+    const opt=s.token==='new'?{name:mc$('iaNewName').value.trim(),group:mc$('iaNewGroup').value}:s.options[Number(s.token)];
+    if(!opt||!mcValidName(opt.name)||!['미분류',...mcSectionGroupNames('invest')].includes(opt.group)){showToast('종목명과 그룹을 확인해 주세요.');return}
+    if(s.token==='new'&&s.options.some(x=>x.name===opt.name&&x.group===opt.group)){showToast('이미 등록된 종목이에요. 목록에서 선택해 주세요.');return}
+    const current=Array.from({length:12},(_,m)=>mcPositionMonthAmount(opt.group,opt.name,s.year,m));
+    if(current.some((n,i)=>n!==s.original[i])){showToast('계획이 변경됐어요. 편집창을 다시 열어주세요.');return}
+    const changed=vals.map((n,i)=>n===current[i]?-1:i).filter(i=>i>=0);
+    if(!changed.length){mc$('iaYearDialog').close();return}
+    if(!confirm(s.year+'년 '+opt.name+'의 '+changed.length+'개월 투자계획을 수정할까요? 이전/이후 연도 및 실제 투자 기록은 변경하지 않습니다.'))return;
+    const ledger=ensureLedgerState(),before=mcBegin(),ids=new Set(ledger.fixedExpenses.map(x=>String(x.id)));
+    const nextId=()=>{let id=mcNewId();while(ids.has(String(id)))id++;ids.add(String(id));return id};
+    // Change only the selected months. Existing schedules outside the edited months retain their exact recurrence and exclusions.
+    let items=ledger.fixedExpenses.slice();
+    for(const m of changed){
+      const ym=getYmKey(s.year,m);
+      items=items.flatMap(item=>mcPositionMatches(item,opt.group,opt.name,s.year)&&isExpenseActiveInMonth(item,ym)?mcCutInvestRange(item,ym,ym,nextId):[item]);
+      if(vals[m]>0)items.push({id:nextId(),name:opt.name,type:'INVEST',group:opt.group,amount:vals[m],scope:'ONLY_THIS_MONTH',startYm:ym,endYm:null,yearlyGroups:{[String(s.year)]:opt.group},excludedMonths:[]});
+    }
+    ledger.fixedExpenses=items;mcRememberInvestSymbol(opt.group,opt.name,vals.findLast(n=>n>0)||0,s.year);
+    mc$('iaYearDialog').close();iaYearState=null;mcCommit(before,'연간 투자일정을 저장했어요.');
+  }
+  function iaRenderBudget(){
+    const ym=getYmKey(currentYear,currentMonth),d=mcLast?.detail?.ymKey===ym?mcLast.detail:null;
+    if(!d){mc$('iaBudgetCap').textContent='—';mc$('iaBudgetRemain').textContent='—';return}
+    const fixedTarget=d.plan.saveMode==='FIXED_TARGET',target=fixedTarget?Math.max(0,Number(d.plan.targetSave)||0):0;
+    const base=d.totalIncome-d.fixedExpenseTotal-d.monthlyPensionOutflow-d.variableSpend-target,cap=Math.max(0,base),remain=base-d.customInvestTotal;
+    mc$('iaBudgetBasis').textContent=fixedTarget?'목표저축 유지 기준':'현금저축 전환 기준';
+    mc$('iaBudgetCap').textContent=mcWon(cap);
+    mc$('iaBudgetRemainLabel').textContent=remain<0?'계획 부족액':'추가 배정 가능';
+    mc$('iaBudgetRemain').textContent=mcWon(Math.abs(remain));mc$('iaBudgetRemain').classList.toggle('ia-short',remain<0);
+    mc$('iaBudgetBar').style.width=(base>0?Math.min(100,d.customInvestTotal/base*100):d.customInvestTotal>0?100:0)+'%';mc$('iaBudgetBar').classList.toggle('ia-short',remain<0);
+    const rows=[['예상 총수입',d.totalIncome],['고정지출',-d.fixedExpenseTotal],['현금 차감 연금',-d.monthlyPensionOutflow],['생활비',-d.variableSpend],...(fixedTarget?[['목표저축',-target]]:[]),['현재 개인투자 계획',-d.customInvestTotal],['남는 금액',remain]];
+    mc$('iaBudgetDetail').innerHTML=rows.map(([name,n])=>'<div class="ia-detail-row"><span>'+name+'</span><b>'+mcWon(n)+'</b></div>').join('');
+    mc$('iaBudgetNote').textContent=(fixedTarget?'목표저축을 유지한 예상 금액입니다.':'추가 투자액만큼 예상 현금저축이 감소합니다.')+(d.plan.saveMode==='REMAIN_ALL'?' 생활비 미반영 설정.':'')+(d.monthlyPensionContrib>d.monthlyPensionOutflow?' 별도 납입 연금은 현금 차감 제외.':'')+' DC 회사부담금 제외 · 실제 예수금과 별개.';
+  }
+  function iaRenderProgress(){
+    const progress=pfMonthlyProgress(currentYear,currentMonth);
+    const personal=[...progress].filter(([k,r])=>k.startsWith('invest:')&&(r.plan>0||r.bought>0));
+    const pension=['sav','irp','dc'].map(k=>[k,progress.get(k)||{label:pfPensionNames[k],plan:0,bought:0}]);
+    const rows=[...personal,...pension],planned=rows.filter(([,r])=>r.plan>0),done=planned.filter(([,r])=>r.bought>=r.plan).length;
+    mc$('iaProgressCount').textContent=planned.length?done+'/'+planned.length+' 완료':'계획 없음';
+    mc$('iaProgressList').innerHTML=rows.map(([k,r])=>{
+      const ratio=r.plan>0?r.bought/r.plan*100:0,status=r.plan<=0?'없음':r.bought>r.plan?'초과':r.bought===r.plan?'완료':r.bought>0?'진행 중':'대기',cls=status==='완료'?'done':status==='초과'?'over':'';
+      return '<div class="ia-row"><div class="ia-row-main"><b>'+mcEsc(r.label)+'</b><span class="ia-status" data-status="'+cls+'">'+(status==='없음'?'계획 없음':status)+'</span></div><div class="ia-row-detail"><span>'+mcWon(r.bought)+' / '+mcWon(r.plan)+'</span><b>'+(r.plan>0?pfNum(ratio,1)+'%':'—')+'</b></div>'+(r.plan>0?'<div class="ia-row-track"><i class="'+(ratio>100?'ia-over':'')+'" style="width:'+Math.min(100,Math.max(0,ratio))+'%"></i></div>':'')+'</div>';
+    }).join('');
+  }
+
+  function ipRenderPlan(){
+    const month=currentMonth,year=currentYear,values=Array.from({length:12},(_,m)=>ipPersonalPlan(year,m)),plan=values[month];
+    const prev=month?values[month-1]:ipPersonalPlan(year-1,11),diff=plan-prev;
+    // Only buys matched to a named personal investment plan; unmatched and pension purchases are excluded.
+    const linked=[...pfMonthlyProgress(year,month)].filter(([key,r])=>key.startsWith('invest:')&&r.plan>0);
+    const bought=linked.reduce((sum,[,r])=>sum+r.bought,0),ratio=plan>0?bought/plan*100:0;
+    mc$('ipPlanMonth').textContent=(month+1)+'월 투자 집행';
+    mc$('ipPlanCompare').textContent='전월 '+(diff>0?'+':'')+mcWon(diff);
+    mc$('ipPlanAmount').textContent=mcWon(plan);mc$('ipBoughtAmount').textContent=mcWon(bought);
+    mc$('ipPlanBar').style.width=Math.max(0,Math.min(100,ratio))+'%';mc$('ipPlanBar').classList.toggle('ip-over',ratio>100);
+    mc$('ipProgressNote').textContent=plan?pfNum(ratio,1)+'% · '+(bought>plan?'초과 '+mcWon(bought-plan):'남은 계획 '+mcWon(plan-bought)):(bought?'계획 없음 · 매수 기록 있음':'계획 없음');
+    const chart=mc$('ipYearChart'),max=Math.max(1,...values);
+    if(chart.children.length!==12){
+      chart.replaceChildren(...values.map((v,m)=>{const b=document.createElement('button');b.type='button';b.className='ip-month-btn';const bar=document.createElement('i'),label=document.createElement('span');label.textContent=(m+1)+'월';b.append(bar,label);b.addEventListener('click',()=>ipChooseMonth(m));return b}));
+    }
+    values.forEach((v,m)=>{const b=chart.children[m];b.setAttribute('aria-pressed',String(m===month));b.setAttribute('aria-label',(m+1)+'월 투자 계획 '+mcWon(v));b.title=(m+1)+'월 '+mcWon(v);b.dataset.nonzero=String(v>0);b.firstElementChild.style.height=(v?Math.max(3,v/max*48):2)+'px'});
+    mc$('ipYearLabel').textContent=year+'년 개인투자 연간 상세';mc$('ipYearSelected').textContent=(month+1)+'월 선택 · 개인투자';mc$('ipYearAmount').textContent=mcWon(plan);
+    ipUpdateAddPreview();iaRenderBudget();iaRenderProgress();isRenderPlan();
+  }
+  mc$('mcFastInvestAmount').addEventListener('input',ipUpdateAddPreview);
   function mcRender(d,summary){
     mcLast={detail:d,summary};const ym=mcYM();
     if(mcLastYM!==ym){mcLastYM=ym;mc$('mcFixedSearch').value='';mc$('mcInvestSearch').value=''}
@@ -21439,7 +22086,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     mcRenderInvestComposition(mcInvestmentEntries([...combined]),linked);
     mc$('mcInvestTotalBasis').textContent=linked?li.month+' 실제 평가액 기준 · 미연동 추정 · 연금 포함':currentYear+'년 '+(currentMonth+1)+'월까지 누적 납입 원금 · 실제 평가액 아님';
     mcForecastRender();
-    mcRenderWidgets();mcRenderLists();mcRefreshFastEntry();mcApplyAssetFolds();mcApplySkin();pfRender();
+    mcRenderWidgets();mcRenderLists();mcRefreshFastEntry();ipRenderPlan();mcApplyAssetFolds();mcApplySkin();pfRender();
   }
   mc$('tab-ledger').addEventListener('click',ev=>{
     const b=ev.target.closest('button');
@@ -21497,8 +22144,8 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     mc$('mcMoreDialog').showModal();
   }
   function mcCloseTools(details,section){
-    if(details.open)return;
-    const input=mc$(section==='fixed'?'mcFixedSearch':'mcInvestSearch');
+    if(details.open||section==='invest')return;
+    const input=mc$('mcFixedSearch');
     if(input?.value){input.value='';mcRenderLists();}
   }
   function mcJumpSavingPlan(){
@@ -22431,6 +23078,200 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     const matched=priced.reduce((s,r)=>s+r.cost,0),cashRows=priced.filter(r=>r.h.autoCash);
     return {priced,value,cost,matched,gain:value-matched,partial:priced.length!==rows.length,cash:cashRows.reduce((s,r)=>s+r.value,0),cashCount:cashRows.length};
   }
+  let ptMode='value',ptPeriod='month',ptYear=null,ptMonth=null,ptSelected=null,ptScope=null,ptPoints=[],ptCoords=[],ptBase=null;
+  const ptDayMs=86400000;
+  function ptTimestampDay(str){
+    const ms=Date.parse(str);return Number.isFinite(ms)?new Date(ms+9*3600000).toISOString().slice(0,10):'';
+  }
+  function ptHistory(){
+    const a=pfStore().dailyTrend;
+    if(!Array.isArray(a))return [];
+    const map=new Map();
+    for(const r of a){
+      if(!r||typeof r.d!=='string'||!validPayBackupDate(r.d)||!Array.isArray(r.a))continue;
+      const entries=new Map();
+      for(const v of r.a){
+        if(!Array.isArray(v)||typeof v[0]!=='string'||![v[1],v[2]].every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0))continue;
+        entries.set(v[0],[v[0],v[1],v[2],v[3]?1:0]);
+      }
+      if(entries.size)map.set(r.d,{d:r.d,a:[...entries.values()]});
+    }
+    return [...map.values()].sort((a,b)=>a.d.localeCompare(b.d));
+  }
+  function ptRecord(rows){
+    if(pfBusy||!rows.length)return false;
+    const p=pfStore(),today=pfDate(),groups=new Map();
+    groups.set('',rows);
+    for(const r of rows){const k=pfAccountKey(r.h);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
+    const hist=ptHistory(),previous=hist.find(r=>r.d===today),byKey=new Map((previous?.a||[]).map(v=>[v[0],v]));
+    let changed=false;
+    for(const [scope,list] of groups){
+      const sum=pfViewSum(list);
+      if(sum.partial||!list.every(r=>r.valid!==false)||![sum.value,sum.cost].every(n=>Number.isFinite(n)&&n>=0))continue;
+      const cached=list.some(r=>!r.h.autoCash&&r.qty>0&&r.h.market!=='CASH'&&(r.h.failed||ptTimestampDay(r.h.quote?.marketTime||r.h.quote?.at)!==today||(r.h.market==='US'&&(p.fx?.failed||ptTimestampDay(p.fx?.at)!==today))));
+      const v=[scope,Math.round(sum.value*100)/100,Math.round(sum.cost*100)/100,cached?1:0],old=byKey.get(scope);
+      if(!old||v.some((n,i)=>n!==old[i])){byKey.set(scope,v);changed=true}
+    }
+    if(changed){
+      const row={d:today,a:[...byKey.values()]},next=hist.filter(r=>r.d!==today);next.push(row);next.sort((a,b)=>a.d.localeCompare(b.d));
+      p.dailyTrend=next.slice(-12000);persistState();
+    }
+    return changed;
+  }
+  function ptWithdrawalRecords(){
+    const a=pfStore().withdrawals;
+    return (Array.isArray(a)?a:[]).filter(r=>r&&typeof r.accountKey==='string'&&validPayBackupDate(r.date)&&pfPos(r.amount));
+  }
+  function ptFlows(scope){
+    const deps=pfDepositRecords().map(d=>({d:d.date,key:d.accountKey||(d.kind==='invest'?pfDefaultAccount:d.kind),n:Number(d.amount)}));
+    return [...deps,...ptWithdrawalRecords().map(r=>({d:r.date,key:r.accountKey,n:-Number(r.amount)}))].filter(r=>!scope||r.key===scope);
+  }
+  function ptOpenWithdraw(){
+    const sel=pf$('ptWithdrawAccount');sel.replaceChildren(...pfAccountOptions().map(k=>new Option(pfAccountLabel(k),k)));sel.value=pfScopeKey||pfDefaultAccount;
+    pf$('ptWithdrawDate').max=pfDate();pf$('ptWithdrawDate').value=pfDate();pf$('ptWithdrawAmount').value='';pf$('ptWithdrawHistorical').checked=false;ptWithdrawHint();pf$('ptWithdrawDialog').showModal();
+  }
+  function ptWithdrawHint(){
+    const c=pfCashFor(pf$('ptWithdrawAccount').value),d=pf$('ptWithdrawDate').value;
+    pf$('ptWithdrawNote').textContent=pf$('ptWithdrawHistorical').checked?'현재 예수금은 변경하지 않고 기간 성과 계산에 출금 기록만 반영합니다.':!c?'예수금을 먼저 설정하거나 이미 반영된 출금이라면 기록만 저장하세요.':d<c.cashSince?'예수금 기준일 이전 출금입니다. 이미 반영된 기록으로만 저장할 수 있어요.':'현재 예수금 '+pfWon(Number(c.cashBalance))+'에서 출금액을 차감합니다.';
+  }
+  function ptSaveWithdraw(e){
+    e.preventDefault();const key=pf$('ptWithdrawAccount').value,d=pf$('ptWithdrawDate').value,n=Number(pf$('ptWithdrawAmount').value),hist=pf$('ptWithdrawHistorical').checked,c=pfCashFor(key);
+    if(!pfAccountOptions().includes(key)||!validPayBackupDate(d)||d>pfDate()||!pfPos(n)){showToast('출금일과 금액을 확인해 주세요.');return}
+    let effect=null;
+    if(!hist){if(!c||d<c.cashSince||!pfCashCan(c,-n)){showToast('예수금과 기준일을 확인해 주세요.');return}effect={cashId:c.id,revision:c.cashRevision,delta:-n};pfCashApply(effect)}
+    pfStore().withdrawals=[...ptWithdrawalRecords(),{date:d,accountKey:key,amount:n,...(effect?{cashEffect:effect}:{})}];pf$('ptWithdrawDialog').close();pfSave(!!effect);showToast('출금 기록을 저장했어요.');
+  }
+  function ptOpenFlowHistory(){ptRenderFlowHistory();pf$('ptFlowDialog').showModal()}
+  function ptRenderFlowHistory(){
+    const scope=pfScopeKey,rows=[...pfDepositRecords().map((r,i)=>({r,i,dep:true,key:r.accountKey||(r.kind==='invest'?pfDefaultAccount:r.kind)})),...ptWithdrawalRecords().map((r,i)=>({r,i,dep:false,key:r.accountKey}))].filter(x=>!scope||x.key===scope).sort((a,b)=>b.r.date.localeCompare(a.r.date));
+    pf$('ptFlowList').innerHTML=rows.length?rows.map(x=>'<div class="pt-flow-row"><span>'+pfSafe(pfAccountLabel(x.key))+' · '+(x.dep?'입금':'출금')+'<small>'+pfSafe(x.r.date)+'</small></span><b>'+pfSign((x.dep?1:-1)*Number(x.r.amount))+'</b><button type="button" class="mc-link" onclick="'+(x.dep?'ptDeleteFlowDeposit':'ptDeleteWithdraw')+'('+x.i+')">삭제</button></div>').join(''):'<p class="mc-muted">입출금 기록이 없어요.</p>';
+  }
+  function ptDeleteFlowDeposit(i){pfDeleteDeposit(i);ptRenderFlowHistory()}
+  function ptDeleteWithdraw(i){
+    const a=ptWithdrawalRecords();if(!a[i]||!confirm('출금 기록을 삭제할까요? 연결된 예수금 반영분도 되돌립니다.'))return;
+    const effect=a[i].cashEffect;if(!pfCashUndoMany([effect]))return;a.splice(i,1);pfStore().withdrawals=a;pfSave(!!effect);ptRenderFlowHistory();
+  }
+  function ptSetMode(mode){if(!['value','gain','rate','period'].includes(mode))return;ptMode=mode;ptSelected=null;ptRender(true)}
+  function ptSetPeriod(mode){if(!['month','year','all'].includes(mode))return;ptPeriod=mode;ptSelected=null;ptRender(true)}
+  function ptSelectDate(){ptYear=Number(pf$('ptYear').value);ptMonth=Number(pf$('ptMonth').value);ptSelected=null;ptRender(true)}
+  function ptNow(){const d=pfDate();ptYear=Number(d.slice(0,4));ptMonth=Number(d.slice(5,7));ptSelected=null;ptRender(true)}
+  function ptScopeRows(hist,scope){return hist.map(r=>({d:r.d,v:r.a.find(a=>a[0]===scope)})).filter(r=>r.v)}
+  function ptWindow(rows,period=ptPeriod,y=ptYear,m=ptMonth){
+    const prefix=period==='month'?String(y)+'-'+String(m).padStart(2,'0'):period==='year'?String(y):'';
+    const inside=rows.filter(r=>r.d.startsWith(prefix));if(!inside.length)return {inside,base:null};
+    const prior=rows.filter(r=>r.d<inside[0].d).at(-1);return {inside,base:prior||inside[0]};
+  }
+  function ptGroup(rows,period){
+    if(period==='month')return rows;
+    const map=new Map();for(const r of rows)map.set(r.d.slice(0,period==='year'?7:4),r);
+    return [...map.values()];
+  }
+  // Modified Dietz: observed end-of-day values and dated external flows. No assumed historical market prices.
+  function ptPerformance(base,end,flows){
+    if(!base||!end)return {flow:null,gain:null,rate:null};
+    const days=(Date.parse(end.d)-Date.parse(base.d))/ptDayMs,valid=flows.filter(f=>f.d>base.d&&f.d<=end.d);
+    const flow=valid.reduce((a,f)=>a+f.n,0),gain=end.v[1]-base.v[1]-flow;
+    const weighted=days>0?valid.reduce((a,f)=>a+f.n*(Date.parse(end.d)-Date.parse(f.d))/(days*ptDayMs),0):0;
+    const denominator=base.v[1]+weighted;
+    return {flow,gain,rate:days>0&&denominator>0?gain/denominator*100:null};
+  }
+  function ptMetric(row,perf){const v=row.v;return ptMode==='value'?v[1]:ptMode==='gain'?v[1]-v[2]:ptMode==='period'?perf.rate:v[2]>0?(v[1]-v[2])/v[2]*100:null}
+  function ptIsRate(){return ptMode==='rate'||ptMode==='period'}
+  function ptFormat(n){return ptIsRate()?pfPct(n):ptMode==='gain'?pfSign(n):pfWon(n)}
+  function ptAxis(n){if(ptIsRate())return pfNum(n,1)+'%';return new Intl.NumberFormat('ko-KR',{notation:'compact',maximumFractionDigits:1}).format(n)}
+  function ptDay(d){return d.slice(0,4)+'.'+d.slice(5,7)+'.'+d.slice(8)}
+  function ptLabel(d){return ptPeriod==='year'?d.slice(0,4)+'.'+d.slice(5,7):ptPeriod==='all'?d.slice(0,4)+'년':ptDay(d)}
+  function ptReportRow(label,base,end,flows){
+    const p=ptPerformance(base,end,flows),cls=p.gain>0?'pt-up':p.gain<0?'pt-down':'';
+    return '<div class="pt-report-row"><div class="pt-report-head"><b>'+pfSafe(label)+'</b><b>'+pfWon(end.v[1])+'</b></div><div class="pt-report-date">'+ptDay(base.d)+' ~ '+ptDay(end.d)+(end.v[3]?' · 이전 시세 포함':'')+'</div><div class="pt-report-grid"><div>기록된 순납입<b>'+pfSign(p.flow)+'</b></div><div>입출금 차감 후 변화<b class="'+cls+'">'+(base.d===end.d?'—':pfSign(p.gain))+'</b></div><div>기간수익률 추정<b class="'+cls+'">'+(p.rate===null?'—':pfPct(p.rate))+'</b></div><div>평가수익률<b>'+(end.v[2]>0?pfPct((end.v[1]-end.v[2])/end.v[2]*100):'—')+'</b></div></div></div>';
+  }
+  function ptReports(hist,all){
+    const groups=new Map();for(const r of all)groups.set(r.d.slice(0,4),r);
+    const flows=ptFlows(pfScopeKey);
+    pf$('ptAnnualReport').innerHTML=groups.size?[...groups].reverse().map(([year,end])=>{const {base}=ptWindow(all,'year',Number(year));return ptReportRow(year+'년',base,end,flows)}).join(''):'<p class="mc-muted">실제 평가 기록이 아직 없어요.</p>';
+    const keys=[...new Set(hist.flatMap(r=>r.a.map(a=>a[0])).filter(Boolean))];
+    const accounts=keys.map(key=>{const {inside,base}=ptWindow(ptScopeRows(hist,key));return inside.length?ptReportRow(pfAccountLabel(key),base,inside.at(-1),ptFlows(key)):''}).join('');
+    pf$('ptAccountReport').innerHTML=accounts||'<p class="mc-muted">선택 기간에 계좌별 실제 기록이 없어요.</p>';
+  }
+  function ptRender(animate=false){
+    if(!pf$('pfTrend'))return;
+    if(ptScope!==pfScopeKey){ptScope=pfScopeKey;ptSelected=null}
+    const today=pfDate(),nowY=Number(today.slice(0,4)),nowM=Number(today.slice(5,7)),hist=ptHistory().filter(r=>r.d<=today);
+    if(ptYear===null){ptYear=nowY;ptMonth=nowM}
+    const years=[...new Set([nowY,ptYear,...hist.map(r=>Number(r.d.slice(0,4)))])].sort((a,b)=>b-a),ys=pf$('ptYear'),ms=pf$('ptMonth');
+    if([...ys.options].map(o=>o.value).join(',')!==years.join(','))ys.replaceChildren(...years.map(y=>new Option(y+'년',y)));
+    if(ms.options.length!==12)ms.replaceChildren(...Array.from({length:12},(_,i)=>new Option((i+1)+'월',i+1)));
+    ys.value=String(ptYear);ms.value=String(ptMonth);pf$('ptPeriodSelect').hidden=ptPeriod==='all';ms.hidden=ptPeriod!=='month';
+    document.querySelectorAll('#pfTrend [data-pt-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ptMode===ptMode)));
+    document.querySelectorAll('#pfTrend [data-pt-period]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ptPeriod===ptPeriod)));
+    const all=ptScopeRows(hist,pfScopeKey),{inside,base}=ptWindow(all);ptBase=base;
+    const flows=ptFlows(pfScopeKey),grouped=ptGroup(inside,ptPeriod);
+    const series=grouped.map(r=>{const perf=ptPerformance(base,r,flows);return {...r,perf,n:ptMetric(r,perf),baseline:base?base.v[1]+perf.flow:null}});
+    ptPoints=series.filter(r=>Number.isFinite(r.n));
+    const partial=pfViewSum(pfViewRows).partial,last=ptPoints.at(-1),unit=ptPeriod==='month'?'일':ptPeriod==='year'?'개월':'개 연도';
+    pf$('ptRecordBadge').textContent=ptPoints.length+unit+' 기록';pf$('isTrendCount').textContent=pf$('ptRecordBadge').textContent+' · ⌄';
+    pf$('ptBody').hidden=!last;pf$('ptEmpty').hidden=!!last;pf$('ptLegend').hidden=ptMode!=='value';pf$('ptFlowSummary').hidden=!last||!base;
+    pf$('ptEmpty').textContent=all.length?'이 기간에 표시할 기록이 없어요. 날짜를 변경해 보세요.':'시세를 갱신하거나 현재가를 입력하면 기록을 시작해요.';
+    if(ptMode==='period'&&series.length&&!last)pf$('ptEmpty').textContent='다른 날짜의 평가액이 두 개 이상 필요해요.';
+    if(ptMode==='rate'&&series.length&&!last)pf$('ptEmpty').textContent='보유원금이 있는 날부터 평가 수익률을 표시해요.';
+    const baseNote=ptMode==='value'?'평가액과 기준 평가액 + 이후 기록된 순납입금 비교':ptMode==='gain'?'보유원금 대비 미실현 평가손익':ptMode==='rate'?'미실현 평가손익 ÷ 보유원금(예수금 포함)':'기록된 입출금의 날짜를 반영한 기간수익률 추정 (Modified Dietz)';
+    pf$('ptNote').textContent=baseNote+' · 월·연도별 마지막 실제 기록 사용 · 결측 구간은 점선 · 입출금 미기록, 잔액 조정·등록 변경 시 성과가 부정확할 수 있음'+(ptPoints.some(r=>r.v[3])?' · 이전 시세 포함':'')+(partial?' · 현재 미조회 항목 합계 보류':'');
+    ptReports(hist,all);
+    if(!last){ptCoords=[];pf$('ptSvg').replaceChildren();return}
+    if(!ptPoints.some(r=>r.d===ptSelected))ptSelected=null;
+    ptDraw();if(animate)ipAnimate(pf$('ptSvg'),'chart');
+  }
+  function ptDraw(){
+    const svg=pf$('ptSvg'),rows=ptPoints,last=rows[rows.length-1];if(!last)return;
+    const W=360,H=126,L=8,R=302,T=10,B=114,vals=rows.flatMap(r=>ptMode==='value'?[r.n,r.baseline]:[r.n]);
+    let lo=Math.min(...vals),hi=Math.max(...vals);
+    if(ptMode!=='value'){lo=Math.min(0,lo);hi=Math.max(0,hi)}
+    const spread=hi-lo||Math.max(1,Math.abs(hi)*.04),margin=spread*.12;lo-=margin;hi+=margin;
+    const firstDay=Date.parse(rows[0].d+'T00:00:00Z'),lastDay=Date.parse(last.d+'T00:00:00Z'),daySpan=lastDay-firstDay;
+    const xx=d=>daySpan?L+(Date.parse(d+'T00:00:00Z')-firstDay)/daySpan*(R-L):L+(R-L)/2;
+    const yy=n=>B-(n-lo)/(hi-lo)*(B-T);
+    ptCoords=rows.map(r=>({x:xx(r.d),y:yy(r.n),r}));
+    const delta=last.n-rows[0].n,color=delta<0?'var(--pt-blue)':'var(--pt-red)',selected=ptCoords.find(q=>q.r.d===ptSelected)||ptCoords[ptCoords.length-1];
+    const points=ptCoords.map(q=>q.x.toFixed(2)+','+q.y.toFixed(2)).join(' ');
+    let out='<defs><linearGradient id="ptFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+color+'" stop-opacity=".16"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs>';
+    for(let i=0;i<3;i++){const n=lo+(hi-lo)*i/2,y=yy(n);out+='<line x1="'+L+'" y1="'+y+'" x2="'+R+'" y2="'+y+'" stroke="var(--pf-track)" stroke-width="1"/><text x="355" y="'+(y+3)+'" text-anchor="end">'+pfSafe(ptAxis(n))+'</text>'}
+    if(ptMode!=='value'&&lo<0&&hi>0)out+='<line x1="'+L+'" y1="'+yy(0)+'" x2="'+R+'" y2="'+yy(0)+'" stroke="var(--pt-muted)" stroke-dasharray="3 4" opacity=".6"/>';
+    if(rows.length>1){
+      out+='<polygon points="'+ptCoords[0].x+','+B+' '+points+' '+ptCoords[ptCoords.length-1].x+','+B+'" fill="url(#ptFill)"/>';
+      for(let i=1;i<ptCoords.length;i++){const a=ptCoords[i-1],b=ptCoords[i],gap=ptPeriod==='month'?(Date.parse(b.r.d)-Date.parse(a.r.d))/ptDayMs>1:ptPeriod==='year'?(Number(b.r.d.slice(0,4))*12+Number(b.r.d.slice(5,7)))-(Number(a.r.d.slice(0,4))*12+Number(a.r.d.slice(5,7)))>1:Number(b.r.d.slice(0,4))-Number(a.r.d.slice(0,4))>1;out+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="'+color+'" stroke-width="2.2" stroke-linecap="round" '+(gap?'stroke-dasharray="4 3"':'')+'/>'}
+    }
+    if(ptMode==='value'){
+      const trail=ptCoords.map(q=>q.x.toFixed(2)+','+yy(q.r.baseline).toFixed(2)).join(' ');
+      if(rows.length>1)out+='<polyline points="'+trail+'" fill="none" stroke="var(--pf-blue)" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/>';
+      out+='<circle cx="'+selected.x+'" cy="'+yy(selected.r.baseline)+'" r="3" fill="var(--pf-blue)"/>';
+    }
+    out+='<line x1="'+selected.x+'" y1="'+T+'" x2="'+selected.x+'" y2="'+B+'" stroke="var(--pt-muted)" stroke-dasharray="3 3" opacity=".55"/><circle cx="'+selected.x+'" cy="'+selected.y+'" r="6" fill="'+color+'" opacity=".18"/><circle cx="'+selected.x+'" cy="'+selected.y+'" r="3.5" fill="'+color+'" stroke="var(--pf-card)" stroke-width="1.5"/>';
+    svg.innerHTML=out;
+    pf$('ptLegend').style.setProperty('--ic-line-color',color);
+    svg.setAttribute('aria-label','선택 '+ptDay(selected.r.d)+' '+ptFormat(selected.r.n)+' · 좌우 방향키로 기록 날짜 선택');
+    pf$('ptDate').textContent=ptDay(selected.r.d)+(selected.r.v[3]?' · 이전 시세 포함':'')+(ptPeriod!=='month'?' · 마지막 실제 기록':'');
+    pf$('ptValue').textContent=ptFormat(selected.r.n);
+    const ch=pf$('ptChange'),diff=selected.r.n-rows[0].n;
+    const perf=selected.r.perf;pf$('ptBasisNote').textContent='기준 '+ptDay(ptBase.d)+' · '+pfWon(ptBase.v[1])+' 평가액';pf$('ptFlowAmount').textContent=pfSign(perf.flow);pf$('ptFlowGain').textContent=ptBase?.d===selected.r.d?'—':pfSign(perf.gain);
+    ch.textContent=ptMode==='period'?'기간수익률 추정':ptMode==='value'?(ptBase?.d===selected.r.d?'기준 평가액':'기준 대비 '+pfSign(selected.r.n-ptBase.v[1])):rows.length===1?'단일 기록':(ptMode==='rate'?'표시 기간 변화 '+(diff>0?'+':'')+pfNum(diff,2)+'%p':'표시 기간 변화 '+pfSign(diff));
+    const change=ptMode==='period'?selected.r.n:ptMode==='value'?selected.r.n-ptBase.v[1]:diff;ch.className=change>0?'pt-up':change<0?'pt-down':'';
+    pf$('ptFirstDate').textContent=ptLabel(rows[0].d);pf$('ptLastDate').textContent=rows.length>1?ptLabel(last.d):'';
+  }
+  function ptPick(event){
+    const svg=pf$('ptSvg'),rect=svg.getBoundingClientRect();if(!rect.width||!ptCoords.length)return;
+    const matrix=svg.getScreenCTM();if(!matrix)return;
+    const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const x=p.matrixTransform(matrix.inverse()).x;
+    const selected=ptCoords.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a);
+    if(ptSelected!==selected.r.d){ptSelected=selected.r.d;ptDraw()}
+  }
+  function ptMove(e){if(e.pointerType==='mouse'||e.buttons)ptPick(e)}
+  function ptKey(e){
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||!ptPoints.length)return;
+    e.preventDefault();let i=ptPoints.findIndex(r=>r.d===ptSelected);if(i<0)i=ptPoints.length-1;
+    i=e.key==='Home'?0:e.key==='End'?ptPoints.length-1:Math.max(0,Math.min(ptPoints.length-1,i+(e.key==='ArrowLeft'?-1:1)));
+    ptSelected=ptPoints[i].d;ptDraw();
+  }
+
   function pfSetPane(pane,animate=true){
     if(!['holdings','accounts','allocation','month'].includes(pane))return;
     pfPane=pane;
@@ -22444,7 +23285,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
   function pfSelectScope(i){
     if(i<0||i>=pfScopeKeys.length)return;
     const k=pfScopeKeys[i];
-    if(pfScopeKey!==k){pfScopeKey=k;pfChartFocus=null;pfRender()}
+    if(pfScopeKey!==k){pfScopeKey=k;pfChartFocus=null;pfRender();ipAnimate(pf$('pfActual').querySelector('.pf-dash-hero'));ipAnimate(pf$('pfActual').querySelector('[data-pf-pane="'+pfPane+'"]'))}
   }
   function pfRenderScopes(){
     const bar=pf$('pfScopeBar'),old=bar.scrollLeft;
@@ -22487,14 +23328,22 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     else if(action==='snapshot')pfOpenTx(id,'snapshot');
     else if(action==='price')pfOpenPrice(id);
     else if(action==='delete')pfDeletePosition(id);
+    else if(action==='sell')pfOpenTx(id,'sell');
+    else if(action==='dividend')pfOpenTx(id,'dividend');
+  }
+  let ipHoldingFilter='all';
+  function ipFilterHoldings(value){
+    if(!['all','active','zero'].includes(value))return;
+    ipHoldingFilter=value;pfRenderHoldings();ipAnimate(pf$('pfPositions'));
   }
   function pfRenderHoldings(){
     pfRememberOpen();
     const all=pfViewRows.filter(r=>!r.h.autoCash),value=pfViewSum(pfViewRows).value;
     const search=pf$('pfHoldingSearch').value.trim().toLowerCase(),sort=pf$('pfSort').value;
-    const shown=all.filter(r=>!search||[r.h.name,r.h.symbol,pfAccountName(r.h)].some(t=>String(t||'').toLowerCase().includes(search)));
+    document.querySelectorAll('#pfActual [data-ip-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ipFilter===ipHoldingFilter)));
+    const shown=all.filter(r=>(ipHoldingFilter==='all'||(ipHoldingFilter==='active'?r.qty>0:r.qty===0))&&(!search||[r.h.name,r.h.symbol,pfAccountName(r.h)].some(t=>String(t||'').toLowerCase().includes(search))));
     shown.sort((a,b)=>sort==='gain'?(b.pct??-Infinity)-(a.pct??-Infinity)||((b.value??-1)-(a.value??-1)):sort==='name'?String(a.h.name||a.h.symbol).localeCompare(String(b.h.name||b.h.symbol),'ko'):(b.value??-1)-(a.value??-1));
-    pf$('pfHoldingCount').textContent=search?shown.length+'/'+all.length+'개':all.length+'개';pf$('pfSearchClear').hidden=!search;
+    pf$('pfHoldingCount').textContent=(search||ipHoldingFilter!=='all')?shown.length+'/'+all.length+'개':all.length+'개';pf$('pfSearchClear').hidden=!search;
     pf$('pfPositions').innerHTML=shown.length?shown.map(r=>{
       const h=r.h,id=String(h.id),opened=pfOpenCards.has(id),histOpen=pfOpenHistories.has(id),gainStr=r.gain===null?'시세 확인 필요':pfSign(r.gain)+(r.pct===null?'':' ('+pfPct(r.pct)+')');
       const native=r.price===null?'미조회':pfNative(r.price,h),weight=value>0&&r.value!==null?Math.max(0,r.value/value*100):null,events=pfEvents(h);
@@ -22502,19 +23351,19 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
       return '<article class="mc-panel pf-holding-card" data-pf-holding="'+id+'"><div class="pf-holding-main">'+
       '<div class="pf-holding-head"><div class="pf-holding-name"><b>'+pfSafe(h.name||h.symbol)+'</b><small>'+pfSafe(h.symbol)+' · '+market+(pfScopeKey?'':' · '+pfSafe(pfAccountName(h)))+'</small></div><div class="pf-holding-value"><b>'+(r.value===null?'—':pfWon(r.value))+'</b><small class="'+pfClass(r.gain)+'">'+gainStr+'</small></div><button type="button" class="pf-holding-menu-btn" aria-label="'+pfSafe(h.name||h.symbol)+' 종목 관리" aria-haspopup="dialog" onclick="pfOpenHoldingMenu('+id+')">⋯</button></div>'+
       '<div class="pf-holding-meta"><span>'+pfNum(r.qty,8)+'주 · 평단 '+pfNum(r.avg,2)+'원</span>'+(weight===null?'':'<span class="pf-holding-weight" aria-label="자산 비중 '+pfNum(weight,1)+'%"><span><i style="width:'+Math.min(100,weight)+'%"></i></span>'+pfNum(weight,1)+'%</span>')+'</div>'+
-      '<div class="pf-holding-actions"><button type="button" class="mc-btn" id="pfPositionMore'+id+'" aria-controls="pfPositionDetail'+id+'" aria-expanded="'+opened+'" onclick="pfToggleHolding('+id+')">'+(opened?'접기':'상세 보기')+'</button><button type="button" class="mc-btn" onclick="pfOpenTx('+id+',&quot;sell&quot;)">매도</button><button type="button" class="mc-btn mc-primary" onclick="pfOpenBuy('+id+')">＋ 매수</button></div></div>'+
+      '<div class="is-holding-quote">현재가 '+native+'</div><div class="pf-holding-actions"><button type="button" class="mc-btn" id="pfPositionMore'+id+'" aria-controls="pfPositionDetail'+id+'" aria-expanded="'+opened+'" onclick="pfToggleHolding('+id+')">'+(opened?'접기':'상세 보기')+'</button><button type="button" class="mc-btn mc-primary" onclick="pfOpenBuy('+id+')">＋ 매수</button></div></div>'+
       '<div id="pfPositionDetail'+id+'" class="pf-holding-details" '+(opened?'':'hidden')+'><div class="pf-details"><div><small>현재가 ('+pfCurrency(h)+')</small><b>'+native+'</b></div><div><small>매입원금</small><b>'+pfWon(r.cost)+'</b></div><div><small>실현손익</small><b class="'+pfClass(r.realized)+'">'+pfSign(r.realized)+'</b></div><div><small>배당금</small><b>'+pfWon(r.dividends)+'</b></div></div>'+
       '<p class="mc-muted pf-status">'+pfSafe(pfQuoteNote(h))+'<br>계획 연동: '+pfSafe(pfLinkText(h))+'</p><div class="pf-row-actions"><button type="button" class="mc-btn" onclick="pfOpenPrice('+id+')">현재가 입력</button><button type="button" class="mc-btn" onclick="pfOpenPosition('+id+')">설정</button><button type="button" class="mc-btn" onclick="pfOpenTx('+id+',&quot;snapshot&quot;)">총 보유정보 갱신</button><button type="button" class="mc-btn" onclick="pfOpenTx('+id+',&quot;dividend&quot;)">배당</button></div>'+
       '<details class="pf-history" '+(histOpen?'open':'')+'><summary>거래 기록 '+events.length+'건 · 관리</summary><div class="pf-history-row"><span>최초 보유 · '+pfNum(h.qty,8)+'주 × '+pfNum(h.avg,2)+'원</span><b>'+pfWon(Number(h.qty)*Number(h.avg))+'</b></div>'+
       events.slice().reverse().map(e=>'<div class="pf-history-row"><span>'+pfSafe(e.date)+' · '+({buy:'매수',sell:'매도',snapshot:'보유정보 갱신',dividend:'배당'}[e.type])+' · '+(e.type==='dividend'?pfWon(Number(e.amount)):pfNum(e.qty,8)+'주 × '+pfNum(e.price,2)+'원')+'</span><button type="button" class="mc-link" onclick="pfDeleteEvent('+id+',&quot;'+e.type+'&quot;,'+e.index+')">삭제</button></div>').join('')+
       '<div class="pf-row-actions" style="margin-top:7px"><button type="button" class="mc-btn" onclick="pfDeletePosition('+id+')">종목 삭제</button></div></details></div></article>';
-    }).join(''):'<div class="mc-panel pf-empty">'+(search?'검색 조건에 맞는 종목이 없어요.':(all.length?'표시할 종목이 없어요.':'보유 중인 종목을 등록해 주세요.<br><button type="button" class="mc-btn mc-primary" style="margin-top:8px" onclick="pfOpenNewInView()">＋ 종목 등록</button>'))+'</div>';
+    }).join(''):'<div class="mc-panel pf-empty">'+((search||ipHoldingFilter!=='all')?'조건에 맞는 종목이 없어요.':(all.length?'표시할 종목이 없어요.':'보유 중인 종목을 등록해 주세요.<br><button type="button" class="mc-btn mc-primary" style="margin-top:8px" onclick="pfOpenNewInView()">＋ 종목 등록</button>'))+'</div>';
   }
   function pfSetChartMode(mode){
-    if(!['holdings','accounts'].includes(mode))return;pfChartMode=mode;pfChartFocus=null;pfRenderChart();
+    if(!['holdings','accounts'].includes(mode))return;pfChartMode=mode;pfChartFocus=null;pfRenderChart();ipAnimate(pf$('pfDonut'),'chart');
   }
   function pfChartPick(i){
-    const selected=pfChartRows[i]?.id;pfChartFocus=selected&&pfChartFocus!==selected?selected:null;pfRenderChart();
+    const selected=pfChartRows[i]?.id;pfChartFocus=selected&&pfChartFocus!==selected?selected:null;pfRenderChart();ipAnimate(pf$('pfDonut'),'chart');
     if(i>=0)pf$('pfLegend').querySelectorAll('button')[i]?.focus({preventScroll:true});
   }
   function pfRenderChart(){
@@ -22558,6 +23407,8 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     const p=pfStore(),hs=p.positions.filter(h=>pfValidHolding(h)&&/^\d+$/.test(String(h.id)));
     pfAllViewRows=hs.map(h=>({h,...pfCalc(h,p.fx)}));
     pfRenderScopes();pfViewRows=pfAllViewRows.filter(r=>!pfScopeKey||pfAccountKey(r.h)===pfScopeKey);
+    if(!document.hidden&&mcPageName==='invest'&&!pf$('pfActual').hidden&&pf$('tab-ledger').classList.contains('active'))ptRecord(pfAllViewRows);
+    ptRender();
     const rows=pfViewRows,{priced,value,cost,matched,gain,partial,cash,cashCount}=pfViewSum(rows);
     pf$('pfScopeTitle').textContent=pfScopeKey?pfAccountLabel(pfScopeKey):'전체 실제 투자';
     pf$('pfValueLabel').textContent=partial?'조회된 항목 평가금액':'평가금액';
@@ -22575,15 +23426,16 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     const li=pfLinkedBuckets();
     pf$('pfStatusBrief').textContent=(partial?'미조회 '+(rows.length-priced.length)+'개 · ':rows.length?'평가 가능 '+priced.length+'/'+rows.length+' · ':'')+(pfBusy?'조회 중…':'시세·연동 상세');
     pf$('pfStatus').textContent=[pfStatusText,li.linked?'전체 계좌: '+li.month+' 기준 '+li.linked+'항목 계획 연동':'',li.pending?'전체 연동 대기 '+li.pending+'항목 (시세 확인 필요)':'',li.unlinked?'전체 미연동 '+li.unlinked+'항목 · 종목 설정에서 연결 가능':'',partial?'선택 계좌 미조회 항목은 합계/수익률에서 제외':'',hs.some(h=>h.market==='US')?fxNote:''].filter(Boolean).join('\n')||'시세와 종목을 등록하면 실제 자산이 표시돼요.';
-    pf$('pfRefresh').disabled=pfBusy;pf$('pfRefresh').textContent=pfBusy?'조회 중…':'↻ 시세 갱신';
+    pf$('pfRefresh').disabled=pfBusy;pf$('pfRefresh').setAttribute('aria-busy',String(pfBusy));pf$('pfRefresh').innerHTML=pfBusy?'<span class="ip-refresh-icon" aria-hidden="true">↻</span> 조회 중…':'↻ 시세 갱신';
     pfRenderAccounts(rows);pf$('pfCashOverview').textContent=cashCount?pfWon(cash):'미설정';
     pfRenderProgress();pfRenderAuto();pfRenderMonthDash();pfRenderHoldings();pfSetPane(pfPane,false);
   }
   function pfMode(mode){
-    pfView=mode==='actual'?'actual':'plan';
+    const prior=pfView;pfView=mode==='actual'?'actual':'plan';
     pf$('pfPlan').hidden=pfView!=='plan';pf$('pfActual').hidden=pfView!=='actual';
     pf$('pfPlanBtn').setAttribute('aria-pressed',String(pfView==='plan'));pf$('pfActualBtn').setAttribute('aria-pressed',String(pfView==='actual'));
-    if(pfView==='actual')pfRender();
+    if(pfView==='actual')pfRender();else ipRenderPlan();
+    if(prior!==pfView)ipAnimate(pf$(pfView==='actual'?'pfActual':'pfPlan'));
   }
   function pfSave(mark=true){if(mark)pfStore().linkMonth=pfDate().slice(0,7);persistState();renderLedger();pfRender()}
   function pfMarketChanged(){
@@ -22732,7 +23584,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
   }
 
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pfAutoSync(false))renderLedger();});
-  setInterval(()=>{if(!document.hidden&&pfAutoSeenDate!==pfDate()&&pfAutoSync(false))renderLedger();},60000);
+  setInterval(()=>{if(!document.hidden&&pfAutoSeenDate!==pfDate()){const changed=pfAutoSync(false);if(changed)renderLedger();else if(pfView==='actual')pfRender()}},60000);
   payBackupDefaults = JSON.stringify(state);
   loadState();
   ensureExtraBonusState();
@@ -23975,58 +24827,18 @@ function agendaGoToToday(){
   }
   installDrag($('mcFixedList'),'fixed');
 
-  /* Investment mixer with live shares and the original explicit apply flow. */
-  const invest=page('invest'),investHero=q('.mc-invest-hero',invest),mixPanel=mount('funInvestMixer',
-    '<div class="fun-heading"><h3>월 개인 투자 · 믹싱 콘솔</h3><button type="button" class="fun-btn primary" id="funOpenMixer">비중 조절</button></div><div class="fun-mix-balance"><div><small id="funMixLabel">월 개인 투자금 합계</small><strong id="funMixTotal">0원</strong></div><button type="button" class="fun-btn" id="funMixReset" hidden>전체 보기</button></div><div class="fun-mix-track" id="funMixTrack" aria-label="월 투자 비중"></div><div class="fun-mix-rows" id="funMixRows"></div><p class="fun-caption">종목 선택으로 강조 · 연금 제외</p>',investHero,investHero.firstElementChild);
-  $('funOpenMixer').addEventListener('click',()=>{mcOpenAllocate();enhanceAllocation()});
-  let mixSelected=null,mixEntries=[],mixTotal=0;
+  /* Allocation dialog preview only; monthly investment mixer is removed. */
   function mixTrack(el,entries){
     const total=entries.reduce((s,v)=>s+Math.max(0,n(v.amount)),0),old=new Map([...el.children].map(b=>[b.dataset.mixKey,b])),used=new Set();
     entries.forEach((v,i)=>{
       const amount=Math.max(0,n(v.amount));if(!amount||!total)return;
-      const key=el.id==='funMixTrack'?v.name:String(i),share=amount/total*100;
+      const key=String(i),share=amount/total*100;
       let bar=old.get(key);if(!bar){
         bar=elem('i');bar.dataset.mixKey=key;bar.style.flexGrow='0';bar.style.flexBasis='0';el.append(bar);bar.getBoundingClientRect();
-        if(el.id==='funMixTrack'){bar.addEventListener('click',()=>{mixSelected=mixSelected===key?null:key;paintMixSelection()})}
       }
       used.add(key);bar.textContent=share>=13?share.toFixed(0)+'%':'';bar.style.flexGrow=String(share);bar.style.background=v.color;bar.title=v.name+' '+share.toFixed(2)+'%';el.append(bar);
     });
     for(const [key,b] of old)if(!used.has(key))b.remove();
-  }
-  function paintMixSelection(){
-    const selected=mixEntries.find(e=>e.name===mixSelected);
-    if(!selected)mixSelected=null;
-    $('funMixTotal').textContent=won(selected?selected.amount:mixTotal);
-    $('funMixLabel').textContent=selected?selected.name+' · '+(mixTotal?selected.amount/mixTotal*100:0).toFixed(1)+'%':'월 개인 투자금 합계';
-    $('funMixReset').hidden=!selected;
-    for(const row of $('funMixRows').querySelectorAll('[data-mix-key]'))row.setAttribute('aria-pressed',String(row.dataset.mixKey===mixSelected));
-    for(const bar of $('funMixTrack').children){bar.dataset.dim=String(!!selected&&bar.dataset.mixKey!==mixSelected)}
-  }
-  $('funMixReset').addEventListener('click',()=>{mixSelected=null;paintMixSelection()});
-  function renderMix(){
-    const items=getActiveFixedExpensesForMonth(currentYear,currentMonth).filter(mcIsInvest),map=new Map();
-    for(const item of items){const name=item.name||'기타',old=map.get(name)||0;map.set(name,old+Math.max(0,n(item.amount)))}
-    mixEntries=[...map].map(([name,amount])=>({name,amount,color:mcSymbolChart(mcSymbolColor(name))})).sort((a,b)=>b.amount-a.amount);
-    mixTotal=mixEntries.reduce((s,v)=>s+v.amount,0);
-    mixTrack($('funMixTrack'),mixEntries);
-    const list=$('funMixRows'),old=new Map([...list.querySelectorAll('[data-mix-key]')].map(r=>[r.dataset.mixKey,r])),used=new Set();
-    list.querySelector('.fun-caption')?.remove();
-    for(const {name,amount,color} of mixEntries){
-      const share=mixTotal?amount/mixTotal*100:0;let row=old.get(name);
-      if(!row){
-        row=btn('','fun-mix-row');row.dataset.mixKey=name;
-        const label=elem('span'),dot=elem('i');label.append(dot,elem('span','fun-mix-name'));
-        const progress=elem('span','fun-mix-mini'),fill=elem('i');progress.append(fill);fill.style.width='0%';
-        row.append(label,elem('span','fun-mix-percent'),elem('b'),progress);list.append(row);fill.getBoundingClientRect();
-        row.addEventListener('click',()=>{mixSelected=mixSelected===name?null:name;paintMixSelection()});
-      }
-      used.add(name);row.style.setProperty('--mix-color',color);
-      row.querySelector('.fun-mix-name').textContent=name;row.querySelector('.fun-mix-percent').textContent=share.toFixed(1)+'%';
-      row.querySelector('b').textContent=won(amount);row.querySelector('.fun-mix-mini i').style.width=share+'%';list.append(row);
-    }
-    for(const [name,row] of old)if(!used.has(name))row.remove();
-    if(!mixEntries.length)list.append(elem('p','fun-caption','투자 종목을 등록하면 비중을 조정할 수 있어요.'));
-    $('funOpenMixer').disabled=!items.length;paintMixSelection();
   }
   const allocation=$('mcAllocationRows'),allocationDialog=$('mcAllocateDialog');
   const allocPreview=elem('div','fun-mix-track');allocPreview.id='funAllocationPreview';allocation.before(allocPreview);
@@ -24347,7 +25159,7 @@ function agendaGoToToday(){
   let pending=false;
   function refresh(){
     pending=false;
-    safe('salary',renderSalaryBuilder);safe('flow',renderFlow);safe('fixed',addFixedHandles);safe('mix',renderMix);
+    safe('salary',renderSalaryBuilder);safe('flow',renderFlow);safe('fixed',addFixedHandles);
     safe('life',renderLife);safe('phase',renderPhase);safe('widgets',addWidgetHandles);
   }
   function schedule(){if(!pending){pending=true;requestAnimationFrame(refresh)}}
