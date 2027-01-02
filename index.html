@@ -10606,6 +10606,37 @@ html[data-theme] body #tab-ledger #pfActual .pf-dash-hero{padding:10px!important
 @media(prefers-reduced-motion:reduce){#pfPlan .ic-bar{transition:none}}
 
 </style>
+<style id="pf-batch-css">
+#tab-ledger #pfActual .pf-batch-launch{margin:4px 0 6px}
+#tab-ledger #pfActual .pf-batch-launch button{width:100%;min-height:32px;font-size:12px}
+#pfBatchDialog .pf-batch-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;font-size:12px}
+#pfBatchDialog .pf-batch-head>div{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#pfBatchDialog .pf-batch-head select{width:auto;min-width:0;min-height:27px;font-size:11px;padding:3px 4px}
+#pfBatchDialog .pf-batch-head button{font-size:11px;padding:4px 0}
+#pfBatchDialog .pf-batch-rows{max-height:210px;overflow-y:auto;border:1px solid var(--mc-line,var(--border));border-radius:9px;padding:0 8px}
+#pfBatchDialog .pf-batch-row{display:flex;align-items:center;gap:7px;min-height:34px;border-bottom:1px solid var(--mc-line,var(--border));margin:0;font-size:12px}
+#pfBatchDialog .pf-batch-row:last-child{border-bottom:0}
+#pfBatchDialog .pf-batch-row input{width:16px;height:16px;flex:0 0 auto}
+#pfBatchDialog .pf-batch-row b{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+#pfBatchDialog .pf-batch-summary{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:9px;background:var(--soft);border-radius:8px;font-size:12px}
+#pfBatchDialog .pf-batch-summary b{font-size:15px}
+#pfBatchDialog .pf-batch-allocation-row{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:4px 0;border-bottom:1px solid var(--mc-line,var(--border));font-size:11px}
+#pfBatchDialog .pf-batch-allocation-row:last-child{border-bottom:0}
+#pfBatchDialog #pfBatchDifference{font-size:11px;padding:7px 8px;margin:4px 0;white-space:pre-line}
+#pfBatchDialog #pfBatchCloseRow[hidden]{display:none!important}
+</style>
+<style id="is-funding-split-style">
+#tab-ledger #pfPlan .is-funding-main{margin:7px 0 3px}
+#tab-ledger #pfPlan .is-funding-main>small{display:block;color:var(--sub,#64748b);font-size:11px;line-height:1.3}
+#tab-ledger #pfPlan .is-funding-main>small:first-child{font-weight:700}
+#tab-ledger #pfPlan #isPlanSelf{font-size:21px;margin:2px 0;line-height:1.25;letter-spacing:-.55px}
+#tab-ledger #pfPlan .is-funding-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin:7px 0 0}
+#tab-ledger #pfPlan .is-funding-grid>div{padding:7px 8px;border:1px solid var(--mc-line,var(--border));border-radius:8px;background:var(--soft);min-width:0}
+#tab-ledger #pfPlan .is-funding-grid small{display:block;font-size:10px;line-height:1.35;color:var(--sub,#64748b);overflow-wrap:anywhere}
+#tab-ledger #pfPlan .is-funding-grid b{display:block;font-size:14px;font-weight:800;margin:2px 0;font-variant-numeric:tabular-nums;letter-spacing:-.3px;overflow-wrap:anywhere}
+#tab-ledger #pfPlan .is-funding-company b,#tab-ledger #pfPlan .is-company-row b{color:var(--mc-blue,#246bd8)}
+#tab-ledger #pfPlan .ic-chart-head select{max-width:49%}
+</style>
 </head>
 <body class="rebuild-app stamp-calendar orbit-calendar-enabled">
 <dialog id="teamRosterDialog" aria-labelledby="teamRosterTitle">
@@ -11416,11 +11447,12 @@ html[data-theme] body #tab-ledger #pfActual .pf-dash-hero{padding:10px!important
         <div class="mc-section-title"><h3>자동 납입 예정금</h3><button type="button" class="mc-link" onclick="pfAutoOpenSettings()">자동 적립 설정 ›</button></div>
         <div class="pf-auto-total"><div><small>전체 미확정 예정금</small><b id="pfAutoPendingAmount">0원</b></div><div><small id="pfAutoRuleNote"></small><b id="pfAutoPendingCount">0건</b></div></div>
         <p class="mc-muted">오늘까지 예정분이 누적됩니다. 실제 입금 확인 전에는 예수금·평가액에 포함되지 않아요.</p>
+        <div class="pf-batch-launch"><button type="button" id="pfBatchLaunch" class="mc-btn mc-primary" onclick="pfBatchOpen()">여러 달 일괄 입금 확인</button></div>
         <div id="pfAutoPendingList"></div>
         <details class="pf-history"><summary>선택 월 확인·건너뛴 기록</summary><div id="pfAutoHistory"></div></details>
       </div>
       <div class="mc-section-title"><h3>월 투자 진행률</h3><small id="pfProgressMonth"></small></div>
-      <div class="pf-month-total"><div><small>전체 계좌 · 실제 매수</small><b id="pfMonthBought">0원</b></div><div><small>전체 투자계획</small><b id="pfMonthPlan">0원</b></div><div class="pf-month-total-bar"><i id="pfMonthTotalBar"></i></div><small id="pfMonthTotalNote"></small></div>
+      <div class="pf-month-total"><div><small>전체 계좌 · 실제 매수</small><b id="pfMonthBought">0원</b></div><div><small>전체 계좌 투자계획 (DC 포함)</small><b id="pfMonthPlan">0원</b></div><div class="pf-month-total-bar"><i id="pfMonthTotalBar"></i></div><small id="pfMonthTotalNote"></small></div>
       <div id="pfProgress"></div><p class="mc-muted">실제 매수 기록 기준 · 최초 보유 및 총 보유정보 갱신은 제외</p>
       <details class="pf-history" id="pfDepositFold"><summary>실제 계좌 납입액 관리</summary><div id="pfDeposits"></div><div class="pf-row-actions"><button class="mc-btn mc-primary" type="button" onclick="pfOpenDeposit(pfScopeKey||pfDefaultAccount)">＋ 납입 기록</button></div><p class="mc-muted">계좌 입금은 매수와 별개입니다. 가계부 계획 지출에 중복 차감하지 않습니다.</p></details>
     </section>
@@ -11433,9 +11465,15 @@ html[data-theme] body #tab-ledger #pfActual .pf-dash-hero{padding:10px!important
     <div class="mc-value" id="mcInvestTotal" hidden>0원</div>
     <section id="isPlanQuick" class="is-plan-quick">
   <div class="is-head"><div><small id="isPlanDate">선택 월</small><h3>이번 달 투자계획</h3></div><button type="button" class="mc-btn mc-primary" onclick="isOpenPlan()">금액 편집</button></div>
-  <b class="is-total" id="isPlanTotal">0원</b><small class="is-muted">전체 계좌 예정 납입 · DC 포함</small>
+  <div class="is-funding-main">
+    <small>본인 납입 계획</small><b class="is-total" id="isPlanSelf">0원</b><small>개인투자 + 개인연금 + IRP</small>
+    <div class="is-funding-grid">
+      <div class="is-funding-company"><small>회사 적립 예정 · DC</small><b id="isPlanCompany">0원</b><small>월급에서 차감하지 않음</small></div>
+      <div><small>전체 납입 계획</small><b id="isPlanTotal">0원</b><small>본인 + 회사 합계</small></div>
+    </div>
+  </div>
   <section class="ic-plan-chart" aria-label="연간 투자계획 차트">
-    <div class="ic-chart-head"><b id="icChartTitle">올해 누적 납입계획</b><select id="icChartAccount" aria-label="차트 계좌 선택" onchange="icRenderPlanChart()"><option value="all">전체 계좌</option><option value="invest">개인투자</option><option value="sav">개인연금</option><option value="irp">IRP</option><option value="dc">퇴직연금 DC</option></select></div>
+    <div class="ic-chart-head"><b id="icChartTitle">올해 누적 납입계획</b><select id="icChartAccount" aria-label="차트 계좌 선택" onchange="icRenderPlanChart()"><option value="self" selected>본인 납입</option><option value="all">전체 (회사 포함)</option><option value="invest">개인투자</option><option value="sav">개인연금</option><option value="irp">IRP</option><option value="dc">회사 적립 DC</option></select></div>
     <div class="ic-chart-modes" role="group" aria-label="계획 차트 유형"><button type="button" data-ic-mode="cumulative" aria-pressed="true" onclick="icSetMode('cumulative')">누적 납입</button><button type="button" data-ic-mode="monthly" aria-pressed="false" onclick="icSetMode('monthly')">월별 납입</button></div>
     <div class="ic-chart-values"><div><small id="icSelectedLabel">선택 월까지 예정</small><b id="icSelectedValue">0원</b></div><div><small>연간 납입계획</small><b id="icAnnualValue">0원</b></div></div>
     <div class="ic-chart-plot"><div class="ic-chart-axis" aria-hidden="true"><span id="icAxisHigh">0</span><span id="icAxisMid">0</span><span>0</span></div><div id="icChartBars" role="group" aria-label="월 선택"></div></div>
@@ -11596,6 +11634,23 @@ html[data-theme] body #tab-ledger #pfActual .pf-dash-hero{padding:10px!important
   <div class="mc-actions"><button type="button" class="mc-btn" onclick="this.closest('dialog').close()">취소</button><button type="submit" class="mc-btn mc-primary">기록 저장</button></div>
  </form>
 </dialog>
+<dialog id="pfBatchDialog" class="mc-dialog" aria-labelledby="pfBatchTitle">
+<form onsubmit="pfBatchSave(event)">
+  <div class="mc-section-title"><h3 id="pfBatchTitle">여러 달 일괄 입금 확인</h3><button type="button" class="mc-close" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></div>
+  <div class="pf-form-grid"><label>연금 계좌<select id="pfBatchAccount" onchange="pfBatchSelectAccount()"></select></label><label>실제 입금일<input type="date" id="pfBatchDate" required onchange="pfBatchPreview()"></label></div>
+  <div class="pf-batch-head"><b>입금 대상 월 <span id="pfBatchCount"></span></b><div><select id="pfBatchYear" aria-label="연도별 일괄 선택" onchange="pfBatchSelectYear()"></select><button type="button" class="mc-link" onclick="pfBatchSelectAll(true)">전체 선택</button><button type="button" class="mc-link" onclick="pfBatchSelectAll(false)">해제</button></div></div>
+  <div id="pfBatchRows" class="pf-batch-rows"></div>
+  <div class="pf-batch-summary"><span>선택 예정금 합계</span><b id="pfBatchExpected">0원</b></div>
+  <label>실제 일괄 입금액 (원)<input type="number" id="pfBatchAmount" min="0.01" max="999999999999" step="0.01" required inputmode="decimal" oninput="pfBatchAmountEdited()"></label>
+  <button type="button" class="mc-link" onclick="pfBatchUseExpected()">예정 합계로 입력</button>
+  <label class="pf-check" id="pfBatchCloseRow" hidden><input type="checkbox" id="pfBatchClose" onchange="pfBatchPreview()">실제 입금액이 적어도 선택한 달을 모두 정산 완료 처리</label>
+  <div id="pfBatchDifference" class="pf-preview" role="status"></div>
+  <details class="pf-history"><summary>예정 월별 처리 내역 보기</summary><div id="pfBatchAllocation"></div><p class="mc-muted">월별 배분은 예정금 기준이며, 실제 입금 기록은 입력한 날짜와 총액으로 한 건만 저장됩니다.</p></details>
+  <label id="pfBatchOpeningRow" hidden>입금 직전 예수금 (원)<input id="pfBatchOpening" type="number" min="0" max="999999999999" step="0.01" inputmode="decimal" oninput="pfBatchPreview()"></label>
+  <label class="pf-check"><input id="pfBatchHistorical" type="checkbox" onchange="pfBatchPreview()">이미 예수금에 포함된 입금 (기록만 저장)</label>
+  <p id="pfBatchCashNote" class="mc-muted"></p>
+  <div class="mc-actions"><button type="button" class="mc-btn" onclick="this.closest('dialog').close()">취소</button><button type="submit" id="pfBatchSaveBtn" class="mc-btn mc-primary">일괄 입금 저장</button></div>
+</form></dialog>
 <dialog id="pfAutoSettingsDialog" class="mc-dialog">
  <form onsubmit="pfAutoSaveSettings(event)">
   <div class="mc-section-title"><h3>월 자동 적립 설정</h3><button type="button" class="mc-close" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></div>
@@ -21815,10 +21870,15 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     mcPage('assets');mc$('mcPensionSettingsFold').open=true;mc$('mcPensionFold').open=true;mc$('mcPensionSettingsFold').scrollIntoView({block:'start'});
   }
   var icMode='cumulative';
+  function isPlanFunding(plans){
+    const amount=k=>{const n=Number(plans.get(k)||0);return Number.isFinite(n)?Math.max(0,n):0};
+    const self=amount('invest')+amount('sav')+amount('irp'),company=amount('dc');
+    return {self,company,total:self+company};
+  }
   function icPlanSeries(year,account){
     let total=0;
     return Array.from({length:12},(_,m)=>{
-      const p=pfPlanDepositTotals(year,m), raw=account==='all'?[...p.values()].reduce((a,n)=>a+Number(n||0),0):Number(p.get(account)||0);
+      const p=pfPlanDepositTotals(year,m),funding=isPlanFunding(p),raw=account==='all'?funding.total:account==='self'?funding.self:Number(p.get(account)||0);
       const monthly=Number.isFinite(raw)?Math.max(0,raw):0;total+=monthly;
       return {month:m,monthly,cumulative:total};
     });
@@ -21836,7 +21896,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
   }
   function icRenderPlanChart(){
     const chart=mc$('icChartBars');if(!chart)return;
-    const mode=icMode||'cumulative',account=mc$('icChartAccount').value||'all',rows=icPlanSeries(currentYear,account),sel=rows[currentMonth]||rows[0],total=rows[11].cumulative;
+    const mode=icMode||'cumulative',account=mc$('icChartAccount').value||'self',rows=icPlanSeries(currentYear,account),sel=rows[currentMonth]||rows[0],total=rows[11].cumulative;
     const mx=Math.max(0,...rows.map(r=>r[mode])),unit=mx>0?Math.pow(10,Math.floor(Math.log10(mx))):1,ceiling=mx>0?Math.ceil(mx/unit*2)/2*unit:1;
     mc$('icChartTitle').textContent=currentYear+'년 '+(mode==='cumulative'?'누적 납입계획':'월별 납입계획');
     mc$('icSelectedLabel').textContent=(sel.month+1)+'월'+(mode==='cumulative'?'까지 예정':' 예정');
@@ -21851,15 +21911,15 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
       b.setAttribute('aria-label',(r.month+1)+'월 '+(mode==='cumulative'?'누적':'월별')+' 납입계획 '+mcWon(value));b.title=b.getAttribute('aria-label');
       b.querySelector('.ic-bar').style.height=(value>0?Math.max(1,value/ceiling*100):0)+'%';
     });
-    mc$('icChartNote').textContent=total>0?'계획 원금 · 수익·실제 납입 제외':'설정된 납입계획 없음';
+    mc$('icChartNote').textContent=total>0?(account==='all'?'회사 DC 포함':account==='dc'?'회사 적립 예정액':'회사 DC 제외')+' · 계획 원금':'설정된 납입계획 없음';
   }
   function isRenderPlan(){
-    const y=currentYear,m=currentMonth,plans=pfPlanDepositTotals(y,m),sum=[...plans.values()].reduce((a,b)=>a+b,0);
+    const y=currentYear,m=currentMonth,plans=pfPlanDepositTotals(y,m),funding=isPlanFunding(plans);
     mc$('isPlanDate').textContent=y+'년 '+(m+1)+'월';
-    mc$('isPlanTotal').textContent=mcWon(sum);
+    mc$('isPlanSelf').textContent=mcWon(funding.self);mc$('isPlanCompany').textContent=mcWon(funding.company);mc$('isPlanTotal').textContent=mcWon(funding.total);
     const all=mcInvestBuckets(getActiveFixedExpensesForMonth(y,m).filter(mcIsInvest),y).map(o=>({name:o.name,group:getExpenseGroupForYear(o,y),amount:o.amount})).filter(o=>o.amount>0);
     const personal=all.length?all.map(o=>'<div class="is-plan-row"><span><b>'+mcEsc(o.name)+'</b>'+(o.group==='미분류'?'':'<small>'+mcEsc(o.group)+'</small>')+'</span><b>'+mcWon(o.amount)+'</b></div>').join(''):'<div class="is-plan-row is-muted">개인투자 계획 없음</div>';
-    mc$('isPlanRows').innerHTML='<div class="is-plan-category">개인투자 <b>'+mcWon(plans.get('invest')||0)+'</b></div>'+personal+'<div class="is-plan-category">연금 납입 <b>'+mcWon(['sav','irp','dc'].reduce((a,k)=>a+(plans.get(k)||0),0))+'</b></div>'+[['sav','개인연금'],['irp','IRP'],['dc','퇴직연금 DC']].map(([k,label])=>'<div class="is-plan-row"><span>'+label+'</span><b>'+mcWon(plans.get(k)||0)+'</b></div>').join('');
+    mc$('isPlanRows').innerHTML='<div class="is-plan-category">개인투자 <b>'+mcWon(plans.get('invest')||0)+'</b></div>'+personal+'<div class="is-plan-category">본인 연금 납입 <b>'+mcWon(['sav','irp'].reduce((a,k)=>a+(plans.get(k)||0),0))+'</b></div>'+[['sav','개인연금'],['irp','IRP']].map(([k,label])=>'<div class="is-plan-row"><span>'+label+'</span><b>'+mcWon(plans.get(k)||0)+'</b></div>').join('')+'<div class="is-plan-category is-company-row">회사 적립 예정 (퇴직연금 DC) <b>'+mcWon(funding.company)+'</b></div>';
     mc$('isQuickRemaining').textContent=mc$('iaBudgetRemainLabel').textContent+' '+mc$('iaBudgetRemain').textContent+' · ⌄';icRenderPlanChart();
   }
   function isOpenPlan(add=false){
@@ -22818,9 +22878,18 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     return pensionLifeActive(p,y,m,k)?Math.max(0,Number(p[k==='sav'?'monthlySavings':'monthlyIrp'])||0):0;
   }
   function pfAutoMatched(r,deposits=pfDepositRecords()){
-    // A confirmation for an older scheduled month is dated by receipt, but is matched to that scheduled month.
-    const ds=deposits.filter(d=>d.kind===r.kind&&(pfAutoValidMonth(d.autoMonth)?d.autoMonth:d.date.slice(0,7))===r.ym);
-    const paid=ds.reduce((s,d)=>s+Number(d.amount),0),closed=ds.some(d=>d.autoClose===true),remaining=r.skipped||closed?0:Math.max(0,Number(r.planned)-paid);
+    let paid=0,closed=false;
+    for(const d of deposits){
+      if(d.kind!==r.kind)continue;
+      if(Array.isArray(d.autoBatch)){
+        const a=pfBatchItems(d).find(x=>x.ym===r.ym);
+        if(a){paid+=a.amount;closed=closed||a.close}
+        continue; // A bulk receipt must never also match the receipt calendar month.
+      }
+      if((pfAutoValidMonth(d.autoMonth)?d.autoMonth:d.date.slice(0,7))===r.ym){paid+=Number(d.amount);closed=closed||d.autoClose===true}
+    }
+    paid=Math.round(paid*100)/100;
+    const remaining=r.skipped||closed?0:Math.max(0,Math.round((Number(r.planned)-paid)*100)/100);
     return {paid,closed,remaining,status:r.skipped?'skipped':closed||Number(r.planned)>0&&remaining===0?'confirmed':remaining>0?'pending':'zero'};
   }
   function pfAutoSync(refreshCurrent=false){
@@ -22888,12 +22957,105 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     pfSetPane('month');
     requestAnimationFrame(()=>pf$('pfAutoPanel').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
   }
+  // One actual dated receipt, with separate scheduled-month allocation metadata.
+  // Amount totals and cash effects still use the existing single deposit record.
+  var pfBatchState=null;
+  function pfBatchItems(d){
+    if(!Array.isArray(d?.autoBatch)||!d.autoBatch.length||d.autoBatch.length>601)return [];
+    const seen=new Set(),out=[];
+    for(const a of d.autoBatch){
+      if(!a||!pfAutoValidMonth(a.ym)||seen.has(a.ym)||!Number.isFinite(a.amount)||a.amount<0||typeof a.close!=='boolean')return [];
+      seen.add(a.ym);out.push(a);
+    }
+    return Math.abs(out.reduce((n,a)=>n+a.amount,0)-Number(d.amount))<0.011?out:[];
+  }
+  function pfBatchLabel(d){
+    const a=pfBatchItems(d).map(x=>x.ym).sort();
+    return a.length?'일괄 '+a.length+'개월 · '+a[0]+(a.length>1?'~'+a.at(-1):''):'';
+  }
+  function pfBatchMoney(v){return Math.round(Number(v)*100)}
+  function pfBatchAllocate(rows,amount,closeAll=false){
+    const cents=pfBatchMoney(amount),w=rows.map(r=>Math.max(0,pfBatchMoney(r.remaining))),expected=w.reduce((a,b)=>a+b,0);
+    if(!rows.length||!Number.isSafeInteger(cents)||cents<=0||!Number.isSafeInteger(expected)||expected<=0)return [];
+    let left=cents;
+    const parts=rows.map((r,i)=>{
+      let n;
+      if(closeAll&&cents<expected){n=i===rows.length-1?left:Math.min(left,Math.floor(cents*(w[i]/expected)))}
+      else n=i===rows.length-1&&cents>expected?left:Math.min(left,w[i]);
+      left-=n;return {ym:r.r.ym,amount:n/100,close:closeAll||n>=w[i]};
+    });
+    return parts.filter(x=>x.amount>0||x.close);
+  }
+  function pfBatchOpen(){
+    pfAutoSync(false);
+    const pending=pfAutoPending().filter(x=>['sav','irp','dc'].includes(x.r.kind)),keys=['dc','sav','irp'].filter(k=>pending.some(x=>x.r.kind===k));
+    if(!keys.length){showToast('확인 대기 중인 연금 납입이 없어요. 자동 적립 시작 월을 확인해 주세요.');return}
+    pfBatchState={rows:[],dirty:false};
+    pf$('pfBatchAccount').replaceChildren(...keys.map(k=>new Option(pfAutoNames[k],k)));
+    pf$('pfBatchAccount').value=keys.includes(pfScopeKey)?pfScopeKey:keys[0];
+    pf$('pfBatchDate').value=pfDate();pf$('pfBatchDate').max=pfDate();pf$('pfBatchHistorical').checked=false;pf$('pfBatchOpening').value='';
+    pfBatchSelectAccount();pf$('pfBatchDialog').showModal();
+  }
+  function pfBatchSelectAccount(){
+    if(!pfBatchState)return;
+    const key=pf$('pfBatchAccount').value;
+    pfBatchState.rows=pfAutoPending().filter(x=>x.r.kind===key);
+    pfBatchState.dirty=false;pf$('pfBatchClose').checked=false;pf$('pfBatchOpening').value='';
+    const years=[...new Set(pfBatchState.rows.map(x=>x.r.ym.slice(0,4)))];pf$('pfBatchYear').replaceChildren(new Option('연도 선택',''),...years.map(y=>new Option(y+'년',y)));
+    pf$('pfBatchRows').innerHTML=pfBatchState.rows.map((x,i)=>'<label class="pf-batch-row"><input type="checkbox" data-pf-batch-index="'+i+'" checked onchange="pfBatchSelectionChanged()"><span>'+pfSafe(x.r.ym)+'</span><b>'+pfWon(x.remaining)+'</b></label>').join('')||'<p class="mc-muted">확인 대기 중인 납입금이 없어요.</p>';
+    pfBatchUseExpected();
+  }
+  function pfBatchSelected(){
+    return [...pf$('pfBatchRows').querySelectorAll('input:checked')].map(el=>pfBatchState?.rows[Number(el.dataset.pfBatchIndex)]).filter(Boolean);
+  }
+  function pfBatchSelectAll(on){pf$('pfBatchRows').querySelectorAll('input').forEach(x=>x.checked=on);pfBatchSelectionChanged()}
+  function pfBatchSelectYear(){const y=pf$('pfBatchYear').value;if(!y)return;pf$('pfBatchRows').querySelectorAll('input').forEach(x=>x.checked=!!pfBatchState.rows[Number(x.dataset.pfBatchIndex)]?.r.ym.startsWith(y+'-'));pfBatchSelectionChanged();pf$('pfBatchYear').value=''}
+  function pfBatchUseExpected(){
+    const sum=pfBatchSelected().reduce((n,x)=>n+pfBatchMoney(x.remaining),0);
+    pf$('pfBatchAmount').value=sum?String(sum/100):'';if(pfBatchState)pfBatchState.dirty=false;pfBatchPreview();
+  }
+  function pfBatchSelectionChanged(){pf$('pfBatchClose').checked=false;if(!pfBatchState?.dirty)pfBatchUseExpected();else pfBatchPreview()}
+  function pfBatchAmountEdited(){if(pfBatchState)pfBatchState.dirty=true;pfBatchPreview()}
+  function pfBatchPreview(){
+    const rows=pfBatchSelected(),expected=rows.reduce((s,x)=>s+pfBatchMoney(x.remaining),0),raw=pf$('pfBatchAmount').value,amount=Number(raw),cents=pfBatchMoney(amount);
+    const valid=!!raw&&Number.isSafeInteger(cents)&&cents>0&&amount<=999999999999&&Math.abs(amount-cents/100)<1e-6,short=valid&&cents<expected,key=pf$('pfBatchAccount').value,date=pf$('pfBatchDate').value,hist=pf$('pfBatchHistorical').checked,c=pfCashFor(key),legacy=pfLegacyCash(key);
+    pf$('pfBatchCount').textContent=rows.length+'개월';pf$('pfBatchExpected').textContent=pfWon(expected/100);
+    pf$('pfBatchCloseRow').hidden=!short;if(!short)pf$('pfBatchClose').checked=false;
+    const close=short&&pf$('pfBatchClose').checked,alloc=valid?pfBatchAllocate(rows,amount,close):[];
+    pf$('pfBatchDifference').textContent=!rows.length?'처리할 달을 선택하세요.':!valid?'실제로 입금된 총액을 입력하세요.':cents===expected?'예정금과 실제 입금액이 일치합니다.':cents>expected?'예정금보다 '+pfWon((cents-expected)/100)+' 더 입금됐어요. 실제 금액으로 저장합니다.':'예정금보다 '+pfWon((expected-cents)/100)+' 적게 입금됐어요. '+(close?'선택한 달의 정산을 모두 완료합니다.':'오래된 달부터 충당하고 나머지는 입금 대기로 유지합니다.');
+    pf$('pfBatchAllocation').innerHTML=rows.map(r=>{
+      const a=alloc.find(x=>x.ym===r.r.ym),remaining=a?.close?0:Math.max(0,r.remaining-(a?.amount||0));
+      return '<div class="pf-batch-allocation-row"><span>'+pfSafe(r.r.ym)+'</span><b>'+pfWon(a?.amount||0)+' · '+(remaining>0?'남음 '+pfWon(remaining):'확정')+'</b></div>';
+    }).join('');
+    const needsOpening=!c&&!hist&&!legacy.length;pf$('pfBatchOpeningRow').hidden=!needsOpening;pf$('pfBatchOpening').required=needsOpening;
+    const openingRaw=pf$('pfBatchOpening').value,opening=Number(openingRaw);
+    pf$('pfBatchCashNote').textContent=hist?'이미 포함된 금액이라 현재 예수금은 변경하지 않습니다.':c&&date<c.cashSince?'예수금 기준일 이전 입금입니다. 잔액에 이미 포함됐다면 기록만 저장을 선택하세요.':c?'현재 예수금 '+pfWon(Number(c.cashBalance))+(valid?' → '+pfWon(Number(c.cashBalance)+amount):''):legacy.length?'기존 현금·예금이 있어 먼저 예수금을 설정하거나 기록만 저장하세요.':date!==pfDate()?'과거 입금은 현재 예수금을 먼저 설정한 뒤 기록만 저장하세요.':'입금 직전 예수금을 입력하세요.'+(openingRaw!==''&&opening>=0&&valid?' 저장 후 '+pfWon(opening+amount):'');
+    const cashOK=hist||c&&date>=c.cashSince||needsOpening&&date===pfDate()&&openingRaw!==''&&Number.isFinite(opening)&&opening>=0&&opening<=999999999999;
+    const duplicate=valid&&pfDepositRecords().some(d=>d.kind===key&&d.date===date&&pfBatchMoney(d.amount)===cents);
+    if(duplicate)pf$('pfBatchCashNote').textContent='같은 계좌·날짜·금액의 입금 기록이 이미 있어요. 기존 입금 내역을 확인하세요. 잔액 포함 체크는 중복 기록을 허용하지 않습니다.';
+    pf$('pfBatchSaveBtn').disabled=!rows.length||!valid||!validPayBackupDate(date)||date>pfDate()||!cashOK||duplicate;
+    return {rows,expected,amount,cents,valid,close,alloc,key,date,hist,c,legacy,openingRaw,opening,cashOK,duplicate};
+  }
+  function pfBatchSave(e){
+    e.preventDefault();const x=pfBatchPreview();
+    if(!x.rows.length||!x.valid||!x.alloc.length||!['sav','irp','dc'].includes(x.key)||!pfAccountOptions().includes(x.key)||!validPayBackupDate(x.date)||x.date>pfDate()||!x.cashOK||x.duplicate){showToast(x.duplicate?'이미 같은 입금 기록이 있어요.':'선택 월, 입금일, 실제 금액 및 예수금을 확인하세요.');return}
+    const current=pfAutoPending().filter(r=>r.r.kind===x.key);
+    if(x.rows.some(r=>!current.some(t=>t.r.ym===r.r.ym&&pfBatchMoney(t.remaining)===pfBatchMoney(r.remaining)))){showToast('예정금이 변경됐어요. 창을 다시 열어 확인해 주세요.');return}
+    if(!confirm(pfAutoNames[x.key]+' '+x.rows.length+'개월의 실제 입금 '+pfWon(x.amount)+'을 '+x.date+'에 한 건으로 저장할까요? '+(x.hist?'현재 예수금은 그대로 유지됩니다.':'예수금에 한 번만 추가됩니다.')+(x.cents<x.expected&&x.close?' 부족한 차액도 정산 완료 처리합니다.':'')))return;
+    let c=x.c,effect=null;
+    if(!x.hist){
+      if(!c)c=pfNewCash(x.key,x.opening);
+      effect={cashId:c.id,revision:c.cashRevision,delta:x.amount};pfCashApply(effect);
+    }
+    pfStore().deposits=[...pfDepositRecords(),{date:x.date,kind:x.key,accountKey:x.key,amount:x.amount,autoBatch:x.alloc,...(effect?{cashEffect:effect}:{})}];
+    pfBatchState=null;pf$('pfBatchDialog').close();pfSave(!!effect);showToast('일괄 입금을 한 건으로 기록했어요.');
+  }
   function pfRenderAuto(){
     const {a}=pfAutoConfig(),pending=pfAutoPending(),scopePending=pfAutoPending(pfScopeKey),scopeAmount=scopePending.reduce((s,x)=>s+x.remaining,0),today=pfDate(),ym=getYmKey(currentYear,currentMonth),ds=pfDepositRecords();
     pf$('pfAutoHeroAmount').textContent=pfWon(scopeAmount);
     const total=pending.reduce((s,x)=>s+x.remaining,0);pf$('pfAutoPendingAmount').textContent=pfWon(total);pf$('pfAutoPendingCount').textContent=pending.length+'건';
     pf$('pfAutoRuleNote').textContent='자동 적립 '+pfAutoKinds.filter(k=>a.rules[k].enabled).length+'/4계좌 · 오늘까지 예정분';
-    pfAutoPendingView=pending;
+    pfAutoPendingView=pending;pf$('pfBatchLaunch').disabled=!pending.some(x=>['sav','irp','dc'].includes(x.r.kind));
     pf$('pfAutoPendingList').innerHTML=pending.length?pending.map((x,i)=>'<div class="pf-auto-row"><div class="pf-progress-head"><b>'+pfSafe(x.r.ym)+' · '+pfAutoNames[x.r.kind]+'</b><b>'+pfWon(x.remaining)+'</b></div><div class="pf-auto-meta">예정 '+pfWon(Number(x.r.planned))+(x.paid?' · 기입금 '+pfWon(x.paid):'')+' · '+pfSafe(x.r.due)+'</div><div class="pf-row-actions"><button type="button" class="mc-btn" onclick="pfAutoSkip('+i+')">건너뛰기</button><button type="button" class="mc-btn mc-primary" onclick="pfAutoOpenConfirm('+i+')">입금 확인</button></div></div>').join(''):'<p class="mc-muted">현재 확인 대기 중인 예정 납입이 없어요.</p>';
     pfAutoHistoryView=pfAutoRows(a).filter(r=>r.ym===ym&&r.due<=today).map(r=>({r,...pfAutoMatched(r,ds)})).filter(x=>x.status!=='pending'&&x.status!=='zero');
     pf$('pfAutoHistory').innerHTML=pfAutoHistoryView.length?pfAutoHistoryView.map((x,i)=>'<div class="pf-history-row"><span>'+pfAutoNames[x.r.kind]+' · '+(x.r.skipped?'건너뜀':'확인됨')+'</span><b>'+pfWon(x.paid)+'</b>'+(x.r.skipped?'<button type="button" class="mc-link" onclick="pfAutoRestore('+i+')">되돌리기</button>':'')+'</div>').join(''):'<p class="mc-muted">선택 월의 확정·건너뛴 예정 납입이 없어요.</p>';
@@ -22946,7 +23108,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     pf$('pfProgress').innerHTML=rows.length?rows.map(pfProgressHtml).join(''):'<div class="mc-muted">선택 월의 투자계획 또는 실제 매수 기록이 없습니다.</div>';
     const dep=pfMonthDeposits(y,m),plan=pfPlanDepositTotals(y,m),labels={invest:'개인투자',...pfPensionNames},ym=getYmKey(y,m);
     pf$('pfDeposits').innerHTML=[...plan].map(([k,n])=>'<div class="pf-history-row"><span>'+labels[k]+' · 계획 '+pfWon(n)+'</span><b>'+(dep.has(k)?pfWon(dep.get(k).amount):'미기록')+'</b></div>').join('')+
-      pfDepositRecords().map((d,i)=>d.date.slice(0,7)===ym?'<div class="pf-history-row"><span>'+pfSafe(d.date)+' · '+labels[d.kind]+' '+pfWon(Number(d.amount))+(d.autoMonth?' (예정 '+pfSafe(d.autoMonth)+')':'')+'</span><button type="button" class="mc-link" onclick="pfDeleteDeposit('+i+')">삭제</button></div>':'').join('');
+      pfDepositRecords().map((d,i)=>d.date.slice(0,7)===ym?'<div class="pf-history-row"><span>'+pfSafe(d.date)+' · '+labels[d.kind]+' '+pfWon(Number(d.amount))+(d.autoMonth?' (예정 '+pfSafe(d.autoMonth)+')':pfBatchLabel(d)?' ('+pfSafe(pfBatchLabel(d))+')':'')+'</span><button type="button" class="mc-link" onclick="pfDeleteDeposit('+i+')">삭제</button></div>':'').join('');
   }
   function pfRenderHomeActual(y,m){
     pfAutoSync(true);
@@ -22996,7 +23158,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     pfStore().deposits=[...pfDepositRecords(),{date,kind,accountKey:key,amount,...(effect?{cashEffect:effect}:{}),...(auto?{autoMonth:auto.ym,autoClose:true}:{})}];pfAutoConfirmCtx=null;pf$('pfDepositDialog').close();pfSave(!!effect);showToast(effect?'입금 확인 및 예수금을 업데이트했어요.':'납입 이력만 저장했어요.');
   }
   function pfDeleteDeposit(i){
-    const arr=pfDepositRecords();if(!arr[i]||!confirm('납입 기록을 삭제할까요?'))return;
+    const arr=pfDepositRecords();if(!arr[i]||!confirm(pfBatchLabel(arr[i])?'일괄 입금 기록 전체를 삭제할까요? 연결된 월의 확정도 취소되고 반영된 예수금이 되돌아갑니다.':'납입 기록을 삭제할까요?'))return;
     const effect=arr[i].cashEffect;if(!pfCashUndoMany([effect]))return;
     arr.splice(i,1);pfStore().deposits=arr;pfSave(!!effect);
   }
@@ -23144,7 +23306,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
   function ptOpenFlowHistory(){ptRenderFlowHistory();pf$('ptFlowDialog').showModal()}
   function ptRenderFlowHistory(){
     const scope=pfScopeKey,rows=[...pfDepositRecords().map((r,i)=>({r,i,dep:true,key:r.accountKey||(r.kind==='invest'?pfDefaultAccount:r.kind)})),...ptWithdrawalRecords().map((r,i)=>({r,i,dep:false,key:r.accountKey}))].filter(x=>!scope||x.key===scope).sort((a,b)=>b.r.date.localeCompare(a.r.date));
-    pf$('ptFlowList').innerHTML=rows.length?rows.map(x=>'<div class="pt-flow-row"><span>'+pfSafe(pfAccountLabel(x.key))+' · '+(x.dep?'입금':'출금')+'<small>'+pfSafe(x.r.date)+'</small></span><b>'+pfSign((x.dep?1:-1)*Number(x.r.amount))+'</b><button type="button" class="mc-link" onclick="'+(x.dep?'ptDeleteFlowDeposit':'ptDeleteWithdraw')+'('+x.i+')">삭제</button></div>').join(''):'<p class="mc-muted">입출금 기록이 없어요.</p>';
+    pf$('ptFlowList').innerHTML=rows.length?rows.map(x=>'<div class="pt-flow-row"><span>'+pfSafe(pfAccountLabel(x.key))+' · '+(x.dep?'입금':'출금')+'<small>'+pfSafe(x.r.date)+(x.dep&&pfBatchLabel(x.r)?' · '+pfSafe(pfBatchLabel(x.r)):'')+'</small></span><b>'+pfSign((x.dep?1:-1)*Number(x.r.amount))+'</b><button type="button" class="mc-link" onclick="'+(x.dep?'ptDeleteFlowDeposit':'ptDeleteWithdraw')+'('+x.i+')">삭제</button></div>').join(''):'<p class="mc-muted">입출금 기록이 없어요.</p>';
   }
   function ptDeleteFlowDeposit(i){pfDeleteDeposit(i);ptRenderFlowHistory()}
   function ptDeleteWithdraw(i){
