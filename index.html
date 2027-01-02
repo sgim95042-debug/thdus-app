@@ -10143,6 +10143,15 @@ html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(#mcFixedList,#mc
 #tab-ledger .pf-check{display:flex!important;align-items:center;gap:7px}
 #tab-ledger .pf-check input{width:auto!important;min-height:0!important}
 #tab-ledger .pf-empty{padding:20px 10px;text-align:center;color:var(--mc-muted);line-height:1.65}
+#tab-ledger .pf-progress-row{padding:8px 0;border-bottom:1px solid var(--mc-line)}
+#tab-ledger .pf-progress-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px}
+#tab-ledger .pf-progress-track{height:6px;background:var(--mc-line);border-radius:10px;overflow:hidden;margin:7px 0 4px}
+#tab-ledger .pf-progress-track>i{display:block;height:100%;background:#22b85c;border-radius:10px}
+#tab-ledger .pf-progress-track>i.over{background:#f04b56}
+#tab-ledger .pf-home-actual{border-top:1px solid var(--mc-line);margin-top:8px;padding-top:6px;font-size:11px;line-height:1.6}
+#tab-ledger #pfAccountFilter{max-width:58%;font-size:11px;min-height:28px}
+#tab-ledger .pf-preview,.mc-dialog .pf-preview{padding:9px 12px;background:var(--soft);border-radius:10px;font-size:12px;line-height:1.7;white-space:pre-line}
+.mc-dialog [hidden]{display:none!important}
 </style>
 </head>
 <body class="rebuild-app stamp-calendar orbit-calendar-enabled">
@@ -10817,7 +10826,7 @@ html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(#mcFixedList,#mc
     <details class="mc-inline-details mc-summary-metrics-fold" id="mcSummaryMetricsFold"><summary class="mc-fold mc-fold-title">수입·지출 세부 금액</summary><div class="mc-metrics">
       <div class="mc-metric mc-income-metric"><label>예상 수입</label><b id="mcIncome">0원</b><div id="mcPensionIncomeDetail" style="font-size:11px;line-height:1.6;color:var(--sub);white-space:pre-line"></div></div>
       <button class="mc-metric mc-expense-metric" type="button" onclick="mcPage('fixed')"><label>고정지출 <span>›</span></label><b id="mcExpense">0원</b></button>
-      <button class="mc-metric mc-invest-metric" type="button" onclick="mcPage('invest')"><label>투자·연금 <span>›</span></label><b id="mcInvest">0원</b></button>
+      <button class="mc-metric mc-invest-metric" type="button" onclick="mcPage('invest')"><label>투자·연금 <span>›</span></label><b id="mcInvest">0원</b><small id="pfSummaryActual"></small></button>
       <button type="button" class="mc-metric mc-living-metric" onclick="mcOpenLiving()" aria-label="생활비 설정"><label>생활비 <span>설정 ›</span></label><b id="mcLiving">0원</b></button>
     </div></details>
   </div>
@@ -10838,7 +10847,7 @@ html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(#mcFixedList,#mc
     </div>
     <div class="mc-panel" data-mc-widget="invest">
       <div class="mc-section-title"><h3>투자 포트폴리오</h3><button type="button" class="mc-link" onclick="mcPage('invest')">관리 ›</button></div>
-      <div id="mcHomeInvest"></div>
+      <div id="mcHomeInvest"></div><div id="pfHomeActual" class="pf-home-actual"></div>
       <button type="button" class="mc-forecast-home" onclick="mcForecastShow()"><span><span id="mcForecastHomeAvgLabel">예상 가중평균</span> <b id="mcForecastHomeAvg">—</b></span><span id="mcForecastHomeGoal">자산 전망 ›</span></button>
     </div>
       </div>
@@ -10885,7 +10894,13 @@ html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(#mcFixedList,#mc
       <div class="pf-allocation"><div id="pfDonut" class="pf-donut" role="img" aria-label="실제 자산 비중"><div><small>평가 종목</small><b id="pfCount">0</b></div></div><div id="pfLegend"></div></div>
       <p class="mc-muted" id="pfAllocationNote"></p>
     </div>
-    <div class="pf-list-head"><b>보유 종목</b><small>원화 환산 · 계좌별 등록 가능</small></div>
+    <div class="mc-panel" id="pfProgressCard">
+      <div class="mc-section-title"><h3>월 투자 진행률</h3><small id="pfProgressMonth"></small></div>
+      <div id="pfProgress"></div><p class="mc-muted">실제 매수 기록 기준 · 최초 보유 및 총 보유정보 갱신은 매수액에 포함하지 않음</p>
+      <details class="pf-history"><summary>실제 계좌 납입액 관리</summary><div id="pfDeposits"></div><div class="pf-row-actions"><button class="mc-btn" type="button" onclick="pfOpenDeposit()">＋ 납입 기록</button></div><p class="mc-muted">계좌 입금은 매수와 별개입니다. 가계부 계획 지출에 중복 차감하지 않습니다.</p></details>
+    </div>
+    <div class="mc-panel" id="pfAccountCard"><div class="mc-section-title"><h3>계좌별 실제 자산</h3><small>원화 평가액</small></div><div id="pfAccounts"></div><div class="pf-details"><div><small>누적 실현손익</small><b id="pfRealized">0원</b></div><div><small>누적 배당금</small><b id="pfDividends">0원</b></div></div><p class="mc-muted">매도대금·배당금은 현금 잔액에 자동 합산하지 않습니다. 계좌에 남은 현금은 현금·예금 종목으로 등록 또는 갱신하세요.</p></div>
+    <div class="pf-list-head"><b>보유 종목</b><select id="pfAccountFilter" aria-label="계좌 필터" onchange="pfRender()"><option value="">전체 계좌</option></select></div>
     <div id="pfPositions"></div>
     <p class="mc-muted pf-foot">연동한 종목·계좌는 실제 평가액으로 기존 예상 잔액을 대체하고, 다음 달부터 예정 납입과 예상 수익률을 적용합니다. 연금 계좌는 모든 보유분(현금·예금 포함)을 등록해야 정확합니다. 평가손익은 배당, 세금, 수수료를 제외한 미실현 손익입니다.</p>
   </div>
@@ -10961,9 +10976,33 @@ html[data-theme] body.rebuild-app #tab-ledger[data-mc-skin] :is(#mcFixedList,#mc
  <form onsubmit="pfSaveBuy(event)">
   <div class="mc-section-title"><h3 id="pfBuyTitle">추가 매수</h3><button type="button" class="mc-close" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></div>
   <label>매수일<input id="pfBuyDate" type="date" required></label>
-  <div class="pf-form-grid"><label>매수수량<input id="pfBuyQty" type="number" step="any" min="0.00000001" max="1000000000" required inputmode="decimal"></label><label>매수단가 (원/주)<input id="pfBuyPrice" type="number" step="any" min="0.000001" max="1000000000000" required inputmode="decimal"></label></div>
-  <p class="mc-muted">매수 당시 환율을 반영한 원화 단가를 입력하세요.</p>
+  <label>입력 방식<select id="pfBuyMode" onchange="pfBuyModeChanged()"><option value="qty">수량 + 체결단가</option><option value="amount">금액 + 체결단가</option></select></label>
+  <label id="pfBuyBudgetRow" hidden>투자금액 (원)<input id="pfBuyBudget" type="number" min="1" step="any" inputmode="decimal" oninput="pfBuyPreview(true)"></label>
+  <div class="pf-form-grid"><label>매수수량<input id="pfBuyQty" oninput="pfBuyPreview(false)" type="number" step="any" min="0.00000001" max="1000000000" required inputmode="decimal"></label><label>매수단가 (원/주)<input id="pfBuyPrice" oninput="pfBuyPreview(true)" type="number" step="any" min="0.000001" max="1000000000000" required inputmode="decimal"></label></div>
+  <div class="pf-row-actions"><button type="button" class="mc-btn" onclick="pfUseQuote()">현재가 참고</button><button type="button" class="mc-btn" onclick="pfUseRemaining()">잔여 계획금액 사용</button></div>
+  <div id="pfBuyPreview" class="pf-preview"></div>
+  <p class="mc-muted">실제 체결수량·원화 단가를 확인하세요. 금액 방식은 정수 주로 계산하며 수량 직접 수정(소수점 매수 포함)이 가능합니다.</p>
   <div class="mc-actions"><button type="button" class="mc-btn" onclick="this.closest('dialog').close()">취소</button><button type="submit" class="mc-btn mc-primary">매수 기록 저장</button></div>
+ </form>
+</dialog>
+<dialog id="pfTxDialog" class="mc-dialog">
+ <form onsubmit="pfSaveTx(event)">
+  <div class="mc-section-title"><h3 id="pfTxTitle"></h3><button type="button" class="mc-close" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></div>
+  <label>날짜<input id="pfTxDate" type="date" required></label>
+  <div id="pfTxShares" class="pf-form-grid"><label><span id="pfTxQtyLabel">수량</span><input id="pfTxQty" type="number" step="any" min="0" max="1000000000" inputmode="decimal"></label><label><span id="pfTxPriceLabel">단가 (원)</span><input id="pfTxPrice" type="number" step="any" min="0" max="1000000000000" inputmode="decimal"></label></div>
+  <label id="pfTxAmountRow" hidden>실수령 배당금 (원)<input id="pfTxAmount" type="number" step="any" min="0.01" max="1000000000000000" inputmode="decimal"></label>
+  <p id="pfTxNote" class="mc-muted"></p>
+  <div class="mc-actions"><button type="button" class="mc-btn" onclick="this.closest('dialog').close()">취소</button><button type="submit" class="mc-btn mc-primary">기록 저장</button></div>
+ </form>
+</dialog>
+<dialog id="pfDepositDialog" class="mc-dialog">
+ <form onsubmit="pfSaveDeposit(event)">
+  <div class="mc-section-title"><h3>실제 계좌 납입 기록</h3><button type="button" class="mc-close" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></div>
+  <label>납입일<input id="pfDepositDate" type="date" required></label>
+  <label>구분<select id="pfDepositKind"><option value="invest">개인투자</option><option value="sav">개인연금</option><option value="irp">IRP</option><option value="dc">퇴직연금 DC</option></select></label>
+  <label>납입액 (원)<input id="pfDepositAmount" type="number" min="1" max="1000000000000000" step="any" required inputmode="decimal"></label>
+  <p class="mc-muted">실제 계좌에 추가 입금된 금액만 입력하세요. 매수액과 별도로 집계되며 자산 평가액에 자동 합산되지 않습니다.</p>
+  <div class="mc-actions"><button type="button" class="mc-btn" onclick="this.closest('dialog').close()">취소</button><button type="submit" class="mc-btn mc-primary">저장</button></div>
  </form>
 </dialog>
 <dialog id="pfPriceDialog" class="mc-dialog">
@@ -21134,7 +21173,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     if(d.unallocatedCash>0)flow.push({label:'미배정 잔액',amount:d.unallocatedCash,color:'gray'});
     mcBar(mc$('mcFlowBar'),flow);mc$('mcAllocationSummary').innerHTML=mcSummaryRows(flow);
     mc$('mcHomeFixed').innerHTML=mcSummaryRows(mcHomeEntries('fixed',d.activeExpenseOnly));
-    mc$('mcHomeInvest').innerHTML=mcSummaryRows(mcHomeEntries('invest',d.activeInvestItems));
+    mc$('mcHomeInvest').innerHTML=mcSummaryRows(mcHomeEntries('invest',d.activeInvestItems));pfRenderHomeActual(currentYear,currentMonth);
     mc$('mcAssets').textContent=mcWon(summary.assets);
     mc$('mcFixedTotal').textContent=mcWon(d.fixedExpenseTotal);
     const prev=new Date(currentYear,currentMonth-1,1),p=getActiveFixedExpensesForMonth(prev.getFullYear(),prev.getMonth()).filter(e=>!mcIsInvest(e)),prevTotal=p.reduce((a,e)=>a+(Number(e.amount)||0),0);
@@ -21590,13 +21629,32 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
   function pfCurrency(h){return h.market==='US'?'USD':'KRW'}
   function pfNative(v,h){return pfCurrency(h)==='USD'?'$'+pfNum(v,6):pfNum(v,4)+'원'}
   function pfLots(h){return Array.isArray(h.buys)?h.buys.filter(b=>b&&pfPos(b.qty)&&pfPos(b.price)):[]}
+  function pfEvents(h){
+    const buys=pfLots(h).map((v,i)=>({...v,type:'buy',index:i,seq:Number(v.seq)||0}));
+    const tx=(Array.isArray(h.transactions)?h.transactions:[]).map((v,i)=>({...v,index:i})).filter(v=>v&&['sell','snapshot','dividend'].includes(v.type));
+    return [...buys,...tx].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||(Number(a.seq)||0)-(Number(b.seq)||0)||a.index-b.index);
+  }
+  function pfReplay(h,events=pfEvents(h)){
+    let qty=pfPos(h.qty)?Number(h.qty):0,cost=qty*(pfPos(h.avg)?Number(h.avg):0),realized=0,dividends=0,valid=true;
+    for(const e of events){
+      const q=Number(e.qty),p=Number(e.price);
+      if(e.type==='buy'&&pfPos(q)&&pfPos(p)){qty+=q;cost+=q*p}
+      else if(e.type==='sell'&&pfPos(q)&&pfPos(p)){
+        if(q>qty+1e-8){valid=false;break}
+        const sold=Math.min(q,qty),removed=qty?cost/qty*sold:0;
+        realized+=sold*p-removed;qty-=sold;cost-=removed;
+        if(qty<1e-8){qty=0;cost=0}
+      }else if(e.type==='snapshot'&&Number.isFinite(q)&&q>=0&&((q===0&&p===0)||pfPos(p))){qty=q;cost=q*p}
+      else if(e.type==='dividend'&&pfPos(e.amount))dividends+=Number(e.amount);
+    }
+    return {qty,cost,avg:qty?cost/qty:0,realized,dividends,valid};
+  }
+  function pfNextSeq(h){return Math.max(0,...pfEvents(h).map(e=>Number(e.seq)||0))+1}
   function pfCalc(h,fx){
-    const qty=pfPos(h.qty)?Number(h.qty):0,avg=pfPos(h.avg)?Number(h.avg):0;
-    const buys=pfLots(h), count=buys.reduce((s,b)=>s+Number(b.qty),qty),cost=buys.reduce((s,b)=>s+Number(b.qty)*Number(b.price),qty*avg);
-    const rate=h.market==='US'?(pfPos(fx?.rate)?Number(fx.rate):null):1;
+    const r=pfReplay(h),rate=h.market==='US'?(pfPos(fx?.rate)?Number(fx.rate):null):1;
     const price=pfPos(h.quote?.price)?Number(h.quote.price):null;
-    const value=price!==null&&rate!==null&&count>0?price*rate*count:null;
-    return {qty:count,cost,avg:count?cost/count:0,value,price,gain:value===null?null:value-cost,pct:value===null||cost<=0?null:(value-cost)/cost*100};
+    const value=r.qty===0?0:price!==null&&rate!==null?price*rate*r.qty:null;
+    return {...r,value,price,gain:value===null?null:value-r.cost,pct:value===null||r.cost<=0?null:(value-r.cost)/r.cost*100};
   }
   // A linked position replaces its matching planned bucket, not the whole portfolio.
   // The actual snapshot is a month-end starting point, never copied into earlier months.
@@ -21696,6 +21754,142 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     return Object.entries(plan.deposits||{}).reduce((sum,[at,v])=>Number(at)>=plan.begin&&Number(at)<stop?sum+(Number(v)||0):sum,0);
   }
 
+  function pfAccountName(h){
+    const l=pfResolveLink(h);
+    return l&&l.kind!=='invest'?pfPensionNames[l.kind]:h.account||'개인계좌';
+  }
+  function pfBucketKey(h){
+    const l=pfResolveLink(h);
+    return l?l.kind==='invest'?'invest:'+l.name:l.kind:'unlinked:'+String(h.name||h.symbol);
+  }
+  function pfMonthPlan(y,m){
+    const out=new Map(),ledger=ensureLedgerState(),p=ledger.pensionPlan;
+    const add=(k,label,n)=>{const r=out.get(k)||{label,plan:0,bought:0,count:0};r.plan+=Math.max(0,Number(n)||0);out.set(k,r)};
+    for(const item of getActiveFixedExpensesForMonth(y,m).filter(mcIsInvest))add('invest:'+mcForecastName(item),mcForecastName(item),item.amount);
+    for(const k of ['sav','irp'])add(k,pfPensionNames[k],pensionLifeActive(p,y,m,k)?p[k==='sav'?'monthlySavings':'monthlyIrp']:0);
+    add('dc',pfPensionNames.dc,window.dcAutoPlan?.deposits?.[y*12+m]||0);
+    return out;
+  }
+  function pfMonthlyProgress(y,m){
+    const out=pfMonthPlan(y,m),ym=getYmKey(y,m);
+    for(const h of pfStore().positions){
+      if(!h)continue;
+      const k=pfBucketKey(h),entry=out.get(k)||{label:k.startsWith('invest:')?k.slice(7):k.startsWith('unlinked:')?k.slice(9)+' (미연동)':pfPensionNames[k],plan:0,bought:0,count:0};
+      for(const v of pfLots(h))if(String(v.date||'').slice(0,7)===ym){entry.bought+=Number(v.qty)*Number(v.price);entry.count++}
+      out.set(k,entry);
+    }
+    return out;
+  }
+  function pfDepositRecords(){
+    const p=pfStore();
+    return (Array.isArray(p.deposits)?p.deposits:[]).filter(d=>d&&['invest','sav','irp','dc'].includes(d.kind)&&pfPos(d.amount)&&validPayBackupDate(d.date));
+  }
+  function pfMonthDeposits(y,m){
+    const ym=getYmKey(y,m),out=new Map();
+    for(const d of pfDepositRecords())if(d.date.slice(0,7)===ym){const row=out.get(d.kind)||{amount:0,count:0};row.amount+=Number(d.amount);row.count++;out.set(d.kind,row)}
+    return out;
+  }
+  function pfPlanDepositTotals(y,m){
+    const out=new Map([['invest',0],['sav',0],['irp',0],['dc',0]]);
+    for(const [k,r] of pfMonthPlan(y,m)){const type=k.startsWith('invest:')?'invest':k;out.set(type,(out.get(type)||0)+r.plan)}
+    return out;
+  }
+  function pfProgressHtml(row){
+    const {label,plan,bought}=row,ratio=plan?bought/plan*100:0;
+    return '<div class="pf-progress-row"><div class="pf-progress-head"><b>'+pfSafe(label)+'</b><b>'+pfWon(bought)+(plan?' / '+pfWon(plan):'')+'</b></div>'+(plan?'<div class="pf-progress-track"><i class="'+(ratio>100?'over':'')+'" style="width:'+Math.min(100,ratio)+'%"></i></div><div class="pf-progress-head mc-muted"><span>'+pfNum(ratio,1)+'%</span><span>'+ (bought>plan?'초과 '+pfWon(bought-plan):'잔여 '+pfWon(plan-bought))+'</span></div>':'<div class="mc-muted">해당 월 계획 없음</div>')+'</div>';
+  }
+  function pfRenderProgress(){
+    const y=currentYear,m=currentMonth,rows=[...pfMonthlyProgress(y,m).values()].filter(r=>r.plan||r.bought);
+    pf$('pfProgressMonth').textContent=y+'년 '+(m+1)+'월';
+    pf$('pfProgress').innerHTML=rows.length?rows.map(pfProgressHtml).join(''):'<div class="mc-muted">선택 월의 투자계획 또는 실제 매수 기록이 없습니다.</div>';
+    const dep=pfMonthDeposits(y,m),plan=pfPlanDepositTotals(y,m),labels={invest:'개인투자',...pfPensionNames},ym=getYmKey(y,m);
+    pf$('pfDeposits').innerHTML=[...plan].map(([k,n])=>'<div class="pf-history-row"><span>'+labels[k]+' · 계획 '+pfWon(n)+'</span><b>'+(dep.has(k)?pfWon(dep.get(k).amount):'미기록')+'</b></div>').join('')+
+      pfDepositRecords().map((d,i)=>d.date.slice(0,7)===ym?'<div class="pf-history-row"><span>'+pfSafe(d.date)+' · '+labels[d.kind]+' '+pfWon(Number(d.amount))+'</span><button type="button" class="mc-link" onclick="pfDeleteDeposit('+i+')">삭제</button></div>':'').join('');
+  }
+  function pfRenderHomeActual(y,m){
+    const el=pf$('pfHomeActual');if(!el)return;
+    const progress=[...pfMonthlyProgress(y,m).values()],dep=pfMonthDeposits(y,m),plan=pfPlanDepositTotals(y,m);
+    const buys=progress.reduce((a,r)=>a+r.bought,0),buyCount=progress.reduce((a,r)=>a+r.count,0),deposit=[...dep.values()].reduce((a,r)=>a+r.amount,0);
+    const labels={invest:'개인투자',...pfPensionNames};
+    el.innerHTML='<div class="pf-progress-head"><b>실제 투자 기록</b><button type="button" class="mc-link" onclick="mcPage(&quot;invest&quot;);pfMode(&quot;actual&quot;)">관리 ›</button></div><div class="pf-history-row"><span>선택 월 실제 매수액</span><b>'+(buyCount?pfWon(buys):'미기록')+'</b></div><div class="pf-history-row"><span>실제 계좌 납입 합계 (DC 포함)</span><b>'+(dep.size?pfWon(deposit):'미기록')+'</b></div>'+
+    [...plan].filter(([k,n])=>n||dep.has(k)).map(([k,n])=>'<div class="pf-history-row"><span>'+labels[k]+' · 계획 '+pfWon(n)+'</span><b>'+(dep.has(k)?pfWon(dep.get(k).amount):'미기록')+'</b></div>').join('')+'<p class="mc-muted">매수·납입 기록은 별개이며 위 예상 현금저축은 기존 계획 기준입니다.</p>';
+    const brief=pf$('pfSummaryActual');if(brief)brief.textContent='실제 납입 '+(dep.size?pfWon(deposit):'미기록')+' (DC 포함)';
+  }
+  function pfRenderAccounts(rows){
+    const accounts=new Map();
+    for(const r of rows){const k=pfAccountName(r.h),a=accounts.get(k)||{value:0,priced:0,missing:0};if(r.value===null)a.missing++;else{a.value+=r.value;a.priced++}accounts.set(k,a)}
+    pf$('pfAccounts').innerHTML=accounts.size?[...accounts].map(([k,a])=>'<div class="pf-history-row"><span>'+pfSafe(k)+(a.missing?' · 미조회 '+a.missing+'개':'')+'</span><b>'+(a.priced?pfWon(a.value):'미조회')+'</b></div>').join(''):'<div class="mc-muted">보유 종목을 등록해 주세요.</div>';
+    const realized=rows.reduce((n,r)=>n+r.realized,0),div=rows.reduce((n,r)=>n+r.dividends,0);
+    pf$('pfRealized').textContent=pfSign(realized);pf$('pfRealized').className=pfClass(realized);pf$('pfDividends').textContent=pfWon(div);
+  }
+  function pfOpenDeposit(){
+    const d=pf$('pfDepositDate');const ym=getYmKey(currentYear,currentMonth);
+    d.value=ym===pfDate().slice(0,7)?pfDate():ym+'-01';if(d.value>pfDate())d.value=pfDate();d.max=pfDate();
+    pf$('pfDepositKind').value='invest';pf$('pfDepositAmount').value='';pf$('pfDepositDialog').showModal();
+  }
+  function pfSaveDeposit(e){
+    e.preventDefault();const date=pf$('pfDepositDate').value,kind=pf$('pfDepositKind').value,amount=Number(pf$('pfDepositAmount').value);
+    if(!validPayBackupDate(date)||date>pfDate()||!pfPos(amount)||!['invest','sav','irp','dc'].includes(kind)){showToast('납입일과 납입액을 확인해 주세요.');return}
+    pfStore().deposits=[...pfDepositRecords(),{date,kind,amount}];pf$('pfDepositDialog').close();pfSave(false);showToast('실제 납입액을 기록했어요.');
+  }
+  function pfDeleteDeposit(i){
+    const arr=pfDepositRecords();if(!arr[i]||!confirm('납입 기록을 삭제할까요?'))return;
+    arr.splice(i,1);pfStore().deposits=arr;pfSave(false);
+  }
+  function pfBuyModeChanged(){
+    const amount=pf$('pfBuyMode').value==='amount';pf$('pfBuyBudgetRow').hidden=!amount;pf$('pfBuyBudget').required=amount;pfBuyPreview(amount);
+  }
+  function pfBuyPreview(recalc){
+    const h=pfRecord(pfBuyId);if(!h)return;
+    const price=Number(pf$('pfBuyPrice').value),budget=Number(pf$('pfBuyBudget').value),amount=pf$('pfBuyMode').value==='amount';
+    if(recalc&&amount&&pfPos(price)&&pfPos(budget))pf$('pfBuyQty').value=String(Math.floor(budget/price));
+    const q=Number(pf$('pfBuyQty').value),r=pfCalc(h,pfStore().fx),total=q*price;
+    pf$('pfBuyPreview').textContent=pfPos(q)&&pfPos(price)?'매수금액 '+pfWon(total)+(amount&&pfPos(budget)?' · '+(total>budget?'예산 초과 '+pfWon(total-budget):'잔액 '+pfWon(budget-total)):'')+'\n변경 후 '+pfNum(r.qty+q,8)+'주 · 평단가 '+pfWon((r.cost+total)/(r.qty+q)):'실제 체결단가와 매수수량을 입력하면 저장 전 계산됩니다.';
+  }
+  function pfUseQuote(){
+    const h=pfRecord(pfBuyId);if(!h)return;
+    const fx=h.market==='US'?Number(pfStore().fx?.rate):1,price=Number(h.quote?.price)*fx;
+    if(!pfPos(price)){showToast('현재가와 환율을 먼저 확인해 주세요.');return}
+    pf$('pfBuyPrice').value=String(Math.round(price*100)/100);pfBuyPreview(true);showToast('참고 시세입니다. 실제 체결단가를 확인하세요.');
+  }
+  function pfUseRemaining(){
+    const h=pfRecord(pfBuyId),date=pf$('pfBuyDate').value;if(!h||!validPayBackupDate(date))return;
+    const [y,m]=date.split('-').map(Number),r=pfMonthlyProgress(y,m-1).get(pfBucketKey(h)),left=(r?.plan||0)-(r?.bought||0);
+    if(left<=0){showToast('연결된 투자계획의 남은 금액이 없어요.');return}
+    pf$('pfBuyMode').value='amount';pf$('pfBuyBudget').value=String(left);pfBuyModeChanged();
+  }
+  let pfTxId=null,pfTxType='';
+  function pfOpenTx(id,type){
+    const h=pfRecord(id);if(!h||!['sell','snapshot','dividend'].includes(type))return;
+    pfTxId=id;pfTxType=type;const r=pfCalc(h,pfStore().fx),snap=type==='snapshot',div=type==='dividend';
+    pf$('pfTxTitle').textContent=(h.name||h.symbol)+' · '+({sell:'매도',snapshot:'총 보유정보 갱신',dividend:'배당 기록'}[type]);
+    pf$('pfTxDate').value=pfDate();pf$('pfTxDate').max=pfDate();pf$('pfTxShares').hidden=div;pf$('pfTxAmountRow').hidden=!div;
+    pf$('pfTxQty').required=!div;pf$('pfTxPrice').required=!div;pf$('pfTxAmount').required=div;
+    pf$('pfTxQtyLabel').textContent=snap?'총 보유수량':'매도수량';pf$('pfTxPriceLabel').textContent=snap?'총 평균단가 (원)':'매도단가 (원)';
+    pf$('pfTxQty').value=snap?String(r.qty):'';pf$('pfTxPrice').value=snap?String(r.avg):'';pf$('pfTxAmount').value='';
+    pf$('pfTxDate').readOnly=snap;
+    pf$('pfTxNote').textContent=snap?'증권사의 최신 총 수량과 평균단가를 그대로 입력하세요. 이전 거래 기록은 유지되지만 보유량과 원금은 입력값으로 대체됩니다. 매수 진행률에는 포함되지 않습니다.':div?'실제 받은 세후 원화 금액을 입력하세요. 현금은 별도 등록하며 평가액에는 중복 합산하지 않습니다.':'현재 보유 '+pfNum(r.qty,8)+'주 · 실현손익은 평균단가 기준으로 계산합니다 (수수료·세금 제외). 매도 후 남은 현금은 현금·예금 종목으로 직접 갱신하세요.';
+    pf$('pfTxDialog').showModal();
+  }
+  function pfSaveTx(e){
+    e.preventDefault();const h=pfRecord(pfTxId),date=pf$('pfTxDate').value,type=pfTxType,qty=Number(pf$('pfTxQty').value),price=Number(pf$('pfTxPrice').value),amount=Number(pf$('pfTxAmount').value);
+    if(!h||!validPayBackupDate(date)||date>pfDate())return;
+    if(type==='snapshot'&&(!Number.isFinite(qty)||qty<0||(qty>0&&!pfPos(price))||date!==pfDate())){showToast('총 보유정보를 확인해 주세요.');return}
+    if(type==='sell'&&(!pfPos(qty)||!pfPos(price))){showToast('매도수량과 단가를 확인해 주세요.');return}
+    if(type==='dividend'&&!pfPos(amount)){showToast('실수령 배당금을 확인해 주세요.');return}
+    const v={type,date,seq:pfNextSeq(h),...(type==='dividend'?{amount}:{qty,price:type==='snapshot'&&!qty?0:price})};
+    const transactions=[...(Array.isArray(h.transactions)?h.transactions:[]),v];
+    if(!pfReplay({...h,transactions}).valid){showToast('매도수량이 당시 보유수량보다 많아요.');return}
+    h.transactions=transactions;pf$('pfTxDialog').close();pfSave(type!=='dividend');showToast('기록을 저장했어요.');
+  }
+  function pfDeleteEvent(id,type,i){
+    const h=pfRecord(id);if(!h)return;
+    const key=type==='buy'?'buys':'transactions',arr=type==='buy'?[...pfLots(h)]:[...(h.transactions||[])];
+    if(!arr[i]||!confirm('이 기록을 삭제하고 다시 계산할까요?'))return;
+    arr.splice(i,1);if(!pfReplay({...h,[key]:arr}).valid){showToast('삭제하면 이후 매도수량이 보유량을 초과해요.');return}
+    h[key]=arr;pfSave(type!=='dividend');
+  }
+
   function pfWhen(v){if(!v)return '';const d=new Date(v);return Number.isFinite(d.getTime())?d.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}
   function pfQuoteNote(h){
     const q=h.quote;
@@ -21721,6 +21915,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     const li=pfLinkedBuckets();
     pf$('pfStatus').textContent=[pfStatusText,li.linked?li.month+' 기준 '+li.linked+'종목 계획 연동': '',li.pending?'연동 대기 '+li.pending+'종목 (시세 확인 필요)':'',li.unlinked?'미연동 '+li.unlinked+'종목 · 수정에서 연결 가능':'',rows.length?'평가 가능 '+priced.length+'/'+rows.length+' 종목'+(partial?' · 미조회 종목은 합계/수익률에서 제외':''):'종목을 등록하면 실제 보유 자산을 관리할 수 있어요.',hs.some(h=>h.market==='US')?fxNote:''].filter(Boolean).join('\n');
     pf$('pfRefresh').disabled=pfBusy;pf$('pfRefresh').textContent=pfBusy?'조회 중…':'↻ 시세 갱신';
+    pfRenderProgress();pfRenderAccounts(rows);
     const chart=priced.filter(r=>r.value>0).sort((a,b)=>b.value-a.value);
     pf$('pfAllocationCard').hidden=!chart.length;
     pf$('pfCount').textContent=String(chart.length)+'개';
@@ -21730,14 +21925,16 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     pf$('pfLegend').innerHTML=chart.map((r,i)=>'<div class="pf-legend-row"><i class="pf-dot" style="background:'+pfColors[i%pfColors.length]+'"></i><span>'+pfSafe(r.h.name||r.h.symbol)+(r.h.account?' · '+pfSafe(r.h.account):'')+'</span><b>'+pfNum(r.value/value*100,1)+'%</b></div>').join('');
     pf$('pfAllocationNote').textContent=partial?'시세·환율 확인이 가능한 종목 기준입니다.':'등록된 전체 보유 종목의 원화 평가금액 기준입니다.';
     const opened=new Set([...pf$('pfPositions').querySelectorAll('details[open]')].map(e=>e.dataset.holding));
-    pf$('pfPositions').innerHTML=rows.length?rows.map(r=>{
-      const h=r.h,id=String(h.id),buys=pfLots(h),gainStr=r.gain===null?'—':pfSign(r.gain)+' ('+pfPct(r.pct)+')';
+    const filter=pf$('pfAccountFilter'),previousFilter=filter.value,accounts=[...new Set(rows.map(r=>pfAccountName(r.h)))];filter.replaceChildren(new Option('전체 계좌',''),...accounts.map(a=>new Option(a,a)));filter.value=accounts.includes(previousFilter)?previousFilter:'';
+    const shown=rows.filter(r=>!filter.value||pfAccountName(r.h)===filter.value);
+    pf$('pfPositions').innerHTML=shown.length?shown.map(r=>{
+      const h=r.h,id=String(h.id),buys=pfLots(h),gainStr=r.gain===null?'—':pfSign(r.gain)+(r.pct===null?'':' ('+pfPct(r.pct)+')');
       const native=r.price===null?'미조회':pfNative(r.price,h);
       return '<div class="mc-panel pf-position"><div class="pf-title-row"><div><b>'+pfSafe(h.name||h.symbol)+'</b><small>'+pfSafe(h.symbol)+' · '+(h.market==='US'?'미국':h.market==='CASH'?'현금·예금':'한국')+(h.account?' · '+pfSafe(h.account):'')+'</small></div><div class="pf-value"><b>'+ (r.value===null?'—':pfWon(r.value))+'</b><small class="'+pfClass(r.gain)+'">'+gainStr+'</small></div></div>'+
       '<div class="pf-details"><div><small>보유수량</small><b>'+pfNum(r.qty,8)+'주</b></div><div><small>평균 매입단가 (원)</small><b>'+pfNum(r.avg,2)+'원</b></div><div><small>현재가 ('+pfCurrency(h)+')</small><b>'+native+'</b></div><div><small>매입원금</small><b>'+pfWon(r.cost)+'</b></div></div>'+
-      '<p class="mc-muted pf-status">'+pfSafe(pfQuoteNote(h))+'<br>계획 연동: '+pfSafe(pfLinkText(h))+'</p><div class="pf-row-actions"><button type="button" class="mc-btn" onclick="pfOpenPrice('+id+')">현재가 입력</button><button type="button" class="mc-btn" onclick="pfOpenPosition('+id+')">수정</button><button type="button" class="mc-btn mc-primary" onclick="pfOpenBuy('+id+')">＋ 매수</button></div>'+
-      '<details class="pf-history" data-holding="'+id+'" '+(opened.has(id)?'open':'')+'><summary>매수 기록 '+buys.length+'건 · 관리</summary><div class="pf-history-row"><span>최초 보유 · '+pfNum(h.qty,8)+'주 × '+pfNum(h.avg,2)+'원</span><b>'+pfWon(Number(h.qty)*Number(h.avg))+'</b></div>'+
-      buys.map((b,i)=>'<div class="pf-history-row"><span>'+pfSafe(b.date)+' · '+pfNum(b.qty,8)+'주 × '+pfNum(b.price,2)+'원</span><button type="button" class="mc-link" onclick="pfDeleteBuy('+id+','+i+')">삭제</button></div>').join('')+
+      '<p class="mc-muted pf-status">'+pfSafe(pfQuoteNote(h))+'<br>계획 연동: '+pfSafe(pfLinkText(h))+'<br>실현손익 '+pfSign(r.realized)+' · 배당 '+pfWon(r.dividends)+'</p><div class="pf-row-actions"><button type="button" class="mc-btn" onclick="pfOpenPrice('+id+')">현재가 입력</button><button type="button" class="mc-btn" onclick="pfOpenPosition('+id+')">설정</button><button type="button" class="mc-btn" onclick="pfOpenTx('+id+',&quot;snapshot&quot;)">총 보유정보 갱신</button><button type="button" class="mc-btn" onclick="pfOpenTx('+id+',&quot;sell&quot;)">매도</button><button type="button" class="mc-btn" onclick="pfOpenTx('+id+',&quot;dividend&quot;)">배당</button><button type="button" class="mc-btn mc-primary" onclick="pfOpenBuy('+id+')">＋ 매수</button></div>'+
+      '<details class="pf-history" data-holding="'+id+'" '+(opened.has(id)?'open':'')+'><summary>거래 기록 '+pfEvents(h).length+'건 · 관리</summary><div class="pf-history-row"><span>최초 보유 · '+pfNum(h.qty,8)+'주 × '+pfNum(h.avg,2)+'원</span><b>'+pfWon(Number(h.qty)*Number(h.avg))+'</b></div>'+
+      pfEvents(h).slice().reverse().map(e=>'<div class="pf-history-row"><span>'+pfSafe(e.date)+' · '+({buy:'매수',sell:'매도',snapshot:'보유정보 갱신',dividend:'배당'}[e.type])+' · '+(e.type==='dividend'?pfWon(Number(e.amount)):pfNum(e.qty,8)+'주 × '+pfNum(e.price,2)+'원')+'</span><button type="button" class="mc-link" onclick="pfDeleteEvent('+id+',&quot;'+e.type+'&quot;,'+e.index+')">삭제</button></div>').join('')+
       '<div class="pf-row-actions" style="margin-top:7px"><button type="button" class="mc-btn" onclick="pfDeletePosition('+id+')">종목 삭제</button></div></details></div>'
     }).join(''):'<div class="mc-panel pf-empty">보유 중인 주식이나 ETF를 등록해 주세요.<br>평단가와 수량을 입력하면 평가손익을 계산할 수 있어요.</div>';
   }
@@ -21756,7 +21953,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
   }
   function pfOpenPosition(id=null){
     const h=id===null?null:pfRecord(id);if(id!==null&&!h)return;
-    pfEditId=id;pf$('pfPositionTitle').textContent=h?'최초 보유 정보 수정':'종목 등록';
+    pfEditId=id;pf$('pfPositionTitle').textContent=h?'종목 설정 · 최초 보유정보':'종목 등록';
     pf$('pfMarket').value=h?.market==='CASH'?'CASH':h?.market==='KR'?'KR':'US';pf$('pfMarket').disabled=!!h;
     pf$('pfSymbol').value=h?.symbol||'';pf$('pfSymbol').readOnly=!!h;
     pf$('pfName').value=h?.name||'';pf$('pfAccount').value=h?.account||'';pf$('pfQty').value=h?.qty??'';pf$('pfAvg').value=h?.avg??'';
@@ -21771,7 +21968,7 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
     if(pfEditId!==null&&!h)return;
     const p=pfStore(),name=pfText(pf$('pfName').value)||symbol,account=pfText(pf$('pfAccount').value);
     const link=pf$('pfLink').value;
-    if(h)Object.assign(h,{name,account,qty,avg,link});else{
+    if(h){if(!pfReplay({...h,qty,avg}).valid){showToast('최초 보유정보 변경으로 매도수량이 초과돼요.');return}Object.assign(h,{name,account,qty,avg,link});}else{
       let id=Date.now();while(p.positions.some(x=>String(x.id)===String(id)))id++;
       p.positions.push({id,market,symbol,name,account,qty,avg,link,buys:[],quote:market==='CASH'?{price:avg,source:'manual',at:new Date().toISOString()}:null,failed:false});
     }
@@ -21780,16 +21977,15 @@ function plifeSave(id){const el=document.getElementById('plife-'+id),c={...pensi
   function pfOpenBuy(id){
     const h=pfRecord(id);if(!h)return;pfBuyId=id;
     pf$('pfBuyTitle').textContent=(h.name||h.symbol)+' 추가 매수';
-    pf$('pfBuyDate').value=pfDate();pf$('pfBuyQty').value='';pf$('pfBuyPrice').value='';pf$('pfBuyDialog').showModal();
+    pf$('pfBuyDate').value=pfDate();pf$('pfBuyDate').max=pfDate();pf$('pfBuyQty').value='';pf$('pfBuyPrice').value='';pf$('pfBuyBudget').value='';pf$('pfBuyMode').value='qty';pfBuyModeChanged();pf$('pfBuyDialog').showModal();
   }
   function pfSaveBuy(e){
     e.preventDefault();const h=pfRecord(pfBuyId),qty=Number(pf$('pfBuyQty').value),price=Number(pf$('pfBuyPrice').value),date=pf$('pfBuyDate').value;
     if(!h||!pfPos(qty)||!pfPos(price)||!validPayBackupDate(date)||date>pfDate()){showToast('매수일·수량·단가를 확인해 주세요.');return}
-    h.buys=pfLots(h);h.buys.push({date,qty,price});pf$('pfBuyDialog').close();pfSave();showToast('매수 기록과 평단가를 업데이트했어요.');
+    const buys=[...pfLots(h),{date,qty,price,seq:pfNextSeq(h)}];if(!pfReplay({...h,buys}).valid){showToast('거래 순서와 수량을 확인해 주세요.');return}h.buys=buys;pf$('pfBuyDialog').close();pfSave();showToast('매수 기록과 평단가를 업데이트했어요.');
   }
   function pfDeleteBuy(id,index){
-    const h=pfRecord(id);if(!h||!confirm('이 매수 기록을 삭제하고 평단가를 다시 계산할까요?'))return;
-    h.buys=pfLots(h);h.buys.splice(index,1);pfSave();
+    pfDeleteEvent(id,'buy',index);
   }
   function pfDeletePosition(id){
     const h=pfRecord(id);if(!h||!confirm((h.name||h.symbol)+' 종목과 매수 기록을 모두 삭제할까요?'))return;
